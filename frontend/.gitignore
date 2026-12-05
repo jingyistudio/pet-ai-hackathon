@@ -1,0 +1,6 @@
+dist/
+dist-public/
+coverage/
+
+# 有些人的全局忽略规则里有 lib/，会把前端代码漏掉；这里显式放回
+!src/lib/

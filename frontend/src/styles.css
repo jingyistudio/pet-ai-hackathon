@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* 团队配色（DECISIONS 12-05 晚）：橄榄绿底、奶油卡、深棕字、浅蓝紫按钮。不用粉色和紫色。 */
+@theme {
+  --color-olive: #a6ab7c;
+  --color-olive-deep: #6f7448;
+  --color-olive-soft: #c9cca8;
+  --color-cream: #f5f1ea;
+  --color-cream-2: #faf7f2;
+  --color-sand: #e9e3d6;
+  --color-ink: #5b3220;
+  --color-ink-2: #6b4430;
+  --color-ink-3: #8a6f5c;
+  --color-btn: #c9cbf7;
+  --color-btn-edge: #a9abdc;
+  --color-alert: #b5562f;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --radius-card: 24px;
+  --shadow-soft: 0 6px 20px rgb(91 50 32 / 0.1);
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-olive);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    background: var(--color-cream);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* 主按钮：浅蓝紫配深棕字，底边加深一圈做按压感 */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: var(--color-btn);
+    color: var(--color-ink);
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 var(--color-btn-edge);
+    transition: transform 0.12s var(--ease-out-soft), box-shadow 0.12s var(--ease-out-soft);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--color-btn-edge);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--color-cream-2);
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--color-cream-2);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--color-ink-2);
+    transition: background 0.15s;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--color-btn);
+    color: var(--color-ink);
+  }
+
+  .scroll-area {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

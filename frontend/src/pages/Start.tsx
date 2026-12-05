@@ -1,0 +1,61 @@
+/** 开始页：吉祥物探头在奶油卡上（mascot-v1 的构图），两个入口。演示走「用示例小号团子」（Q7）。 */
+import { useState } from 'react';
+import { mascotUrl, Disclaimer } from '../components/bits';
+import { navigate } from '../lib/router';
+import { IS_PUBLIC } from '../lib/services';
+import { useApp } from '../lib/state';
+
+export function StartPage() {
+  const { loadDemo } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const useDemo = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await loadDemo();
+      navigate({ name: 'persona' });
+    } catch (err) {
+      console.error('[start] 载入示例小号失败', err);
+      setError('示例数据没载入，检查一下本机后端是否在跑。');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="scroll-area flex flex-1 flex-col">
+      <div className="relative mx-4 mt-4 overflow-hidden rounded-[32px]">
+        <img src={mascotUrl} alt="宠物小号吉祥物：一只奶白色小狗趴在卡片上" className="block w-full" />
+        <div className="absolute inset-x-0 bottom-0 top-[56%] flex flex-col justify-center px-9">
+          <p className="text-[14px] font-extrabold text-ink-3">宠物小号 · 遛狗路线</p>
+          <h1 className="mt-1 text-[27px] font-black leading-tight">按狗的性格和精力，<br />给你省力又安全的路线</h1>
+          <p className="mt-2 text-[14px] font-bold leading-relaxed text-ink-2">每条建议都写明用了哪份公共数据。</p>
+        </div>
+      </div>
+      <div className="mt-5 flex flex-col gap-3 px-6">
+        <button type="button" className="btn-primary" onClick={useDemo} disabled={busy}>
+          {busy ? '载入中…' : '用示例小号「团子」'}
+        </button>
+        {!IS_PUBLIC && (
+          <button type="button" className="btn-ghost min-h-12" onClick={() => navigate({ name: 'profile' })}>
+            建我自己的小号
+          </button>
+        )}
+        {IS_PUBLIC && (
+          <button type="button" className="btn-ghost min-h-12" onClick={() => navigate({ name: 'quiz' })}>
+            试玩性格测验（不保存）
+          </button>
+        )}
+        {error && <p className="text-center text-[14px] font-bold text-alert" role="alert">{error}</p>}
+        <p className="text-center text-[12px] leading-relaxed text-ink/80">
+          {IS_PUBLIC ? '公开版只用示例宠物，不收集任何信息。' : '档案和遛狗记录只存在这台电脑的浏览器里。'}
+          <a href="#/about" className="ml-1 font-extrabold underline">数据和位置说明</a>
+        </p>
+      </div>
+      <div className="mt-auto pt-4">
+        <Disclaimer />
+      </div>
+    </div>
+  );
+}

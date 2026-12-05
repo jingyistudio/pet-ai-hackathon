@@ -1,0 +1,28 @@
+{
+  "name": "walk-agent-frontend",
+  "private": true,
+  "type": "module",
+  "description": "比赛演示用前端（宠物小号·遛狗路线 Agent）。本机版由 backend 在 /app/ 托管 dist；公开版是 dist-public，纯静态、只读 mock。",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:public": "vite build --mode public",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "motion": "15.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

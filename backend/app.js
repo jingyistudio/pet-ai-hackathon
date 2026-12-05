@@ -21,6 +21,7 @@ export const DEFAULT_MOUNTS = {
   '/prototype/': join(REPO_ROOT, 'prototype'),
   '/shared/': join(REPO_ROOT, 'shared'),
   '/mock/': join(REPO_ROOT, 'mock'),
+  '/app/': join(REPO_ROOT, 'frontend', 'dist'),
   '/': join(BACKEND_DIR, 'public'),
 };
 
