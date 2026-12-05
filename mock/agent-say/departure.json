@@ -40,7 +40,7 @@
       "text": "良渚街道社区卫生服务中心有犬伤门诊。用不上最好，知道在哪就安心。",
       "trigger_at_m": 800,
       "sources": [
-        { "type": "web", "name": "杭州市犬伤门诊一览（余杭区公开名单）", "provider": "本地宝", "date": "2025", "url": "https://m.hz.bendibao.com/health/163573.shtm" }
+        { "type": "web", "name": "杭州市犬伤门诊汇总（余杭区）", "provider": "杭州本地宝，作者栏杭州疾控", "date": "2026-03-09", "url": "http://m.hz.bendibao.com/news/151708.shtm" }
       ]
     },
     {
@@ -56,7 +56,7 @@
   "sources": [
     { "type": "regulation", "name": "《杭州市限制养犬规定》第十一条", "provider": "维基文库（2004 年修正本全文）", "url": "https://zh.wikisource.org/wiki/%E6%9D%AD%E5%B7%9E%E5%B8%82%E9%99%90%E5%88%B6%E5%85%BB%E7%8A%AC%E8%A7%84%E5%AE%9A" },
     { "type": "web", "name": "Westgarth 2010：牵引下狗与狗的互动", "provider": "PMC", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7132425" },
-    { "type": "web", "name": "杭州市犬伤门诊一览（余杭区公开名单）", "provider": "本地宝", "date": "2025", "url": "https://m.hz.bendibao.com/health/163573.shtm" }
+    { "type": "web", "name": "杭州市犬伤门诊汇总（余杭区）", "provider": "杭州本地宝，作者栏杭州疾控", "date": "2026-03-09", "url": "http://m.hz.bendibao.com/news/151708.shtm" }
   ],
   "fallback": false,
   "tool_calls": [{"name": "query_public_data", "label": "查公共数据", "ok": true, "ms": 380}]
