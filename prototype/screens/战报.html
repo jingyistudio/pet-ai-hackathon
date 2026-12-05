@@ -5,82 +5,65 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>遛狗战报 · 宠物小号</title>
 <style>
-:root{--bg:#A6AB7C;--card:#F5F1EA;--light:#FAF7F2;--soft:#E9E3D6;--ink:#5B3220;--sub:#6B4430;--muted:#8A6F5C;--action:#C9CBF7;--line:rgba(91,50,32,.18)}
-*{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}.app{width:min(100%,390px);min-height:100dvh;margin:auto;padding:18px 16px 28px}.top{display:flex;align-items:center;justify-content:space-between;min-height:42px}.top span{font-size:13px;font-weight:800;letter-spacing:.08em}.sample{border:1px solid var(--ink);border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.hero{margin-top:15px;padding:23px 21px 24px;border-radius:30px 27px 34px 26px;background:var(--card)}.eyebrow{font-size:12px;font-weight:800;color:var(--muted)}h1{margin:8px 0 15px;font-size:31px;line-height:1.15;letter-spacing:-.03em}.voice{position:relative;background:var(--light);border-radius:22px 22px 22px 5px;padding:16px 18px;font-size:18px;font-weight:750;line-height:1.55}.voice small{display:block;margin-top:9px;font-size:11px;color:var(--muted);font-weight:700}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.stat{min-height:115px;padding:17px;border-radius:22px;background:var(--light)}.stat label{display:block;color:var(--sub);font-size:13px;font-weight:700}.stat strong{display:block;margin-top:9px;font-size:28px}.stat em{font-size:11px;font-style:normal;border:1px solid var(--line);border-radius:99px;padding:3px 6px;vertical-align:middle}.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:27px 2px 12px}h2{margin:0;font-size:21px}.hint{font-size:11px;color:var(--sub);font-weight:700}.event-list{display:grid;gap:10px}.event{background:var(--card);border-radius:22px;padding:17px 18px}.event-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.event h3{margin:0;font-size:16px}.tag{white-space:nowrap;background:var(--soft);border-radius:99px;padding:4px 8px;font-size:11px;font-weight:800}.event p{margin:9px 0 0;color:var(--sub);font-size:13px;line-height:1.55}.feedback{margin-top:22px;padding:18px;border-radius:23px;background:var(--light)}.feedback h2{font-size:18px}.feedback p{margin:7px 0 15px;font-size:12px;color:var(--sub);line-height:1.5}.primary,.choice{font:inherit;cursor:pointer;color:var(--ink);border:0}.primary{width:100%;height:48px;border-radius:99px;background:var(--action);font-weight:900}.choices{display:flex;gap:9px}.choice{flex:1;min-height:44px;border-radius:99px;background:var(--soft);font-weight:800}.choice[aria-pressed="true"]{background:var(--action);outline:2px solid var(--ink)}.result{min-height:20px;margin-top:10px!important;font-weight:800}.disclaimer{margin:26px 4px 0;padding-top:14px;border-top:1px solid var(--line);font-size:11px;line-height:1.65;color:var(--sub)}button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-
-.share{margin-top:12px;padding:18px;border-radius:23px;background:var(--card)}.share h2{font-size:18px}.share p{margin:7px 0 14px;font-size:12px;color:var(--sub);line-height:1.55}.share-status{font-size:12px;font-weight:800;min-height:18px;margin:10px 0 0!important}.secondary{font:inherit;cursor:pointer;color:var(--ink);border:1px solid var(--line);background:var(--light);border-radius:99px;min-height:43px;padding:0 18px;font-weight:800}.share-actions{display:flex;gap:9px}.share-actions .primary{flex:1}.modal{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:16px;background:rgba(43,34,26,.62)}.modal-panel{width:min(100%,390px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);border-radius:29px;padding:20px;box-shadow:0 15px 40px rgba(43,34,26,.22)}.modal-top{display:flex;justify-content:space-between;align-items:start;gap:8px}.modal h2{font-size:21px;margin:4px 0 6px}.close{border:0;background:var(--light);border-radius:50%;width:34px;height:34px;font-size:23px;line-height:1;cursor:pointer;color:var(--ink)}.modal-intro{font-size:12px;line-height:1.5;margin:3px 0 12px;color:var(--sub)}.route-card{background:var(--light);padding:15px;border-radius:21px}.route-owner{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800}.route-owner img{width:39px;height:39px;object-fit:cover;border-radius:50%}.route-time{font-size:11px;font-weight:800;color:var(--sub);margin:10px 0 3px}.route-drawing{width:100%;height:157px;display:block;border-radius:16px;background:#E9EBD9}.route-drawing path{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.landmarks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.landmarks span{border-radius:99px;background:var(--card);padding:5px 8px;font-size:11px;font-weight:800}.privacy{font-size:11px;color:var(--sub);line-height:1.5;margin:8px 0 0}.consent{display:flex;align-items:start;gap:9px;margin:15px 0;font-size:12px;font-weight:750;line-height:1.5}.consent input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--ink)}.modal-actions{display:flex;gap:8px}.modal-actions .primary{flex:1}.modal-actions .primary:disabled{opacity:.45;cursor:not-allowed}.modal-note{font-size:11px;color:var(--sub);margin:9px 0 0;line-height:1.5}
+:root{--olive:#A6AB7C;--olive-deep:#777D52;--cream:#F5F1EA;--paper:#FAF7F2;--brown:#5B3220;--lavender:#C9CBF7;--line:rgba(91,50,32,.16)}
+*{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--olive)}body{margin:0;color:var(--brown);background:var(--olive);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--brown);outline-offset:3px}.app{width:min(100%,390px);min-height:100dvh;margin:auto;background:var(--cream);overflow:hidden}.hero{position:relative;min-height:459px;overflow:hidden;background:var(--olive);isolation:isolate}.hero:before{content:"";position:absolute;width:430px;height:390px;left:-60px;top:-170px;background:radial-gradient(circle,rgba(245,241,234,.35),transparent 70%);z-index:-1}.hero:after{content:"";position:absolute;z-index:3;left:-8%;right:-8%;height:92px;bottom:-53px;background:var(--cream);border-radius:50% 52% 0 0/68% 75% 0 0;transform:rotate(-2deg)}.hero-top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:21px 23px 0;font-size:11px;font-weight:800;letter-spacing:.11em}.sample{padding:5px 8px;border:1px solid rgba(91,50,32,.42);border-radius:99px;letter-spacing:.05em}.hero h1{position:relative;z-index:5;margin:31px 23px 0;font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;font-size:37px;line-height:1.22;letter-spacing:.015em;font-weight:700}.hero-dog{position:absolute;z-index:1;width:100%;height:348px;left:0;bottom:0;object-fit:cover;object-position:center 31%;mix-blend-mode:multiply;opacity:.98}.hero-wash{position:absolute;z-index:2;left:0;right:0;bottom:0;height:175px;background:linear-gradient(to bottom,transparent,rgba(166,171,124,.08) 60%,rgba(166,171,124,.6))}.hero-voice{position:absolute;z-index:5;right:19px;bottom:105px;max-width:155px;padding:12px 14px;background:var(--lavender);border-radius:18px 18px 18px 5px;font-size:13px;line-height:1.48;font-weight:750;box-shadow:0 8px 18px rgba(91,50,32,.08)}.content{position:relative;z-index:4;padding:0 22px 29px}.kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--olive-deep)}.stats{display:flex;align-items:center;justify-content:center;gap:25px;margin-top:-2px;padding:0 0 10px}.stat{flex:1;text-align:center;white-space:nowrap}.stat strong{font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;font-size:55px;line-height:1.1;font-weight:600;letter-spacing:-.04em}.stat span{font-size:13px;font-weight:700;margin-left:4px}.stat+.stat{border-left:1px solid var(--line)}.route-mini{position:relative;height:98px;margin:7px 0 24px;overflow:hidden}.route-mini svg{display:block;width:100%;height:100%}.route-mini .blob{fill:rgba(166,171,124,.16)}.route-mini .line-back{fill:none;stroke:var(--paper);stroke-width:13;stroke-linecap:round}.route-mini .line{fill:none;stroke:var(--lavender);stroke-width:7;stroke-linecap:round}.route-mini circle{fill:var(--lavender);stroke:var(--paper);stroke-width:5}.route-mini .end{fill:var(--brown)}.section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}.section-head h2{font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;font-size:23px;margin:0}.section-head span{font-size:11px;color:var(--olive-deep);font-weight:750}.events{margin-bottom:23px}.event{display:grid;grid-template-columns:42px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.event-icon{width:37px;height:37px;display:grid;place-items:center;background:#E8E8D5;border-radius:12px;color:var(--olive-deep);font-size:21px}.event h3{font-size:14px;line-height:1.35;margin:0 0 3px}.event p{font-size:11px;line-height:1.5;color:#745644;margin:0}.event .tag{display:inline-block;font-size:10px;color:var(--olive-deep);border:1px solid rgba(119,125,82,.35);border-radius:99px;padding:2px 6px;margin-left:5px;vertical-align:2px}.feedback{padding:17px 18px;margin:8px 0 12px;background:var(--paper);border-radius:22px}.feedback h2{font-size:15px;margin:0 0 6px}.feedback p{font-size:11px;line-height:1.5;color:#745644;margin:0 0 12px}.feedback .open{background:transparent;border:0;border-bottom:1px solid var(--brown);padding:0 0 3px;color:var(--brown);font-size:12px;font-weight:800}.feedback .choices{display:flex;gap:7px}.feedback .choice{flex:1;min-height:37px;border:1px solid var(--line);border-radius:99px;color:var(--brown);background:var(--cream);font-size:12px;font-weight:750}.feedback .choice[aria-pressed="true"]{background:var(--lavender);border-color:var(--brown)}.feedback .result{margin:9px 0 0;font-weight:800}.share-open{width:100%;min-height:51px;padding:0 20px;border:0;border-radius:24px 24px 20px 20px;background:var(--olive);color:var(--brown);font-size:17px;font-weight:850;display:flex;justify-content:space-between;align-items:center}.share-open span:last-child{font-size:25px;font-weight:400}.share-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 3px 0;color:#745644;font-size:10px}.revoke{border:0;background:transparent;padding:2px 0;color:var(--brown);font-size:11px;font-weight:800;text-decoration:underline}.share-status{margin:7px 3px 0;font-size:11px;font-weight:750;min-height:16px}.disclaimer{border-top:1px solid var(--line);margin:19px 0 0;padding-top:12px;color:#745644;font-size:10px;line-height:1.65}
+.modal{position:fixed;z-index:30;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(39,39,27,.58);padding:0}.sheet{width:min(100%,390px);max-height:95dvh;overflow:auto;background:var(--cream);border-radius:31px 31px 0 0;padding:12px 20px max(22px,env(safe-area-inset-bottom));box-shadow:0 -15px 40px rgba(43,37,24,.15)}.handle{width:42px;height:5px;border-radius:99px;background:var(--olive);opacity:.65;margin:0 auto 16px}.sheet-top{display:flex;align-items:start;justify-content:space-between;gap:9px}.sheet h2{font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;font-size:27px;margin:1px 0 6px}.sheet-intro{font-size:11px;line-height:1.5;color:#745644;margin:0 0 14px}.close{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--paper);color:var(--brown);font-size:22px;line-height:1}.preview{background:var(--paper);border-radius:22px;padding:15px;box-shadow:0 5px 22px rgba(91,50,32,.06)}.preview-top{display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding-bottom:11px}.avatar{width:39px;height:39px;border-radius:50%;object-fit:cover;object-position:center 30%;background:var(--olive)}.pet-name{font-size:17px;font-weight:850;flex:1}.preview-tag{font-size:10px;background:var(--lavender);padding:4px 8px;border-radius:99px;font-weight:800}.preview-time{margin:11px 0 5px;font-size:13px;font-weight:800}.preview-time:before{content:"○";color:var(--olive-deep);margin-right:8px}.route-graphic{height:160px;width:100%;display:block}.route-graphic path{fill:none;stroke:var(--lavender);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.route-graphic .landmark-line{stroke:var(--olive);stroke-width:1.5}.route-graphic text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:10px;fill:var(--brown)}.cut-note{text-align:center;color:#745644;font-size:11px;margin:0;padding-top:5px;border-top:1px solid var(--line)}.consent{display:flex;gap:10px;align-items:start;margin:17px 3px 15px;font-size:12px;font-weight:750;line-height:1.5}.consent input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--brown)}.sheet-actions{display:flex;gap:9px}.sheet-actions button{height:45px;border-radius:99px;font-size:13px;font-weight:800}.cancel{width:76px;border:1px solid var(--line);background:var(--paper);color:var(--brown)}.confirm{flex:1;border:0;background:var(--lavender);color:var(--brown)}.confirm:disabled{opacity:.48;cursor:not-allowed}.sheet-note{text-align:center;font-size:10px;color:#745644;margin:10px 0 0}
+@media(prefers-reduced-motion:no-preference){.modal:not([hidden]) .sheet{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(16px);opacity:.8}to{transform:translateY(0);opacity:1}}}
 </style>
 </head>
 <body>
 <main class="app">
-  <div class="top"><span>宠物小号 · 今日战报</span><span class="sample">整页模拟</span></div>
-  <section class="hero" aria-labelledby="title">
-    <div class="eyebrow">一次散步，轻轻收尾</div>
-    <h1 id="title">今天遛得怎么样？</h1>
-    <div class="voice" id="voice"></div>
-    <div class="stats">
-      <div class="stat"><label>今日时长 <em>模拟</em></label><strong id="duration"></strong></div>
-      <div class="stat"><label>今日距离 <em>模拟</em></label><strong id="distance"></strong></div>
-    </div>
-  </section>
-  <section aria-labelledby="events-title">
-    <div class="section-head"><h2 id="events-title">路上遇到的事</h2><span class="hint">3 张事件回顾</span></div>
-    <div class="event-list" id="events"></div>
-  </section>
-  <section class="feedback" aria-labelledby="feedback-title">
-    <h2 id="feedback-title">这条路线好不好？</h2>
-    <p>这次反馈只在当前页面展示，不保存或发送。</p>
-    <button class="primary" id="feedback-open" type="button" aria-expanded="false" aria-controls="feedback-choices">评价这条路线</button>
-    <div class="choices" id="feedback-choices" hidden><button class="choice" type="button" data-value="好" aria-pressed="false">好</button><button class="choice" type="button" data-value="不好" aria-pressed="false">不好</button></div>
-    <p class="result" id="feedback-result" role="status" aria-live="polite"></p>
-  </section>
-
-  <section class="share" aria-labelledby="share-title">
-    <h2 id="share-title">分享路线卡 <span class="tag">模拟</span></h2>
-    <p>先看看别人会看到什么。这里只做预览示意，不上传真实路线。</p>
-    <div class="share-actions"><button class="primary" id="share-open" type="button">预览分享路线卡</button><button class="secondary" id="share-revoke" type="button" hidden>撤回分享</button></div>
-    <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
-  </section>
-  <div class="modal" id="share-modal" hidden>
-    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title" aria-describedby="share-dialog-description">
-      <div class="modal-top"><div><div class="eyebrow">分享预览 · 模拟</div><h2 id="share-dialog-title">别人会看到什么</h2></div><button class="close" id="share-close" type="button" aria-label="关闭预览">×</button></div>
-      <p class="modal-intro" id="share-dialog-description">下面是对外展示的示意卡。不会显示小区名、精确起终点或具体时间。</p>
-      <div class="route-card">
-        <div class="route-owner"><img src="../visual/assets/mascot-v1.jpeg" alt="宠物小号头像"><span id="share-pet-name">奶盖</span><span class="tag">模拟</span></div>
-        <div class="route-time">周末早上</div>
-        <svg class="route-drawing" viewBox="0 0 300 157" role="img" aria-label="裁去起终点后的路线形状示意，途经树荫步道和公园入口"><path d="M48 121 C64 115 70 90 94 92 S119 117 140 103 S152 62 185 67 S207 95 229 72 S244 40 261 39"/></svg>
-        <div class="landmarks"><span>途经 · 树荫步道</span><span>途经 · 公园入口</span></div>
-        <p class="privacy">路线两端各省略约 200 米 · 只展示路线形状和途经地标</p>
-      </div>
-      <label class="consent"><input id="share-consent" type="checkbox"><span>我单独同意按上面的内容分享这张路线卡；之后可以随时撤回。</span></label>
-      <div class="modal-actions"><button class="secondary" id="share-cancel" type="button">取消</button><button class="primary" id="share-confirm" type="button" disabled>确认分享示意</button></div>
-      <p class="modal-note">模拟交互：确认和撤回只改变本页状态，不生成链接、不上传数据。</p>
-    </div>
+  <header class="hero">
+    <div class="hero-top"><span>宠物小号 / 今日战报</span><span class="sample">整页模拟</span></div>
+    <h1>今日散步，<br>刚刚好。</h1>
+    <img class="hero-dog" src="../visual/assets/mascot-v1.jpeg" alt="奶白色小狗示例形象">
+    <div class="hero-wash"></div><div class="hero-voice" id="hero-voice"></div>
+  </header>
+  <div class="content">
+    <div class="stats" aria-label="本次散步数据，模拟"><div class="stat"><strong id="duration-value">28</strong><span>分钟</span></div><div class="stat"><strong id="distance-value">1.8</strong><span>公里</span></div></div>
+    <div class="route-mini" aria-hidden="true"><svg viewBox="0 0 350 98"><path class="blob" d="M8 47c33-25 74-14 95-30 22-16 60 3 77 26 23 32 65-19 91-11 29 8 69 19 72 38 4 25-44 24-72 15-38-12-67 14-99 5-26-8-73-7-105 1C29 98-9 76 8 47z"/><path class="line-back" d="M27 68 C60 76 64 31 101 40 S132 83 161 65 S195 35 220 48 S255 73 284 46 S314 30 328 35"/><path class="line" d="M27 68 C60 76 64 31 101 40 S132 83 161 65 S195 35 220 48 S255 73 284 46 S314 30 328 35"/><circle cx="27" cy="68" r="8"/><circle class="end" cx="328" cy="35" r="8"/></svg></div>
+    <section class="events" aria-labelledby="events-title"><div class="section-head"><h2 id="events-title">路上小记</h2><span>3 件事 · 模拟</span></div><div id="events"></div></section>
+    <section class="feedback" aria-labelledby="feedback-title"><h2 id="feedback-title">这条路线怎么样？</h2><p>给路线一点反馈，仅在当前页面展示。</p><button class="open" id="feedback-open" type="button" aria-expanded="false" aria-controls="feedback-choices">评价这条路线 ↗</button><div class="choices" id="feedback-choices" hidden><button class="choice" type="button" data-value="好" aria-pressed="false">好</button><button class="choice" type="button" data-value="不好" aria-pressed="false">不好</button></div><p class="result" id="feedback-result" role="status" aria-live="polite"></p></section>
+    <button class="share-open" id="share-open" type="button"><span>分享路线卡</span><span aria-hidden="true">↗</span></button>
+    <div class="share-foot"><span>模拟预览 · 不上传真实路线</span><button class="revoke" id="share-revoke" type="button" hidden>撤回分享</button></div><p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+    <footer class="disclaimer">仅供参考和教育；不替代执业兽医；不对据此做的决定担责；急症立即就医。</footer>
   </div>
-  <footer class="disclaimer">仅供参考和教育；不替代执业兽医；不对据此做的决定担责；急症立即就医。</footer>
 </main>
+<div class="modal" id="share-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-title" aria-describedby="share-description">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="sheet-top"><h2 id="share-title">别人会看到什么</h2><button class="close" id="share-close" type="button" aria-label="关闭预览">×</button></div>
+    <p class="sheet-intro" id="share-description">只公开下面这张示意卡，不显示小区名、精确起终点和具体时间。</p>
+    <div class="preview"><div class="preview-top"><img class="avatar" src="../visual/assets/mascot-v1.jpeg" alt="宠物小号头像"><strong class="pet-name" id="share-pet-name">奶盖</strong><span class="preview-tag">模拟</span></div><div class="preview-time">周末早上</div>
+      <svg class="route-graphic" viewBox="0 0 310 160" role="img" aria-label="只展示路线形状与途经地标的示意图，没有起终点位置"><path d="M40 109 C60 69 98 93 117 76 S150 42 189 54 S225 89 251 66 S262 44 279 43"/><path class="landmark-line" d="M94 91 L78 59"/><text x="25" y="52">树荫步道</text><path class="landmark-line" d="M220 79 L250 104"/><text x="219" y="120">公园入口</text></svg>
+      <p class="cut-note">起终点各省略约 200 米</p>
+    </div>
+    <label class="consent"><input id="share-consent" type="checkbox"><span>我单独同意分享这张路线卡；之后可以随时撤回。</span></label>
+    <div class="sheet-actions"><button class="cancel" id="share-cancel" type="button">取消</button><button class="confirm" id="share-confirm" type="button" disabled>确认分享示意</button></div>
+    <p class="sheet-note">模拟交互 · 不生成链接 · 不上传真实路线</p>
+  </div>
+</div>
 <script>
-// 页面内示例对象。接入时可用 mock/ 的同结构 JSON 替换，不采集用户数据。
-const reportData = {
-  petVoice: '汪！今天我们慢慢走完啦。我喜欢和你一起闻闻风，回家喝点水吧。',
-  duration: { value: 28, unit: '分钟', simulated: true },
-  distance: { value: 1.8, unit: '公里', simulated: true },
-  events: [
-    { id: 'same-way', title: '同路缘分', status: '模拟', description: '演示里，有一位狗友和我们走了同一段路。没有展示任何人的位置。' },
-    { id: 'avoid', title: '避雷预警', status: '模拟', description: '演示里，前方相遇场景触发绕行提示。是否绕行由主人判断。' },
-    { id: 'clinic', title: '犬伤门诊或动物医院就在前面', status: '数据待接入', description: '这张卡片仅示意事件样式。尚未接入公开机构数据，不代表附近真有机构。' }
+const reportData={
+  petVoice:'汪！和你慢慢走，今天刚刚好。',
+  duration:28,distance:1.8,
+  events:[
+    {icon:'✦',title:'同路缘分',tag:'模拟',description:'演示里，有一位狗友和我们走了同一段路；没有展示任何人的位置。'},
+    {icon:'↝',title:'避雷预警',tag:'模拟',description:'演示里的相遇场景触发绕行提示；是否绕行由主人判断。'},
+    {icon:'＋',title:'犬伤门诊或动物医院就在前面',tag:'数据待接入',description:'仅示意事件样式；尚未接入机构数据，不代表附近真有机构。'}
   ]
 };
-const voice=document.querySelector('#voice');voice.textContent=reportData.petVoice;
-const note=document.createElement('small');note.textContent='宠物小号示例文案 · 模拟';voice.append(note);
-for(const [key,id] of [['duration','duration'],['distance','distance']])document.getElementById(id).textContent=`${reportData[key].value} ${reportData[key].unit}`;
+document.getElementById('hero-voice').textContent=reportData.petVoice;
+document.getElementById('duration-value').textContent=reportData.duration;
+document.getElementById('distance-value').textContent=reportData.distance;
 const events=document.getElementById('events');
-for(const item of reportData.events){const article=document.createElement('article');article.className='event';const top=document.createElement('div');top.className='event-top';const title=document.createElement('h3');title.textContent=item.title;const tag=document.createElement('span');tag.className='tag';tag.textContent=item.status;const body=document.createElement('p');body.textContent=item.description;top.append(title,tag);article.append(top,body);events.append(article)}
-const open=document.getElementById('feedback-open'),choices=document.getElementById('feedback-choices'),result=document.getElementById('feedback-result');open.addEventListener('click',()=>{open.hidden=true;choices.hidden=false;open.setAttribute('aria-expanded','true');choices.querySelector('button').focus()});choices.addEventListener('click',event=>{const button=event.target.closest('button[data-value]');if(!button)return;for(const item of choices.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button));result.textContent=`已选择「${button.dataset.value}」。这是模拟反馈，未保存。`});
-
+for(const item of reportData.events){const row=document.createElement('article');row.className='event';const icon=document.createElement('span');icon.className='event-icon';icon.setAttribute('aria-hidden','true');icon.textContent=item.icon;const body=document.createElement('div');const title=document.createElement('h3');title.textContent=item.title;const tag=document.createElement('span');tag.className='tag';tag.textContent=item.tag;title.append(tag);const description=document.createElement('p');description.textContent=item.description;body.append(title,description);row.append(icon,body);events.append(row)}
+const feedbackOpen=document.getElementById('feedback-open'),choices=document.getElementById('feedback-choices'),feedbackResult=document.getElementById('feedback-result');
+feedbackOpen.addEventListener('click',()=>{feedbackOpen.hidden=true;choices.hidden=false;feedbackOpen.setAttribute('aria-expanded','true');choices.querySelector('button').focus()});
+choices.addEventListener('click',event=>{const button=event.target.closest('button[data-value]');if(!button)return;for(const item of choices.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button));feedbackResult.textContent=`已选择「${button.dataset.value}」。模拟反馈，未保存。`});
 const shareModal=document.getElementById('share-modal'),shareOpen=document.getElementById('share-open'),shareConsent=document.getElementById('share-consent'),shareConfirm=document.getElementById('share-confirm'),shareRevoke=document.getElementById('share-revoke'),shareStatus=document.getElementById('share-status');
 let shared=false;
-function closeShare(){shareModal.hidden=true;shareConsent.checked=false;shareConfirm.disabled=true;shareOpen.focus();}
+function closeShare(){shareModal.hidden=true;shareConsent.checked=false;shareConfirm.disabled=true;shareOpen.focus()}
 shareOpen.addEventListener('click',()=>{let name='奶盖';try{const profile=JSON.parse(localStorage.getItem('pet_profile')||'null');if(profile&&typeof profile.name==='string'&&profile.name.trim())name=profile.name.trim().slice(0,20)}catch(error){}document.getElementById('share-pet-name').textContent=name;shareModal.hidden=false;document.getElementById('share-close').focus()});
 shareConsent.addEventListener('change',()=>{shareConfirm.disabled=!shareConsent.checked});
 shareConfirm.addEventListener('click',()=>{if(!shareConsent.checked)return;shared=true;shareRevoke.hidden=false;shareStatus.textContent='模拟分享已开启；未生成链接，也未上传路线。';closeShare()});
