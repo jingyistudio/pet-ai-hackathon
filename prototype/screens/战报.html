@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>遛狗战报 · 宠物小号</title>
+<style>
+:root{--bg:#A6AB7C;--card:#F5F1EA;--light:#FAF7F2;--soft:#E9E3D6;--ink:#5B3220;--sub:#6B4430;--muted:#8A6F5C;--action:#C9CBF7;--line:rgba(91,50,32,.18)}
+*{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}.app{width:min(100%,390px);min-height:100dvh;margin:auto;padding:18px 16px 28px}.top{display:flex;align-items:center;justify-content:space-between;min-height:42px}.top span{font-size:13px;font-weight:800;letter-spacing:.08em}.sample{border:1px solid var(--ink);border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.hero{margin-top:15px;padding:23px 21px 24px;border-radius:30px 27px 34px 26px;background:var(--card)}.eyebrow{font-size:12px;font-weight:800;color:var(--muted)}h1{margin:8px 0 15px;font-size:31px;line-height:1.15;letter-spacing:-.03em}.voice{position:relative;background:var(--light);border-radius:22px 22px 22px 5px;padding:16px 18px;font-size:18px;font-weight:750;line-height:1.55}.voice small{display:block;margin-top:9px;font-size:11px;color:var(--muted);font-weight:700}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.stat{min-height:115px;padding:17px;border-radius:22px;background:var(--light)}.stat label{display:block;color:var(--sub);font-size:13px;font-weight:700}.stat strong{display:block;margin-top:9px;font-size:28px}.stat em{font-size:11px;font-style:normal;border:1px solid var(--line);border-radius:99px;padding:3px 6px;vertical-align:middle}.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:27px 2px 12px}h2{margin:0;font-size:21px}.hint{font-size:11px;color:var(--sub);font-weight:700}.event-list{display:grid;gap:10px}.event{background:var(--card);border-radius:22px;padding:17px 18px}.event-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.event h3{margin:0;font-size:16px}.tag{white-space:nowrap;background:var(--soft);border-radius:99px;padding:4px 8px;font-size:11px;font-weight:800}.event p{margin:9px 0 0;color:var(--sub);font-size:13px;line-height:1.55}.feedback{margin-top:22px;padding:18px;border-radius:23px;background:var(--light)}.feedback h2{font-size:18px}.feedback p{margin:7px 0 15px;font-size:12px;color:var(--sub);line-height:1.5}.primary,.choice{font:inherit;cursor:pointer;color:var(--ink);border:0}.primary{width:100%;height:48px;border-radius:99px;background:var(--action);font-weight:900}.choices{display:flex;gap:9px}.choice{flex:1;min-height:44px;border-radius:99px;background:var(--soft);font-weight:800}.choice[aria-pressed="true"]{background:var(--action);outline:2px solid var(--ink)}.result{min-height:20px;margin-top:10px!important;font-weight:800}.disclaimer{margin:26px 4px 0;padding-top:14px;border-top:1px solid var(--line);font-size:11px;line-height:1.65;color:var(--sub)}button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top"><span>宠物小号 · 今日战报</span><span class="sample">整页模拟</span></div>
+  <section class="hero" aria-labelledby="title">
+    <div class="eyebrow">一次散步，轻轻收尾</div>
+    <h1 id="title">今天遛得怎么样？</h1>
+    <div class="voice" id="voice"></div>
+    <div class="stats">
+      <div class="stat"><label>今日时长 <em>模拟</em></label><strong id="duration"></strong></div>
+      <div class="stat"><label>今日距离 <em>模拟</em></label><strong id="distance"></strong></div>
+    </div>
+  </section>
+  <section aria-labelledby="events-title">
+    <div class="section-head"><h2 id="events-title">路上遇到的事</h2><span class="hint">3 张事件回顾</span></div>
+    <div class="event-list" id="events"></div>
+  </section>
+  <section class="feedback" aria-labelledby="feedback-title">
+    <h2 id="feedback-title">这条路线好不好？</h2>
+    <p>这次反馈只在当前页面展示，不保存或发送。</p>
+    <button class="primary" id="feedback-open" type="button" aria-expanded="false" aria-controls="feedback-choices">评价这条路线</button>
+    <div class="choices" id="feedback-choices" hidden><button class="choice" type="button" data-value="好" aria-pressed="false">好</button><button class="choice" type="button" data-value="不好" aria-pressed="false">不好</button></div>
+    <p class="result" id="feedback-result" role="status" aria-live="polite"></p>
+  </section>
+  <footer class="disclaimer">仅供参考和教育；不替代执业兽医；不对据此做的决定担责；急症立即就医。</footer>
+</main>
+<script>
+// 页面内示例对象。接入时可用 mock/ 的同结构 JSON 替换，不采集用户数据。
+const reportData = {
+  petVoice: '汪！今天我们慢慢走完啦。我喜欢和你一起闻闻风，回家喝点水吧。',
+  duration: { value: 28, unit: '分钟', simulated: true },
+  distance: { value: 1.8, unit: '公里', simulated: true },
+  events: [
+    { id: 'same-way', title: '同路缘分', status: '模拟', description: '演示里，有一位狗友和我们走了同一段路。没有展示任何人的位置。' },
+    { id: 'avoid', title: '避雷预警', status: '模拟', description: '演示里，前方相遇场景触发绕行提示。是否绕行由主人判断。' },
+    { id: 'clinic', title: '犬伤门诊或动物医院就在前面', status: '数据待接入', description: '这张卡片仅示意事件样式。尚未接入公开机构数据，不代表附近真有机构。' }
+  ]
+};
+const voice=document.querySelector('#voice');voice.textContent=reportData.petVoice;
+const note=document.createElement('small');note.textContent='宠物小号示例文案 · 模拟';voice.append(note);
+for(const [key,id] of [['duration','duration'],['distance','distance']])document.getElementById(id).textContent=`${reportData[key].value} ${reportData[key].unit}`;
+const events=document.getElementById('events');
+for(const item of reportData.events){const article=document.createElement('article');article.className='event';const top=document.createElement('div');top.className='event-top';const title=document.createElement('h3');title.textContent=item.title;const tag=document.createElement('span');tag.className='tag';tag.textContent=item.status;const body=document.createElement('p');body.textContent=item.description;top.append(title,tag);article.append(top,body);events.append(article)}
+const open=document.getElementById('feedback-open'),choices=document.getElementById('feedback-choices'),result=document.getElementById('feedback-result');open.addEventListener('click',()=>{open.hidden=true;choices.hidden=false;open.setAttribute('aria-expanded','true');choices.querySelector('button').focus()});choices.addEventListener('click',event=>{const button=event.target.closest('button[data-value]');if(!button)return;for(const item of choices.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button));result.textContent=`已选择「${button.dataset.value}」。这是模拟反馈，未保存。`});
+</script>
+</body>
+</html>
