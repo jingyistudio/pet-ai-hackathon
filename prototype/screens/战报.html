@@ -7,6 +7,8 @@
 <style>
 :root{--bg:#A6AB7C;--card:#F5F1EA;--light:#FAF7F2;--soft:#E9E3D6;--ink:#5B3220;--sub:#6B4430;--muted:#8A6F5C;--action:#C9CBF7;--line:rgba(91,50,32,.18)}
 *{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}.app{width:min(100%,390px);min-height:100dvh;margin:auto;padding:18px 16px 28px}.top{display:flex;align-items:center;justify-content:space-between;min-height:42px}.top span{font-size:13px;font-weight:800;letter-spacing:.08em}.sample{border:1px solid var(--ink);border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.hero{margin-top:15px;padding:23px 21px 24px;border-radius:30px 27px 34px 26px;background:var(--card)}.eyebrow{font-size:12px;font-weight:800;color:var(--muted)}h1{margin:8px 0 15px;font-size:31px;line-height:1.15;letter-spacing:-.03em}.voice{position:relative;background:var(--light);border-radius:22px 22px 22px 5px;padding:16px 18px;font-size:18px;font-weight:750;line-height:1.55}.voice small{display:block;margin-top:9px;font-size:11px;color:var(--muted);font-weight:700}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.stat{min-height:115px;padding:17px;border-radius:22px;background:var(--light)}.stat label{display:block;color:var(--sub);font-size:13px;font-weight:700}.stat strong{display:block;margin-top:9px;font-size:28px}.stat em{font-size:11px;font-style:normal;border:1px solid var(--line);border-radius:99px;padding:3px 6px;vertical-align:middle}.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:27px 2px 12px}h2{margin:0;font-size:21px}.hint{font-size:11px;color:var(--sub);font-weight:700}.event-list{display:grid;gap:10px}.event{background:var(--card);border-radius:22px;padding:17px 18px}.event-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.event h3{margin:0;font-size:16px}.tag{white-space:nowrap;background:var(--soft);border-radius:99px;padding:4px 8px;font-size:11px;font-weight:800}.event p{margin:9px 0 0;color:var(--sub);font-size:13px;line-height:1.55}.feedback{margin-top:22px;padding:18px;border-radius:23px;background:var(--light)}.feedback h2{font-size:18px}.feedback p{margin:7px 0 15px;font-size:12px;color:var(--sub);line-height:1.5}.primary,.choice{font:inherit;cursor:pointer;color:var(--ink);border:0}.primary{width:100%;height:48px;border-radius:99px;background:var(--action);font-weight:900}.choices{display:flex;gap:9px}.choice{flex:1;min-height:44px;border-radius:99px;background:var(--soft);font-weight:800}.choice[aria-pressed="true"]{background:var(--action);outline:2px solid var(--ink)}.result{min-height:20px;margin-top:10px!important;font-weight:800}.disclaimer{margin:26px 4px 0;padding-top:14px;border-top:1px solid var(--line);font-size:11px;line-height:1.65;color:var(--sub)}button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.share{margin-top:12px;padding:18px;border-radius:23px;background:var(--card)}.share h2{font-size:18px}.share p{margin:7px 0 14px;font-size:12px;color:var(--sub);line-height:1.55}.share-status{font-size:12px;font-weight:800;min-height:18px;margin:10px 0 0!important}.secondary{font:inherit;cursor:pointer;color:var(--ink);border:1px solid var(--line);background:var(--light);border-radius:99px;min-height:43px;padding:0 18px;font-weight:800}.share-actions{display:flex;gap:9px}.share-actions .primary{flex:1}.modal{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:16px;background:rgba(43,34,26,.62)}.modal-panel{width:min(100%,390px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);border-radius:29px;padding:20px;box-shadow:0 15px 40px rgba(43,34,26,.22)}.modal-top{display:flex;justify-content:space-between;align-items:start;gap:8px}.modal h2{font-size:21px;margin:4px 0 6px}.close{border:0;background:var(--light);border-radius:50%;width:34px;height:34px;font-size:23px;line-height:1;cursor:pointer;color:var(--ink)}.modal-intro{font-size:12px;line-height:1.5;margin:3px 0 12px;color:var(--sub)}.route-card{background:var(--light);padding:15px;border-radius:21px}.route-owner{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800}.route-owner img{width:39px;height:39px;object-fit:cover;border-radius:50%}.route-time{font-size:11px;font-weight:800;color:var(--sub);margin:10px 0 3px}.route-drawing{width:100%;height:157px;display:block;border-radius:16px;background:#E9EBD9}.route-drawing path{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.landmarks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.landmarks span{border-radius:99px;background:var(--card);padding:5px 8px;font-size:11px;font-weight:800}.privacy{font-size:11px;color:var(--sub);line-height:1.5;margin:8px 0 0}.consent{display:flex;align-items:start;gap:9px;margin:15px 0;font-size:12px;font-weight:750;line-height:1.5}.consent input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--ink)}.modal-actions{display:flex;gap:8px}.modal-actions .primary{flex:1}.modal-actions .primary:disabled{opacity:.45;cursor:not-allowed}.modal-note{font-size:11px;color:var(--sub);margin:9px 0 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -32,6 +34,29 @@
     <div class="choices" id="feedback-choices" hidden><button class="choice" type="button" data-value="好" aria-pressed="false">好</button><button class="choice" type="button" data-value="不好" aria-pressed="false">不好</button></div>
     <p class="result" id="feedback-result" role="status" aria-live="polite"></p>
   </section>
+
+  <section class="share" aria-labelledby="share-title">
+    <h2 id="share-title">分享路线卡 <span class="tag">模拟</span></h2>
+    <p>先看看别人会看到什么。这里只做预览示意，不上传真实路线。</p>
+    <div class="share-actions"><button class="primary" id="share-open" type="button">预览分享路线卡</button><button class="secondary" id="share-revoke" type="button" hidden>撤回分享</button></div>
+    <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
+  </section>
+  <div class="modal" id="share-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title" aria-describedby="share-dialog-description">
+      <div class="modal-top"><div><div class="eyebrow">分享预览 · 模拟</div><h2 id="share-dialog-title">别人会看到什么</h2></div><button class="close" id="share-close" type="button" aria-label="关闭预览">×</button></div>
+      <p class="modal-intro" id="share-dialog-description">下面是对外展示的示意卡。不会显示小区名、精确起终点或具体时间。</p>
+      <div class="route-card">
+        <div class="route-owner"><img src="../visual/assets/mascot-v1.jpeg" alt="宠物小号头像"><span id="share-pet-name">奶盖</span><span class="tag">模拟</span></div>
+        <div class="route-time">周末早上</div>
+        <svg class="route-drawing" viewBox="0 0 300 157" role="img" aria-label="裁去起终点后的路线形状示意，途经树荫步道和公园入口"><path d="M48 121 C64 115 70 90 94 92 S119 117 140 103 S152 62 185 67 S207 95 229 72 S244 40 261 39"/></svg>
+        <div class="landmarks"><span>途经 · 树荫步道</span><span>途经 · 公园入口</span></div>
+        <p class="privacy">路线两端各省略约 200 米 · 只展示路线形状和途经地标</p>
+      </div>
+      <label class="consent"><input id="share-consent" type="checkbox"><span>我单独同意按上面的内容分享这张路线卡；之后可以随时撤回。</span></label>
+      <div class="modal-actions"><button class="secondary" id="share-cancel" type="button">取消</button><button class="primary" id="share-confirm" type="button" disabled>确认分享示意</button></div>
+      <p class="modal-note">模拟交互：确认和撤回只改变本页状态，不生成链接、不上传数据。</p>
+    </div>
+  </div>
   <footer class="disclaimer">仅供参考和教育；不替代执业兽医；不对据此做的决定担责；急症立即就医。</footer>
 </main>
 <script>
@@ -52,6 +77,17 @@ for(const [key,id] of [['duration','duration'],['distance','distance']])document
 const events=document.getElementById('events');
 for(const item of reportData.events){const article=document.createElement('article');article.className='event';const top=document.createElement('div');top.className='event-top';const title=document.createElement('h3');title.textContent=item.title;const tag=document.createElement('span');tag.className='tag';tag.textContent=item.status;const body=document.createElement('p');body.textContent=item.description;top.append(title,tag);article.append(top,body);events.append(article)}
 const open=document.getElementById('feedback-open'),choices=document.getElementById('feedback-choices'),result=document.getElementById('feedback-result');open.addEventListener('click',()=>{open.hidden=true;choices.hidden=false;open.setAttribute('aria-expanded','true');choices.querySelector('button').focus()});choices.addEventListener('click',event=>{const button=event.target.closest('button[data-value]');if(!button)return;for(const item of choices.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button));result.textContent=`已选择「${button.dataset.value}」。这是模拟反馈，未保存。`});
+
+const shareModal=document.getElementById('share-modal'),shareOpen=document.getElementById('share-open'),shareConsent=document.getElementById('share-consent'),shareConfirm=document.getElementById('share-confirm'),shareRevoke=document.getElementById('share-revoke'),shareStatus=document.getElementById('share-status');
+let shared=false;
+function closeShare(){shareModal.hidden=true;shareConsent.checked=false;shareConfirm.disabled=true;shareOpen.focus();}
+shareOpen.addEventListener('click',()=>{let name='奶盖';try{const profile=JSON.parse(localStorage.getItem('pet_profile')||'null');if(profile&&typeof profile.name==='string'&&profile.name.trim())name=profile.name.trim().slice(0,20)}catch(error){}document.getElementById('share-pet-name').textContent=name;shareModal.hidden=false;document.getElementById('share-close').focus()});
+shareConsent.addEventListener('change',()=>{shareConfirm.disabled=!shareConsent.checked});
+shareConfirm.addEventListener('click',()=>{if(!shareConsent.checked)return;shared=true;shareRevoke.hidden=false;shareStatus.textContent='模拟分享已开启；未生成链接，也未上传路线。';closeShare()});
+shareRevoke.addEventListener('click',()=>{if(!shared)return;shared=false;shareRevoke.hidden=true;shareStatus.textContent='已撤回模拟分享。本页没有上传或留存路线。'});
+document.getElementById('share-close').addEventListener('click',closeShare);document.getElementById('share-cancel').addEventListener('click',closeShare);
+shareModal.addEventListener('click',event=>{if(event.target===shareModal)closeShare()});
+document.addEventListener('keydown',event=>{if(shareModal.hidden)return;if(event.key==='Escape')closeShare();if(event.key==='Tab'){const focusables=[...shareModal.querySelectorAll('button:not([disabled]),input')];const first=focusables[0],last=focusables[focusables.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
 </script>
 </body>
 </html>
