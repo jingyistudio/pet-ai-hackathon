@@ -22,7 +22,7 @@
       "kind": "clinic",
       "text": "良渚街道就有犬伤门诊：良渚街道社区卫生服务中心",
       "sources": [
-        { "type": "web", "name": "杭州市犬伤门诊一览（余杭区公开名单）", "provider": "本地宝", "date": "2025", "url": "https://m.hz.bendibao.com/health/163573.shtm" }
+        { "type": "web", "name": "杭州市犬伤门诊汇总（余杭区）", "provider": "杭州本地宝，作者栏杭州疾控", "date": "2026-03-09", "url": "http://m.hz.bendibao.com/news/151708.shtm" }
       ]
     },
     {
@@ -60,9 +60,10 @@
   "sources": [
     { "type": "amap", "name": "高德天气·余杭区实况", "provider": "高德开放平台", "url": "https://lbs.amap.com/api/webservice/guide/api/weatherinfo" },
     { "type": "web", "name": "蓝藻与宠物安全提示", "provider": "Summerfield 兽医诊所", "url": "https://www.vetsummerfield.com/blog/the-dangers-of-blue-green-algae-pet-safety-tips" },
-    { "type": "web", "name": "杭州市犬伤门诊一览（余杭区公开名单）", "provider": "本地宝", "date": "2025", "url": "https://m.hz.bendibao.com/health/163573.shtm" },
+    { "type": "web", "name": "杭州市犬伤门诊汇总（余杭区）", "provider": "杭州本地宝，作者栏杭州疾控", "date": "2026-03-09", "url": "http://m.hz.bendibao.com/news/151708.shtm" },
     { "type": "walk_record", "name": "12-04 玉湖公园湖岸", "record_id": "walk_005" },
     { "type": "web", "name": "玉湖公园介绍（城北公园类报道）" }
   ],
-  "fallback": false
+  "fallback": false,
+  "tool_calls": [{"name": "query_public_data", "label": "查公共数据", "ok": true, "ms": 450}, {"name": "query_routes", "label": "查路线", "ok": true, "ms": 290}]
 }
