@@ -1,0 +1,630 @@
+<title>宠物小号 视觉模板</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: 单列手机页。建主页（照片+基本信息）→ 生成中（可选做性格测试）→ 选形象 → 完成；颜色沿用小程序 tokens.wxss 的 --xz-*，单一主题 */
+:root{
+  --bg:#C0AACD; --card:#F0D6DA; --card2:#F6E9EC; --lav:#D9C1D3; --lav-on:#C8B5DC;
+  --ink:#4C3861; --ink2:#513D5A; --ink3:#695579; --btn:#6D5392; --btn-tx:#EDE4F1; --line:rgba(93,69,130,.2);
+  --field-bd:#E3C8D5;
+  --font:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;
+  --blob:44px 38px 42px 36px/38px 46px 36px 42px;
+  /* 有机边缘：拉伸铺满元素的不规则外形，用作遮罩 */
+  --shape-a:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgNDAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNNDAgNkM5MCAwIDE1MCAxMCAyMTAgNEMyNTAgMCAyODggNiAyOTQgNDBDMzAwIDExMCAyOTIgMTcwIDI5NyAyNDBDMzAwIDMxMCAyOTYgMzYwIDI4NiAzODBDMjc4IDM5NiAyNDAgMzk4IDE5MCAzOTRDMTMwIDM5MCA4MCAzOTkgNDAgMzk1QzEyIDM5MiA0IDM3OCAzIDM1MEMwIDI4MCA3IDIwMCAyIDEzMEMwIDcwIDIgMzAgMTAgMThDMTggOCAyOCA3IDQwIDZaIiBmaWxsPSIjMDAwIi8+PC9zdmc+");
+  --shape-b:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMjAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMjYgN0M4MCAxIDE1MCAxMSAyMjIgNEMyNjQgMCAyOTIgOSAyOTYgNDJDMzAwIDkyIDI5MyAxNDAgMjk4IDE2NkMzMDAgMTkwIDI4MSAxOTcgMjQwIDE5NUMxNzAgMTkyIDExMCAxOTkgNTAgMTk2QzE2IDE5NCA0IDE4NiAzIDE2MEMxIDEyMCA2IDgwIDIgNDRDMCAyMCA4IDkgMjYgN1oiIGZpbGw9IiMwMDAiLz48L3N2Zz4=");
+  --shape-c:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMjAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMzIgM0MxMDAgMTAgMTcyIDAgMjUyIDZDMjg2IDggMjk3IDIyIDI5OCA2MkMyOTkgMTEyIDI5MiAxNTAgMjk2IDE3NEMyOTcgMTk1IDI2OCAxOTggMjIwIDE5NkMxNTAgMTkzIDg4IDIwMCAzNCAxOTdDMTAgMTk2IDIgMTgwIDQgMTUwQzYgMTAwIDAgNjAgMyAzMEM1IDEyIDE0IDQgMzIgM1oiIGZpbGw9IiMwMDAiLz48L3N2Zz4=");
+  --upload-bg:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMjAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMjYgN0M4MCAxIDE1MCAxMSAyMjIgNEMyNjQgMCAyOTIgOSAyOTYgNDJDMzAwIDkyIDI5MyAxNDAgMjk4IDE2NkMzMDAgMTkwIDI4MSAxOTcgMjQwIDE5NUMxNzAgMTkyIDExMCAxOTkgNTAgMTk2QzE2IDE5NCA0IDE4NiAzIDE2MEMxIDEyMCA2IDgwIDIgNDRDMCAyMCA4IDkgMjYgN1oiIGZpbGw9IiNGMEQ2REEiIHN0cm9rZT0iIzRDMzg2MSIgc3Ryb2tlLW9wYWNpdHk9Ii4zMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI2IDYiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTUwIDEwMCkgc2NhbGUoLjk4NSAuOTc1KSB0cmFuc2xhdGUoLTE1MCAtMTAwKSIvPjwvc3ZnPg==");
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+.col{max-width:440px;margin:0 auto}
+.press{transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.press:active{transform:scale(.97)}
+
+.nav{position:relative;height:48px;display:flex;align-items:center;justify-content:center}
+.nav h1{margin:0;font-size:18px;font-weight:900}
+.nav .bk{position:absolute;left:0;top:50%;transform:translateY(-50%);width:40px;height:40px;font-size:26px;line-height:40px;text-align:left;color:var(--ink)}
+.step{margin:10px 0 4px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.lead{margin:0;font-size:19px;line-height:1.4;font-weight:900;text-wrap:balance}
+.card{border-radius:24px;background:var(--card)}
+.blob{border-radius:var(--blob);background:var(--card)}
+.cta{width:100%;height:56px;border-radius:999px;background:var(--btn);color:var(--btn-tx);font-size:18px;font-weight:900}
+.cta:disabled{opacity:.45;cursor:default}
+.ghost{height:46px;padding:0 18px;border-radius:999px;background:var(--card2);font-size:15px;font-weight:800}
+.link{font-size:14px;font-weight:800;color:var(--ink)}
+.small{font-size:12.5px;line-height:1.5;color:var(--ink2)}
+
+/* 1 建主页 */
+.upload{position:relative;margin-top:16px;height:300px;border-radius:26px;border:2px dashed rgba(76,56,97,.3);background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 28px;overflow:hidden;cursor:pointer}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload .plus{display:block;width:62px;height:62px;border-radius:50%;background:var(--card2);font-size:34px;line-height:62px;font-weight:500;color:var(--ink)}
+.upload b{font-size:17px;font-weight:900}
+.upload span{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.upload.has{border-style:solid;border-color:transparent;padding:0}
+.upload.has .plus,.upload.has b,.upload.has>span:not(.redo){display:none}
+.upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.redo{position:absolute;right:12px;bottom:12px;z-index:2;padding:6px 12px;border-radius:999px;background:rgba(46,33,80,.6);color:#fff;font-size:12.5px;font-weight:700;pointer-events:none}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:12px;line-height:1.55;color:var(--ink2);cursor:pointer}
+.consent input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--btn)}
+.f{margin-top:22px}
+.f-l{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;font-size:16px;font-weight:900}
+.f-l small{font-size:12px;font-weight:500;color:var(--ink2)}
+.name{width:100%;height:52px;padding:0 18px;border-radius:18px;border:1.5px solid var(--field-bd);background:var(--card);font-size:16px;font-weight:700}
+.name::placeholder{color:var(--ink3);font-weight:500}
+.seg2{display:flex;gap:4px;margin-bottom:10px;padding:4px;border-radius:999px;background:var(--card)}
+.seg2 button{flex:1;height:38px;border-radius:999px;font-size:14px;font-weight:800;color:var(--ink2)}
+.seg2 button[aria-pressed="true"]{background:var(--btn);color:var(--btn-tx)}
+input[type="date"].name{display:block;min-width:0;-webkit-appearance:none;appearance:none;text-align:left}
+input[type="date"].name::-webkit-date-and-time-value{text-align:left}
+.age-chips{display:flex;flex-wrap:wrap;gap:8px}
+.age-chip{height:40px;padding:0 15px;border-radius:20px;background:var(--card);font-size:14px;font-weight:800}
+.age-chip[aria-pressed="true"]{background:var(--btn);color:var(--btn-tx)}
+.age-hint{margin:8px 2px 0}
+.age-hint.bad{color:#8A2F3B;font-weight:700}
+.with-unit{position:relative;display:flex;align-items:center}
+.with-unit .name{padding-right:64px}
+.with-unit select,.with-unit .unit{position:absolute;right:8px;top:50%;transform:translateY(-50%);height:36px;border:0;border-radius:12px;background:var(--card2);padding:0 10px;font-size:14px;font-weight:800;color:var(--ink)}
+.with-unit .unit{display:flex;align-items:center}
+.sp-ask{margin-top:12px}
+.sp-ask p{margin:0 0 10px}
+.sp-row{display:flex;gap:10px}
+.sp{flex:1;height:46px;border-radius:999px;background:var(--card2);font-size:15px;font-weight:800}
+.foot{margin-top:26px}
+.foot .small{margin-top:10px;text-align:center}
+
+/* 2 生成中 */
+.gen{margin-top:14px;padding:28px 22px 24px;text-align:center}
+.gen-ph{width:120px;height:120px;margin:0 auto;border-radius:50%;overflow:hidden;background:var(--card2);animation:breath 2.4s ease-in-out infinite}
+.gen-ph img{width:100%;height:100%;object-fit:cover}
+@keyframes breath{50%{transform:scale(1.04)}}
+.gen h2{margin:18px 0 4px;font-size:22px;font-weight:900}
+.bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;width:0;background:var(--btn);border-radius:4px;transition:width .25s linear}
+.gen-meta{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.skip{margin-top:14px;font-size:12px;color:var(--ink3);text-decoration:underline}
+.offer{margin-top:14px;padding:20px 20px 18px}
+.offer h3{margin:0;font-size:18px;font-weight:900}
+.offer p{margin:6px 0 16px}
+.offer .row{display:flex;gap:10px}
+.offer .row .cta{flex:1;height:48px;font-size:16px}
+.offer.quiet{padding:14px 18px}
+.offer.quiet p{margin:0}
+
+/* 生成状态条（答题时） */
+.strip{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border-radius:16px;background:var(--card);font-size:13px;font-weight:800}
+.strip .mini{flex:1;height:5px;border-radius:3px;background:var(--card2);overflow:hidden}
+.strip .mini i{display:block;height:100%;width:0;background:var(--btn)}
+.strip.ready{background:var(--btn);color:var(--btn-tx)}
+.strip.ready button{color:var(--btn-tx);font-weight:900}
+
+/* 3 答题 */
+.qtop{display:flex;align-items:center;justify-content:space-between;margin-top:12px;height:36px}
+.qtop button{font-size:14px;font-weight:700;color:var(--ink2);padding:6px 2px}
+.qtop button:disabled{visibility:hidden}
+.count{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.qbar{height:6px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:4px}
+.qbar i{display:block;height:100%;background:var(--btn);border-radius:3px;transition:width .26s cubic-bezier(.23,1,.32,1)}
+.qcard{margin-top:18px;padding:26px 22px 22px}
+.qno{font-size:13px;font-weight:800;color:var(--ink3)}
+.qtext{margin:8px 0 20px;font-size:23px;line-height:1.3;font-weight:900;text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;min-height:54px;padding:13px 18px;border-radius:18px;background:var(--card2);text-align:left;font-size:15.5px;line-height:1.4;font-weight:600;border:2px solid transparent}
+.opt:hover{border-color:var(--lav-on)}
+.opt[aria-pressed="true"]{background:var(--btn);color:var(--btn-tx)}
+.quit{display:block;margin:16px auto 0;font-size:13px;font-weight:700;color:var(--ink2)}
+
+/* 性格结果 */
+.rcard{margin-top:14px;padding:26px 22px 22px}
+.r-kicker{font-size:13px;font-weight:800;color:var(--ink3)}
+.r-name{margin-top:6px;font-size:30px;font-weight:900;line-height:1.1;-webkit-text-stroke:1px var(--ink);overflow-wrap:anywhere}
+.r-type{margin-top:8px;font-size:17px;font-weight:800}
+.r-type b{display:inline-block;padding:1px 8px;margin-right:6px;border-radius:999px;background:var(--btn);color:var(--btn-tx);font-size:13px;letter-spacing:.04em;vertical-align:1px}
+.r-line{margin:14px 0 0;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink2)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{padding:5px 12px;border-radius:999px;background:var(--lav);font-size:13px;font-weight:700}
+.dims{margin-top:20px;display:flex;flex-direction:column;gap:14px}
+.dim-h{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.dim-h .on{color:var(--ink);font-weight:900}
+.dim-h .mid{font-weight:800;color:var(--ink)}
+.track{position:relative;height:10px;margin-top:6px;border-radius:5px;background:var(--card2)}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.dot{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--btn);border:3px solid var(--card2)}
+.r-note{margin:16px 0 0}
+.r-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+details{margin-top:16px;font-size:12.5px;color:var(--ink2)}
+summary{cursor:pointer;font-weight:700}
+.debug{margin-top:8px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.debug td,.debug th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+
+/* 4 选形象 */
+.sub{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--ink2)}
+.frame{position:relative;margin-top:14px;height:340px;border-radius:26px;overflow:hidden;background:var(--card)}
+.frame img{width:100%;height:100%;object-fit:cover}
+.ai{position:absolute;right:12px;bottom:12px;padding:4px 11px;border-radius:999px;background:rgba(46,33,80,.62);color:#fff;font-size:12px;font-weight:700}
+.proto{margin:8px 0 0;font-size:11.5px;color:var(--ink3);text-align:center}
+.pers{margin-top:14px;padding:16px 18px}
+.pers .t{font-size:15px;font-weight:800}
+.pers .t b{font-weight:900}
+.pers .s{margin-top:4px;font-size:13px;color:var(--ink2)}
+.pers .go{margin-top:10px;display:inline-block}
+
+/* 5 完成 */
+.done{margin-top:18px;padding:28px 22px 22px}
+.done h2{margin:0;font-size:28px;font-weight:900;line-height:1.15;-webkit-text-stroke:.8px var(--ink)}
+.sum{list-style:none;margin:18px 0 0;padding:0;border-radius:18px;background:var(--card2);overflow:hidden}
+.sum li{display:flex;justify-content:space-between;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.sum li:last-child{border-bottom:0}
+.sum li span:first-child{color:var(--ink2);flex:none}
+.sum li span:last-child{font-weight:800;text-align:right}
+
+/* 有机边缘 */
+.gen,.qcard,.rcard{border-radius:0;-webkit-mask:var(--shape-a) center/100% 100% no-repeat;mask:var(--shape-a) center/100% 100% no-repeat}
+.offer,.pers,.upload.has{border-radius:0;-webkit-mask:var(--shape-b) center/100% 100% no-repeat;mask:var(--shape-b) center/100% 100% no-repeat}
+.done,.frame,.offer.quiet,.strip{border-radius:0;-webkit-mask:var(--shape-c) center/100% 100% no-repeat;mask:var(--shape-c) center/100% 100% no-repeat}
+.upload{border:0;border-radius:0;background:var(--upload-bg) center/100% 100% no-repeat}
+.upload.has{background:var(--card)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="col">
+
+  <!-- 1 建主页 -->
+  <section id="v-create">
+    <div class="nav"><h1>做一张 TA 的主页</h1></div>
+    <p class="step">第 1 步 · 上传 TA 的照片</p>
+    <p class="lead">传一张正面照，一分钟左右就能拿到一张能发给朋友的专属主页</p>
+    <label class="upload" id="upload">
+      <input type="file" id="photo" accept="image/*" aria-label="上传 TA 的正面照">
+      <span class="plus" aria-hidden="true">＋</span>
+      <b>正面照 · 必填</b>
+      <span>脸和身体拍完整，光线自然、背景干净，TA 会更像本人</span>
+    </label>
+    <label class="consent"><input type="checkbox" id="agree"><span>我同意把这张照片传给第三方火山引擎，用来画出 TA 的 AI 形象；TA 的资料和我写的内容会存在我们位于美国的服务器上。已阅读并同意《隐私政策》与《用户协议》</span></label>
+
+    <div class="f">
+      <label class="f-l" for="pet-name">名字</label>
+      <input class="name" id="pet-name" maxlength="8" placeholder="给 TA 起个名字，比如「团子」" autocomplete="off">
+    </div>
+    <div class="f">
+      <label class="f-l" for="pet-breed">品种 <small>不确定就写「不知道」或「串串」</small></label>
+      <input class="name" id="pet-breed" maxlength="12" list="breeds" placeholder="比如：柯基、英短、布偶" autocomplete="off">
+      <datalist id="breeds"></datalist>
+    </div>
+    <div class="f">
+      <span class="f-l" id="lb-age">生日 <small>不知道就选「大概年龄」</small></span>
+      <div class="seg2" role="group" aria-labelledby="lb-age">
+        <button type="button" data-agemode="birth" aria-pressed="true">知道生日</button>
+        <button type="button" data-agemode="approx" aria-pressed="false">不知道，选大概年龄</button>
+      </div>
+      <div id="age-birth">
+        <input class="name" id="pet-birth" type="date" aria-label="TA 的生日">
+        <p class="small age-hint" id="birth-hint" hidden></p>
+      </div>
+      <div id="age-approx" hidden>
+        <div class="age-chips" id="age-chips" role="group" aria-label="大概年龄"></div>
+      </div>
+    </div>
+    <div class="f">
+      <label class="f-l" for="pet-weight">体重</label>
+      <div class="with-unit">
+        <input class="name" id="pet-weight" inputmode="decimal" maxlength="5" placeholder="比如 4.5" autocomplete="off">
+        <span class="unit">kg</span>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="cta press" id="make" type="button" disabled>生成 TA 的形象</button>
+      <p class="small" id="make-hint">还差：照片、勾选同意、名字、品种、生日、体重</p>
+    </div>
+  </section>
+
+  <!-- 2 生成中 -->
+  <section id="v-gen" hidden>
+    <div class="nav"><h1>正在给 TA 画一张</h1></div>
+    <div class="gen blob">
+      <div class="gen-ph"><img id="gen-ph" alt="你上传的照片"></div>
+      <h2 id="gen-title">正在给 TA 画一张</h2>
+      <p class="small" style="margin:0">好东西，值得等一下</p>
+      <div class="bar"><i class="gen-fill"></i></div>
+      <div class="gen-meta"><span class="gen-stage">正在认识 TA…</span><span class="gen-left">约 45 秒</span></div>
+      <button class="skip" type="button" data-skip>演示用：跳过等待</button>
+    </div>
+
+    <div class="offer card" id="offer">
+      <h3>等的时候，测测 TA 的性格？</h3>
+      <p class="small">12 道题，大约 2 分钟。选填，不测也能用主页，以后在主页里也能测。</p>
+      <div class="row" id="offer-row">
+        <button class="cta press" type="button" id="offer-go">测一测</button>
+        <button class="ghost press" type="button" id="offer-no">不用了</button>
+      </div>
+      <div id="offer-ask"></div>
+    </div>
+    <div class="offer card quiet" id="offer-later" hidden><p class="small">好的。想测的时候，在 TA 的主页里随时能测。</p></div>
+    <div class="offer card quiet" id="offer-none" hidden><p class="small">性格测试目前只有猫和狗两套题，形象画好就能用主页。</p></div>
+  </section>
+
+  <!-- 3 答题 -->
+  <section id="v-quiz" hidden>
+    <div class="strip" id="strip-q"></div>
+    <div class="qtop">
+      <button id="q-back" type="button">‹ 上一题</button>
+      <span class="count" id="q-count">1 / 12</span>
+    </div>
+    <div class="qbar"><i id="q-fill" style="width:8.3%"></i></div>
+    <div class="qcard blob">
+      <div class="qno" id="q-no">第 1 题</div>
+      <h2 class="qtext" id="q-text"></h2>
+      <div class="opts" id="q-opts"></div>
+    </div>
+    <button class="quit" type="button" id="q-quit">先不测了</button>
+  </section>
+
+  <!-- 性格结果 -->
+  <section id="v-res" hidden>
+    <div class="strip" id="strip-r"></div>
+    <div class="rcard blob">
+      <div class="r-kicker">性格测试结果</div>
+      <div class="r-name" id="r-name"></div>
+      <div class="r-type" id="r-type"></div>
+      <p class="r-line" id="r-line"></p>
+      <div class="tags" id="r-tags"></div>
+      <div class="dims" id="r-dims"></div>
+      <p class="small r-note">这个性格会显示在 TA 的主页上，想换随时可以重测。</p>
+      <details><summary>计分明细（给团队核对用）</summary><table class="debug" id="debug"></table></details>
+    </div>
+    <div class="r-actions">
+      <button class="cta press" type="button" id="r-next"></button>
+      <button class="ghost press" type="button" id="r-retest">重新测一次</button>
+    </div>
+  </section>
+
+  <!-- 4 选形象 -->
+  <section id="v-cand" hidden>
+    <div class="nav"><h1>选一个 TA 的形象</h1></div>
+    <p class="sub">这是为 TA 画出的形象，满意就留下。</p>
+    <div class="frame"><img id="cand-img" alt="TA 的形象"><span class="ai">AI 生成</span></div>
+    <p class="proto">原型里先用你上传的照片代替生成的形象</p>
+    <div class="pers card" id="pers"></div>
+    <div class="foot"><button class="cta press" type="button" id="use">就用这张</button></div>
+  </section>
+
+  <!-- 5 完成 -->
+  <section id="v-done" hidden>
+    <div class="done blob">
+      <h2 id="done-title"></h2>
+      <ul class="sum" id="done-sum"></ul>
+    </div>
+    <div class="foot"><button class="ghost press" type="button" id="again" style="width:100%">重新走一遍</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // ---------- 题库数据（与「宠物性格测试题库」文档一致） ----------
+  // 维度：0 社交 E/I，1 好奇 N/S，2 亲人 F/T，3 规律 J/P；第 i 题属于维度 i % 4
+  var DIMS=[
+    {name:'社交',hi:'E',lo:'I',hiName:'外向',loName:'慢热'},
+    {name:'好奇',hi:'N',lo:'S',hiName:'探索派',loName:'恋旧派'},
+    {name:'亲人',hi:'F',lo:'T',hiName:'黏人',loName:'独立'},
+    {name:'规律',hi:'J',lo:'P',hiName:'规律',loName:'随性'}
+  ];
+  var SCORES=[2,1,-1,-2];
+  var Q={
+    dog:[
+      ['家里来了不认识的客人，TA？',['冲上去摇尾巴求摸','先闻闻，再慢慢靠近','躲到你身后','一直叫，或者躲起来不出来']],
+      ['遛弯走一条没走过的路，TA？',['兴奋地到处闻、往前冲','边走边闻，挺享受','有点紧张，老想拐回熟路','赖着不走，往家的方向拽']],
+      ['你在家的时候，TA 一般在哪？',['寸步不离，进厕所也跟着','待在能看见你的地方','自己找地方趴着，偶尔过来看看','各过各的，叫也不一定来']],
+      ['TA 的饭点？',['到点就来催，准得像闹钟','大概那个时间会饿','有时早有时晚','想起来才吃，全看心情']],
+      ['遛弯碰到别的狗，TA？',['主动上去闻，邀请对方玩','闻一闻就好，不怕也不热情','夹着尾巴往你身边躲','冲着对方叫，或者想跑']],
+      ['家里拆了新快递箱、添了新家具，TA？',['第一时间凑过去闻个遍、扒拉','过一会儿去看看','远远看着，过几天才靠近','不感兴趣，该干嘛干嘛']],
+      ['你出门几个小时回来，TA？',['冲到门口又跳又转圈','摇着尾巴过来迎一下','抬头看一眼，尾巴摇两下','没反应，接着睡']],
+      ['TA 想出门遛弯的时间？',['到点就在门口等，叼来牵引绳','大概固定那几个时间','不太固定，看心情','完全没规律，什么时候都行']],
+      ['朋友或路人想摸摸 TA，TA？',['谁摸都开心，还翻肚皮','熟一会儿就让摸','躲开，只让见过几次的人摸','除了家里人谁都不行']],
+      ['给 TA 一个新玩具，TA？',['研究半天，想把它拆开','新鲜一阵子','闻闻就走，还是爱旧玩具','看都不看']],
+      ['你想抱抱 TA、摸摸肚子，TA？',['主动翻肚皮求摸','让抱一会儿','摸两下就走开','不让抱，碰多了会躲或者低吼']],
+      ['生活一有变化（换粮、搬家、你作息变了），TA？',['很不适应，好几天才缓过来','别扭一两天就好','很快就习惯了','好像根本没注意到']]
+    ],
+    cat:[
+      ['家里来了不认识的客人，TA？',['直接过去闻客人的包和鞋，还蹭腿','在远处看，过一会儿凑近','躲到床底或柜顶，偶尔探头','藏起来，客人走了很久才出来']],
+      ['家里拆了个新快递箱，TA？',['立刻钻进去，还要咬一咬','过一会儿去闻闻看看','远远看着，过几天才敢进','不感兴趣']],
+      ['你在家的时候，TA 一般在哪？',['跟着你走，你进厕所它守门','待在同一个房间','自己找个窝待着，偶尔来看你','各过各的，叫名字也不理']],
+      ['TA 吃饭的时间？',['到点就来叫你，准得像闹钟','大概那个时间会饿','有时早有时晚','想起来才吃，一顿分好几回']],
+      ['去医院或寄养店，碰到别的猫狗，TA？',['好奇地凑上去看','在航空箱里看着，不太紧张','缩在航空箱最里面','哈气、低吼或者想逃']],
+      ['打开一扇平时关着的门（衣柜、阳台、新房间），TA？',['第一个冲进去巡视','慢慢进去闻一圈','在门口看着，不敢进','不感兴趣，接着睡']],
+      ['你出门几个小时回来，TA？',['在门口等着，边叫边蹭','走过来迎一下','抬头看你一眼','没反应，接着睡']],
+      ['TA 睡觉的时间和地方？',['每天固定时间、固定的窝','时间差不多，窝会换','什么时候困了就睡','白天睡，半夜跑酷']],
+      ['朋友想摸摸 TA，TA？',['主动过去蹭手','闻一闻手再让摸','躲开，只让熟人摸','除了家里人谁碰都不行']],
+      ['给 TA 一个新玩具（逗猫棒、新纸团），TA？',['扑个不停，想把它拆开','玩一阵子','拍两下就走，还是爱旧玩具','看都不看']],
+      ['你想抱抱 TA、摸摸肚子，TA？',['主动翻肚皮、钻进怀里','让抱一会儿','摸两下就躲开','不让抱，碰多了会咬或者挠']],
+      ['生活一有变化（换猫砂、换粮、搬家），TA？',['很不适应，好几天才缓过来','别扭一两天就好','很快就习惯了','好像根本没注意到']]
+    ]
+  };
+  var PERSONAS={
+    ENFP:['社交小太阳','走到哪嗨到哪，谁都想认识，最爱黏着你'],
+    ENFJ:['团宠领袖','又会撒娇又守规矩，家里的气氛担当'],
+    ENTP:['鬼点子大王','什么都要研究一遍，主意多，不太按套路来'],
+    ESTP:['拆家小旋风','见谁都不怕，想到就做，家具都怕 TA'],
+    INFJ:['温柔守护者','安静慢热，只对你一个人掏心'],
+    INFP:['敏感小诗人','内心戏丰富，心情跟着你走'],
+    ISFJ:['暖心管家','守着熟悉的家和作息，把陪你当正事'],
+    ISTP:['高冷酷盖','表面爱答不理，其实偷偷看了你一整天'],
+    ENTJ:['家庭总指挥','哪里都要巡一遍，家里规矩它来定'],
+    ESFJ:['准点迎宾员','爱热闹也爱你，每天到点在门口等'],
+    ESFP:['撒娇开心果','见谁都乐，黏人又随性，想一出是一出'],
+    ESTJ:['巡逻小队长','认生人不怕，认规矩更认真，家里它说了算'],
+    INTJ:['安静研究员','一个人琢磨新东西，作息比闹钟还准'],
+    INTP:['发呆哲学家','好奇又独立，半夜还在想事情'],
+    ISFP:['慢热小棉袄','怕生，熟了就很黏，过日子随心情'],
+    ISTJ:['规矩守钟人','不爱热闹不爱折腾，一切照老样子来']
+  };
+  var TAGS={E:['自来熟','不怕生'],I:['很怕生','慢热'],N:['好奇宝宝','爱看新鲜'],S:['恋旧','爱熟悉'],
+            F:['超黏人','爱贴贴'],T:['独立','有分寸'],J:['准点钟','爱规律'],P:['随性','看心情']};
+  var TIE_ORDER=[0,2,1,3];
+  // 从品种猜是猫还是狗；猜不出就等测试前再问一句
+  var DOG_BREEDS=['柯基','泰迪','贵宾','比熊','柴犬','金毛','拉布拉多','哈士奇','边牧','萨摩耶','博美','雪纳瑞','约克夏','法斗','巴哥','吉娃娃','马尔济斯','西高地','德牧','阿拉斯加','秋田','腊肠','比格','查理王','可卡','杜宾','罗威纳','松狮','沙皮','喜乐蒂','柯利','大白熊','伯恩山','斗牛犬','雪橇犬','西施','蝴蝶犬','惠比特','灵缇','中华田园犬','土狗'];
+  var CAT_BREEDS=['英短','美短','布偶','暹罗','加菲','橘猫','狸花','银渐层','金渐层','缅因','无毛','斯芬克斯','折耳','蓝猫','三花','奶牛猫','波斯','孟加拉','德文','金吉拉','异国短毛','俄罗斯蓝','阿比西尼亚','挪威森林','中华田园猫','玳瑁','狮子猫','银虎斑','矮脚'];
+  var OTHER_WORDS=['兔','仓鼠','龙猫','豚鼠','荷兰猪','鹦鹉','鸟','龟','鱼','刺猬','蜜袋鼯','貂','蛇','蜥蜴','松鼠'];
+  function guessSpecies(b){
+    b=String(b||'').trim();
+    if(!b)return null;
+    if(OTHER_WORDS.some(function(w){return b.indexOf(w)>=0;}))return 'other';
+    if(/犬|狗/.test(b)||DOG_BREEDS.some(function(w){return b.indexOf(w)>=0;}))return 'dog';
+    if(/猫|喵/.test(b)||CAT_BREEDS.some(function(w){return b.indexOf(w)>=0;}))return 'cat';
+    return null;
+  }
+  var GEN_MS=45000;
+
+  function score(p){
+    return DIMS.map(function(d,di){
+      var sum=0; for(var i=di;i<12;i+=4) sum+=p[i];
+      var dir=sum>0?1:sum<0?-1:(p[di]>0?1:-1);
+      return {di:di,sum:sum,letter:dir>0?d.hi:d.lo,strong:Math.abs(sum)>=4,abs:Math.abs(sum)};
+    });
+  }
+  function rank(r){return r.slice().sort(function(a,b){return b.abs-a.abs||TIE_ORDER.indexOf(a.di)-TIE_ORDER.indexOf(b.di);});}
+
+  // ---------- 状态 ----------
+  var st;
+  function reset(){
+    st={photo:null,agree:false,name:'',breed:'',ageMode:'birth',birth:'',ageApprox:'',weight:'',sp:null,askSp:false,genStart:0,genReady:false,offer:'open',
+        idx:0,picks:[],order:null,result:null,quizFrom:'gen',view:'create'};
+  }
+  reset();
+  var $=function(id){return document.getElementById(id);};
+  var VIEWS=['create','gen','quiz','res','cand','done'];
+  function show(v){st.view=v;VIEWS.forEach(function(x){$('v-'+x).hidden=(x!==v);});window.scrollTo(0,0);paint();}
+  function nm(){return st.name||'TA';}
+  function hasQuiz(){return st.sp==='dog'||st.sp==='cat';}
+  function answered(){return st.picks.filter(function(p){return p;}).length;}
+
+  // ---------- 1 建主页 ----------
+  $('breeds').innerHTML=DOG_BREEDS.concat(CAT_BREEDS).map(function(b){return '<option value="'+b+'">';}).join('');
+  function num(v){v=String(v||'').trim();return /^\d+(\.\d+)?$/.test(v)&&parseFloat(v)>0?v:'';}
+  $('pet-breed').addEventListener('input',function(){st.breed=this.value.trim();syncMake();});
+  // 生日（知道就填日期）；不知道就选大概年龄
+  var APPROX=['不满 3 个月','3–6 个月','6–12 个月','1–2 岁','2–4 岁','4–7 岁','7–10 岁','10 岁以上'];
+  $('age-chips').innerHTML=APPROX.map(function(t){return '<button type="button" class="age-chip press" aria-pressed="false">'+t+'</button>';}).join('');
+  function p2(n){return (n<10?'0':'')+n;}
+  var NOW=new Date(), MAXD=NOW.getFullYear()+'-'+p2(NOW.getMonth()+1)+'-'+p2(NOW.getDate()), MIND=(NOW.getFullYear()-30)+'-01-01';
+  $('pet-birth').max=MAXD;$('pet-birth').min=MIND;
+  function validBirth(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v<=MAXD&&v>=MIND;}
+  function ageText(v){
+    var b=new Date(v+'T00:00:00'),m=(NOW.getFullYear()-b.getFullYear())*12+NOW.getMonth()-b.getMonth()-(NOW.getDate()<b.getDate()?1:0);
+    if(m<1)return '不到 1 个月';
+    if(m<12)return m+' 个月';
+    var y=Math.floor(m/12),r=m%12;return y+' 岁'+(r?' '+r+' 个月':'');
+  }
+  function ageOk(){return st.ageMode==='birth'?validBirth(st.birth):!!st.ageApprox;}
+  document.querySelectorAll('[data-agemode]').forEach(function(b){b.addEventListener('click',function(){
+    st.ageMode=b.dataset.agemode;
+    document.querySelectorAll('[data-agemode]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+    $('age-birth').hidden=st.ageMode!=='birth';$('age-approx').hidden=st.ageMode!=='approx';
+    syncMake();
+  });});
+  $('pet-birth').addEventListener('input',function(){
+    st.birth=this.value;var h=$('birth-hint');
+    if(!this.value){h.hidden=true;}
+    else if(validBirth(this.value)){h.hidden=false;h.className='small age-hint';h.textContent=nm()+' 现在 '+ageText(this.value);}
+    else{h.hidden=false;h.className='small age-hint bad';h.textContent=this.value>MAXD?'生日不能晚于今天':'这个日期太早了，请检查一下';}
+    syncMake();
+  });
+  $('age-chips').addEventListener('click',function(e){
+    var b=e.target.closest('.age-chip');if(!b)return;
+    st.ageApprox=b.textContent;
+    this.querySelectorAll('.age-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+    syncMake();
+  });
+  $('pet-weight').addEventListener('input',function(){st.weight=num(this.value);syncMake();});
+  $('photo').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var r=new FileReader();r.onload=function(){st.photo=r.result;
+      var up=$('upload');up.classList.add('has');
+      var img=up.querySelector('img')||up.appendChild(document.createElement('img'));img.src=st.photo;img.alt='你上传的照片';
+      if(!up.querySelector('.redo')){var t=document.createElement('span');t.className='redo';t.textContent='换一张';up.appendChild(t);}
+      syncMake();};
+    r.readAsDataURL(f);
+  });
+  $('agree').addEventListener('change',function(){st.agree=this.checked;syncMake();});
+  $('pet-name').addEventListener('input',function(){st.name=this.value.trim();if(!$('birth-hint').hidden&&validBirth(st.birth))$('birth-hint').textContent=nm()+' 现在 '+ageText(st.birth);syncMake();});
+  function syncMake(){
+    var miss=[];
+    if(!st.photo)miss.push('照片');if(!st.agree)miss.push('勾选同意');if(!st.name)miss.push('名字');
+    if(!st.breed)miss.push('品种');if(!ageOk())miss.push(st.ageMode==='birth'?'生日':'大概年龄');if(!st.weight)miss.push('体重');
+    $('make').disabled=miss.length>0;
+    $('make-hint').textContent=miss.length?'还差：'+miss.join('、'):'都填好了';
+  }
+  $('make').addEventListener('click',function(){
+    st.genStart=Date.now();st.genReady=false;st.askSp=false;
+    st.sp=guessSpecies(st.breed);
+    st.offer=st.sp==='other'?'none':'open';
+    st.idx=0;st.picks=[];st.result=null;st.order=null;
+    $('gen-ph').src=st.photo;$('cand-img').src=st.photo;
+    show('gen');
+  });
+  // 品种猜不出猫狗时，开始测试前问一句
+  function startQuiz(from){
+    st.quizFrom=from;
+    if(st.result){show('res');return;}
+    if(!hasQuiz()){st.askSp=from;from==='gen'?paint():paintCand();return;}
+    if(!st.order)st.order=Q[st.sp].map(function(){return shuffle([0,1,2,3]);});
+    renderQ();show('quiz');
+  }
+  function spAskHtml(){
+    return '<div class="sp-ask"><p class="small">测之前先确认一下：'+esc(nm())+' 是？</p><div class="sp-row">'+
+      '<button class="sp press" type="button" data-sp-pick="cat">猫</button><button class="sp press" type="button" data-sp-pick="dog">狗</button>'+
+      '<button class="sp press" type="button" data-sp-pick="other">都不是</button></div></div>';
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-sp-pick]');if(!b)return;
+    var from=st.askSp;st.askSp=false;st.sp=b.dataset.spPick;
+    if(st.sp==='other'){st.offer='none';paint();if(st.view==='cand')paintCand();return;}
+    startQuiz(from||'gen');
+  });
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  // ---------- 生成进度（独立于页面在跑） ----------
+  function pct(){return st.genReady?100:Math.min(99,Math.floor((Date.now()-st.genStart)/GEN_MS*100));}
+  function stage(p){return p<25?'正在认识 TA…':p<55?'正在画轮廓':p<85?'正在上色':'快好了';}
+  setInterval(function(){
+    if(!st.genStart||st.genReady)return;
+    if(Date.now()-st.genStart>=GEN_MS){st.genReady=true;if(st.view==='gen')show('cand');}
+    paint();
+  },250);
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-skip]')){st.genReady=true;if(st.view==='gen')show('cand');else paint();}
+  });
+
+  function paint(){
+    var p=pct();
+    document.querySelectorAll('.gen-fill').forEach(function(i){i.style.width=p+'%';});
+    document.querySelectorAll('.gen-stage').forEach(function(s){s.textContent=stage(p);});
+    document.querySelectorAll('.gen-left').forEach(function(s){s.textContent=st.genReady?'画好了':'约 '+Math.max(1,Math.ceil((GEN_MS-(Date.now()-st.genStart))/1000))+' 秒';});
+    $('gen-title').textContent='正在给 '+nm()+' 画一张';
+    // 生成页上的测试入口
+    $('offer').hidden=st.offer!=='open';$('offer-later').hidden=st.offer!=='later';$('offer-none').hidden=st.offer!=='none';
+    if(st.offer==='open'){
+      var n=answered();
+      $('offer-go').textContent=st.result?'看测试结果':n?'接着测（已答 '+n+' 题）':'测一测';
+      var asking=st.askSp==='gen';
+      $('offer-row').hidden=asking;
+      if(asking!==!!$('offer-ask').firstChild)$('offer-ask').innerHTML=asking?spAskHtml():'';
+    }
+    // 答题/结果页顶部的生成状态条
+    ['strip-q','strip-r'].forEach(function(id){
+      var s=$(id);
+      if(st.view==='quiz'&&st.quizFrom==='cand'||st.view==='res'&&st.quizFrom==='cand'){s.hidden=true;return;}
+      s.hidden=false;
+      if(st.genReady){s.className='strip ready';s.innerHTML='<span style="flex:1">'+esc(nm())+' 的形象画好了</span><button type="button" data-go-cand>先去看 ›</button>';}
+      else{s.className='strip';s.innerHTML='<span>形象生成中</span><span class="mini"><i style="width:'+p+'%"></i></span><span style="font-variant-numeric:tabular-nums">'+p+'%</span>';}
+    });
+    if(st.view==='res')paintResNext();
+  }
+  document.addEventListener('click',function(e){if(e.target.closest('[data-go-cand]'))show('cand');});
+
+  $('offer-go').addEventListener('click',function(){startQuiz('gen');});
+  $('offer-no').addEventListener('click',function(){st.offer='later';paint();});
+
+  // ---------- 3 答题 ----------
+  function renderQ(){
+    var i=st.idx,q=Q[st.sp][i];
+    $('q-count').textContent=(i+1)+' / 12';$('q-fill').style.width=((i+1)/12*100)+'%';
+    $('q-no').textContent='第 '+(i+1)+' 题';$('q-text').textContent=q[0].replace(/TA/g,nm());
+    $('q-back').disabled=i===0;
+    var box=$('q-opts');box.innerHTML='';
+    st.order[i].forEach(function(oi){
+      var b=document.createElement('button');b.type='button';b.className='opt press';b.textContent=q[1][oi];b.dataset.oi=oi;
+      b.setAttribute('aria-pressed',!!st.picks[i]&&st.picks[i].oi===oi);box.appendChild(b);
+    });
+  }
+  var lock=false;
+  $('q-opts').addEventListener('click',function(e){
+    var b=e.target.closest('.opt');if(!b||lock)return;lock=true;
+    var oi=+b.dataset.oi;st.picks[st.idx]={oi:oi,v:SCORES[oi]};
+    this.querySelectorAll('.opt').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+    setTimeout(function(){lock=false;
+      if(st.idx<11){st.idx++;renderQ();}else{finishQuiz();}
+    },200);
+  });
+  $('q-back').addEventListener('click',function(){if(st.idx>0){st.idx--;renderQ();}});
+  $('q-quit').addEventListener('click',function(){
+    if(st.quizFrom==='cand'||st.genReady)show('cand');else show('gen');
+  });
+
+  // ---------- 性格结果 ----------
+  function finishQuiz(){
+    var vals=st.picks.map(function(p){return p.v;});
+    var res=score(vals),rk=rank(res),type=res.map(function(r){return r.letter;}).join('');
+    st.result={type:type,res:res,rk:rk,vals:vals};
+    var p=PERSONAS[type];
+    $('r-name').textContent=nm();
+    $('r-type').innerHTML='<b>'+type+'</b>'+p[0];
+    $('r-line').textContent=p[1];
+    $('r-tags').innerHTML=rk.slice(0,3).map(function(r){return '<span class="tag">'+TAGS[r.letter][r.strong?0:1]+'</span>';}).join('');
+    $('r-dims').innerHTML=res.map(function(r){
+      var d=DIMS[r.di],pos=50+r.sum/6*46;
+      return '<div><div class="dim-h"><span class="'+(r.letter===d.lo?'on':'')+'">'+d.lo+' '+d.loName+'</span><span class="mid">'+d.name+'</span><span class="'+(r.letter===d.hi?'on':'')+'">'+d.hiName+' '+d.hi+'</span></div>'+
+        '<div class="track" role="img" aria-label="'+d.name+' '+(r.sum>0?'+':'')+r.sum+' 分，偏'+(r.letter===d.hi?d.hiName:d.loName)+'"><span class="dot" style="left:'+pos+'%"></span></div></div>';
+    }).join('');
+    $('debug').innerHTML='<tr><th>维度</th><th>三题分值</th><th>合计</th><th>字母</th><th>强弱</th></tr>'+res.map(function(r){
+      var three=[r.di,r.di+4,r.di+8].map(function(i){return (vals[i]>0?'+':'')+vals[i];}).join(' ');
+      return '<tr><td>'+DIMS[r.di].name+'</td><td>'+three+'</td><td>'+(r.sum>0?'+':'')+r.sum+(r.sum===0?'（平分，看第 '+(r.di+1)+' 题）':'')+'</td><td>'+r.letter+'</td><td>'+(r.strong?'很明显':'有一点')+'</td></tr>';
+    }).join('');
+    show('res');
+  }
+  function paintResNext(){
+    var b=$('r-next');
+    if(st.quizFrom==='cand'){b.disabled=false;b.textContent='回到 '+nm()+' 的形象';return;}
+    b.disabled=!st.genReady;
+    b.textContent=st.genReady?'去看 '+nm()+' 的形象':'形象还在画… '+pct()+'%';
+  }
+  $('r-next').addEventListener('click',function(){show('cand');});
+  $('r-retest').addEventListener('click',function(){
+    st.idx=0;st.picks=[];st.result=null;st.order=Q[st.sp].map(function(){return shuffle([0,1,2,3]);});renderQ();show('quiz');
+  });
+
+  // ---------- 4 选形象 ----------
+  function paintCand(){
+    var box=$('pers');
+    if(st.sp==='other'){box.innerHTML='<div class="s">性格测试目前只有猫和狗两套题。</div>';return;}
+    if(st.askSp==='cand'){box.innerHTML='<div class="t">想知道 '+esc(nm())+' 是什么性格？</div>'+spAskHtml();return;}
+    if(st.result){var p=PERSONAS[st.result.type];
+      box.innerHTML='<div class="t">'+esc(nm())+' 的性格是 <b>'+st.result.type+' · '+p[0]+'</b></div><div class="s">'+p[1]+'</div><button class="link go" type="button" data-quiz>看测试结果 ›</button>';}
+    else if(answered()){box.innerHTML='<div class="t">性格测试还差 '+(12-answered())+' 题</div><div class="s">选填，不测也能用主页。</div><button class="link go" type="button" data-quiz>接着测 ›</button>';}
+    else{box.innerHTML='<div class="t">想知道 '+esc(nm())+' 是什么性格？</div><div class="s">12 道题，大约 2 分钟。选填，不测也能用主页。</div><button class="link go" type="button" data-quiz>测一测 ›</button>';}
+  }
+  $('pers').addEventListener('click',function(e){
+    if(!e.target.closest('[data-quiz]'))return;
+    startQuiz('cand');
+  });
+  $('use').addEventListener('click',function(){
+    var p=st.result?PERSONAS[st.result.type]:null;
+    $('done-title').textContent=nm()+' 的主页做好了';
+    $('done-sum').innerHTML=[
+      ['形象','已选好'],['名字',st.name],['品种',st.breed],st.ageMode==='birth'?['生日',st.birth.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1 年 $2 月 $3 日')+'（'+ageText(st.birth)+'）']:['年龄','大概 '+st.ageApprox],['体重',st.weight+' kg'],
+      ['性格',p?st.result.type+' · '+p[0]:(st.sp==='other'?'暂无这类动物的测试':'没测，主页里随时能测')]
+    ].map(function(r){return '<li><span>'+r[0]+'</span><span>'+esc(r[1])+'</span></li>';}).join('');
+    show('done');
+  });
+  $('again').addEventListener('click',function(){
+    reset();var up=$('upload');up.classList.remove('has');
+    var img=up.querySelector('img');if(img)img.remove();var t=up.querySelector('.redo');if(t)t.remove();
+    ['photo','pet-name','pet-breed','pet-birth','pet-weight'].forEach(function(id){$(id).value='';});
+    $('birth-hint').hidden=true;$('age-birth').hidden=false;$('age-approx').hidden=true;
+    document.querySelectorAll('[data-agemode]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.agemode==='birth');});
+    document.querySelectorAll('.age-chip').forEach(function(x){x.setAttribute('aria-pressed','false');});
+    $('agree').checked=false;
+    syncMake();show('create');
+  });
+
+  // 每次进入选形象页都刷新性格那一栏
+  var _show=show;show=function(v){_show(v);if(v==='cand')paintCand();};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  syncMake();
+})();
+</script>

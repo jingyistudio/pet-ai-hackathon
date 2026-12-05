@@ -4,7 +4,7 @@
 
 ## 做法
 - 用 python-pptx 或你熟悉的方式，16:9，**每页一个结论句（大字）＋最多 3 个要点＋出处小字**，不要密。
-- 配色自选，**不要用「宠小传 / Moodmold」的名字、紫粉配色和素材**（见 DECISIONS：对外不当成前作）。
+- 配色沿用 `prototype/visual/视觉模板-建档与性格测试.html` 的色板（背景 #C0AACD、卡片 #F0D6DA / #F6E9EC、浅紫 #D9C1D3、文字 #4C3861、按钮 #6D5392），这样 PPT 和原型一致。**不要出现「宠小传 / Moodmold」的名字和 logo。**
 - 缺的内容留灰底占位框，写明【待 Paul 截图】【待 Hope 数据】【待组长定】，不要编。
 - 分支 `feature/jingyi-ppt`，只改 `docs/ppt/`；不要 `git add -A`；推上去后在 `TASKS.md` 组长行备注一句。
 
