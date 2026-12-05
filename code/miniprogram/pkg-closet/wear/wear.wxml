@@ -1,0 +1,49 @@
+<!--
+     选好点「穿上同款（演示）」→ 穿好的大图 + 原来的样子对照 + 「放进 TA 的衣橱」。 -->
+<view class="cd-screen" style="padding-top:{{safeTop}}px;">
+  <view class="cd-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="cd-back" bindtap="onBack">‹</view>
+    <text class="cd-title">{{done ? '穿上了' : '给谁穿上同款？'}}</text>
+    <text class="cd-demo">演示</text>
+  </view>
+
+  <view wx:if="{{!done}}" class="cd-body">
+    <view class="we-g">
+      <image class="we-g-img" src="{{g.img}}" mode="aspectFit" />
+      <view class="we-g-tx"><text class="we-g-name">{{g.name}}</text><text class="we-g-note">照 TA 现在的样子，只换衣服</text></view>
+    </view>
+
+    <block wx:if="{{mine.length}}">
+      <text class="we-lbl">你家的</text>
+      <view class="we-row">
+        <view wx:for="{{mine}}" wx:key="id" class="we-pet {{item.key ? '' : 'off'}} {{sel === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onPick">
+          <image class="we-av" src="{{item.avatar}}" mode="aspectFill" />
+          <text class="we-nm">{{item.name}}</text>
+        </view>
+      </view>
+      <text wx:if="{{someOff}}" class="we-off-note">演示版只给这几只做好了</text>
+    </block>
+
+    <text class="we-lbl">用示例宠物看看</text>
+    <view class="we-row">
+      <view wx:for="{{samples}}" wx:key="key" class="we-pet {{sel === item.key ? 'on' : ''}}" data-id="{{item.key}}" bindtap="onPick">
+        <image class="we-av" src="{{item.img}}" mode="aspectFill" />
+        <text class="we-nm">{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="cd-btn we-go {{sel ? '' : 'we-go-off'}}" bindtap="onWear"><text>穿上同款（演示）</text></view>
+  </view>
+
+  <view wx:else class="cd-body">
+    <view class="we-big"><image class="we-big-img" src="{{worn}}" mode="aspectFit" /><text class="cd-ai">AI 生成 · 演示</text></view>
+    <view class="we-cmp">
+      <image class="we-cmp-img" src="{{orig}}" mode="aspectFit" />
+      <view class="we-cmp-tx"><text class="we-cmp-t">{{selName}}原来的样子</text><text class="we-cmp-s">脸和毛色照原来的，只换了{{g.name}}</text></view>
+    </view>
+    <view wx:if="{{!saved}}" class="cd-btn" bindtap="onSave"><text>放进{{selName}}的衣橱</text></view>
+    <view wx:else class="cd-btn" bindtap="onCloset"><text>去衣橱看看 ›</text></view>
+    <view class="cd-ghost we-again" bindtap="onAgain"><text>再看一件</text></view>
+    <text class="cd-foot">演示版：这张是提前做好的。正式上线后，扫吊牌上的码会照你家 TA 现在的样子现做。</text>
+  </view>
+</view>

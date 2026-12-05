@@ -1,0 +1,90 @@
+@import "../../styles/tokens.wxss";
+
+/* 「最近的问候」：整页固定 + 内层滚动（本仓通则，见 PROJECT_STATUS「整页固定+内层滚动正确写法」）。
+   底色沿用好友页那套均匀暖白，两页是同一条路径上的相邻两屏，不另起一套观感。 */
+.ib-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(180deg, #FCF8F7 0%, #FAF5F4 100%); }
+
+/* 顶栏：返回 + 居中标题。右侧留白＝微信胶囊的位置，别往那儿放东西。 */
+.ib-top { flex: none; display: flex; align-items: center; padding: 6px 18px 2px; }
+.ib-back { width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.ib-back:active { transform: scale(var(--press-btn)); }
+.ib-title { flex: 1; text-align: center; font-size: var(--fs-h); font-weight: var(--fw-medium); color: var(--ink-deep); }
+/* 与左侧返回等宽，标题才真居中 */
+.ib-top-tail { width: 40px; flex: none; }
+
+/* 筛选 chips：白底细边灰字，选中＝唯一主色实心（别每一栏一个颜色） */
+.ib-chips { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 20px 10px; }
+.ib-chip { padding: 6px 15px; border-radius: var(--r-pill); background: #fff; border: 1px solid rgba(150,120,200,.22); color: var(--ink-soft); font-size: 12.5px; font-weight: var(--fw-medium); transition: transform var(--dur-press) var(--ease-out); }
+.ib-chip:active { transform: scale(var(--press-btn)); }
+.ib-chip.on { background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); border-color: transparent; color: #fff; }
+
+.ib-body { flex: 1; min-height: 0; padding: 0 20px; box-sizing: border-box; }
+
+/* 一张干净白卡装一条流，行与行之间只用发丝线分隔（别一行一张卡＝AI 味） */
+.ib-card { border-radius: var(--r-md); background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.07); overflow: hidden; }
+
+.ib-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 14px; transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-base) var(--ease-out); }
+.ib-row + .ib-row { border-top: 0.5px solid rgba(150,120,200,.14); }
+/* 只有真能点进去的那些行才给按压反馈（没有落点的合并条按下去不动，不骗手感） */
+.ib-row.is-tappable:active { transform: scale(var(--press-card)); }
+/* 本次新增：极淡的品牌底色（≤8%，不做整块深色，也不做红点） */
+.ib-row.is-new { background: rgba(172,143,218,.07); }
+/* 已经举报过的那条就地置灰，别让用户以为没生效 */
+.ib-row.is-muted { opacity: .42; }
+
+/* 头像叠放：合并后最多 3 张，后一张压前一张 */
+.ib-avas { position: relative; flex: none; display: flex; align-items: center; }
+.ib-ava { width: 42px; height: 42px; flex: none; border-radius: 50%; overflow: hidden; background: rgba(172,143,218,.12); border: 1.5px solid #fff; display: flex; align-items: center; justify-content: center; }
+.ib-ava + .ib-ava { margin-left: -12px; }
+.ib-ava-img { width: 100%; height: 100%; display: block; }
+/* 还没做主页的朋友：一枚淡紫爪印，不拿别人的头像顶替 */
+.ib-ava-ph { width: 20px; height: 20px; opacity: .5; }
+/* 品牌淡紫小圆点（7px，同 profile 的行内点位）——绝不用红色数字角标 */
+.ib-dot { position: absolute; right: -1px; top: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px #fff; }
+
+.ib-main { flex: 1; min-width: 0; }
+/* 整句人话由后端拼好，这里只负责好看：最多两行，超出收成省略号 */
+.ib-text { font-size: 14px; font-weight: var(--fw-regular); color: var(--ink-deep); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ib-meta { margin-top: 5px; display: flex; align-items: center; gap: 8px; }
+.ib-tag { flex: none; padding: 1px 8px; border-radius: var(--r-pill); background: rgba(238,233,249,.94); border: 1px solid rgba(150,128,205,.3); color: var(--primary-dark); font-size: 10.5px; font-weight: var(--fw-medium); }
+.ib-time { font-size: 11.5px; color: var(--ink-faint); }
+
+/* 右侧二选一：回关幽灵钮 / 那条动态的小图 */
+.ib-follow { flex: none; height: 28px; display: flex; align-items: center; padding: 0 13px; border-radius: var(--r-pill); background: rgba(231,227,247,.92); border: 1px solid rgba(150,128,205,.5); color: var(--primary-dark); font-size: 12px; font-weight: var(--fw-medium); transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-press) var(--ease-out); }
+.ib-follow:active { transform: scale(var(--press-btn)); }
+.ib-follow.on { background: rgba(150,120,200,.08); border-color: rgba(190,172,170,.45); color: var(--ink-soft); }
+.ib-follow.busy { opacity: .55; }
+.ib-thumb { flex: none; width: 44px; height: 44px; border-radius: 10px; background: var(--paper); }
+
+/* 翻页 / 到底 */
+.ib-foot-tip { padding: 16px 0 4px; text-align: center; font-size: 12px; color: var(--ink-faint); }
+.ib-foot { height: calc(28px + env(safe-area-inset-bottom)); }
+
+/* 空态：一句温柔的话 + 一个主行动 */
+.ib-empty { padding: 72px 24px 0; text-align: center; }
+.ib-empty-ic { width: 40px; height: 40px; display: inline-block; opacity: .45; }
+.ib-empty-t { margin-top: 14px; font-size: 15px; font-weight: var(--fw-medium); color: var(--ink); }
+.ib-empty-s { margin-top: 7px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+
+/* 主行动：同一套样式既给 <button open-type="share"> 也给 <view>。
+   ⚠️ 原生 button 必须写死宽高 + box-sizing + 去掉默认边框，否则真机会缩成一小块（本仓实锤，模拟器看不出）。 */
+.ib-btn { width: 220px; max-width: 100%; height: 50px; margin: 22px auto 0; padding: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: none; border-radius: var(--r-md); font-size: 15px; font-weight: var(--fw-medium); line-height: 50px; color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); box-shadow: 0 12px 26px rgba(95,61,177,.22); transition: transform var(--dur-press) var(--ease-out); }
+.ib-btn::after { border: none; }
+.ib-btn:active { transform: scale(var(--press-btn)); }
+/* 次级：重试这种非主行动降成幽灵钮，不跟主按钮抢注意力 */
+.ib-btn-ghost { color: var(--primary-dark); background: #fff; border: 1px solid rgba(150,128,205,.42); box-shadow: none; }
+
+/* 首屏骨架：淡紫呼吸块，别闪白屏 */
+.ib-skel-row { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.ib-skel-row + .ib-skel-row { border-top: 0.5px solid rgba(150,120,200,.14); }
+.ib-skel-ava { width: 42px; height: 42px; flex: none; border-radius: 50%; }
+.ib-skel-col { flex: 1; }
+.ib-skel-line { height: 11px; border-radius: 6px; }
+.ib-skel-line + .ib-skel-line { margin-top: 9px; }
+.ib-skel-ava, .ib-skel-line { background: linear-gradient(90deg, rgba(150,120,200,.10), rgba(150,120,200,.18), rgba(150,120,200,.10)); animation: ibBreath var(--dur-breath) var(--ease-out) infinite; }
+.w70 { width: 70%; } .w30 { width: 30%; }
+@keyframes ibBreath { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ib-skel-ava, .ib-skel-line { animation: none; opacity: .8; }
+}

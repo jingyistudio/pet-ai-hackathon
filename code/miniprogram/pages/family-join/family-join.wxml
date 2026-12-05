@@ -1,0 +1,85 @@
+<!-- ⑤ 家里人发「一起照顾」申请。主人同意前不出现宠物名字/照片。点称呼即发、不打字。 -->
+<view class="screen">
+  <view class="fj-top" style="padding-top:{{safeTop + 6}}px; padding-right:{{capsuleReserve}}px;">
+    <view class="fj-back" bindtap="onBack"><text class="bk">‹</text></view>
+    <text class="fj-title">申请一起照顾</text>
+    <view class="fj-rt"></view>
+  </view>
+
+  <scroll-view wx:if="{{phase === 'form'}}" scroll-y class="fj-body">
+    <view class="card">
+      <view class="h">主人同意以后，你可以</view>
+      <view class="li">
+        <image class="ic" src="/assets/icons/note.svg" mode="aspectFit" />
+        <view class="grow"><view class="t">一起看、一起记</view><view class="m">体重、喂药、便便、疫苗驱虫</view></view>
+      </view>
+      <view class="li">
+        <image class="ic" src="/assets/icons/bell.svg" mode="aspectFit" />
+        <view class="grow"><view class="t">收到到期提醒</view><view class="m">该打疫苗、该驱虫了，你也会知道</view></view>
+      </view>
+    </view>
+
+    <view class="lockline">
+      <image class="ic" src="/assets/icons/lock.svg" mode="aspectFit" />
+      <text>主人自己的动态、开销和联系方式，只有主人看得到。</text>
+    </view>
+
+    <view class="card">
+      <view class="h" style="margin-bottom:10px">你是 TA 的</view>
+      <view class="chips">
+        <view wx:for="{{labels}}" wx:key="*this" class="chip {{!custom && picked === item ? 'on' : ''}}" data-v="{{item}}" bindtap="onPickLabel">{{item}}</view>
+        <view class="chip {{custom ? 'on' : ''}}" bindtap="onPickCustom">自己写</view>
+      </view>
+      <input wx:if="{{custom}}" class="fj-input" value="{{customText}}" bindinput="onCustomInput" placeholder="写一下你是 TA 的谁" placeholder-class="fj-ph" maxlength="10" />
+    </view>
+
+    <view class="fj-spacer"></view>
+    <view class="btn {{sending ? 'is-busy' : ''}}" bindtap="onSend">{{sending ? '发送中…' : '发给主人'}}</view>
+    <view class="fj-foot">主人同意之后这里就能看到 TA。3 天没回复，可以再发一次。</view>
+  </scroll-view>
+
+  <!-- 已发出，等主人同意 -->
+  <view wx:elif="{{phase === 'sent'}}" class="fj-state">
+    <view class="fj-st-t">已经发给主人啦</view>
+    <view class="fj-st-m">等 TA 同意，你就能一起照顾、也会收到到期提醒。</view>
+    <view class="fj-st-m">3 天没回复，可以再来发一次。</view>
+    <view class="ghost" bindtap="onBack">好的</view>
+  </view>
+
+  <view wx:elif="{{phase === 'member'}}" class="fj-state">
+    <view class="fj-st-t">你已经是 TA 的家人啦</view>
+    <view class="fj-st-m">点下面就能看看 TA 最近怎么样。</view>
+    <view class="btn" bindtap="onEnterHome">进 TA 的主页</view>
+    <view class="ghost" bindtap="onHome">回首页</view>
+  </view>
+
+  <view wx:elif="{{phase === 'own'}}" class="fj-state">
+    <view class="fj-st-t">这是你自己的宝贝呀</view>
+    <view class="fj-st-m">你本来就能照顾 TA，不用申请。</view>
+    <view class="ghost" bindtap="onHome">回首页</view>
+  </view>
+
+  <view wx:elif="{{phase === 'full'}}" class="fj-state">
+    <view class="fj-st-t">TA 的家人已经满啦</view>
+    <view class="fj-st-m">{{fullSoon ? '第 ' + fullNext + ' 位起的一起照顾即将开放，开放了再来申请。' : '可以请主人先腾个位。'}}</view>
+    <view class="ghost" bindtap="onBack">好的</view>
+  </view>
+
+  <view wx:elif="{{phase === 'held'}}" class="fj-state">
+    <view class="fj-st-t">暂时没办法申请</view>
+    <view class="fj-st-m">过一阵子再来试试吧。</view>
+    <view class="ghost" bindtap="onBack">好的</view>
+  </view>
+
+  <view wx:elif="{{phase === 'off'}}" class="fj-state">
+    <view class="fj-st-t">这个功能暂时还没开</view>
+    <view class="fj-st-m">「一起照顾」马上就来，过阵子再看看。</view>
+    <view class="ghost" bindtap="onBack">好的</view>
+  </view>
+
+  <view wx:else class="fj-state">
+    <view class="fj-st-t">这个入口打不开</view>
+    <view class="fj-st-m">请从 TA 的主页，或主人发你的邀请链接再进来。</view>
+    <view class="ghost" bindtap="onHome">回首页</view>
+  </view>
+</view>

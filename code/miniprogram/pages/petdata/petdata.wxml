@@ -1,0 +1,712 @@
+<!-- 养宠数据（成熟版）·概览 + 点开看详情 -->
+<view class="screen pd-screen" style="padding-top:{{safeTop}}px;">
+  <!-- 顶栏 -->
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位：名字长的宝贝，「XX 的档案 · 切换」会顶到胶囊底下。值由 utils/capsule.js 全局注入 -->
+  <view class="pd-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="bk" bindtap="onBack">‹</view>
+    <text wx:if="{{!petId}}" class="pd-title">照顾 TA</text>
+    <block wx:elif="{{view==='home'}}">
+      <view class="pd-pet {{pets.length>1?'switchable':''}}" bindtap="onSwitchPet">
+        <image class="pd-pet-av" src="{{petImg}}" mode="aspectFill" />
+        <view class="pd-pet-tx">
+          <text class="pd-pet-name">{{petName}} 的档案<text wx:if="{{pets.length>1}}" class="pd-pet-sw"> 切换 ›</text></text>
+          <!--
+               换成事实串——品种/年龄/性别，和主页舞台身份行同一套口径。三段全空就不渲染这行。
+               有年龄缺品种时补一句可点的「补上品种」，catchtap 挡住冒泡，不会误触发上面的换一只。 -->
+          <text wx:if="{{topSub || topShowFillBreed}}" class="pd-pet-sub">{{topSub}}<text wx:if="{{topShowFillBreed}}" class="pd-pet-fill" catchtap="onOpenEditor" data-kind="basic"> · 补上品种</text></text>
+        </view>
+      </view>
+    </block>
+    <text wx:elif="{{view==='weight'}}" class="pd-title">体重</text>
+    <text wx:elif="{{view==='expense'}}" class="pd-title">养宠开销</text>
+    <text wx:elif="{{view==='walk'}}" class="pd-title">遛宠</text>
+    <text wx:elif="{{view==='poop'}}" class="pd-title">便便</text>
+    <!-- 健康那三段的标题跟着当前段走（2026-08-14）：一个页面，三段内容，标题永远说出
+         「你现在在看哪一段」。原来那个 view==='health' 全览（三组一次全渲染）已经删掉——
+         -->
+    <text wx:elif="{{view==='hdue'}}" class="pd-title">{{petName}}要按时做的</text>
+    <text wx:elif="{{view==='hcond'}}" class="pd-title">最近的状况</text>
+    <text wx:elif="{{view==='habout'}}" class="pd-title">TA 的底细</text>
+  </view>
+
+  <scroll-view scroll-y class="pd-body" scroll-top="{{bodyScrollTop}}" bindscroll="onBodyScroll">
+
+    <!-- ═══════════ 无宠物空态：先创建才有档案可记（快记/编辑/切换整块挡住，避免假保存） ═══════════ -->
+    <!-- 服务器还没回话：先什么都不摆（不先摆「去创建」）；没连上：给「再试一次」（2026-10-14） -->
+    <block wx:if="{{!petId && !meReady}}">
+      <view wx:if="{{meErr}}" class="pd-card no-pet" bindtap="onRetryMe">
+        <image class="np-ic" src="/assets/icons/cat.svg" />
+        <view class="be-t">刚才没连上</view>
+        <view class="be-s">网好一点的时候点这里再试一次。</view>
+        <view class="add-btn np-btn">再试一次</view>
+      </view>
+      <!-- 2026-10-14：以前这里一片空白，现在摆骨架（只动 opacity） -->
+      <view wx:else class="pd-skel"><view class="pd-card"><view class="pd-skel-line w60"></view><view class="pd-skel-line w40"></view></view><view class="pd-card"><view class="pd-skel-line w30"></view><view class="pd-skel-line w80"></view><view class="pd-skel-line w70"></view></view><view class="pd-card"><view class="pd-skel-line w30"></view><view class="pd-skel-line w80"></view></view></view>
+    </block>
+    <!-- 本机这只一条都没有、也没和服务器对过（换手机 / 清过缓存）：先摆骨架，不先摆「还没记过」再变（2026-10-14） -->
+    <block wx:elif="{{pdWait}}">
+      <view class="pd-skel"><view class="pd-card"><view class="pd-skel-line w60"></view><view class="pd-skel-line w40"></view></view><view class="pd-card"><view class="pd-skel-line w30"></view><view class="pd-skel-line w80"></view><view class="pd-skel-line w70"></view></view><view class="pd-card"><view class="pd-skel-line w30"></view><view class="pd-skel-line w80"></view></view></view>
+    </block>
+    <block wx:elif="{{!petId}}">
+      <view class="pd-card no-pet">
+        <image class="np-ic" src="/assets/icons/cat.svg" />
+        <view class="be-t">还没记过 TA 的事，从今天开始</view>
+        <view class="be-s">先给 TA 做一张主页，就能开始记体重、疫苗这些小事啦。</view>
+        <view class="add-btn np-btn" bindtap="onGoCreate">去创建</view>
+      </view>
+    </block>
+
+    <!-- ═══════════ 概览（2026-07-29 重规划：从"不管有没有数据照样渲七个格子"改成三态——
+         全空/半有/有数据，区块顺序三态一致，只有块内形态变，不会让人觉得"界面又换了个样子"。
+         详见各区块注释；权威口径是"缺席的东西该是静默的"，只有「今天」这个主角允许出现 0
+         (因为解药 ＋ 就在同一格里)。 ═══════════ -->
+    <block wx:elif="{{view==='home'}}">
+      <view class="ai-row" bindtap="onAskAI">
+        <view class="ai-row-ic"><image src="/assets/icons/sparkle.svg" mode="aspectFit" /></view>
+        <view class="ai-row-tx"><text class="ai-row-t">{{aiHook.title}}</text><text class="ai-row-s">{{aiHook.sub}}</text></view>
+        <text class="ai-row-go">›</text>
+      </view>
+
+      <!-- ② 到期提醒：只在 ≥2 项时才出现（原来 1 项也出）——AI 行的活台词已经把「哪一针、还有
+           几天」说过一遍了(见 utils/assistant-hook.js buildHook 的 due 分支)，1 项时这张卡是纯重复。
+           「已经打了」开一张预填新记录，3 步零打字；行本体仍点得进健康视图看全部。 -->
+      <view wx:if="{{dueCount >= 2}}" class="due-card" data-view="hdue" bindtap="onOpen">
+        <view class="due-h"><image class="due-ic" src="/assets/icons/bell.svg" />到期提醒 · {{dueCount}} 项</view>
+        <view class="due-item {{item.level}}" wx:for="{{due}}" wx:key="id">
+          <view class="due-tx"><text class="due-tag">{{item.tag}}</text><text class="due-name">{{item.name}}</text><text class="due-txt">{{item.text}}</text></view>
+          <!-- 文案按类型走（2026-08-09）：疫苗才是「打」，驱虫/洗澡剪指甲是「做」——写死一个词
+               会让洗澡那条读成「洗澡·已经打了」。doneLabel 在 render() 里跟着 due 一起算好。 -->
+          <text class="due-done" data-kind="{{item.kind}}" data-name="{{item.name}}" data-id="{{item.id}}" catchtap="onDueDone">{{item.doneLabel}}</text>
+        </view>
+      </view>
+
+      <!-- ②b 加个提醒（2026-08-09）：以前只能"先记一条记录、再顺带填下次时间"，用户脑子里
+           想的却是「提醒我下周给它洗澡」，根本找不到入口。这一行就是那个入口，点开是半屏、
+           全程零打字。首页那一格也指到同一个半屏（bench 'due' 块 add:'pick'）。 -->
+      <view class="add-remind" bindtap="onOpenPicker">
+        <image class="ar-ic" src="/assets/icons/plus.svg" mode="aspectFit" />
+        <text>加个提醒</text>
+      </view>
+
+      <!-- ③ 「今天」大卡已整块搬去 daily 视图（2026-07-30）：它跟首页工作台的食/水块是同一批
+           操作，摆在档案页第一屏会让这一页看起来也像个记录面板、跟首页抢定位。
+           档案页概览现在的职责很纯粹：这只宠物的**资料索引**——AI 行、该注意的事、
+           一组记录入口（带最近状态）、一组档案入口。记录发生在首页，历史在这里查。
+           入口收在下面「记录」组的「饮食 · 饮水」那一行。 -->
+
+      <!-- ④ 起步邀请卡：只在真·全空(体重/开销/遛宠/饮食饮水/疫苗驱虫一条都没有)时出现。
+           选疫苗做唯一按钮，因为它是这页唯一「会主动回来找你」的机制(到期提醒)——新用户唯一能
+           立刻兑现的未来价值。任一类一旦开张，这张卡永久消失，不是长期挂着的待办。 -->
+      <view wx:if="{{isAllEmpty}}" class="onboard-card" bindtap="onOnboardVaccine">
+        <view class="ob-t">记下 TA 打过的针</view>
+        <view class="ob-s">到期前我提前提醒你，不用自己记日子</view>
+        <view class="ob-btn">记一针疫苗</view>
+      </view>
+
+      <!-- ⑤ 「记录」组（2026-07-30 重做）：原来这里是三种排版语言并列——体重通栏卡、开销/遛宠
+           「界面和首页目前的排版逻辑也不一样，感觉不容易理解」的根子：这一页自己内部就不统一。
+           现在全部收成跟下面「档案」组同一种发丝线列表行，一页一种语言。
+           ⚠️ 四行**恒显示**，没数据就写「还没记过」——这跟首页工作台「缺席即静默」不冲突：
+              首页是"今天要看的东西"，这里是"全部资料的索引"，索引本来就该完整，
+              不能因为没数据就把入口藏起来（那样用户根本不知道能记这些）。 -->
+      <view class="rows-grp-lbl">记录</view>
+      <view class="rows">
+        <view class="row" data-view="weight" bindtap="onOpen">
+          <image class="row-ic" src="/assets/icons/scale.svg" />
+          <view class="row-tx"><text class="row-t">体重</text><text class="row-s">{{recWeight}}</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <!-- ⏪ 「吃喝 · 便便」这一行已删（2026-08-14）：它指向的「今天」屏整块下架了，
+             「几个模板点进去是一样的界面」。现在一个入口一个去处，不再重复。 -->
+        <!-- 便便（2026-08-09）：单独一行而不是并进"吃喝"——它是**看病时最值钱的那份记录**
+             （医生第一句就问"最近拉的怎么样"），不该藏在饮食里。副标直接说最近怎么样。 -->
+        <view class="row" data-view="poop" bindtap="onOpen">
+          <image class="row-ic" src="/assets/icons/poop.svg" />
+          <view class="row-tx"><text class="row-t">便便</text><text class="row-s">{{recPoop}}</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <view class="row" data-view="walk" bindtap="onOpen">
+          <image class="row-ic" src="/assets/icons/paw.svg" />
+          <view class="row-tx"><text class="row-t">遛宠</text><text class="row-s">{{recWalk}}</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <view class="row" data-view="expense" bindtap="onOpen">
+          <image class="row-ic" src="/assets/icons/receipt.svg" />
+          <view class="row-tx"><text class="row-t">开销</text><text class="row-s">{{recExpense}}</text></view>
+          <text class="row-go">›</text>
+        </view>
+      </view>
+
+      <!-- ⑥ 档案 & 照护：发丝线列表，按使用频率重排——健康档案(持续要看)排最前，
+           宠物档案(填一次不会再改)挪到第二位不再占第一。健康档案副标改成按真实状态说话；
+           宠物档案填齐后标题变淡(row-t-dim)、图标半透明(row-ic-dim)，读出"这项已经办完"。
+           两组的区别：「记录」是会一直往上长的流水，「档案」是填一次就放着的资料。 -->
+      <view class="rows-grp-lbl">档案</view>
+      <view class="rows">
+        <!-- 进去落在「要按时做的」那一段（2026-08-14），另外两段在段头 chip 上一点就到。
+             以前这一行进的是 health 全览，跟首页格子进的分页是同一批卡的两种排法。 -->
+        <view class="row" data-view="hdue" bindtap="onOpen">
+          <image class="row-ic" src="/assets/icons/stethoscope.svg" />
+          <view class="row-tx"><text class="row-t">要按时做的</text><text class="row-s">{{healthRowSub}}</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <view class="row" data-kind="basic" bindtap="onOpenEditor">
+          <image class="row-ic {{basicFilled ? 'row-ic-dim' : ''}}" src="/assets/icons/cat.svg" />
+          <view class="row-tx"><text class="row-t {{basicFilled ? 'row-t-dim' : ''}}">宠物档案</text><text class="row-s">{{basicLine}}</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <view class="row" bindtap="onBreed">
+          <image class="row-ic" src="/assets/icons/book.svg" />
+          <view class="row-tx"><text class="row-t">TA 的品种手册</text><text class="row-s">{{breedRowSub}}</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <view wx:if="{{transferAvailable}}" class="row" bindtap="onTransfer">
+          <image class="row-ic" src="/assets/icons/id.svg" />
+          <view class="row-tx"><text class="row-t">交给新主人</text><text class="row-s">TA 要去新家了，资料一起带过去</text></view>
+          <text class="row-go">›</text>
+        </view>
+      </view>
+
+      <!--
+           改之前：寄养卡 / 走失模式 / 谁能看到 TA 三行混在「档案」组里，长得一模一样
+           （图标+标题+副标+›），看不出哪个是"牌子的状态"、哪个是"发一张卡给某个人"。
+           东西全都在，但没人知道自己那块牌能干这三件事。
+
+           🔴 版式上刻意分成三张卡、且故意不同构，这是本次改动的核心：
+             卡A = 牌子对外的状态，二选一，圆点单选 —— 影响【所有】扫码的人；
+             卡B = 常态能力开关（捡到 TA 的人能不能打给你），只影响【拿着牌扫码】的人；
+             卡C = 发给某一个人的东西，带 › 的动作行。
+           为什么寄养绝不能并进卡 A 那个二选一：走丢是对所有人广播，寄养是只给一个人看的
+           限时卡。做成同一个全局开关，任何路人扫牌都会读到"主人出门了、这几天不在家"。 -->
+      <view class="rows-grp-lbl">TA 的牌子</view>
+      <view class="rows {{lostOn ? 'rows-lost' : ''}}">
+        <view class="row" data-mode="normal" bindtap="onPickTagMode">
+          <view class="tm-dot {{!lostOn ? 'on' : ''}}"></view>
+          <view class="row-tx"><text class="row-t">日常</text><text class="row-s">朋友扫码，认识 TA</text></view>
+          <text wx:if="{{!lostOn}}" class="tm-cur">现在</text>
+        </view>
+        <view class="row" data-mode="lost" bindtap="onPickTagMode">
+          <view class="tm-dot lost {{lostOn ? 'on' : ''}}"></view>
+          <view class="row-tx"><text class="row-t {{lostOn ? 'lost-on' : ''}}">走丢了</text><text class="row-s {{lostOn ? 'lost-on-s' : ''}}">扫码的人、拿到链接的人都能联系你</text></view>
+          <text wx:if="{{lostOn}}" class="tm-cur lost">现在</text>
+        </view>
+        <!-- 走丢开着时才出现的状态条：把"电话正在对外公开"和"什么时候自动关"说清楚，
+             并给一颗一步关掉的按钮。这是"忘了关"这个隐私事故唯一的落脚点。 -->
+        <view wx:if="{{lostOn}}" class="tm-live">
+          <image class="tm-live-ic" src="/assets/icons/sos.svg" />
+          <view class="tm-live-tx">
+            <text class="tm-live-b">{{lostNoPhone ? '微信正在对外公开' : '电话正在对外公开'}}</text>
+            <text wx:if="{{lostUntilText}}" class="tm-live-s">{{lostUntilText}}</text>
+          </view>
+          <view class="tm-live-btn" catchtap="onLostBack">TA 回来了</view>
+        </view>
+        <!-- 走丢开着却没留电话（只留了微信）：状态条下面一行，点了打开走丢半屏、停在电话那一格（2026-10-20 · 1.4.2 A） -->
+        <view wx:if="{{lostOn && lostNoPhone}}" class="tm-live-tip" bindtap="onLostAddPhone">填个电话，捡到的人能直接打给你 ›</view>
+        <!-- 到点自动关了、还不到 7 天（2026-09-19 · USER-2）：后台照旧到点就不再给电话，
+             但以前主人这边一个字都不说。现在问一句，两颗按钮一步办完；超过 7 天不再问。 -->
+        <view wx:elif="{{lostExpired}}" class="tm-live tm-ask">
+          <view class="tm-ask-top">
+            <image class="tm-live-ic" src="/assets/icons/sos.svg" />
+            <view class="tm-live-tx">
+              <text class="tm-live-b">{{lostExpiredLine}}</text>
+              <text class="tm-live-s">TA 回来了吗？</text>
+            </view>
+          </view>
+          <view class="tm-ask-acts">
+            <view class="tm-live-btn" catchtap="onLostBack">回来了</view>
+            <view class="tm-live-btn tm-ask-again" catchtap="onLostReopen">还没，再开 72 小时</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="rows">
+        <view class="row">
+          <image class="row-ic" src="/assets/icons/phone.svg" />
+          <view class="row-tx"><text class="row-t">捡到 TA 的人能打给你</text><text class="row-s">只有手里拿着牌扫码的人；页面不显示号码，拨出时对方会看到</text></view>
+          <switch checked="{{tagCallOn}}" bindchange="onToggleTagCall" color="#AC8FDA" />
+        </view>
+      </view>
+
+      <view class="rows">
+        <view class="row" bindtap="onBoarding">
+          <image class="row-ic" src="/assets/icons/upload.svg" />
+          <view class="row-tx"><text class="row-t">出门寄养？</text><text class="row-s">发一张有期限的卡，只给帮你看 TA 的那个人</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <!-- 「谁能看到 TA」跟上面两张卡回答的是同一个问题——**这张卡会被谁看到、他们会看到什么**。
+             点开的是【真的那张访客主页】(from=preview)，不是另画一份模拟预览：
+             模拟态是第二套代码、必然跟真页漂移，用一份不准的预览决定要不要发给朋友，这功能就不成立。 -->
+        <view class="row" bindtap="onPreviewCard">
+          <image class="row-ic" src="/assets/icons/id.svg" />
+          <view class="row-tx"><text class="row-t">谁能看到 TA</text><text class="row-s">主页是公开的，拿到链接就能看 · 去看看朋友那边长什么样</text></view>
+          <text class="row-go">›</text>
+        </view>
+        <!-- 一起照顾 TA 的人（家人一起养 2d · 屏⑥入口）：家里人一起看、一起记；谁想加入都要主人同意 -->
+        <view wx:if="{{familyUi}}" class="row" bindtap="onFamilyManage">
+          <image class="row-ic" src="/assets/icons/home.svg" />
+          <view class="row-tx"><text class="row-t">一起照顾 TA 的人</text><text class="row-s">让家里人一起看、一起记；谁想加入都要你同意</text></view>
+          <text class="row-go">›</text>
+        </view>
+      </view>
+
+      <!-- ⑨ 隐私脚注：永远，一个字不动 -->
+      <!-- 脚注补了后半句（2026-08-08）：原来只说"资料只有你能看到"，读起来像整张主页都是私密的。
+           而主页本来就是公开的（拿到链接就能看）——这句实话原先只写在「谁能看到 TA」半屏里，
+           那个面板这次删掉了（纯重复入口，见 pet.wxml 同批注释），这句话必须找个地方留下来，
+           否则用户会以为发出去的主页也只有自己看得到。
+           2026-09-11 再补：身份牌扫码能一键打给你（09-02 上线的两级联系）也必须写进来；原来的「下面」也不对了——那两张卡在脚注上面。 -->
+      <view class="pd-foot"><image class="pd-foot-ic" src="/assets/icons/lock.svg" /><text>上面这些是你自己记的，只有你能看到。「走丢了」和「出门寄养」会把你的电话、微信给到对方；绑了牌以后，扫牌的人还能一键打给你；TA 的主页本来就是公开的，拿到链接就能看</text></view>
+    </block>
+
+    <!-- ═══════════ 体重详情 ═══════════ -->
+    <block wx:elif="{{view==='weight'}}">
+      <view class="detail-hero">
+        <view class="dh-val">{{hasWeight ? weightCur : '—'}}<text class="dh-unit"> {{weightUnit}}</text></view>
+        <view wx:if="{{weightDelta}}" class="dh-delta">{{weightDelta}}</view>
+      </view>
+      <view wx:if="{{weightChartBars.length}}" class="chart">
+        <view class="chart-col" wx:for="{{weightChartBars}}" wx:key="index">
+          <view class="chart-bar-wrap"><view class="chart-bar" style="height:{{item.h}}%"></view></view>
+          <text class="chart-x">{{item.label}}</text>
+        </view>
+      </view>
+      <!-- 只有 1 条记录：不画趋势也不当空态（列表里已能看到那条），多记一条才有对比 -->
+      <view wx:elif="{{!hasWeight}}" class="big-empty"><image class="be-emoji" src="/assets/icons/scale.svg" /><view class="be-t">还没称过，称一次就能看到变化</view><view class="be-s">定期称一称，能及时发现胖了瘦了。</view></view>
+      <view wx:if="{{weightHistory.length}}" class="list-card">
+        <view class="lc-row" wx:for="{{weightHistory}}" wx:key="id" data-kind="weight" data-id="{{item.id}}" bindtap="onOpenEditor">
+          <text class="lc-l">{{item.dateLabel}}</text><text class="lc-r">{{item.valueLabel}}</text>
+        </view>
+      </view>
+      <view class="add-btn" data-kind="weight" bindtap="onOpenEditor">＋ 记一次体重</view>
+    </block>
+
+    <!-- ═══════════ 开销详情 ═══════════ -->
+    <block wx:elif="{{view==='expense'}}">
+      <view class="detail-hero">
+        <view class="dh-cap">{{monthLabel}}花在 TA 身上</view>
+        <view class="dh-val">{{expenseDetailTotal}}</view>
+        <view class="dh-delta muted">本月 {{expenseMonthCount}} 笔 · 只做记录，帮你心里有数</view>
+      </view>
+      <view class="add-btn" data-kind="expense" bindtap="onOpenEditor">＋ 记一笔</view>
+      <view wx:if="{{expenseCount===0}}" class="big-empty"><image class="be-emoji" src="/assets/icons/receipt.svg" /><view class="be-t">还没记过账，记一笔月底就有数了</view><view class="be-s">买粮、看病、美容…记一笔，月底看看花了多少。</view></view>
+      <view class="rec" wx:for="{{expenses}}" wx:key="id" data-kind="expense" data-id="{{item.id}}" bindtap="onOpenEditor">
+        <view class="rec-cat cat-{{item.category}}">{{item.catLabel}}</view>
+        <view class="rec-main"><view class="rec-name">{{item.amountLabel}}</view><view class="rec-sub"><text wx:if="{{item.dateLabel}}">{{item.dateLabel}}</text><text wx:if="{{item.note}}"> · {{item.note}}</text></view></view>
+        <text class="rec-go">›</text>
+      </view>
+    </block>
+
+    <!-- ═══════════ 遛宠详情 ═══════════ -->
+    <block wx:elif="{{view==='walk'}}">
+      <view class="detail-hero">
+        <view class="dh-cap">本周遛宠</view>
+        <view class="dh-val">{{walkWeek}}<text class="dh-unit"> km</text></view>
+        <view class="dh-delta muted">共 {{walkWeekCount}} 次 · 每次遛完随手记一笔</view>
+      </view>
+      <view class="add-btn" data-kind="walk" bindtap="onOpenEditor">＋ 记一次遛宠</view>
+      <view wx:if="{{walkCount===0}}" class="big-empty"><image class="be-emoji" src="/assets/icons/paw.svg" /><view class="be-t">还没有遛宠记录</view><view class="be-s">带 TA 出门回来，随手记一次时长和距离。</view></view>
+      <view class="rec" wx:for="{{walksList}}" wx:key="id" data-kind="walk" data-id="{{item.id}}" bindtap="onOpenEditor">
+        <image class="rec-cat walk-ic" src="/assets/icons/dog.svg" />
+        <view class="rec-main"><view class="rec-name">{{item.durationLabel}}<text wx:if="{{item.distanceLabel}}" class="rec-dist"> · {{item.distanceLabel}}</text></view><view class="rec-sub"><text wx:if="{{item.dateLabel}}">{{item.dateLabel}}</text><text wx:if="{{item.note}}"> · {{item.note}}</text></view></view>
+        <text class="rec-go">›</text>
+      </view>
+    </block>
+
+    <!--
+         它只装了饮食 ±、换水 ±、遛宠三件事——砍掉前两件之后没有存在理由，
+         遛宠有自己的完整记录页（上面 view==='walk'），两者本来就重复。
+         页面从四屏收成三屏，正好回应「点进去几个都长得差不多」。
+         🔴 数据没删：daily.food / daily.water 原样留在服务器（每类最近 400 天），
+            随时能接回来；已记的遛宠记录也一条不少，都在「遛宠」那一页。
+         ⚠️ 那句「首页顺手记那几块跟这里是同一份数据」也随之删掉——
+            界面需要向用户解释自己的数据结构，本身就说明结构没做对。 -->
+
+    <!-- ═══════════ 便便 · 给医生看（2026-08-09）═══════════
+         这一屏的唯一职责：**在诊室里能直接把手机递过去**。所以按医生问诊的顺序摆——
+         顶上一句是"拉了多久 / 今天几次 / 有没有带血"（都是我们自己算的，用户没数过），
+         下面按时间倒序列出每一次：哪天 + 照片 + 标签。
+         🔴 只陈述事实，绝不出现"建议就医/可能是…"——判断是兽医的事，我们只把证据摆清楚。 -->
+    <block wx:elif="{{view==='poop'}}">
+      <view wx:if="{{poopHead}}" class="poop-sum {{poopAlert ? 'alert' : ''}}">
+        <view class="poop-sum-h">{{poopHead}}</view>
+        <view class="poop-sum-s">{{poopSub}}</view>
+      </view>
+      <view class="add-remind" bindtap="onOpenPoop">
+        <image class="ar-ic" src="/assets/icons/plus.svg" mode="aspectFit" />
+        <text>记一次</text>
+      </view>
+      <view wx:if="{{poops.length === 0}}" class="pd-card"><view class="pc-empty">还没记过 · TA 拉的不对劲时拍一张存下来，看病时医生一眼就有判断</view></view>
+      <view wx:for="{{poops}}" wx:key="id" class="poop-row" data-i="{{index}}" bindtap="onPoopPreview">
+        <image wx:if="{{item.photo}}" class="poop-img" src="{{item.photo}}" mode="aspectFill" />
+        <view wx:else class="poop-noimg">{{item.none ? '没拉' : '没拍'}}</view>
+        <view class="poop-tx">
+          <view class="poop-day">{{item.dayLabel}}</view>
+          <view class="poop-tags">
+            <text wx:if="{{item.shape}}" class="poop-tag">{{item.shape}}</text>
+            <text wx:for="{{item.flags}}" wx:for-item="f" wx:key="t" class="poop-tag {{f.bad ? 'bad' : ''}}">{{f.t}}</text>
+          </view>
+          <view wx:if="{{item.note}}" class="poop-note">{{item.note}}</view>
+        </view>
+      </view>
+      <view wx:if="{{poops.length}}" class="pd-foot"><image class="pd-foot-ic" src="/assets/icons/lock.svg" /><text>照片只存在 TA 的档案里，不会出现在主页和广场</text></view>
+      <view class="pd-tailpad"></view>
+    </block>
+
+    <!-- ═══════════ 健康：一个页面 · 三段 ═══════════
+         原来这里有四个 view 值渲染同一批卡片——health 把三组一次全铺出来，hdue/hcond/habout
+         各只铺一组。同一张「疫苗」卡因此会在两个不同标题的页面里各出现一次，用户当然觉得
+         "点哪儿都一样"。现在只剩三段，**一次只渲染一段**，标题跟着段走，段与段之间靠下面
+         这排 chip 横向切换，不用退回去再进来。
+         🔴 为什么不是"一页三组 + 锚点滚过去"：2026-07-31 真机量过——视口 743、内容 1297，
+            最大只能滚 554，而滚到第二组要 581、第三组要 881，两组都会触底停在同一屏，
+            等于没解决问题。分段是**换内容**不是**滚位置**，不吃这个亏。
+         🔴 分段依据是「你什么时候用得上」，不是医疗分类——用户的心智是场景不是学科：
+           · 要按时做的＝未来，会主动来找你（都有 next，都进首页「接下来」）
+           · 最近的状况＝现在，会变会结束（去医院那一屏最值钱的就是这两张）
+           · TA 的底细＝永久，是给别人看的（寄养/看病/交接时要拿出去）
+         兼容：老链接 ?view=health 仍然进得来，onLoad 里归一到 hdue（见 petdata.js VIEWS）。 -->
+    <block wx:elif="{{view==='hdue'||view==='hcond'||view==='habout'}}">
+      <!-- ⚠️ 这三个用 <view> 不用 <text>：选中态那条下划线是 ::after 画的，
+           而微信的 <text> 组件对伪元素支持不可靠（模拟器看着没事、真机可能整条不出来）。 -->
+      <view class="hseg">
+        <view class="hseg-c {{view==='hdue'?'on':''}}" data-v="hdue" bindtap="onHSeg">要按时做的</view>
+        <view class="hseg-c {{view==='hcond'?'on':''}}" data-v="hcond" bindtap="onHSeg">最近的状况</view>
+        <view class="hseg-c {{view==='habout'?'on':''}}" data-v="habout" bindtap="onHSeg">TA 的底细</view>
+      </view>
+
+      <block wx:if="{{view==='hdue'}}">
+      <!-- ① 补生日（2026-08-14）：填过就永远消失，不是长期挂着的待办。
+           为什么值得占这个位置——见 petdata.js needBirthday 那段注释：没有生日，
+           幼宠联苗 21 天一针这类最值钱的自动排期算不出来，服务器上的每日提醒也永远扫不到人。
+           文案只说好处、不解释机制（"我替你算"而不是"用于计算月龄"）。 -->
+      <view wx:if="{{needBirthday}}" class="bday-row" data-kind="basic" bindtap="onOpenEditor">
+        <image class="bday-ic" src="/assets/icons/cake.svg" mode="aspectFit" />
+        <view class="bday-tx">
+          <text class="bday-t">告诉我 TA 的生日</text>
+          <text class="bday-s">往后该打的针、该驱的虫，日子我替你算</text>
+        </view>
+        <text class="row-go">›</text>
+      </view>
+
+      <!--
+           加个提醒（最上面）→ 快到了（7 天内 + 过期，带「做完了」）→ 接下来（其余有下次日期的，都带日期、不是今年的写年份）→
+           每天的（打卡在首页点，这一行进「最近 7 天」· G1）→ 做过的（最近三条，「查看全部」展开下面原来那三张分类卡，能加能改）。
+           点任何一条展开三件事：做完了 / 改日期 / 不再提醒。首页「接下来」的「全部 ›」、资料里那一行都进这里。
+           （原来的「最近要做的」卡并进「快到了」；due / dueCount 留给概览页那张到期卡用。） -->
+      <view class="add-remind" bindtap="onOpenPicker">
+        <image class="ar-ic" src="/assets/icons/plus.svg" mode="aspectFit" />
+        <text>加个提醒</text>
+      </view>
+
+      <block wx:if="{{dueSoonList.length}}">
+        <view class="dl-lbl">快到了</view>
+        <view class="dl-soons">
+          <block wx:for="{{dueSoonList}}" wx:key="key">
+            <view class="dl-soon" data-key="{{item.key}}" bindtap="onDueRow">
+              <view class="dl-soon-tx"><text class="dl-soon-t">{{item.name}}</text><text class="dl-soon-s">{{item.date}} · {{item.when}}</text></view>
+              <text class="dl-soon-act" data-kind="{{item.kind}}" data-name="{{item.name}}" data-id="{{item.id}}" catchtap="onDueDone">{{item.doneLabel}}</text>
+            </view>
+            <view wx:if="{{dueOpen === item.key}}" class="dl-acts">
+              <text class="dl-act" data-kind="{{item.kind}}" data-id="{{item.id}}" catchtap="onDueEdit">改日期</text>
+              <text class="dl-act dl-act-q" data-kind="{{item.kind}}" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="onDueStop">不再提醒</text>
+            </view>
+          </block>
+        </view>
+      </block>
+
+      <view class="dl-lbl">接下来</view>
+      <view class="dl-card">
+        <block wx:for="{{dueLaterList}}" wx:key="key">
+          <view class="dl-row {{dueOpen === item.key ? 'is-open' : ''}}" data-key="{{item.key}}" bindtap="onDueRow">
+            <view class="dl-a"><text class="dl-n">{{item.name}}</text><text wx:if="{{item.sub}}" class="dl-s">{{item.sub}}</text></view>
+            <view class="dl-z"><text class="dl-d">{{item.date}}</text><text class="dl-w">{{item.when}}</text></view>
+          </view>
+          <view wx:if="{{dueOpen === item.key}}" class="dl-acts">
+            <text class="dl-act" data-kind="{{item.kind}}" data-name="{{item.name}}" data-id="{{item.id}}" catchtap="onDueDone">{{item.doneLabel}}</text>
+            <text class="dl-act" data-kind="{{item.kind}}" data-id="{{item.id}}" catchtap="onDueEdit">改日期</text>
+            <text class="dl-act dl-act-q" data-kind="{{item.kind}}" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="onDueStop">不再提醒</text>
+          </view>
+        </block>
+        <view wx:if="{{!dueLaterList.length}}" class="dl-none" bindtap="onOpenPicker">{{dueSoonList.length ? '再往后暂时没有了' : '还没有要按时做的'}} · 加一个 ›</view>
+      </view>
+
+      <block wx:if="{{dailyLine}}">
+        <view class="dl-lbl">每天的（打卡）</view>
+        <view class="dl-card">
+          <view class="dl-row" bindtap="onGoCheckins">
+            <view class="dl-a"><text class="dl-n">{{dailyLine}}</text><text class="dl-s">在首页点一下记一次 · 家人也能看</text></view>
+            <text class="dl-go">最近 7 天 ›</text>
+          </view>
+        </view>
+      </block>
+
+      <view class="dl-lbl dl-lbl-row"><text>做过的</text><text class="dl-lbl-go" bindtap="onDoneAll">{{doneAllOpen ? '收起' : '查看全部 ›'}}</text></view>
+      <view wx:if="{{doneRecent.length}}" class="dl-card">
+        <view wx:for="{{doneRecent}}" wx:key="id" class="dl-row" data-kind="{{item.kind}}" data-id="{{item.id}}" bindtap="onOpenEditor">
+          <view class="dl-a"><text class="dl-n">{{item.name}}</text></view>
+          <view class="dl-z"><text class="dl-d">{{item.dateText}}</text></view>
+        </view>
+      </view>
+      <view wx:else class="dl-card"><view class="dl-none">还没记过做过的</view></view>
+      <text class="dl-foot">到期前 3 天微信提醒你（要先点过「允许」）</text>
+
+      <block wx:if="{{doneAllOpen}}">
+      <!-- 疫苗 / 驱虫按物种整段隐藏（刀 1.2）：兔/爬宠/鸟/鱼没有对应规范，
+           给空表 = 诱导用户自己填 = 错误医嘱。已存过记录的照常显示（撤 UI 不藏数据）。 -->
+      <view class="pd-card" wx:if="{{showVaccine}}">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/vaccine.svg" /><text>疫苗</text></view><text class="pc-add" data-kind="vaccine" bindtap="onOpenEditor">＋ 添加</text></view>
+        <view wx:if="{{vaccines.length===0}}" class="pc-empty">还没记录疫苗 · 点「添加」记一条</view>
+        <view class="rec {{item.dueLevel}}" wx:for="{{vaccines}}" wx:key="id" data-kind="vaccine" data-id="{{item.id}}" bindtap="onOpenEditor">
+          <view class="rec-main"><view class="rec-name">{{item.name}}</view><view class="rec-sub"><text wx:if="{{item.dateLabel}}">接种 {{item.dateLabel}}</text><text wx:if="{{item.dueText}}" class="rec-due {{item.dueLevel}}"> · {{item.dueText}}</text></view><view wx:if="{{item.note}}" class="rec-note">{{item.note}}</view></view>
+          <text class="rec-go">›</text>
+        </view>
+      </view>
+      <view class="pd-card" wx:if="{{showDeworm}}">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/bug.svg" /><text>驱虫</text></view><text class="pc-add" data-kind="deworming" bindtap="onOpenEditor">＋ 添加</text></view>
+        <view wx:if="{{deworming.length===0}}" class="pc-empty">还没记录驱虫 · 点「添加」记一条</view>
+        <view class="rec {{item.dueLevel}}" wx:for="{{deworming}}" wx:key="id" data-kind="deworming" data-id="{{item.id}}" bindtap="onOpenEditor">
+          <view class="rec-main"><view class="rec-name">{{item.name}}</view><view class="rec-sub"><text wx:if="{{item.dateLabel}}">{{item.dateLabel}}</text><text wx:if="{{item.dueText}}" class="rec-due {{item.dueLevel}}"> · {{item.dueText}}</text></view><view wx:if="{{item.note}}" class="rec-note">{{item.note}}</view></view>
+          <text class="rec-go">›</text>
+        </view>
+      </view>
+      <!-- 周期护理（2026-07-30 新增）：洗澡/剪指甲/体检…这些事以前没地方放，用户只能记脑子里。
+           性质跟上面的疫苗驱虫完全一样（有周期、会忘、忘了有后果），所以做成同一种卡、同一套
+           「下次提醒」机制，到期后一起在首页「接下来」出现——2026-07-31 归入「要按时做的」这一组，
+           它本来就该跟疫苗驱虫站在一起（同样有 next、同样会被「接下来」扫到）。 -->
+      <view class="pd-card">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/flower.svg" /><text>洗澡 · 护理</text></view><text class="pc-add" data-kind="care" bindtap="onOpenEditor">＋ 添加</text></view>
+        <view wx:if="{{cares.length===0}}" class="pc-empty">洗澡、剪指甲、体检…记一次，下次到期前我提醒你</view>
+        <view class="rec {{item.dueLevel}}" wx:for="{{cares}}" wx:key="id" data-kind="care" data-id="{{item.id}}" bindtap="onOpenEditor">
+          <view class="rec-main"><view class="rec-name">{{item.name}}</view><view class="rec-sub"><text wx:if="{{item.dateLabel}}">{{item.dateLabel}}</text><text wx:if="{{item.dueText}}" class="rec-due {{item.dueLevel}}"> · {{item.dueText}}</text></view><view wx:if="{{item.note}}" class="rec-note">{{item.note}}</view></view>
+          <text class="rec-go">›</text>
+        </view>
+      </view>
+      </block>
+
+      </block>
+
+      <!-- ── 第二组：最近的状况 ──────────────────────────────
+           「不舒服」和「在吃的药」放一起，因为它们回答同一个问题：TA 现在怎么样。
+           这也正是去医院那一屏最值钱的两张——医生第一句问「什么时候开始的」，
+           第二句问「在吃什么药」。 -->
+      <block wx:if="{{view==='hcond'}}">
+
+      <!-- 「TA 今天不太对劲」（2026-07-30 新增）：养宠人真正会掏手机记的那个时刻。
+           🔴 医疗红线：这里只列【现象】和日期，绝不出现任何病名/推断/建议。空态那句话也刻意
+              写成「都挺好」而不是「快去记录」——没异常是好事，不该被做成待办清单来催。 -->
+      <view class="pd-card">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/alert.svg" /><text>不舒服</text></view><text class="pc-add" data-kind="symptom" bindtap="onOpenEditor">＋ 记一次</text></view>
+        <view wx:if="{{symptoms.length===0}}" class="pc-empty">最近都挺好 · TA 有哪儿不对劲，点「记一次」存下来，看病时给医生看</view>
+        <view class="rec" wx:for="{{symptoms}}" wx:key="id" data-kind="symptom" data-id="{{item.id}}" bindtap="onOpenEditor">
+          <view class="rec-main">
+            <view class="rec-name">{{item.name}}</view>
+            <view wx:if="{{item.dateLabel}}" class="rec-sub">{{item.dateLabel}}</view>
+            <view wx:if="{{item.note}}" class="rec-note">{{item.note}}</view>
+          </view>
+          <text class="rec-go">›</text>
+        </view>
+      </view>
+      <view class="pd-card">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/pill.svg" /><text>在吃的药</text></view><text class="pc-add" data-kind="medication" bindtap="onOpenEditor">＋ 添加</text></view>
+        <view wx:if="{{medications.length===0}}" class="pc-empty">还没记录用药 · 点「添加」记一条</view>
+        <view class="rec" wx:for="{{medications}}" wx:key="id" data-kind="medication" data-id="{{item.id}}" bindtap="onOpenEditor">
+          <view class="rec-main"><view class="rec-name">{{item.name}}</view><view wx:if="{{item.sub}}" class="rec-sub">{{item.sub}}</view><view wx:if="{{item.note}}" class="rec-note">{{item.note}}</view></view>
+          <text class="rec-go">›</text>
+        </view>
+      </view>
+
+      </block>
+
+      <!-- ── 第三组：TA 的底细 ──────────────────────────────
+           填一次就放着、且是**给别人看**的三样：寄养托付给朋友、看病交给医生、
+           数字交接给新主人，拿出去的都是这一组。所以它们跟上面两组的时间性质完全不同，
+           不该跟「这周该洗澡了」挤在同一片。 -->
+      <block wx:if="{{view==='habout'}}">
+      <view class="pd-card tappable" data-kind="allergies" bindtap="onOpenEditor">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/ban.svg" /><text>过敏 / 忌口</text></view><text class="pc-edit">{{allergies ? '更新' : '＋ 填写'}}</text></view>
+        <view wx:if="{{allergies}}" class="pc-text">{{allergies}}</view>
+        <view wx:else class="pc-empty">记下 TA 的过敏原 / 忌口，寄养、看病都用得上</view>
+      </view>
+      <view class="pd-card tappable" data-kind="history" bindtap="onOpenEditor">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/clipboard.svg" /><text>病史</text></view><text class="pc-edit">{{history ? '更新' : '＋ 填写'}}</text></view>
+        <view wx:if="{{history}}" class="pc-text">{{history}}</view>
+        <view wx:else class="pc-empty">既往病史 / 手术，方便就医时快速回忆</view>
+      </view>
+      <view class="pd-card tappable" data-kind="vet" bindtap="onOpenEditor">
+        <view class="pc-h"><view class="pc-t"><image class="pc-t-ic" src="/assets/icons/hospital.svg" /><text>常去宠物医院</text></view><text class="pc-edit">{{vetName||vetPhone ? '更新' : '＋ 填写'}}</text></view>
+        <block wx:if="{{vetName||vetPhone}}"><view wx:if="{{vetName}}" class="pc-text">{{vetName}}</view><view wx:if="{{vetPhone}}" class="pc-sub2"><image class="pc-sub2-ic" src="/assets/icons/phone.svg" /><text>{{vetPhone}}</text></view></block>
+        <view wx:else class="pc-empty">存好常去医院和电话，紧急时刻不慌</view>
+      </view>
+      </block>
+      <view class="pd-tailpad"></view>
+    </block>
+
+    <view class="pd-tailpad"></view>
+  </scroll-view>
+
+  <!-- ═══════════ 编辑弹层（通用表单）═══════════ -->
+  <view wx:if="{{editor.open}}" class="mask" bindtap="onCloseEditor">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-h"><text class="sheet-t">{{editor.title}}</text><text class="sheet-x" bindtap="onCloseEditor">×</text></view>
+      <scroll-view scroll-y class="sheet-body">
+        <!-- 「关于 TA」瘦身版（2026-10-01）：顶部改名行 + 填过的收小结·点「改」才展开 + 没填灰「去补」；全空＝全展开。只 basic 走这支，别的编辑器走下面原循环。 -->
+        <block wx:if="{{editor.isBasic}}">
+          <view class="ba-name">
+            <text class="ba-name-lbl">名字</text>
+            <block wx:if="{{!editor.nameEditing}}">
+              <text class="ba-name-val">{{petName}}</text>
+              <text class="ba-name-edit" catchtap="onBasicNameEdit">改</text>
+            </block>
+            <block wx:else>
+              <input class="ba-name-in" value="{{editor.nameDraft}}" bindinput="onBasicNameInput" placeholder="给 TA 起个名字" placeholder-class="f-ph" maxlength="20" focus="{{true}}" />
+              <text class="ba-name-save" catchtap="onBasicNameSave">存</text>
+              <text class="ba-name-cancel" catchtap="onBasicNameCancel">取消</text>
+            </block>
+          </view>
+
+          <view wx:if="{{editor.ba.aFilled && !editor.ba.expandA}}" class="ba-sum" data-g="A" catchtap="onBasicExpand">
+            <view class="ba-sum-tx"><text class="ba-sum-lbl">物种 · 毛色 · 品种</text><text class="ba-sum-val">{{editor.ba.sumA}}</text></view>
+            <text class="ba-sum-go">改 ›</text>
+          </view>
+          <block wx:else>
+            <view class="f-lbl">物种</view>
+            <view class="chips"><view class="chip {{editor.form.species===sp.sp?'on':''}}" wx:for="{{editor.speciesOptions}}" wx:for-item="sp" wx:key="sp" data-v="{{sp.sp}}" bindtap="onEditorSpecies">{{sp.label}}</view></view>
+            <view wx:if="{{editor.ba.speciesHint}}" class="f-hint">{{editor.ba.speciesHint}}</view>
+            <view class="f-lbl">毛色<text class="f-opt"> · 选填</text></view>
+            <view wx:if="{{editor.sug.color.length}}" class="chips"><view class="chip {{editor.form.color===opt?'on':''}}" wx:for="{{editor.sug.color}}" wx:for-item="opt" wx:key="*this" data-k="color" data-v="{{opt}}" bindtap="onEditorSuggest">{{opt}}</view></view>
+            <input class="f-in" data-k="color" value="{{editor.form.color}}" bindinput="onEditorInput" placeholder="点选常见毛色，或自己输入" placeholder-class="f-ph" maxlength="20" />
+            <view class="f-lbl">品种<text class="f-opt"> · 选填</text></view>
+            <view wx:if="{{editor.sug.breed.length}}" class="chips"><view class="chip {{editor.form.breed===opt?'on':''}}" wx:for="{{editor.sug.breed}}" wx:for-item="opt" wx:key="*this" data-k="breed" data-v="{{opt}}" bindtap="onEditorSuggest">{{opt}}</view></view>
+            <input class="f-in" data-k="breed" value="{{editor.form.breed}}" bindinput="onEditorInput" placeholder="点选常见品种，或自己输入" placeholder-class="f-ph" maxlength="30" />
+          </block>
+
+          <view wx:if="{{editor.ba.bFilled && !editor.ba.expandB}}" class="ba-sum" data-g="B" catchtap="onBasicExpand">
+            <view class="ba-sum-tx"><text class="ba-sum-lbl">性别 · 绝育</text><text class="ba-sum-val">{{editor.ba.sumB}}</text></view>
+            <text class="ba-sum-go">改 ›</text>
+          </view>
+          <block wx:else>
+            <view class="f-lbl">性别</view>
+            <view class="chips"><view class="chip {{editor.form.sex===opt?'on':''}}" wx:for="{{editor.ba.sexOptions}}" wx:for-item="opt" wx:key="*this" data-k="sex" data-v="{{opt}}" bindtap="onEditorSelect">{{opt}}</view></view>
+            <view class="f-lbl">绝育</view>
+            <view class="chips"><view class="chip {{editor.form.sterilized===opt?'on':''}}" wx:for="{{editor.ba.sterilizedOptions}}" wx:for-item="opt" wx:key="*this" data-k="sterilized" data-v="{{opt}}" bindtap="onEditorSelect">{{opt}}</view></view>
+          </block>
+
+          <view wx:if="{{!editor.ba.expandBday}}" class="ba-row {{editor.form.birthday?'':'ba-row-empty'}}" data-g="Bday" catchtap="onBasicExpand">
+            <text class="ba-row-lbl">生日</text>
+            <text class="ba-row-val">{{editor.form.birthday ? editor.ba.bdayText : ''}}</text>
+            <text class="ba-row-go">{{editor.form.birthday ? '改 ›' : '去补 ›'}}</text>
+          </view>
+          <block wx:else>
+            <view class="f-lbl">生日<text class="f-opt"> · 选填</text></view>
+            <picker mode="date" value="{{editor.form.birthday}}" data-k="birthday" bindchange="onEditorDate"><view class="f-pick {{editor.form.birthday?'':'ph'}}">{{editor.form.birthday || '选择日期'}}</view></picker>
+          </block>
+
+          <view wx:if="{{!editor.ba.expandChip}}" class="ba-row {{editor.form.chipId?'':'ba-row-empty'}}" data-g="Chip" catchtap="onBasicExpand">
+            <text class="ba-row-lbl">{{editor.ba.chipLabel}}</text>
+            <text class="ba-row-val">{{editor.form.chipId ? editor.ba.chipText : ''}}</text>
+            <text class="ba-row-go">{{editor.form.chipId ? '改 ›' : '去补 ›'}}</text>
+          </view>
+          <block wx:else>
+            <view class="f-lbl">{{editor.ba.chipLabel}}<text class="f-opt"> · 选填</text></view>
+            <input class="f-in" data-k="chipId" value="{{editor.form.chipId}}" bindinput="onEditorInput" placeholder="{{editor.ba.chipPh}}" placeholder-class="f-ph" maxlength="40" />
+          </block>
+        </block>
+
+        <block wx:else>
+        <block wx:for="{{editor.fields}}" wx:key="key">
+          <view class="f-lbl">{{item.label}}<text wx:if="{{item.optional}}" class="f-opt"> · 选填</text></view>
+          <input wx:if="{{item.type==='text'}}" class="f-in" data-k="{{item.key}}" value="{{editor.form[item.key]}}" bindinput="onEditorInput" placeholder="{{item.ph}}" placeholder-class="f-ph" maxlength="60" />
+          <input wx:elif="{{item.type==='digit'}}" class="f-in" type="digit" data-k="{{item.key}}" value="{{editor.form[item.key]}}" bindinput="onEditorInput" placeholder="{{item.ph}}" placeholder-class="f-ph" />
+          <textarea wx:elif="{{item.type==='area'}}" class="f-area" data-k="{{item.key}}" value="{{editor.form[item.key]}}" bindinput="onEditorInput" placeholder="{{item.ph}}" placeholder-class="f-ph" maxlength="300" auto-height />
+          <picker wx:elif="{{item.type==='date'}}" mode="date" value="{{editor.form[item.key]}}" data-k="{{item.key}}" bindchange="onEditorDate"><view class="f-pick {{editor.form[item.key]?'':'ph'}}">{{editor.form[item.key] || '选择日期'}}</view></picker>
+          <view wx:elif="{{item.type==='category'}}" class="chips"><view class="chip {{editor.form.category===cat.k?'on':''}}" wx:for="{{editor.catOptions}}" wx:for-item="cat" wx:key="k" data-k="{{cat.k}}" bindtap="onEditorCat">{{cat.label}}</view></view>
+          <view wx:elif="{{item.type==='select'}}" class="chips"><view class="chip {{editor.form[item.key]===opt?'on':''}}" wx:for="{{item.options}}" wx:for-item="opt" wx:key="*this" data-k="{{item.key}}" data-v="{{opt}}" bindtap="onEditorSelect">{{opt}}</view></view>
+          <!-- 物种：跟 select 长得一样，但值(sp)和显示文字(label)不同，且选中后要联动换品种/毛色候选，走独立的 onEditorSpecies -->
+          <!--
+               class 依赖外部数组时 setData 不重渲染那个坑，见下面 multi 的注释）。 -->
+          <view wx:elif="{{item.type==='cycle'}}" class="chips"><view class="chip {{editor.form[item.key]===c.days?'on':''}}" wx:for="{{editor.cycleOptions}}" wx:for-item="c" wx:key="days" data-v="{{c.days}}" bindtap="onEditorCycle">{{c.label}}</view></view>
+          <view wx:elif="{{item.type==='species'}}" class="chips"><view class="chip {{editor.form[item.key]===sp.sp?'on':''}}" wx:for="{{editor.speciesOptions}}" wx:for-item="sp" wx:key="sp" data-v="{{sp.sp}}" bindtap="onEditorSpecies">{{sp.label}}</view></view>
+          <!-- multi＝多选 chips（症状用）。⚠️ 选中态读的是每项自带的 opt.on，
+               绝不能写 {{editor.form[item.key].indexOf(opt)}}——wx:for 项的 class 依赖外部数组时
+               setData 那个数组不会重渲染，点了不亮（本仓踩过，见 memory
+               wechat-wxfor-external-array-class-no-rerender）。on 由 onEditorMulti 维护。 -->
+          <view wx:elif="{{item.type==='multi'}}" class="chips">
+            <view wx:for="{{editor.multi[item.key]}}" wx:for-item="opt" wx:key="t"
+                  class="chip {{opt.on ? 'on' : ''}}" data-k="{{item.key}}" data-i="{{index}}" bindtap="onEditorMulti">{{opt.t}}</view>
+          </view>
+          <block wx:elif="{{item.type==='suggest'}}">
+            <view wx:if="{{editor.sug[item.key].length}}" class="chips"><view class="chip {{editor.form[item.key]===opt?'on':''}}" wx:for="{{editor.sug[item.key]}}" wx:for-item="opt" wx:key="*this" data-k="{{item.key}}" data-v="{{opt}}" bindtap="onEditorSuggest">{{opt}}</view></view>
+            <input class="f-in" data-k="{{item.key}}" value="{{editor.form[item.key]}}" bindinput="onEditorInput" placeholder="{{item.ph}}" placeholder-class="f-ph" maxlength="{{item.max || 40}}" />
+          </block>
+          <view wx:if="{{item.hint}}" class="f-hint">{{item.hint}}</view>
+        </block>
+        </block>
+      </scroll-view>
+      <view class="sheet-foot">
+        <view wx:if="{{editor.canDelete}}" class="sheet-del" bindtap="onEditorDelete">删除</view>
+        <view class="sheet-save" bindtap="onEditorSave">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ═══════════ 走失模式弹层 ═══════════ -->
+  <view wx:if="{{lostSheet.open}}" class="mask" bindtap="onCloseLostSheet">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-h"><view class="sheet-t"><image class="sheet-t-ic" src="/assets/icons/sos.svg" /><text>TA 走丢了</text></view><text class="sheet-x" bindtap="onCloseLostSheet">×</text></view>
+      <scroll-view scroll-y class="sheet-body">
+        <!-- 上次开的已经到点自动关了（库里还记着「开」）：照实说，别让开关看起来像一直开着（2026-09-19） -->
+        <view wx:if="{{lostSheet.expiredText}}" class="lost-expired">{{lostSheet.expiredText}}，拿到链接的人现在看不到你的电话</view>
+        <!-- 没挂牌（首页 F 二.8 · 买牌只留两处的第二处）：照实说一句，给那对按钮；挂了牌的什么都不多说 -->
+        <view wx:if="{{tagKnown && !petTagged}}" class="lost-notag">
+          <text class="ln-t">没挂牌，捡到 TA 的人找不到你</text>
+          <view class="ln-btns">
+            <view class="ln-btn" bindtap="onLostTagScan">我有牌，扫一扫</view>
+            <view class="ln-btn ln-btn-ghost" bindtap="onLostTagShop">还没有牌，去看看</view>
+          </view>
+        </view>
+        <view class="lost-toggle">
+          <view class="lt-tx"><text class="lt-b">让大家帮忙找 TA</text><text class="lt-s">开启后，扫到码的人、拿到主页链接的人都能看到你的联系方式。找回来随时可以关。</text></view>
+          <switch checked="{{lostSheet.on}}" bindchange="onLostToggle" color="#AC8FDA" />
+        </view>
+        <!-- 「开多久」（2026-09-02 新增）：不是给功能加配置，是在堵一个真实的隐私事故——
+             就这样公开了不知道多久）。默认 72 小时，到点也不是硬关，会先问一句「TA 回来了吗」。
+             ⚠️ chips 的选中态由每个 item 自带 on 属性、整份重建，别改成在这里比外部变量（不重渲染）。 -->
+        <view wx:if="{{lostSheet.on}}" class="f-lbl">开多久</view>
+        <view wx:if="{{lostSheet.on}}" class="chips">
+          <view class="chip {{item.on ? 'on' : ''}}" wx:for="{{lostDurs}}" wx:key="key" data-k="{{item.key}}" bindtap="onLostDur">{{item.label}}</view>
+        </view>
+        <view class="f-lbl">联系电话</view>
+        <input class="f-in" type="number" data-k="phone" value="{{lostSheet.phone}}" focus="{{lostSheet.focusPhone}}" bindinput="onLostInput" placeholder="能打通的手机号" placeholder-class="f-ph" maxlength="20" />
+        <view class="f-lbl">微信号<text class="f-opt"> · 二选一即可</text></view>
+        <input class="f-in" data-k="wechat" value="{{lostSheet.wechat}}" bindinput="onLostInput" placeholder="微信号或备注名" placeholder-class="f-ph" maxlength="40" />
+        <view class="f-lbl">留言<text class="f-opt"> · 选填</text></view>
+        <textarea class="f-area" data-k="note" value="{{lostSheet.note}}" bindinput="onLostInput" placeholder="如：在 XX 小区附近走失，看到请联系我，万分感谢" placeholder-class="f-ph" maxlength="200" auto-height />
+        <view class="f-hint"><image class="f-hint-ic" src="/assets/icons/lock.svg" /><text>只有你开着走丢求助时，拿到主页链接的人才看得到这些。平时有人扫了 TA 的牌，只能一键打给你：页面上不显示号码，但对方拨出时手机会显示。</text></view>
+      </scroll-view>
+      <view class="sheet-foot"><view class="sheet-save {{lostSaving ? 'busy' : ''}}" bindtap="onSaveLost">{{lostSaving ? '正在保存…' : '保存'}}</view></view>
+    </view>
+  </view>
+
+  <poop-sheet show="{{poopSheetOpen}}" petId="{{petId}}" todayCount="{{poopTodayCount}}"
+              bind:save="onPoopSave" bind:close="onPoopClose" />
+
+  <!-- ═══════════ 加个提醒半屏（组件自带三层：常用 6 件 → 看全部 → 确认）═══════════ -->
+  <reminder-picker show="{{pickerOpen}}" species="{{petSpecies}}" petName="{{petName}}" petAgeMonths="{{petAgeMonths}}"
+                   bind:save="onPickerSave" bind:close="onPickerClose" bind:custom="onPickerCustom" />
+
+  <!-- ═══════════ 换一只弹层（自绘半屏列表：showActionSheet 超 6 项会失效，宠物多也能切）═══════════ -->
+  <view wx:if="{{petSheetOpen}}" class="mask" bindtap="onClosePetSheet">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-h"><text class="sheet-t">换一只</text><text class="sheet-x" bindtap="onClosePetSheet">×</text></view>
+      <scroll-view scroll-y class="sheet-body">
+        <view class="psel-row {{item.id===petId?'on':''}}" wx:for="{{pets}}" wx:key="id" data-id="{{item.id}}" bindtap="onPickPet">
+          <image class="psel-av" src="{{item.img || '/assets/mimi-avatar.png'}}" mode="aspectFill" />
+          <text class="psel-name">{{item.name}}</text>
+          <text wx:if="{{item.id===petId}}" class="psel-cur">当前</text>
+          <text wx:else class="psel-go">›</text>
+        </view>
+        <view class="psel-tail"></view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

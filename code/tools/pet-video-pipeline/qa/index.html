@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>pet-video-pipeline · 可视化 QA</title>
+<style>
+  :root{ --bg:#0f1117; --panel:#171a23; --line:#272b38; --tx:#e6e8f0; --mut:#9aa0b4; --acc:#7c5cff; --ok:#3ddc84; --bad:#ff5d6c; --warn:#ffb454; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--tx); font:14px/1.5 -apple-system,"PingFang SC",system-ui,sans-serif; }
+  header{ padding:16px 22px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1{ font-size:17px; margin:0; font-weight:800; }
+  header .sub{ color:var(--mut); font-size:12px; }
+  select,button{ background:var(--panel); color:var(--tx); border:1px solid var(--line); border-radius:9px; padding:7px 12px; font-size:13px; cursor:pointer; }
+  select:hover,button:hover{ border-color:var(--acc); }
+  .wrap{ padding:18px 22px 60px; max-width:1180px; margin:0 auto; }
+
+  /* 管线状态条 */
+  .stages{ display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 18px; }
+  .stage{ flex:1; min-width:120px; background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:10px 12px; position:relative; }
+  .stage .n{ font-size:11px; color:var(--mut); }
+  .stage .f{ font-size:12px; font-weight:700; margin-top:3px; word-break:break-all; }
+  .stage .badge{ position:absolute; top:9px; right:10px; font-size:11px; font-weight:800; padding:1px 7px; border-radius:999px; }
+  .stage.ok  .badge{ background:rgba(61,220,132,.16); color:var(--ok); }
+  .stage.bad .badge{ background:rgba(255,93,108,.16); color:var(--bad); }
+  .stage .dim{ font-size:11px; color:var(--mut); margin-top:4px; }
+
+  /* tabs */
+  .tabs{ display:flex; gap:6px; margin-bottom:16px; border-bottom:1px solid var(--line); }
+  .tab{ background:none; border:none; border-bottom:2px solid transparent; border-radius:0; padding:9px 14px; color:var(--mut); font-weight:700; }
+  .tab.on{ color:var(--tx); border-bottom-color:var(--acc); }
+  .view{ display:none; }
+  .view.on{ display:block; }
+  h2.sec{ font-size:14px; margin:0 0 4px; }
+  .hint{ color:var(--mut); font-size:12px; margin:0 0 14px; }
+
+  /* 抠像四底 */
+  .grid4{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media(max-width:900px){ .grid4{ grid-template-columns:repeat(2,1fr);} }
+  .tile{ border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .tile .lab{ font-size:11px; color:var(--mut); padding:6px 9px; border-bottom:1px solid var(--line); }
+  .stagebox{ aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; }
+  .bg-checker{ background-image:linear-gradient(45deg,#3a3f4d 25%,transparent 25%),linear-gradient(-45deg,#3a3f4d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#3a3f4d 75%),linear-gradient(-45deg,transparent 75%,#3a3f4d 75%); background-size:18px 18px; background-position:0 0,0 9px,9px -9px,-9px 0; background-color:#22262f; }
+  .bg-white{ background:#fff; } .bg-black{ background:#000; }
+  .bg-scene{ background:#cdb9f0 url(/assets/home-bg-layer-v4.png) center/cover; }
+  .stagebox video,.stagebox img{ width:100%; height:100%; object-fit:contain; display:block; }
+
+  /* 循环 */
+  .loopwrap{ display:grid; grid-template-columns:1.3fr 1fr; gap:18px; align-items:start; }
+  @media(max-width:820px){ .loopwrap{ grid-template-columns:1fr; } }
+  .bigvid{ border:1px solid var(--line); border-radius:14px; overflow:hidden; aspect-ratio:1/1; background:#22262f; }
+  .bigvid video{ width:100%; height:100%; object-fit:contain; }
+  .framerow{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .framerow figure{ margin:0; }
+  .framerow canvas{ width:100%; border:1px solid var(--line); border-radius:10px; background:#22262f; display:block; }
+  .framerow figcaption{ font-size:11px; color:var(--mut); margin-top:5px; }
+  .diffline{ margin-top:12px; font-weight:700; }
+  .diffline b{ font-size:18px; }
+
+  /* 对齐 */
+  .alignwrap{ display:grid; grid-template-columns:1fr 320px; gap:20px; align-items:start; }
+  @media(max-width:820px){ .alignwrap{ grid-template-columns:1fr; } }
+  .alignbox{ position:relative; aspect-ratio:1/1; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .alignbox .bg-scene{ position:absolute; inset:0; }
+  .alignbox img,.alignbox video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .alignbox video{ outline:1px dashed rgba(124,92,255,.5); outline-offset:-1px; }
+  .ctrl{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .ctrl label{ display:block; font-size:12px; color:var(--mut); margin:12px 0 5px; }
+  .ctrl input[type=range]{ width:100%; }
+  .ctrl .kv{ display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .ctrl .kv b{ color:var(--tx); }
+  .note{ color:var(--warn); font-size:11px; margin-top:10px; }
+  /* 生成面板 + 对比画廊（新增）*/
+  .genbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:11px 14px;margin-bottom:14px;}
+  .genbar .gl{font-weight:800;}
+  .genbar select,.genbar button,.genbar input[type=file]{background:#0f1117;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;}
+  .genbar button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;cursor:pointer;}
+  .genbar button:disabled{opacity:.5;cursor:wait;}
+  .genbar .gfile{font-size:10px;color:var(--mut);display:flex;flex-direction:column;gap:2px;}
+  .genhint{color:var(--mut);font-size:11px;flex:1;min-width:220px;}
+  .gallery{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+  .gcard{width:240px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .gcard .gh{padding:7px 10px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:6px;}
+  .gcard .gh .gx{color:var(--mut);cursor:pointer;font-weight:400;}
+  .gcard .gs{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#22262f;}
+  .gcard .gs video{width:100%;height:100%;object-fit:contain;}
+  .gcard .gf{padding:6px 10px;font-size:11px;color:var(--mut);}
+  .gerr{color:var(--bad);font-size:11px;padding:8px;text-align:center;}
+  .gcard .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:gspin .8s linear infinite;}
+  @keyframes gspin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 pet-video-pipeline · 可视化 QA</h1>
+  <span class="sub">抠像质量 / 无缝循环 / 三件套对齐 · 后台测试定位哪一环出问题</span>
+  <span style="flex:1"></span>
+  <label class="sub">宠物</label>
+  <select id="petSel"></select>
+  <button id="reload">↻ 重新载入</button>
+</header>
+<div class="wrap">
+
+  <!-- 生成面板（新增：选模型→生成→自动进下方三视图 + 横排对比）-->
+  <div class="genbar">
+    <span class="gl">🎬 选模型生成对比:</span>
+    <select id="genModel"></select>
+    <select id="genRes"><option>480p</option><option>720p</option></select>
+    <select id="genDur"><option value="5">5s</option><option value="3">3s</option></select>
+    <label class="gfile">形象图(可选)<input type="file" id="genFile" accept="image/*"/></label>
+    <button id="genGo">生成 →</button>
+    <span class="genhint">完整管线(蓝底→Seedance→抠蓝→去边→规格化→合成),~1.5–2min/条;生成后自动载入下方三视图,卡片横排对比</span>
+  </div>
+  <div class="gallery" id="genGallery"></div>
+
+  <!-- 管线环节状态条 -->
+  <div class="stages" id="stages"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-v="key">① 抠像质量</button>
+    <button class="tab" data-v="loop">② 无缝循环</button>
+    <button class="tab" data-v="align">③ 三件套对齐</button>
+  </div>
+
+  <!-- ① 抠像 -->
+  <section class="view on" id="v-key">
+    <h2 class="sec">透明素材放在四种底上找瑕疵</h2>
+    <p class="hint">白/棋盘底看<strong>黑边·灰环</strong>,黑底看<strong>暗边·缺口</strong>,场景底看真实观感。任何一块出现描边或残缺 → 抠像/去黑边环节有问题。</p>
+    <div class="grid4">
+      <div class="tile"><div class="lab">棋盘(透明)</div><div class="stagebox bg-checker"><video data-key autoplay loop muted playsinline></video></div></div>
+      <div class="tile"><div class="lab">纯白底</div><div class="stagebox bg-white"><video data-key autoplay loop muted playsinline></video></div></div>
+      <div class="tile"><div class="lab">纯黑底</div><div class="stagebox bg-black"><video data-key autoplay loop muted playsinline></video></div></div>
+      <div class="tile"><div class="lab">场景底</div><div class="stagebox bg-scene"><video data-key autoplay loop muted playsinline></video></div></div>
+    </div>
+  </section>
+
+  <!-- ② 循环 -->
+  <section class="view" id="v-loop">
+    <h2 class="sec">首尾帧一致 = 无缝</h2>
+    <p class="hint">左边循环播放;右边抽<strong>第 0 帧</strong>与<strong>最后一帧</strong>对比 —— 差异越小越无缝,差异大说明 boomerang/首尾帧环节没闭合。</p>
+    <div class="loopwrap">
+      <div class="bigvid bg-checker"><video data-loop autoplay loop muted playsinline></video></div>
+      <div>
+        <div class="framerow">
+          <figure><canvas id="cFirst"></canvas><figcaption>第 0 帧</figcaption></figure>
+          <figure><canvas id="cLast"></canvas><figcaption>最后一帧</figcaption></figure>
+        </div>
+        <figure style="margin:12px 0 0"><canvas id="cDiff"></canvas><figcaption>差异热力(亮=不同)</figcaption></figure>
+        <div class="diffline">首尾平均差异:<b id="diffVal">—</b> <span id="diffVerdict" class="sub"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 对齐 -->
+  <section class="view" id="v-align">
+    <h2 class="sec">poster 与视频是否同位同尺寸</h2>
+    <p class="hint">拖滑块在 <strong>poster(静态首帧)</strong> 与 <strong>视频</strong> 间淡入淡出。宠物若发生位移/缩放,会出现重影 —— 说明 poster 不是视频第 0 帧。下方核对三件套与尺寸。</p>
+    <div class="alignwrap">
+      <div class="alignbox">
+        <div class="bg-scene"></div>
+        <img data-align-poster alt="poster"/>
+        <video data-align-vid autoplay loop muted playsinline></video>
+      </div>
+      <div class="ctrl">
+        <label>poster ⟷ 视频 透明度:<span id="opVal">100%</span> 视频</label>
+        <input type="range" id="opacity" min="0" max="100" value="100"/>
+        <div style="margin-top:14px">
+          <div class="kv"><span>webm</span><b id="kv-webm">—</b></div>
+          <div class="kv"><span>mov</span><b id="kv-mov">—</b></div>
+          <div class="kv"><span>poster</span><b id="kv-poster">—</b></div>
+          <div class="kv"><span>三件套齐全</span><b id="kv-set">—</b></div>
+          <div class="kv"><span>webm vs poster 同尺寸</span><b id="kv-dim">—</b></div>
+        </div>
+        <div class="note">注:浏览器(Chromium)用 webm 预览透明;<strong>.mov 是 HEVC,这里可能不渲染</strong>,仅核对存在与尺寸,真机透明以 iOS 为准。</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const STAGE_DEFS = [
+  ["blue","① 蓝幕输入","可灵原始 mp4"],
+  ["keyed","② 抠像后","video-key/key-chroma"],
+  ["defringed","③ 去黑边","defringe"],
+  ["webm","④ webm","VP9-alpha"],
+  ["mov","④ mov","iOS HEVC-alpha"],
+  ["poster","④ poster","第 0 帧"],
+];
+let MANIFEST=null, cur=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const abs=p=> p ? ("/"+String(p).replace(/^\/+/,"")) : "";
+const VID_MODELS=[
+  {label:'1.0-pro-fast (¥0.20·最便宜)',model:'doubao-seedance-1-0-pro-fast-251015'},
+  {label:'1.0-pro',model:'doubao-seedance-1-0-pro-250528'},
+  {label:'1.5-pro',model:'doubao-seedance-1-5-pro-251215'},
+  {label:'2.0',model:'doubao-seedance-2-0-260128'},
+  {label:'2.0-fast',model:'doubao-seedance-2-0-fast-260128'},
+];
+let genFileB64=null;
+
+async function exists(url){ if(!url) return false; try{ const r=await fetch(url,{method:"HEAD"}); return r.ok; }catch(e){ return false; } }
+
+async function boot(){
+  try{ MANIFEST=await (await fetch("./manifest.json",{cache:"no-store"})).json(); }
+  catch(e){ MANIFEST={pets:[]}; }
+  const sel=$("#petSel"); sel.innerHTML="";
+  MANIFEST.pets.forEach((p,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=`${p.name||p.id} (${p.id})`; sel.appendChild(o); });
+  sel.onchange=()=>load(MANIFEST.pets[+sel.value]);
+  $("#reload").onclick=()=>load(cur);
+  $$(".tab").forEach(t=>t.onclick=()=>{ $$(".tab").forEach(x=>x.classList.remove("on")); t.classList.add("on"); $$(".view").forEach(v=>v.classList.remove("on")); $("#v-"+t.dataset.v).classList.add("on"); });
+  // 点视频 = 播/停(自动播放被浏览器拦时的兜底)
+  document.addEventListener("click",e=>{ if(e.target.tagName==="VIDEO"){ e.target.muted=true; e.target.paused?e.target.play().catch(()=>{}):e.target.pause(); }});
+  // 生成面板
+  VID_MODELS.forEach((m,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=m.label; $("#genModel").appendChild(o); });
+  $("#genFile").onchange=e=>{ const f=e.target.files[0]; if(!f){genFileB64=null;return;} const r=new FileReader(); r.onload=()=>genFileB64=r.result; r.readAsDataURL(f); };
+  $("#genGo").onclick=genVideo;
+  if(MANIFEST.pets.length) load(MANIFEST.pets[0]);
+}
+
+function genCard(title){
+  const el=document.createElement("div"); el.className="gcard";
+  el.innerHTML=`<div class="gh"><span>${title}</span><span class="gx">✕</span></div><div class="gs"><div class="spin"></div></div><div class="gf">生成中… <span class="gt">0s</span></div>`;
+  el.querySelector(".gx").onclick=()=>el.remove();
+  $("#genGallery").prepend(el);
+  const t0=Date.now(),timer=setInterval(()=>{const s=el.querySelector(".gt");if(s)s.textContent=Math.round((Date.now()-t0)/1000)+'s';},1000);
+  return {el,stop:()=>clearInterval(timer)};
+}
+async function genVideo(){
+  const m=VID_MODELS[+$("#genModel").value], reso=$("#genRes").value, dur=$("#genDur").value;
+  const card=genCard(`${m.label} · ${reso}/${dur}s`); $("#genGo").disabled=true;
+  try{
+    const r=await fetch("/api/gen-video",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:m.model,res:reso,dur,imageBase64:genFileB64})});
+    const j=await r.json(); card.stop();
+    if(j.ok){
+      card.el.querySelector(".gs").innerHTML=`<video src="${abs(j.stages.scene)}" autoplay loop muted playsinline></video>`;
+      card.el.querySelector(".gf").textContent=`${m.label} · ${reso}/${dur}s · ${j.tokens||''} tok`;
+      // 注入虚拟 pet → 自动进抠像/循环/对齐三视图
+      const vp={id:`gen-${Date.now().toString(36)}`,name:`${m.label} ${reso}/${dur}s`,stages:j.stages};
+      MANIFEST.pets.push(vp);
+      const o=document.createElement("option"); o.value=MANIFEST.pets.length-1; o.textContent=`★ ${vp.name}`; $("#petSel").appendChild(o); $("#petSel").value=MANIFEST.pets.length-1;
+      load(vp);
+    } else card.el.querySelector(".gs").innerHTML=`<div class="gerr">${j.error||'生成失败'}</div>`;
+  }catch(e){ card.stop(); card.el.querySelector(".gs").innerHTML=`<div class="gerr">${e.message}</div>`; }
+  $("#genGo").disabled=false;
+}
+
+async function load(pet){
+  if(!pet) return; cur=pet;
+  const st = pet.stages||{};
+  const webm = abs(st.webm), mov = abs(st.mov), poster = abs(st.poster);
+
+  // 状态条
+  const sbox=$("#stages"); sbox.innerHTML="";
+  for(const [k,n,d] of STAGE_DEFS){
+    const url=abs(st[k]); const ok=await exists(url);
+    const el=document.createElement("div"); el.className="stage "+(ok?"ok":"bad");
+    el.innerHTML=`<div class="n">${n}</div><div class="badge">${ok?"有":"缺"}</div><div class="f">${st[k]?st[k].split("/").pop():"—"}</div><div class="dim">${d}</div>`;
+    sbox.appendChild(el);
+  }
+
+  // ① 抠像四底:用 webm(poster=首帧,自动播放被拦时也能看到宠物;真浏览器会自动盖上去动)
+  $$("[data-key]").forEach(v=>{ v.poster=poster; v.src=webm; v.load(); v.play().catch(()=>{}); });
+
+  // ② 循环
+  const lv=$("[data-loop]"); lv.poster=poster; lv.src=webm; lv.load(); lv.play().catch(()=>{});
+  extractLoop(webm);
+
+  // ③ 对齐
+  const av=$("[data-align-vid]"), ap=$("[data-align-poster]");
+  av.poster=poster; av.src=webm; av.load(); av.play().catch(()=>{}); ap.src=poster;
+  $("#opacity").oninput=e=>{ av.style.opacity=e.target.value/100; $("#opVal").textContent=e.target.value+"%"; };
+  av.style.opacity=1; $("#opacity").value=100; $("#opVal").textContent="100%";
+
+  // 尺寸/三件套
+  const wOk=await exists(webm), mOk=await exists(mov), pOk=await exists(poster);
+  $("#kv-webm").textContent = wOk?"✓":"✗"; $("#kv-webm").style.color=wOk?"var(--ok)":"var(--bad)";
+  $("#kv-mov").textContent  = mOk?"✓":"✗"; $("#kv-mov").style.color =mOk?"var(--ok)":"var(--bad)";
+  $("#kv-poster").textContent=pOk?"✓":"✗"; $("#kv-poster").style.color=pOk?"var(--ok)":"var(--bad)";
+  const setOk=wOk&&mOk&&pOk; $("#kv-set").textContent=setOk?"是":"否"; $("#kv-set").style.color=setOk?"var(--ok)":"var(--bad)";
+  dimCheck(webm,poster);
+}
+
+function dimCheck(webm,poster){
+  const v=document.createElement("video"), im=new Image(); let vd=null,pd=null;
+  const done=()=>{ if(!vd||!pd) return; const same=vd[0]===pd[0]&&vd[1]===pd[1];
+    $("#kv-dim").textContent=`${same?"是":"否"} (${vd[0]}×${vd[1]} / ${pd[0]}×${pd[1]})`; $("#kv-dim").style.color=same?"var(--ok)":"var(--warn)"; };
+  v.muted=true; v.src=webm; v.onloadedmetadata=()=>{ vd=[v.videoWidth,v.videoHeight]; done(); };
+  im.onload=()=>{ pd=[im.naturalWidth,im.naturalHeight]; done(); }; im.src=poster;
+}
+
+function extractLoop(webm){
+  const v=document.createElement("video"); v.muted=true; v.crossOrigin="anonymous"; v.src=webm;
+  const cF=$("#cFirst"),cL=$("#cLast"),cD=$("#cDiff");
+  v.onloadeddata=async()=>{
+    const W=Math.min(v.videoWidth,240), H=Math.round(W*v.videoHeight/v.videoWidth);
+    [cF,cL,cD].forEach(c=>{c.width=W;c.height=H;});
+    const grab=(c,t)=>new Promise(res=>{ v.onseeked=()=>{ c.getContext("2d").drawImage(v,0,0,c.width,c.height); res(); }; v.currentTime=t; });
+    try{
+      await grab(cF,0);
+      await grab(cL,Math.max(0,v.duration-0.04));
+      // 差异
+      const a=cF.getContext("2d").getImageData(0,0,W,H), b=cL.getContext("2d").getImageData(0,0,W,H);
+      const out=cD.getContext("2d").createImageData(W,H); let sum=0,n=W*H;
+      for(let i=0;i<a.data.length;i+=4){
+        const d=(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])+Math.abs(a.data[i+3]-b.data[i+3]))/4;
+        sum+=d; const g=Math.min(255,d*3); out.data[i]=g; out.data[i+1]=g*0.4; out.data[i+2]=g; out.data[i+3]=255;
+      }
+      cD.getContext("2d").putImageData(out,0,0);
+      const pct=(sum/n/255*100);
+      $("#diffVal").textContent=pct.toFixed(1)+"%";
+      const vd=$("#diffVerdict");
+      if(pct<2){ vd.textContent="✓ 基本无缝"; vd.style.color="var(--ok)"; }
+      else if(pct<6){ vd.textContent="△ 轻微跳变"; vd.style.color="var(--warn)"; }
+      else { vd.textContent="✗ 明显接缝,需开首尾帧/boomerang"; vd.style.color="var(--bad)"; }
+    }catch(e){ $("#diffVal").textContent="无法抽帧"; }
+  };
+}
+boot();
+</script>
+</body>
+</html>

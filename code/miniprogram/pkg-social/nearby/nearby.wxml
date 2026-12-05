@@ -1,0 +1,17 @@
+<!-- 附近的毛孩子（独立页·深链兜底）。发现面板逻辑全在 pkg-social/components/nearby-panel，主路径走社交页「附近」栏。 -->
+<view class="nb-screen" style="padding-top:{{safeTop}}px;">
+  <!-- 顶栏（自定义，含返回） -->
+  <view class="nb-header">
+    <image class="nb-deco" src="/assets/icons/pin-white.svg" />
+    <view class="sub-back" bindtap="onBack"><text class="bk">‹</text>附近</view>
+    <view class="nb-title">附近</view>
+    <view class="nb-sub">用大致位置，认识身边的 TA 们</view>
+  </view>
+
+  <!-- 圈子门已撤（2026-08-06 提审前体检，与 feed.wxml 同批）：社交页「附近」栏（nearby-panel）
+       本就无门，本独立页与其对齐；位置本身另有微信授权门（getFuzzyLocation），不靠圈子挡。 -->
+  <social-soon wx:if="{{!socialUiEnabled}}" />
+  <scroll-view wx:else scroll-y class="nb-body">
+    <nearby-panel />
+  </scroll-view>
+</view>

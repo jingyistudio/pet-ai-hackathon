@@ -1,0 +1,42 @@
+<!--
+     正式版：衣服大图（示意图）→ 名字 →「内测中 · 品牌和价格上线时公布」（10-14 由「上线中」改）→ 穿在 TA 们身上 4 只 →「上线以后这样穿」→ 底部唯一的「我想要」。
+       不写「现在就能穿」：顾客手里还没有带码的衣服，怎么穿写成「上线以后」。点过「我想要」变「已想要 · 上线了在这里告诉你」，不能再点。
+     体验版（给商家演示）：同一个样子，底部照旧「穿上同款（演示）」+「扫吊牌上的码」，能真穿。 -->
+<view class="cd-screen {{demo ? '' : 'it-screen--bar'}}" style="padding-top:{{safeTop}}px;">
+  <view class="cd-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="cd-back" bindtap="onBack">‹</view>
+    <text class="cd-title">给 TA 穿上同款</text>
+    <text wx:if="{{demo}}" class="cd-demo">演示</text>
+  </view>
+  <view class="cd-body">
+    <view wx:if="{{fromScan}}" class="it-scanned"><image class="it-scanned-ic" src="/assets/icons/check.svg" mode="aspectFit" /><text>扫到了这件的吊牌</text></view>
+    <view class="it-ph"><image class="cd-photo it-img" src="{{g.img}}" mode="widthFix" /><text class="cd-ai">AI 生成 · 示意图</text></view>
+    <text class="it-name">{{g.name}}</text>
+    <text class="it-note">{{demo ? g.note + ' · 演示样衣，现在不在售' : '内测中 · 品牌和价格上线时公布'}}</text>
+
+    <view class="it-sec"><text class="it-sec-t">穿在 TA 们身上</text><text class="it-sec-ai">AI 生成</text></view>
+    <view class="it-wear">
+      <view wx:for="{{wearers}}" wx:key="key" class="it-wear-c">
+        <view class="it-wear-box"><image class="it-wear-img" src="{{item.img}}" mode="aspectFill" /></view>
+        <text class="it-wear-n">{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="it-how">
+      <text class="it-how-t">{{demo ? '演示里这样穿' : '上线以后这样穿'}}</text>
+      <text class="it-how-s">{{demo ? '扫吊牌上的码 → 选你家 TA → 穿上同款' : '买下这件 → 扫吊牌上的码 → 选你家 TA，主页上就穿上了'}}</text>
+    </view>
+
+    <block wx:if="{{demo}}">
+      <view class="cd-btn it-go" bindtap="onWear"><text>穿上同款（演示）</text></view>
+      <view class="cd-ghost it-scan" bindtap="onScan"><image class="cd-btn-ic" src="/assets/icons/qrcode.svg" mode="aspectFit" /><text>扫吊牌上的码</text></view>
+      <text class="cd-foot">演示版：穿上的样子是提前做好的几张，照 TA 现在的样子画，只换衣服。</text>
+    </block>
+  </view>
+
+  <!-- 正式版：底部唯一的主按钮 -->
+  <view wx:if="{{!demo}}" class="it-bar">
+    <view wx:if="{{!wanted}}" class="cd-btn" bindtap="onWant"><text>我想要</text></view>
+    <view wx:else class="cd-btn it-done"><text>已想要 · 上线了在这里告诉你</text></view>
+  </view>
+</view>

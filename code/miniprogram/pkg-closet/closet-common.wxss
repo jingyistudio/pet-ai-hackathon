@@ -1,0 +1,27 @@
+@import "../styles/tokens.wxss";
+
+/* 衣服试穿演示版的公共样子（四页共用）：暖白底、干净白卡、单一丁香紫强调；零 backdrop-filter；点击三档带 transition。 */
+page { background: #FFFCF8; }
+.cd-screen { min-height: 100vh; box-sizing: border-box; padding-bottom: calc(28px + env(safe-area-inset-bottom)); background: #FFFCF8; }
+.cd-top { height: 48px; display: flex; align-items: center; gap: 6px; padding-left: 12px; box-sizing: border-box; }
+.cd-back { width: 34px; height: 34px; line-height: 31px; font-size: 26px; color: var(--ink-soft); text-align: center; transition: opacity var(--dur-press, .12s) var(--ease-out, ease-out); }
+.cd-back:active { opacity: .6; }
+.cd-title { font-size: 17px; font-weight: 500; color: var(--ink-deep); }
+.cd-demo { flex: none; height: 20px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 11px; font-weight: 500;
+  color: #8A5A00; background: #FFF1CF; border: 1px solid rgba(200, 150, 40, .35); }
+.cd-body { padding: 4px 16px 0; }
+.cd-lead { display: block; font-size: 13px; line-height: 1.65; color: var(--ink-soft); margin: 2px 2px 14px; }
+
+.cd-btn, .cd-ghost { height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15.5px;
+  transition: transform var(--dur-press, .12s) var(--ease-out, ease-out); }
+.cd-btn { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; font-weight: 700; box-shadow: 0 10px 22px rgba(150, 110, 200, .25); }
+.cd-ghost { background: #fff; color: var(--primary-dark); font-weight: 500; border: 1px solid rgba(150, 120, 200, .28); }
+.cd-btn:active, .cd-ghost:active { transform: scale(var(--press-btn, .97)); }
+.cd-btn-ic { width: 20px; height: 20px; }
+.cd-link { display: block; text-align: center; font-size: 13px; color: var(--primary-dark); padding: 12px 0 4px; transition: opacity var(--dur-press, .12s) var(--ease-out, ease-out); }
+.cd-link:active { opacity: .6; }
+.cd-foot { display: block; text-align: center; font-size: 11.5px; line-height: 1.6; color: var(--ink-faint); margin-top: 10px; }
+
+/* 衣服实物图：完整显示、不裁（浅底留白） */
+.cd-photo { display: block; width: 100%; background: #fff; border-radius: 16px; border: 1px solid rgba(150, 120, 200, .12); box-sizing: border-box; }
+.cd-ai { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 999px; font-size: 10px; color: #fff; background: rgba(110, 88, 160, .72); }

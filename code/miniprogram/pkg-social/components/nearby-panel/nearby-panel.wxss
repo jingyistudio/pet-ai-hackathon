@@ -1,0 +1,96 @@
+/* nearby-panel · 「附近的毛孩子」发现面板样式。tokens 变量由宿主页(social/nearby)继承(apply-shared)
+   2026-07-26 视觉重做：暖白底 + 大留白 + 单一丁香紫强调 + 墨紫文字；白卡只留给唯一主角，其余走发丝线列表行。 */
+
+.nbp { display: block; }
+
+/* ── 顶部定位条（无胶囊底、直接坐在页面暖白底上） ─────────────────────── */
+.nb-loc { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 18px; }
+.nb-loc-here { display: flex; align-items: center; min-width: 0; transition: opacity var(--dur-press) var(--ease-out); }
+.nb-loc-here:active { opacity: .6; }
+.nb-loc-pin { width: 16px; height: 16px; flex: none; }
+.nb-loc-tx { margin-left: 6px; max-width: 190px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-deep); font-size: 16px; font-weight: var(--fw-medium); }
+.nb-loc-cv { width: 12px; height: 12px; margin-left: 5px; flex: none; opacity: .55; }
+.nb-loc-sw { display: flex; align-items: center; flex: none; transition: opacity var(--dur-press) var(--ease-out); }
+.nb-loc-sw:active { opacity: .6; }
+.nb-loc-sw-tx { color: var(--primary-dark); font-size: 12.5px; font-weight: var(--fw-regular); }
+.nb-loc-sw-ic { width: 14px; height: 14px; margin-left: 5px; }
+
+.nb-hint { margin-top: 64px; text-align: center; font-size: 13px; color: var(--ink-soft); }
+
+/* ── 唯一主角：附近第一只宠物 ─────────────────────────────────────────── */
+.nb-hero { display: flex; align-items: stretch; box-sizing: border-box; padding: 14px; border: 1px solid rgba(150,120,200,.12); border-radius: var(--r-lg); background: #fff; box-shadow: 0 12px 30px rgba(74,45,130,.08); transition: transform var(--dur-fast) var(--ease-out); }
+.nb-hero:active { transform: scale(var(--press-card)); }
+.nb-hero-stage { width: 42%; flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--r-md); background: radial-gradient(circle at 50% 58%, rgba(219,163,214,.16) 0%, rgba(172,143,218,.11) 52%, rgba(255,255,255,0) 78%); }
+.nb-hero-pet { width: 100%; height: 176px; }
+.nb-hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 2px 2px 12px; }
+/* 宠物名字重 700→500：全站宠物名统一 --fw-medium（好友页舞台上的名字就是 500），
+   */
+.nb-hero-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-deep); font-size: 22px; font-weight: var(--fw-medium); line-height: 1.25; }
+.nb-hero-sub { margin-top: 7px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12.5px; line-height: 1.5; }
+.nb-hero-origin { color: var(--primary-dark); font-weight: var(--fw-medium); }
+.nb-hero-dot { color: var(--ink-faint); }
+.nb-hero-word { color: var(--ink-soft); }
+.nb-hero-chip { display: inline-flex; align-items: center; align-self: flex-start; max-width: 100%; height: 25px; margin-top: 11px; padding: 0 11px; box-sizing: border-box; border: 1px solid rgba(172,143,218,.22); border-radius: var(--r-pill); background: rgba(172,143,218,.10); color: var(--primary-dark); font-size: 11px; font-weight: var(--fw-regular); white-space: nowrap; overflow: hidden; }
+.nb-hero-chip-ic { width: 11px; height: 11px; margin-right: 5px; flex: none; }
+.nb-hero-cta { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 13px; border-radius: 14px; background: linear-gradient(135deg, var(--primary) 0%, #B294DD 50%, var(--primary2) 100%); color: #fff; font-size: 14.5px; font-weight: var(--fw-medium); box-shadow: 0 10px 22px rgba(95,61,177,.22); transition: transform var(--dur-press) var(--ease-out); }
+.nb-hero-cta:active { transform: scale(var(--press-btn)); }
+.nb-hero-cta-go { margin-left: 5px; font-size: 16px; opacity: .9; }
+
+/* ── 其余：发丝线轻列表（不套卡） ─────────────────────────────────────── */
+.nb-sec { margin-top: 24px; }
+.nb-sec-h { display: flex; align-items: center; margin: 0 0 4px 2px; }
+.nb-sec-ic { width: 15px; height: 15px; flex: none; opacity: .85; }
+.nb-sec-t { margin-left: 7px; color: var(--ink); font-size: 14px; font-weight: var(--fw-medium); }
+.nb-rows { display: block; }
+.nb-div { height: 1rpx; background: rgba(150,120,200,.16); }
+.nb-row { display: flex; align-items: center; min-height: 64px; padding: 11px 2px; box-sizing: border-box; transition: transform var(--dur-press) var(--ease-out); }
+.nb-row:active { transform: scale(var(--press-card)); }
+.nb-row-av { width: 48px; height: 48px; flex: none; overflow: hidden; border: 1px solid rgba(150,120,200,.10); border-radius: 50%; background: linear-gradient(180deg, #F7F2FD, #EFE6F8); }
+.nb-row-img { width: 100%; height: 100%; }
+.nb-row-main { flex: 1; min-width: 0; margin-left: 13px; }
+.nb-row-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-deep); font-size: 15px; font-weight: var(--fw-medium); }
+.nb-row-sub { display: block; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-soft); font-size: 12px; }
+.nb-row-meta { display: flex; align-items: center; margin-top: 5px; color: var(--ink-faint); font-size: 11px; }
+.nb-row-meta-ic { width: 11px; height: 11px; margin-right: 4px; flex: none; opacity: .75; }
+.nb-row-go { flex: none; margin-left: 8px; color: var(--ink-faint); font-size: 19px; }
+.nb-more { margin-top: 14px; text-align: center; color: var(--primary-dark); font-size: 13px; transition: opacity var(--dur-press) var(--ease-out); }
+.nb-more:active { opacity: .6; }
+
+/* 底部：关闭附近＝低强调文字入口 */
+.nb-foot { margin-top: 26px; padding: 6px 0; text-align: center; color: var(--ink-faint); font-size: 12.5px; transition: opacity var(--dur-press) var(--ease-out); }
+.nb-foot:active { opacity: .6; }
+
+/* ── 未开启 / 首次 / 定位失败 / 空态：留白 + 隐私插画舞台（不套厚白卡） ── */
+.nb-stage { display: flex; flex-direction: column; align-items: center; padding: 44px 0 8px; text-align: center; }
+.nb-kicker { display: flex; align-items: center; color: var(--primary-dark); font-size: 12px; font-weight: var(--fw-medium); letter-spacing: 1px; }
+.nb-kicker::before, .nb-kicker::after { content: '·'; color: rgba(172,143,218,.75); }
+.nb-kicker::before { margin-right: 8px; }
+.nb-kicker::after { margin-left: 8px; }
+.nb-stage-ill { width: 230rpx; height: 236rpx; margin: 26px 0 0; }
+.nb-stage-h { margin: 22px 0 6px; color: var(--ink-deep); font-size: 22px; font-weight: var(--fw-bold); letter-spacing: .5px; }
+.nb-stage-p { margin-top: 4px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+.nb-stage-p-flow { max-width: 280px; }
+.nb-note { display: flex; align-items: center; width: 100%; margin-top: 26px; }
+.nb-note-line { flex: 1; height: 1rpx; background: rgba(150,120,200,.20); }
+.nb-note-ring { width: 24px; height: 24px; flex: none; margin: 0 8px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(172,143,218,.32); border-radius: 50%; }
+.nb-note-ic { width: 12px; height: 12px; }
+.nb-note-tx { flex: none; margin-right: 8px; color: var(--ink-soft); font-size: 12px; }
+
+/* .nb-cta 同时用在 <view>(块级默认满宽) 和 <button>(原生按钮不给 width 会缩成文字大小、比同名的 view 按钮窄一圈)
+   两种标签上，必须显式 width:100% 才能让「分享主页招呼朋友」那个 <button> 版本和其它状态下的按钮一样宽。 */
+.nb-cta { width: 100%; box-sizing: border-box; margin: 26px 0 0; height: 52px; border: none; border-radius: var(--r-pill); padding: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15.5px; font-weight: var(--fw-medium); line-height: 1.2; background: linear-gradient(135deg, var(--primary) 0%, #B294DD 50%, var(--primary2) 100%); box-shadow: 0 14px 30px rgba(95,61,177,.24); transition: transform var(--dur-press) var(--ease-out); }
+.nb-cta::after { border: none; }
+.nb-cta:active { transform: scale(var(--press-btn)); }
+.nb-link { display: flex; align-items: center; margin-top: 18px; color: var(--primary-dark); font-size: 13px; transition: opacity var(--dur-press) var(--ease-out); }
+.nb-link:active { opacity: .6; }
+.nb-link-go { margin-left: 4px; font-size: 15px; }
+
+/* 手选城市浮层（逻辑与结构不动，只跟色卡对齐） */
+.nb-city-mask { position: fixed; inset: 0; z-index: 50; background: rgba(46,33,80,.42); display: flex; align-items: flex-end; }
+.nb-city-panel { width: 100%; box-sizing: border-box; padding: 22px 20px calc(28px + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--cream); }
+.nb-city-h { font-size: 17px; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.nb-city-sub { margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
+.nb-city-grid { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+.nb-city-chip { padding: 10px 16px; border-radius: var(--r-pill); font-size: 13px; font-weight: var(--fw-regular); color: var(--ink); background: #fff; border: 1px solid rgba(172,143,218,.26); transition: transform var(--dur-press) var(--ease-out); }
+.nb-city-chip:active { transform: scale(var(--press-btn)); background: rgba(172,143,218,.12); }
+.nb-city-close { margin-top: 18px; height: 46px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--ink-soft); background: rgba(0,0,0,.03); }

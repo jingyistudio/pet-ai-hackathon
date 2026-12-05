@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "consent-sheet": "/components/consent-sheet/consent-sheet"
+  }
+}

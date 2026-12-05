@@ -1,0 +1,82 @@
+@import "../../styles/tokens.wxss";
+
+/* 一屏一件事：暖白底 + 大留白。整页固定、内层滚动（.ce-body 必须 flex:1 + min-height:0，
+   否则 scroll-view 撑不开、内容滚不动——本项目踩过 18 页的老坑）。 */
+.ce-screen {
+  box-sizing: border-box;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+}
+
+.ce-bar {
+  flex: 0 0 auto; height: 44px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px;
+}
+.ce-back {
+  display: inline-flex; align-items: center;
+  padding: 10px 10px 10px 4px; font-size: 14px; color: var(--ink-soft);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.ce-back:active { opacity: .6; }
+.ce-bk { font-size: 20px; line-height: 1; margin-right: 2px; }
+.ce-done {
+  padding: 10px 4px 10px 14px; font-size: 15px; font-weight: var(--fw-medium);
+  color: var(--primary-dark);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.ce-done:active { opacity: .6; }
+
+/* box-sizing 补上（2026-08-09 全站自查）：scroll-view 一旦自己带 width:100%，content-box 下
+   这一页现在靠 flex 拉伸没出事，但那是"碰巧"，加上这条它就不依赖运气了。 */
+.ce-body { flex: 1; min-height: 0; box-sizing: border-box; padding: 6px 18px calc(40px + env(safe-area-inset-bottom)); }
+.ce-loading { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--ink-faint); }
+
+.ce-head { font-size: 21px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.ce-sub { margin-top: 6px; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-faint); line-height: 1.6; }
+
+.ce-q { margin-top: 28px; font-size: 13.5px; font-weight: var(--fw-medium); color: var(--ink); }
+.ce-qs { font-size: 11.5px; font-weight: var(--fw-regular); color: var(--ink-faint); }
+
+/* chips：未选＝白底细边灰字，选中＝主色实心。全站同一套（参考 pages/petdata .chip） */
+.ce-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.ce-cp {
+  font-size: 13px; font-weight: var(--fw-regular); color: var(--ink-soft);
+  background: #fff; border: 1px solid rgba(150,120,200,.18);
+  border-radius: var(--r-pill); padding: 8px 16px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.ce-cp:active { transform: scale(var(--press-btn)); }
+.ce-cp.on {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  font-weight: var(--fw-medium);
+  box-shadow: 0 6px 16px rgba(135,93,206,.22);
+}
+
+/* 行式条目：左标题、右当前值、末尾箭头。值过长省略号收尾，绝不换行把行撑成两层 */
+.ce-rows { margin-top: 30px; }
+.ce-row {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border: 1px solid rgba(150,120,200,.12);
+  border-radius: 14px; padding: 14px 14px;
+  margin-bottom: 9px;
+  box-shadow: 0 6px 18px rgba(117,86,170,.05);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.ce-row:active { transform: scale(var(--press-card)); }
+.ce-row--static { box-shadow: none; background: rgba(255,255,255,.55); }
+.ce-row--static:active { transform: none; }
+.ce-rl { flex: 0 0 auto; font-size: 13.5px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.ce-rv {
+  flex: 1; min-width: 0; text-align: right;
+  font-size: 13.5px; font-weight: var(--fw-medium); color: var(--ink-deep);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.ce-rv.ph { color: var(--ink-faint); font-weight: var(--fw-regular); }
+.ce-arr { flex: 0 0 auto; font-size: 15px; color: var(--ink-faint); }
+
+.ce-tip { margin-top: 22px; font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-faint); line-height: 1.7; }

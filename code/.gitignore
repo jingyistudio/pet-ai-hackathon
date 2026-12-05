@@ -1,0 +1,85 @@
+.env
+.env.local
+.DS_Store
+咪咪/
+参考/
+.claude/
+.vercel
+_preview-mobile.html
+.env*.local
+# 支付证书/私钥（微信支付 apiclient_key.pem 等）——绝不入库
+secrets/
+*.pem
+node_modules/
+/--main/
+# 生成工具的密钥与本地产物（pet-image-studio / pet-video-pipeline）
+tools/*/.env
+tools/*/.env.*
+!tools/*/.env.example
+tools/*/node_modules/
+tools/*/exports/
+tools/*/dist/
+
+# Pet / animal media (stored in Vercel Blob — upload via npm run seed:blob)
+assets/mimi.png
+assets/mimi-avatar.png
+assets/mimi-*.webm
+assets/mimi-*.mov
+assets/pomeranian-idle.*
+assets/yorkie-idle.*
+assets/friend-pom.png
+assets/friend-yorkie.png
+assets/social-demo-pet-v1.png
+generation-runs/
+
+# ── 大媒体 / 生成产物：不入库──
+参考/
+咪咪/
+*.mov
+*.obj
+*.stl
+*.mtl
+assets/Meshy_AI_*/
+mp-preview-qr.png
+
+# 本地文件存储(storage/provider local 实现)——生成产物不入库
+.storage/
+
+# 本机临时产物（融资材料渲染、调试截图等）——保留在电脑，不入库
+tmp/
+
+# 透明视频中间产物(大体积qtrle源/对比结果，可由gen-fullchain重生成)
+tools/pet-video-pipeline/qa/_gen/
+tools/pet-video-pipeline/_regen_out/
+tools/pet-video-pipeline/_mimi-src-from-idle.png
+tools/pet-video-pipeline/_wf-run.sh
+tools/pet-video-pipeline/prompts/_wf-*.md
+tools/model-compare/_results/
+
+宠物正侧图/
+我的待办清单.html
+assets/WechatIMG*.jpg
+assets/*-daily-*-v1.png
+tools/model-compare/
+media/sku-*.png
+tools/pet-image-studio/_mockup_test/
+
+#   股权 / 薪酬 / 合伙人谈判：泄露一次不可挽回。2026-08-06 已从 scripts/ 移到桌面。
+*equity*
+*cofounder*
+# 商家交付物（客户名 + 宠物档案，属业务资料不属代码）
+deliverables/
+.artifact-build/
+scripts/__pycache__/
+
+# 本机生成产物(封面/图册/孵化实验),不入库
+output/
+hatch-runs/
+
+# 🔴 真实用户的宠物照片（内测用户给我们做「像不像」对照测试用）。
+#    做实验请把照片放这个目录，产出图也别提交。
+宠物形象原图/
+
+# 开发者工具 CLI 产出的二维码（登录码/预览码）——有时效但仍是账号入口，绝不进仓
+mp-preview-qr.png
+mm-login-qr.png

@@ -1,0 +1,9 @@
+<!-- 统一「点头像切宠物」头部卡（§6.4）。>1 只时显示「▾」并可点切换。 -->
+<view wx:if="{{!noPet}}" class="psw" bindtap="onTap">
+  <image class="psw-av" src="{{petAvatar}}" mode="aspectFill" />
+  <view class="psw-meta">
+    <text class="psw-lb">{{label}}</text>
+    <view class="psw-nm">{{petName}}<text wx:if="{{pets.length > 1}}" class="psw-caret">▾</text></view>
+  </view>
+  <text wx:if="{{pets.length > 1}}" class="psw-hint">点这里切换</text>
+</view>

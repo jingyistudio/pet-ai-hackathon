@@ -1,0 +1,112 @@
+@import "../../styles/tokens.wxss";
+
+/* 分享 sc-exchange */
+.share-screen {
+  height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column;
+  background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%);
+}
+.share-head { display: flex; align-items: flex-start; padding: 6px 18px 8px; gap: 4px; }
+.pet-back { width: 40px; height: 40px; flex: 0 0 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); margin-left: -8px; }
+.share-head-main { flex: 1; min-width: 0; padding-top: 6px; }
+.share-title { font-size: 19px; font-weight: var(--fw-bold); color: var(--ink); }
+.share-sub { margin-top: 5px; font-size: 12.5px; line-height: 1.5; font-weight: var(--fw-medium); color: var(--ink-soft); }
+
+.share-body { flex: 1; min-height: 0; padding: 6px 20px 40px; box-sizing: border-box; }
+
+/* 宠物迷你卡 */
+.pet-mini {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px;
+  background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); box-shadow: var(--glass-sh);
+}
+.pet-mini image { width: 54px; height: 54px; border-radius: 50%; flex: 0 0 54px; background: rgba(255,255,255,.5); }
+/* 名字/副标那一列：不写 flex:1+min-width:0 的话，长名字会把头像挤扁、且不会省略号 */
+.pet-mini-main { flex: 1; min-width: 0; }
+.pet-mini-name { font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.pet-mini-line { margin-top: 3px; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+
+/* NFC 主体验卡 */
+.nfc-hero {
+  margin-top: 14px; padding: 22px 18px; border-radius: 22px; text-align: center;
+  background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(220,166,214,.18));
+  border: 1px solid rgba(255,255,255,.66); box-shadow: 0 14px 30px rgba(117,86,170,.14);
+}
+/* nfc-pulse：88px 圆形 + 渐变背景 + 脉冲动画 */
+.nfc-pulse {
+  width: 88px; height: 88px; margin: 0 auto 12px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #fff 0%, #f4f0ff 46%, rgba(172,143,218,0.20) 100%);
+  box-shadow: 0 0 0 10px rgba(172,143,218,0.08), 0 0 0 20px rgba(172,143,218,0.04);
+  animation: nfcPulse 2.4s ease-in-out infinite;
+}
+.nfc-pulse-img { width: 46px; height: 46px; }
+@keyframes nfcPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 8px rgba(172,143,218,0.08), 0 0 0 18px rgba(172,143,218,0.04); }
+  50%       { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(172,143,218,0.10), 0 0 0 28px rgba(172,143,218,0.05); }
+}
+.nfc-title { margin-top: 12px; font-size: 16px; font-weight: var(--fw-bold); color: var(--ink); }
+.nfc-copy { margin-top: 8px; font-size: 12.5px; line-height: 1.6; font-weight: 500; color: var(--ink-soft); }
+
+/* 二维码示意 */
+.qr-wrap {
+  margin-top: 14px; display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: center;
+  padding: 14px; border-radius: 20px;
+  background: rgba(255,255,255,.42); border: 1px dashed rgba(172,143,218,0.5); box-shadow: var(--glass-sh);
+}
+.qr-mock {
+  width: 104px; height: 104px; padding: 10px; border-radius: 16px; background: #fff;
+  display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px;
+  box-shadow: 0 6px 16px rgba(120,90,180,0.12);
+}
+/* 真实小程序码：与占位同尺寸(104px)，白底圆角，扫码直达访客主页 */
+.qr-img {
+  width: 104px; height: 104px; padding: 8px; border-radius: 16px; background: #fff;
+  box-shadow: 0 6px 16px rgba(120,90,180,0.12);
+}
+/* 生成中：与占位同尺寸(104px)的白底框 + 转圈 + 文案（替代假点阵，让"正在出码"一目了然） */
+.qr-loading {
+  width: 104px; height: 104px; border-radius: 16px; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 6px 16px rgba(120,90,180,0.12);
+}
+.qr-spin {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid rgba(172,143,218,0.25); border-top-color: #8A63D2;
+  animation: qrspin 0.8s linear infinite;
+}
+@keyframes qrspin { to { transform: rotate(360deg); } }
+.qr-loading-txt { font-size: 10px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+/* 点阵：off=透明，on=深紫；2n 换浅紫，3n 降透明度（双层次） */
+.qr-dot { border-radius: 4px; background: transparent; }
+.qr-dot.on { background: var(--ink); }
+.qr-dot.on:nth-child(2n) { background: #be93e2; }
+.qr-dot.on:nth-child(3n) { opacity: .55; }
+.qr-info-title { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); }
+.qr-info-sub { margin-top: 5px; font-size: 11.5px; line-height: 1.5; font-weight: 500; color: var(--ink-soft); }
+/* 临时体检线：二维码没出来时显示原因，便于定位；正式上线可删 */
+.qr-dbg { margin-top: 6px; font-size: 10px; line-height: 1.4; color: #c0564f; opacity: .85; word-break: break-all; }
+
+/* 操作 */
+.share-actions { margin-top: 20px; }
+.cta-generate {
+  height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%);
+  box-shadow: 0 16px 36px rgba(95,61,177,.32);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.cta-generate:active { transform: scale(var(--press-btn)); }
+.share-secondary { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nfc-link-box { margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(255,255,255,.78); border: 1px solid rgba(120,90,180,.12); }
+.nfc-link-title { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.nfc-link-sub { margin-top: 5px; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.nfc-link-value { margin-top: 10px; padding: 9px 10px; border-radius: 8px; background: var(--mist3); color: var(--primary-dark); font-size: 11px; line-height: 1.45; word-break: break-all; }
+.nfc-link-value.muted { color: var(--ink-faint); }
+.nfc-link-copy { margin-top: 10px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 20px; background: var(--primary); color: #fff; font-size: 13px; font-weight: var(--fw-bold); }
+.nfc-link-copy.disabled { opacity: .5; }
+.p5-btn-glass {
+  height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: var(--fw-bold); color: var(--primary-dark);
+  background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.p5-btn-glass:active { transform: scale(var(--press-btn)); }

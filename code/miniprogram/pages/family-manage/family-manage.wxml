@@ -1,0 +1,81 @@
+<!-- ⑥/⑦ 主人处理「一起照顾」申请：谁/哪只/从哪/何时，一眼看清；只同意或不同意。 -->
+<view class="screen">
+  <view class="fm-top" style="padding-top:{{safeTop + 6}}px; padding-right:{{capsuleReserve}}px;">
+    <view class="fm-back" bindtap="onBack"><text class="bk">‹</text></view>
+    <text class="fm-title">一起照顾 {{petName}} 的人</text>
+    <view class="fm-rt"></view>
+  </view>
+
+  <view wx:if="{{loading}}" class="fm-state"><text class="fm-st-m">正在打开…</text></view>
+  <view wx:elif="{{off}}" class="fm-state"><view class="fm-st-t">这个功能暂时还没开</view><view class="fm-st-m">「一起照顾」马上就来。</view><view class="ghost" bindtap="onBack">好的</view></view>
+  <view wx:elif="{{notOwner}}" class="fm-state"><view class="fm-st-t">这不是你的宝贝</view><view class="fm-st-m">只有主人能在这里处理申请。</view><view class="ghost" bindtap="onHome">回首页</view></view>
+  <view wx:elif="{{loadError}}" class="fm-state"><view class="fm-st-t">没能打开</view><view class="fm-st-m">可能是网络问题，返回重进试试。</view><view class="ghost" bindtap="onBack">返回</view></view>
+
+  <scroll-view wx:else scroll-y class="fm-body">
+    <!-- 待处理申请 -->
+    <view wx:for="{{requests}}" wx:key="id" class="card req">
+      <view class="req-hd"><view class="av">{{item.avChar}}</view><view class="req-tt">「{{item.label}}」想和你一起照顾 {{petName}}</view></view>
+      <view class="tags"><text class="tag">{{item.viaText}}</text><text wx:if="{{item.timeText}}" class="tag">{{item.timeText}}</text><text class="tag">3 天内有效</text></view>
+      <view class="req-hint">先问问家里人是不是本人发的，再点同意。</view>
+      <view class="two">
+        <view class="ghost sm" data-id="{{item.id}}" data-label="{{item.label}}" bindtap="onReject">不同意</view>
+        <view class="btn sm" data-id="{{item.id}}" bindtap="onApprove">同意</view>
+      </view>
+    </view>
+
+    <!-- 刚点过「不同意」的（⑦）：对方 24h 后还能再申请；真乱申请才升级为「不再接收」 -->
+    <view wx:for="{{rejected}}" wx:key="id" class="card">
+      <view class="req-hd"><view class="av dim">{{item.avChar}}</view><view><view class="rej-t">没有同意「{{item.label}}」的申请</view><view class="rej-m">对方 24 小时后还能再申请</view></view></view>
+      <view class="rej-link" data-id="{{item.id}}" data-label="{{item.label}}" bindtap="onAskBlock">老是有人乱申请？不再接收对方的申请 ›</view>
+    </view>
+
+    <!-- 一起照顾的家里人 -->
+    <view class="card">
+      <view class="card-hd"><view class="h">一起照顾的家里人</view><text wx:if="{{max}}" class="count">{{members.length}} / {{max}} 位</text></view>
+      <!-- 满了（排 bug 5-7）：开关开着＝第 3 位起即将开放；没开＝到 5 位了，先移出一位 -->
+      <view wx:if="{{full && soon}}" class="empty">已经有 {{max}} 位家里人了，第 {{max + 1}} 位起的一起照顾即将开放。</view>
+      <view wx:elif="{{full}}" class="empty">已经满 {{max}} 位了，想加新的家里人，先移出一位。</view>
+      <view wx:if="{{members.length === 0}}" class="empty">还没有家里人加入。把下面的邀请发给家人，或让 TA 扫身份牌申请。</view>
+      <view wx:for="{{members}}" wx:key="id" class="li">
+        <view class="av sm2">{{item.avChar}}</view>
+        <view class="grow"><view class="t">{{item.label}}</view><view class="m">{{item.viaText}} · {{item.sinceText}}</view></view>
+        <text class="act" data-id="{{item.id}}" data-label="{{item.label}}" bindtap="onRemove">移出</text>
+      </view>
+    </view>
+
+    <!-- 邀请家里人 -->
+    <view class="card">
+      <view class="h">邀请家里人</view>
+      <view class="sub">发到家人群里也行，每个人点开都要你同意才进来。</view>
+      <view wx:for="{{invites}}" wx:key="id" class="li">
+        <view class="grow"><view class="t sm">一张邀请 · 还有 {{item.daysLeft}} 天</view><view class="m">用它发过 {{item.used}} 次申请</view></view>
+        <button class="fm-share" open-type="share" data-token="{{item.token}}" hover-class="none">发给家人</button>
+        <text class="act" data-id="{{item.id}}" bindtap="onRevokeInvite">收回</text>
+      </view>
+      <view wx:if="{{!full}}" class="ghost full" bindtap="onNewInvite">再发一张邀请</view>
+    </view>
+
+    <!-- 不再接收申请的人（放开入口，页面最下面） -->
+    <view wx:if="{{blocked.length}}" class="card">
+      <view class="h">不再接收申请的人</view>
+      <view wx:for="{{blocked}}" wx:key="id" class="li">
+        <view class="grow"><view class="t">{{item.label}}</view><view class="m">{{item.sinceText}} 起不再接收</view></view>
+        <text class="act" data-id="{{item.id}}" bindtap="onUnblock">放开</text>
+      </view>
+    </view>
+    <view class="fm-botpad"></view>
+  </scroll-view>
+
+  <!-- 「不再接收」确认 -->
+  <view wx:if="{{blockSheet}}" class="fm-mask" bindtap="onCancelBlock">
+    <view class="fm-sheet" catchtap="noop">
+      <view class="fm-sheet-t">不再接收对方的申请？</view>
+      <view class="fm-sheet-m">以后对方扫身份牌、点邀请，都发不了申请。</view>
+      <view class="fm-sheet-m">想放开的话，在这一页最下面随时能放。</view>
+      <view class="two">
+        <view class="ghost sm" catchtap="onCancelBlock">先不了</view>
+        <view class="btn sm warm" catchtap="onConfirmBlock">不再接收</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,37 @@
+<!-- 支付结果 sc-pay-result。2026-10-18 起：收货地址在结算页已选好，这一屏只告诉用户“收到了、接下来会发生什么”，主行动是查看订单 -->
+<view class="screen result-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位；值由 utils/capsule.js 全局注入 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onShop">‹</view>
+    <view class="form-title">支付结果</view>
+  </view>
+
+  <view class="result-body">
+    <view class="result-card">
+      <view class="result-icon {{ok ? 'ok' : 'fail'}}">{{ok ? '✓' : '!'}}</view>
+
+      <!-- 2026-10-18 小程序内完整购物流程：全款实物单的收货地址在结算页已经选好并存下了，这一屏不用再让人加微信。
+           主行动＝查看订单（看物流、确认收货都在那里）；有事找客服用微信原生客服（消息卡片带上订单，客服一眼对得上是哪一单）。 -->
+      <block wx:if="{{ok}}">
+        <view class="result-title">{{isDeposit ? '预约金已收到' : '付款成功'}}</view>
+        <view class="result-lead">{{isDeposit ? '接下来点下面的「联系客服」，我们跟你确认 TA 的形象和款式，把效果图发给你看。' : '收货地址已经记下了，我们会尽快为你发出。发货后可以在订单里看物流、确认收货。'}}</view>
+        <view class="result-order">订单号 {{orderNo}} · {{isDeposit ? '已付预约金' : '实付'}} ¥{{paidYuan}}<text wx:if="{{isDeposit && balanceYuan}}"> · 尾款 ¥{{balanceYuan}} 确认后再付</text></view>
+
+        <view class="shop-cta" bindtap="onOrder">查看订单</view>
+        <button class="pr-contact" open-type="contact" hover-class="none" show-message-card="{{!!orderNo}}"
+          send-message-title="{{'订单 ' + orderNo}}" send-message-path="{{'pkg-shop/order-detail/order-detail?no=' + orderNo}}">联系客服</button>
+        <view class="pr-tip">{{isDeposit ? '预约金在开始制作前可全额退。' : '未发出前可以在订单里申请取消，确认后全额原路退回。'}}</view>
+      </block>
+
+      <!-- 走到这里只可能是 ok=false（上面那块已经覆盖了所有成功情况）→ 别再写三元判断 ok，那是死代码 -->
+      <block wx:else>
+        <view class="result-title">支付未完成</view>
+        <view class="result-lead">没有收到支付成功。若你已扣款，订单会稍后自动同步，可在「我的订单」查看。</view>
+        <view wx:if="{{orderNo}}" class="result-order">订单号 {{orderNo}}</view>
+        <view class="result-sec" bindtap="onOrders">查看我的订单</view>
+      </block>
+
+      <view class="result-sec" bindtap="onShop">继续逛周边</view>
+    </view>
+  </view>
+</view>

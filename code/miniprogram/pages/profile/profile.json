@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "invite-sheet": "/components/invite-sheet/invite-sheet"
+  }
+}

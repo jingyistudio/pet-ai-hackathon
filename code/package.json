@@ -1,0 +1,29 @@
+{
+  "name": "moodmold-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve . -p 5501",
+    "build": "node -e \"process.exit(0)\"",
+    "mp:open": "/Applications/wechatwebdevtools.app/Contents/MacOS/cli open --project $PWD/miniprogram",
+    "mp:preview": "/Applications/wechatwebdevtools.app/Contents/MacOS/cli preview --project $PWD/miniprogram --qr-format image --qr-output $PWD/mp-preview-qr.png",
+    "mp:upload": "/Applications/wechatwebdevtools.app/Contents/MacOS/cli upload --project $PWD/miniprogram",
+    "test:security": "node scripts/test-security-secrets.mjs && node scripts/test-security-source-gate.mjs && node scripts/test-security-pet-contact.mjs",
+    "test:image": "node scripts/test-image-ladder.mjs && MODE=budget node scripts/test-image-ladder.mjs",
+    "test:video-fallback": "node scripts/test-video-model-fallback.mjs",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "@vercel/blob": "^0.27.3",
+    "@vercel/postgres": "^0.10.0",
+    "jose": "^5.9.6",
+    "nanoid": "^5.1.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "gifsicle": "^7.0.1"
+  }
+}

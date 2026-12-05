@@ -1,0 +1,217 @@
+/* 首页 sc-home · 还原 moodmold.html 落地页：H5 背景大图(含光环/底座/星星) + 宠物站在底座上。
+   背景大图用固定层 <image> 铺满整屏(含状态栏)；内容在上面可上下滚动。
+   ── 关键可微调数字(看真机后只动这几处即可) ──
+   --pet-foot   宠物脚底离屏幕底的高度(越大越往上)，对准背景里的底座顶面
+   --pet-h      宠物展示高度(越大宠物越大、越能从光环里探出来) */
+page {
+  --primary: #9B86D9;
+  --primary-dark: #6B5BBE;
+  --ink: #4A3D7A;
+  --ink-soft: #8A7DB8;
+  --font: 'MiSans','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  /* 本页自带一套本地令牌(自定义落地页配色)、不 import 全局 tokens；这次点击手感统一用到的 3 个动效令牌在此本地补上 */
+  --press-btn: 0.97;
+  --dur-press: 140ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pet-foot: 26vh;   /* 宠物脚底高度：对准背景底座顶面(越大越往上) */
+  --pet-h: 50vh;      /* 舞台框高度(容纳放大后的宠物，多余透明边被裁掉) */
+  --pet-w: 440px;     /* 旧 600 方图的显示方框（2026-10-11 起不直接用了，留作下面窗口的换算基准） */
+  --pet-drop: -30px;  /* 旧方框的底边：把脚压到底座上(抵消素材底部 ~6% 透明留白)；越负越往下 */
+  /* 高清版（2026-10-11）只留宠物周围一圈：窗口＝旧 440 方框里 左100 上70 右340 下434 那块（CSS 像素）。
+     窗口居中、底边比旧方框底边高 6px → 宠物在屏幕上的大小和脚的位置跟旧的一模一样。
+     图片本身按这个比例出（动画 720×1092 / 封面 300×455），改这里就得重出素材，见 PET_ANIM_ASSET_PLAYBOOK「首页高清版」。 */
+  --hero-w: 240px;
+  --hero-h: 364px;
+  --hero-drop: calc(var(--pet-drop) + 6px);
+  --name-bottom: calc(var(--pet-foot) - 5vh); /* 名片牌高度：落在脚下方底座面，不压到爪子(越小越往下) */
+  background: #d8c9f3;
+  font-family: var(--font);
+}
+
+.screen { position: relative; min-height: 100vh; box-sizing: border-box; }
+
+/* H5 背景大图层：固定铺满整屏(含顶部状态栏)，置底，内容滚动它不动 */
+.landing-bg { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: 0; }
+/* 暖光柔纱：盖在背景大图上、内容下方。低不透明奶油暖色梯度，压低冷紫饱和度、整体往温馨高级暖调走 */
+.landing-veil {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(255,249,243,.44) 0%,
+    rgba(252,238,229,.30) 38%,
+    rgba(247,233,241,.34) 72%,
+    rgba(243,232,244,.42) 100%);
+}
+
+.landing {
+  position: relative; z-index: 2;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; text-align: center;
+  padding: 0 20px 26px; box-sizing: border-box;
+}
+.landing-spacer { flex: 1 1 auto; min-height: 6vh; }
+
+/* ── 顶部品牌行 ── 左对齐：品牌 + 速度小胶囊都在左侧；右侧由内联 padding 给微信胶囊避让 */
+.landing-topline {
+  align-self: stretch; display: flex; align-items: center; justify-content: flex-start;
+  gap: 9px; position: relative; z-index: 8; box-sizing: border-box;
+}
+.landing-brand {
+  height: auto; padding: 9px 17px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 500; letter-spacing: .02em; color: #4A3D7A; font-family: var(--font);
+  background: rgba(255,251,246,.62); border: 1px solid rgba(255,252,248,.7);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.8), 0 8px 18px rgba(150,115,150,.1);
+}
+/* 速度信号：从右上角(被胶囊压住)移到品牌右侧，缩小、柔化成低存在感小胶囊 */
+.landing-speed {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
+  border-radius: 999px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 500; color: #8A7DB8;
+  background: rgba(255,251,246,.46); border: 1px solid rgba(255,252,248,.58);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.6);
+}
+.landing-speed .dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #6cc79a; box-shadow: 0 0 7px rgba(108,199,154,.55);
+}
+
+/* ── 主标题 ── */
+.landing-copy { z-index: 6; margin-top: 14px; width: 100%; position: relative; pointer-events: none; }
+.landing-title {
+  font-size: 21px; line-height: 1.28; font-weight: 400; color: #4A3D7A; text-align: center;
+  text-shadow: 0 1px 10px rgba(255,255,255,.5);
+}
+.landing-title .b { display: block; font-size: 28px; line-height: 1.14; margin-top: 6px; font-weight: 500; color: #6E5AAE; text-shadow: 0 2px 14px rgba(255,255,255,.5); }
+.landing-sub { white-space: pre-line; margin-top: 12px; font-size: 13px; line-height: 1.6; font-weight: 400; color: #8A7DB8; text-align: center; max-width: 290px; margin-left: auto; margin-right: auto; text-shadow: 0 1px 8px rgba(255,255,255,.5); }
+
+/* ── 舞台：宠物站在背景底座上 ── 整层覆盖、子元素按屏幕底对齐到底座，pointer 透传给上方按钮 */
+.landing-stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; pointer-events: none; }
+/* 脚下柔影：让宠物“踩”在底座上、不再悬空(H5 .landing-stage::after 同款) */
+.stage-shadow {
+  position: absolute; left: 50%; bottom: var(--pet-foot); transform: translateX(-50%);
+  width: 170px; height: 24px; border-radius: 50%;
+  background: rgba(95,70,150,.26); filter: blur(9px); z-index: 4;
+}
+.pet-swiper { position: absolute; left: 0; right: 0; bottom: var(--pet-foot); height: var(--pet-h); z-index: 5; overflow: hidden; pointer-events: auto; }
+.pet-card { position: relative; width: 100%; height: 100%; overflow: hidden; }
+/* 透明 WebP 宠物（高清窗口版）：脚底压到 swiper 底(=底座顶面)、往上探进光环里 */
+.pet-card-img { position: absolute; left: 50%; bottom: var(--hero-drop); transform: translateX(-50%); width: var(--hero-w); height: var(--hero-h); z-index: 2; }
+/* 封面：与会动大图同位同尺寸，盖在其上(z-index 3)；动画加载好后淡出（封面就是动画第一帧，看不出接缝） */
+.pet-poster { z-index: 3; opacity: 1; transition: opacity .2s ease-out; }
+.pet-poster.is-off { opacity: 0; pointer-events: none; }
+/* 名片牌：舞台层、落在宠物脚下方的底座面上(不再压住爪子)，文案绑定当前轮播宠物 */
+.pet-name {
+  position: absolute; left: 50%; bottom: var(--name-bottom); transform: translateX(-50%); z-index: 6;
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 500; color: #4a3a66; white-space: nowrap;
+  background: rgba(255,252,248,.82); border: 1px solid rgba(255,252,248,.82);
+  border-radius: 999px; padding: 6px 13px; box-shadow: 0 6px 16px rgba(150,110,150,.14);
+}
+.nm-tag {
+  font-size: 10.5px; font-weight: 500; color: #fff; letter-spacing: .02em;
+  background: linear-gradient(135deg, #c79ad8, #b083ce); border-radius: 999px; padding: 2px 7px;
+}
+
+/* ── P2-10 逗官方宠物：脉冲 + 撒爱心星星 + 台词气泡 ── */
+/* 脉冲：必须保留 translateX(-50%)，否则丢掉水平居中、横向跳一下 */
+.pet-card-img.poke-pulse { animation: homePoke .6s ease; }
+@keyframes homePoke {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  40% { transform: translateX(-50%) scale(1.08); }
+}
+/* 爱心星星层：覆盖宠物区域，从身上升起漂上去淡出；pointer-events:none 不挡点击/滑动 */
+.home-hearts { position: absolute; left: 0; right: 0; bottom: var(--pet-foot); height: var(--pet-h); z-index: 7; pointer-events: none; }
+.home-heart { position: absolute; bottom: 30%; opacity: 0; animation: homeHeartFloat 1.3s ease-out forwards; }
+@keyframes homeHeartFloat {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  22% { opacity: 1; transform: translate(0, -16px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -120px) scale(1.1); }
+}
+/* 台词气泡：浮在宠物上半身、居中；pa/pb 交替重放弹入动画 */
+.home-poke-bubble {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--pet-foot) + var(--pet-h) - 16vh);
+  max-width: 72%; z-index: 8; pointer-events: none; text-align: center; line-height: 1.4;
+  padding: 8px 14px; border-radius: 18px 18px 18px 6px;
+  font-size: 13px; font-weight: 700; color: #3a2b66;
+  background: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 8px 20px rgba(120,90,180,.22);
+}
+.home-poke-bubble.pa, .home-poke-bubble.pb { animation: homePokePop .42s ease; }
+@keyframes homePokePop {
+  0% { transform: translateX(-50%) scale(.9); }
+  55% { transform: translateX(-50%) scale(1.05); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+/* ── CTA 区 ── 主按钮 + 免费试玩次按钮 + 次级链接行 */
+.landing-cta-wrap { z-index: 8; margin-top: 6px; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/*
+   主按钮原来是淡紫渐变压在淡紫背景上，边界几乎没了；玻璃拟态的底上，**一层向下的实影**比任何动画
+   都更能说明"这东西能按下去"。所以填充压深一档 + 阴影加重、往下沉，别再把它做得更"轻透"。 */
+.cta-generate {
+  align-self: stretch; border-radius: 22px; padding: 16px 18px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 500; color: #fff; letter-spacing: .01em;
+  background: linear-gradient(135deg, #9B79D0 0%, #CE8CC8 100%);
+  border: 1px solid rgba(255,255,255,.46);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.34), 0 0 0 3px rgba(255,252,248,.18),
+              0 10px 18px rgba(108,66,130,.30), 0 22px 40px rgba(150,100,140,.26);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.cta-generate:active {
+  transform: scale(.975) translateY(1px);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.34), 0 0 0 3px rgba(255,252,248,.14),
+              0 4px 10px rgba(108,66,130,.34), 0 10px 20px rgba(150,100,140,.22);
+}
+/* 入场：从下方浮起到位，一次，播完就结束（2026-09-16 砍掉循环呼吸后，动效只剩这一处 + 按下反馈）。
+   曲线用「出得快、落得稳」的 cubic-bezier(.22,1,.36,1)，位移压到 6px：
+   高级的入场是让人觉得"它本来就在那"，不是让人看见一段动画。 */
+.cta-generate.is-rise { transform: translateY(6px); opacity: 0; }
+.cta-generate { transition: transform .26s cubic-bezier(.22,1,.36,1), opacity .26s cubic-bezier(.22,1,.36,1), box-shadow .26s cubic-bezier(.22,1,.36,1); }
+/* 系统 / 微信「减弱动态效果」开着就不播（iOS 的辅助功能、安卓的去动画都会走到这里）。
+   ⚠️ 万一某些机型不认这条媒体查询，退化成"照播"＝今天的行为，不会出错。 */
+@media (prefers-reduced-motion: reduce) {
+  .cta-generate, .cta-generate.is-rise { transform: none; opacity: 1; transition: none; }
+}
+.cta-generate .mm-ui-icon { font-size: 28px; margin-right: 10px; }
+/* 免费试玩：清晰的次级胶囊按钮(原来挤在文字堆里，现在独立成一颗) */
+.cta-try-demo {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500; color: #6E5AAE; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255,252,248,.82), rgba(255,251,246,.58));
+  /* 🔴 原来是白底无框，读成一个标签、不像按钮（同上那条反馈）：给一圈看得见的描边 + 右边一个「›」。
+     描边用有色半透明，不用纯白——白框压在奶白背景上等于没有。 */
+  border: 1px solid rgba(110,90,174,.28); border-radius: 999px; padding: 11px 20px;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.8), 0 6px 14px rgba(120,90,180,.18);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.cta-try-demo .demo-go { margin-left: 6px; font-size: 15px; line-height: 1; opacity: .6; }
+/* 自动进主页那句：说清楚"点一下就留在这页"，字弱、不抢按钮 */
+.cta-autogo { font-size: 12px; font-weight: 400; color: #8A7DB8; text-align: center; margin-top: 2px; }
+/* 有宝贝时标题前面那颗小头像 */
+.landing-mypet {
+  width: 34px; height: 34px; border-radius: 50%; vertical-align: -7px; margin-right: 8px;
+  border: 2px solid rgba(255,255,255,.85); box-shadow: 0 4px 10px rgba(120,90,180,.18);
+}
+.cta-try-demo:active { opacity: .72; transform: scale(var(--press-btn)); }
+/* 次级链接行：登录 / 我的页面 收成一行，弱化、留白(原来三行挤一起) */
+.landing-foot {
+  display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 0;
+  font-size: 12.5px; font-weight: 400; color: #8A7DB8; text-shadow: 0 1px 6px rgba(255,255,255,.5);
+}
+.foot-link { padding: 4px 2px; }
+.foot-link:active { opacity: .6; }
+.foot-sep { opacity: .4; font-weight: 400; }
+
+/* ── mm-ui-icon：纯 CSS 绘制的小图标(星) ── */
+.mm-ui-icon {
+  position: relative; display: inline-block; width: 1em; height: 1em; line-height: 1;
+  vertical-align: -.12em; flex: 0 0 auto;
+  filter: drop-shadow(0 4px 7px rgba(90,70,140,.18));
+}
+.mm-ui-icon::before, .mm-ui-icon::after { content: ''; position: absolute; box-sizing: border-box; }
+.mm-ui-star::before {
+  left: .18em; top: .12em; width: .64em; height: .64em;
+  background: linear-gradient(145deg, #fff4a8, #ffd36e);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 55%, 79% 100%, 50% 72%, 21% 100%, 32% 55%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 .1em rgba(255,211,110,.6));
+}

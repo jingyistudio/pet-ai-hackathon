@@ -1,0 +1,33 @@
+@import "../../styles/tokens.wxss";
+
+.addr-screen {
+  height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%);
+}
+
+.addr-top { flex: 0 0 auto; display: flex; align-items: center; padding: 6px 14px 8px; }
+.addr-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); }
+.addr-title { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.addr-top-pad { width: 40px; flex: 0 0 40px; }
+
+.addr-body { flex: 1; min-height: 0; padding: 12px 20px 24px; box-sizing: border-box; }
+
+.addr-form { border-radius: 18px; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.7); box-shadow: var(--glass-sh); overflow: hidden; }
+.af-row { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid rgba(150,120,200,.12); }
+.af-row:last-child { border-bottom: none; }
+.af-row-area { align-items: flex-start; }
+.af-lbl { flex: 0 0 64px; font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); padding-top: 2px; }
+.af-input { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); }
+.af-textarea { min-height: 56px; line-height: 1.6; }
+.af-ph { color: var(--ink-faint, #b3a7d6); }
+
+.addr-tip { margin-top: 14px; font-size: 11.5px; line-height: 1.6; color: var(--ink-soft); padding: 0 4px; }
+
+.addr-foot { flex: 0 0 auto; padding: 12px 20px; background: #fff; border-top: 1px solid rgba(150,120,200,.16); box-shadow: 0 -8px 24px rgba(117,86,170,.08); }
+.addr-save {
+  height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); box-shadow: 0 12px 28px rgba(95,61,177,.30);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.addr-save:active { transform: scale(var(--press-btn)); }

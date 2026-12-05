@@ -1,0 +1,13 @@
+{
+  "desc": "Moodmold sitemap。规则按顺序匹配、先命中先生效，disallow 必须写在 allow * 前面。",
+  "rules": [
+    {
+      "action": "disallow",
+      "page": "pages/claim/claim"
+    },
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

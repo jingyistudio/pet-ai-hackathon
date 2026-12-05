@@ -1,0 +1,253 @@
+<!-- 我的 sc-profile(me)：安静的管理页——暖白底/大留白/单一丁香紫强调，首页才是视觉主角 -->
+<view class="screen profile-screen" style="padding-top:{{safeTop}}px;">
+  <scroll-view scroll-y class="profile-scroll">
+    <!-- 身份行＝「我」这个人：点它就是去填/改主人信息（原来单独一行的「主人信息」已并进这里）。
+         连点 5 下仍是隐藏管理后台的解锁手势。上面那行「N 只宠物 · N 次遇见 · N 笔订单」已删：
+         宠物数下面就是列表、订单在「常用」里有正经入口、遇见在社交页看，摆在这里三个数都没去处。 -->
+    <view class="prof-id" bindtap="onUser">
+      <image class="prof-av" src="{{user.avatar}}" mode="aspectFill" />
+      <view class="prof-meta">
+        <view wx:if="{{ready}}" class="prof-name">{{user.name}}</view>
+        <view wx:else class="pf-skel-line w30"></view>
+        <view class="prof-handle">微信已连接 · 你的联系方式</view>
+      </view>
+      <text class="prof-go">›</text>
+    </view>
+
+    <!-- 我的宝贝：「管理」改成就地编辑模式（点一下整列出现删除按钮，再点「完成」退出），
+         不再弹一整屏红色的「删除「X」」列表。长按某只快捷删除的老路照旧保留。 -->
+    <view class="prof-sec">
+      <view class="prof-sec-hd">
+        <text class="prof-sec-tt">我的宝贝</text>
+        <text wx:if="{{ready && ccList.length}}" class="prof-sec-go {{manageMode ? 'on' : ''}}" bindtap="onManagePets">{{manageMode ? '完成' : '管理'}}</text>
+      </view>
+      <!-- 骨架（2026-10-14）：本机没有上一次的、/api/me 还没回来时摆两行灰的——
+           以前先摆本机那一只（不带「已挂牌」）或「还没有你的宝贝」，回来再变，是「先错后改」 -->
+      <view wx:if="{{!ready}}" class="prof-group pf-skel">
+        <view wx:for="{{[1, 2]}}" wx:key="*this" class="pet-row"><view class="pet-av pf-skel-b"></view><view class="pet-main"><view class="pf-skel-line w40"></view><view class="pf-skel-line w60"></view></view></view>
+      </view>
+      <view wx:else class="prof-group">
+        <view class="pet-row {{item.active ? 'on' : ''}}" wx:for="{{ccList}}" wx:key="id" data-id="{{item.id}}" bindtap="onCard" bindlongpress="onManagePet">
+          <image class="pet-av" src="{{item.img}}" mode="aspectFit" />
+          <view class="pet-main">
+            <view class="pet-name"><text class="pet-name-t">{{item.name}}</text><text wx:if="{{item.active}}" class="pet-tag">使用中</text><view wx:if="{{item.tagged}}" class="pk-chip pet-chip"><image class="pk-chip-ic" src="/assets/icons/check.svg" mode="aspectFit" /><text>已挂牌</text></view></view>
+            <view class="pet-sub">{{item.sub}}</view>
+          </view>
+          <text wx:if="{{manageMode}}" class="pet-del" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="onDeletePet">删除</text>
+          <text wx:else class="pet-go">›</text>
+        </view>
+        <view wx:if="{{ccList.length===0}}" class="pet-empty">还没有你的宝贝 —— 点下面「再养一只」做一张吧</view>
+      </view>
+      <view wx:if="{{canAddPet}}" class="pet-add" bindtap="onAddPet">＋ 再养一只</view>
+    </view>
+
+    <!--
+         「我的」只管东西、不卖东西。以前每只一张权益卡，4 只就是 4 张、拉不到底——全收进身份牌那一页，这里只留一张：
+         几只挂上了 + 一排小头像（挂了的带勾）+ 谁还没挂、挂上有什么用。只算自己的宝贝，一起照顾的不算。
+         整张卡点进身份牌页（权益、解绑、挂失、扫牌绑上都在那儿）。 -->
+    <view wx:if="{{!ready}}" class="prof-sec pf-skel">
+      <view class="prof-sec-hd"><text class="prof-sec-tt">身份牌</text></view>
+      <view class="ts-card"><view class="pf-skel-line w30"></view><view class="ts-avs"><view class="ts-av pf-skel-b"></view><view class="ts-av pf-skel-b"></view><view class="ts-av pf-skel-b"></view></view><view class="pf-skel-line w70"></view></view>
+    </view>
+    <view wx:elif="{{tagSum.show}}" class="prof-sec">
+      <view class="prof-sec-hd"><text class="prof-sec-tt">身份牌</text></view>
+      <view class="ts-card" bindtap="onTagSum">
+        <view class="ts-hd">
+          <text class="ts-t">{{tagSum.title}}</text>
+          <text class="ts-go">{{tagSum.go}} ›</text>
+        </view>
+        <view wx:if="{{tagSum.n}}" class="ts-avs">
+          <view wx:for="{{tagSum.avs}}" wx:key="id" class="ts-av {{item.on ? 'on' : ''}}">
+            <image class="ts-av-img" src="{{item.img}}" mode="aspectFit" />
+            <image wx:if="{{item.on}}" class="ts-av-ok" src="/assets/icons/check.svg" mode="aspectFit" />
+          </view>
+          <text wx:if="{{tagSum.more}}" class="ts-more">+{{tagSum.more}}</text>
+        </view>
+        <text class="ts-s">{{tagSum.line}}</text>
+      </view>
+    </view>
+
+    <!-- 托人照看中（2026-08-09）：我发出去、现在还开着的照护卡。
+         🔴 为什么要有：卡发出去之后，全 App 没有一个地方能看到它还开着——而这张卡对任何
+            拿到链接的人都开着、且带主人电话。默认 7 天，真实寄养 2–3 天，剩下的日子是裸奔期。
+         没有开着的卡就整块不渲染，不占位、不打扰。摆在「我帮看的」上面：
+         「我发出去的」和「别人托我的」是一对，挨着读最顺。
+         这也顺带给那条回音通知（「朋友打开了你留的照护卡」）一个落点——现在点它是条死胡同。 -->
+    <view wx:if="{{boardingOut.length}}" class="prof-sec">
+      <view class="prof-sec-hd">
+        <text class="prof-sec-tt prof-sec-tt-soft">托人照看中</text>
+      </view>
+      <view class="prof-group">
+        <view class="bo-row" bindtap="onOpenBoarding">
+          <view class="bo-ic"><image src="/assets/icons/clipboard.svg" mode="aspectFit" /></view>
+          <view class="bo-tx">
+            <text class="bo-t">{{boardingOut.length === 1 ? boardingOut[0].name + ' 的照护卡还开着' : '照护卡还开着'}}</text>
+            <text class="bo-s">{{boardingLine}}</text>
+          </view>
+          <text class="bo-go">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 一起照顾的（排 bug 5-15）：我是家人的那几只，点了进 TA 的家人版首页。空则不渲染 -->
+    <view wx:if="{{coRaised.length}}" class="prof-sec">
+      <view class="prof-sec-hd">
+        <text class="prof-sec-tt prof-sec-tt-soft">一起照顾的</text>
+        <text class="prof-sec-note">家里人的宝贝</text>
+      </view>
+      <view class="prof-group">
+        <view class="watch-row" wx:for="{{coRaised}}" wx:key="id" data-id="{{item.id}}" bindtap="onCoPet">
+          <image class="watch-av" src="{{item.avatar}}" mode="aspectFill" />
+          <text class="watch-name">{{item.name}}</text>
+          <text class="watch-meta">去看看 ›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 我帮看的（NEXT-2）：和自有宝贝分开、空则不渲染 -->
+    <view wx:if="{{watching.length}}" class="prof-sec">
+      <view class="prof-sec-hd">
+        <text class="prof-sec-tt prof-sec-tt-soft">我帮看的</text>
+        <text class="prof-sec-note">朋友托你帮看的</text>
+      </view>
+      <view class="prof-group prof-group-dashed">
+        <view class="watch-row" wx:for="{{watching}}" wx:key="token" data-token="{{item.token}}" data-name="{{item.name}}" bindtap="onWatchCard" bindlongpress="onWatchManage">
+          <image class="watch-av" src="{{item.avatar}}" mode="aspectFill" />
+          <text class="watch-name">{{item.name}}</text>
+          <text class="watch-meta">{{item.metaText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 常用：带朋友/养宠数据/主人信息/设置/反馈/退出 合回一张分组列表，每行统一配一个小图标圆底
+         （原来 .prof-invite 单独一张大卡+圆点装饰已去掉；图标圆底沿用原有质感，统一大小=图标不再「各不一样」） -->
+    <view class="prof-sec">
+      <view class="prof-sec-hd"><text class="prof-sec-tt">常用</text></view>
+      <!-- 〔2026-10-14〕顺序：照顾 TA · 带一位朋友进来 · 领取一只 TA · 我的订单 · 设置。
+           「身份牌」那一行拿掉了——已经并进上面的身份牌总览卡（点卡进同一页）。 -->
+      <view class="prof-group">
+        <view class="prof-row" bindtap="onPetData">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/clipboard.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">照顾 TA<text wx:if="{{petDataDue}}" class="prof-row-dot"></text></text><text class="i">健康 · 疫苗 · 开销</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="openInvite">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/send.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">带一位朋友进来</text><text class="i">{{invite.sub}}</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <!-- 2026-08-13 补：领取入口。
+             之前 pages/claim 只有「录入台生成的那条链接」能进得去 —— 买家如果只抄了那串
+             领取码（很常见：卖家口头念、写在交接单上），在小程序里【永远找不到输码的地方】。
+             不修这条，任何领取率数字测的都是我们自己的 bug，不是买家的行为。 -->
+        <view class="prof-row" bindtap="onClaim">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/paw.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">领取一只 TA</text><text class="i">有领取码就能把 TA 接回家</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <!--
+             舞台右下那枚「AI 生成」角标（pages/pet 的 .hc-ai → onOpenLook）。真有人要用再口头告诉他怎么点。 -->
+        <!-- 订单：从顶部那行「N 笔订单」挪下来，做成和其它项一样的正经入口（顶部只留信息、不再假装能点） -->
+        <view class="prof-row" bindtap="onOrders">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/receipt.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">我的订单</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <!--
+             自愿留个电话，做新功能之前先问问 TA。不送东西、不提优惠。留过以后小字换成「已留电话」（本机记号，进那一页会再问后台）。 -->
+        <view class="prof-row" bindtap="onCallback">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/phone.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">新功能先问你</text><text class="i">{{callbackLeft ? '已留电话 · 做新功能会先问你' : '愿意的话留个电话'}}</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onSettings">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/settings.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">设置</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 隐藏管理后台入口：连点头像 5 下解锁 -->
+    <view wx:if="{{adminUnlocked}}" class="prof-sec">
+      <view class="prof-sec-hd"><text class="prof-sec-tt prof-sec-tt-soft">管理后台</text></view>
+      <view class="prof-group">
+        <view class="prof-row" bindtap="onAdminMyOpenid">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/id.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">我的账号识别码</text><text class="i">填「管理员名单」要用 · 点了直接复制</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onAdminFeedback">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/message.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">用户反馈</text><text class="i">大家在「帮助与反馈」里说的话</text></view>
+          <text wx:if="{{fbNew}}" class="prof-row-n">{{fbNew}}</text>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onAdminCallback">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/phone.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">回访名单</text><text class="i">「新功能先问你」里留下的电话</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onAdminOrders">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/package.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">订单管理</text><text class="i">看单 · 填快递单号发货 · 退款</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onAdminModeration">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/message.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">内容审核</text><text class="i">被举报 · 待审内容的下架 / 恢复</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onAdminStats">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/clipboard.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">运营看板</text><text class="i">生成 · 留存 · 邀请裂变 · 周边意向</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onAdminProvision">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/paw.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">交宠录入</text><text class="i">录商家的宝贝 · 生成形象 · 出领取卡</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+        <view class="prof-row" bindtap="onAdminTagMint">
+          <view class="prof-row-badge"><image class="prof-row-ic" src="/assets/icons/id.svg" mode="aspectFit" /></view>
+          <view class="prof-row-tx"><text class="b">身份牌</text><text class="i">扫一块牌看绑给了谁 · 误绑的重置成新牌 · 批量出码</text></view>
+          <text class="prof-row-go">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ⚠️ 页面最底部（离底约 110px 以内）+ 居中 的元素点不动：底栏那颗「＋」是 66px 圆、又上浮 12px，
+         比底栏本身高出约 22px，而它正好在正中；这块区域的点击会被「＋」接走（底栏 z-index:10）。
+         原来放在这儿的「30 秒反馈」文字链就是这么失灵的，已挪进「设置 → 帮助与反馈」。 -->
+    <!-- 底部垫高：代替 scroll-view 的 padding-bottom（那样会在底栏上面切出一条色块，见 profile.wxss .prof-tail）。 -->
+    <view class="prof-tail"></view>
+  </scroll-view>
+
+  <!-- 邀请面板 half-sheet（点入口行弹出）。CTA 走本页 onShareAppMessage（已带 &invite=）。 -->
+  <invite-sheet show="{{showInvite}}" quota-left="{{invite.quotaLeft}}" invited-count="{{invite.invitedCount}}" bind:close="closeInvite"></invite-sheet>
+
+  <!-- 删除前的分岔（2026-08-09）：要送养宠物的人会去点「删除」，数字交接的全部价值就漏在那颗按钮上。
+       所以不新增入口，直接插在删除路上。交接开着时出现（transferAvailable，2026-09-28 起人人都开），后台总闸关了就一步不变。
+       🔴 两个都是不可逆的，所以绝不并排同权：交接是带副标的大行在上，「收起」是下面一行小字，
+          中间空一大段。让只想删掉误建那只的人也不会手滑点到交接。 -->
+  <view wx:if="{{petGo.show}}" class="pg-mask" bindtap="closePetGo">
+    <view class="pg-sheet" catchtap="noop">
+      <view class="pg-grip"></view>
+      <view class="pg-title">{{petGo.name}} 的这张主页</view>
+
+      <view class="pg-main" catchtap="onGoTransfer">
+        <text class="pg-main-t">交给 TA 的新家人</text>
+        <text class="pg-main-s">把主页、形象和你挑好的资料一起交过去，TA 在新家继续用</text>
+      </view>
+
+      <view class="pg-lnk" catchtap="onGoRemove">
+        <text class="pg-lnk-t">收起这张主页</text>
+        <text class="pg-lnk-s">从你这里移除，之后就找不回来了</text>
+      </view>
+
+      <view class="pg-cancel" catchtap="closePetGo">再想想</view>
+    </view>
+  </view>
+
+  <!-- 底栏：微信原生标签那条（custom-tab-bar），页面里不再自己摆（2026-10-19） -->
+</view>

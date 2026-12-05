@@ -1,0 +1,152 @@
+<!-- 「附近的毛孩子」发现面板：内容块（无顶栏、无自带 scroll-view，宿主提供滚动）
+     未开启/首次/定位失败＝留白 + 隐私插画舞台。只改视觉层级与结构，定位/隐私/接口/开关/埋点行为一律照旧。 -->
+<view class="nbp">
+
+  <!-- list 顶部：当前位置（点＝手选城市）+ 换一下（点＝按来源重新定位/重选，行为不变） -->
+  <view wx:if="{{phase==='list'}}" class="nb-loc">
+    <view class="nb-loc-here" bindtap="onOpenCity">
+      <image class="nb-loc-pin" src="/assets/icons/pin.svg" mode="aspectFit" />
+      <text class="nb-loc-tx">{{locLabel}}</text>
+      <image class="nb-loc-cv" src="/assets/icons/chevron-down.svg" mode="aspectFit" />
+    </view>
+    <view class="nb-loc-sw" bindtap="onRelocate">
+      <text class="nb-loc-sw-tx">换一下</text>
+      <image class="nb-loc-sw-ic" src="/assets/icons/refresh.svg" mode="aspectFit" />
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view wx:if="{{phase==='loading'}}" class="nb-hint">正在准备附近的 TA 们…</view>
+
+  <!-- 首次/未授权：引导开启（默认询问，不自动定位） -->
+  <block wx:if="{{phase==='intro'}}">
+    <view class="nb-stage">
+      <view class="nb-kicker">你的附近</view>
+      <image class="nb-stage-ill" src="/pkg-social/assets/nearby-privacy-map-v1.png" mode="aspectFit" />
+      <view class="nb-stage-h">看看附近有哪些 TA</view>
+      <view class="nb-stage-p">开启后，我们会用你的大致位置</view>
+      <view class="nb-stage-p">给你看看附近的 TA 们。</view>
+      <view class="nb-note">
+        <view class="nb-note-line"></view>
+        <view class="nb-note-ring"><image class="nb-note-ic" src="/assets/icons/lock.svg" mode="aspectFit" /></view>
+        <text class="nb-note-tx">只按大致区域给你看同城的 TA 们</text>
+        <view class="nb-note-line"></view>
+      </view>
+      <view class="nb-cta" bindtap="onEnableNearby">开启附近</view>
+      <view class="nb-link" bindtap="onOpenCity">先手动选城市<text class="nb-link-go">›</text></view>
+    </view>
+  </block>
+
+  <!-- 定位失败/被拒/接口未开通：温和降级 -->
+  <block wx:if="{{phase==='degrade'}}">
+    <view class="nb-stage">
+      <view class="nb-kicker">你的附近</view>
+      <image class="nb-stage-ill" src="/pkg-social/assets/nearby-privacy-map-v1.png" mode="aspectFit" />
+      <view class="nb-stage-h">{{degradeTitle}}</view>
+      <view class="nb-stage-p nb-stage-p-flow">{{degradeDesc}}</view>
+      <view class="nb-note">
+        <view class="nb-note-line"></view>
+        <view class="nb-note-ring"><image class="nb-note-ic" src="/assets/icons/lock.svg" mode="aspectFit" /></view>
+        <text class="nb-note-tx">只按大致区域给你看同城的 TA 们</text>
+        <view class="nb-note-line"></view>
+      </view>
+      <view class="nb-cta" bindtap="onOpenCity">手动选个城市</view>
+      <view class="nb-link" bindtap="onEnableNearby">重新尝试定位<text class="nb-link-go">›</text></view>
+    </view>
+  </block>
+
+  <!-- 已关闭附近 -->
+  <block wx:if="{{phase==='off'}}">
+    <view class="nb-stage">
+      <view class="nb-kicker">你的附近</view>
+      <image class="nb-stage-ill" src="/pkg-social/assets/nearby-privacy-map-v1.png" mode="aspectFit" />
+      <view class="nb-stage-h">附近暂未开启</view>
+      <view class="nb-stage-p">不记录精确位置，</view>
+      <view class="nb-stage-p">也不会向任何人展示你的行踪。</view>
+      <view class="nb-note">
+        <view class="nb-note-line"></view>
+        <view class="nb-note-ring"><image class="nb-note-ic" src="/assets/icons/lock.svg" mode="aspectFit" /></view>
+        <text class="nb-note-tx">只按大致区域给你看同城的 TA 们</text>
+        <view class="nb-note-line"></view>
+      </view>
+      <view class="nb-cta" bindtap="onEnableNearby">开启附近</view>
+      <view class="nb-link" bindtap="onHowItWorks">了解推荐方式<text class="nb-link-go">›</text></view>
+    </view>
+  </block>
+
+  <!-- 列表 -->
+  <block wx:if="{{phase==='list'}}">
+    <view wx:if="{{items.length===0}}" class="nb-stage">
+      <view class="nb-kicker">你的附近</view>
+      <image class="nb-stage-ill" src="/pkg-social/assets/nearby-privacy-map-v1.png" mode="aspectFit" />
+      <view class="nb-stage-h">这片区暂时还很安静</view>
+      <view class="nb-stage-p nb-stage-p-flow">你可能是这附近第一个～ 把 TA 的主页分享出去，招呼小伙伴一起来玩吧。</view>
+      <button class="nb-cta" open-type="share" hover-class="none">分享主页招呼朋友</button>
+    </view>
+
+    <block wx:else>
+      <!-- 唯一主角：附近第一只宠物（数据全来自 items[0]，不写死） -->
+      <view class="nb-hero" data-id="{{hero.petId}}" bindtap="onView">
+        <view class="nb-hero-stage">
+          <image class="nb-hero-pet" src="{{hero.image}}" mode="aspectFit" />
+        </view>
+        <view class="nb-hero-main">
+          <text class="nb-hero-name">{{hero.name}}</text>
+          <view class="nb-hero-sub">
+            <text wx:if="{{hero.originLabel}}" class="nb-hero-origin">{{hero.originLabel}}</text>
+            <text wx:if="{{hero.originLabel && hero.word}}" class="nb-hero-dot"> · </text>
+            <text wx:if="{{hero.word}}" class="nb-hero-word">{{hero.word}}</text>
+          </view>
+          <view wx:if="{{hero.placeLabel}}" class="nb-hero-chip">
+            <image class="nb-hero-chip-ic" src="/assets/icons/lock.svg" mode="aspectFit" />
+            <text>{{hero.placeLabel}}</text>
+          </view>
+          <view class="nb-hero-cta" data-id="{{hero.petId}}" catchtap="onView">
+            <text>看看{{hero.name}}的主页</text><text class="nb-hero-cta-go">›</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 其余：发丝线轻列表，不再套重复大卡 -->
+      <view wx:if="{{rest.length}}" class="nb-sec">
+        <view class="nb-sec-h">
+          <image class="nb-sec-ic" src="/assets/icons/paw.svg" mode="aspectFit" />
+          <text class="nb-sec-t">再认识{{restLabel}}位</text>
+        </view>
+        <view class="nb-rows">
+          <block wx:for="{{restShown}}" wx:for-index="ri" wx:key="petId">
+            <view wx:if="{{ri > 0}}" class="nb-div"></view>
+            <view class="nb-row" data-id="{{item.petId}}" bindtap="onView">
+              <view class="nb-row-av"><image class="nb-row-img" src="{{item.image}}" mode="aspectFit" /></view>
+              <view class="nb-row-main">
+                <text class="nb-row-name">{{item.name}}</text>
+                <text wx:if="{{item.word}}" class="nb-row-sub">{{item.word}}</text>
+                <view wx:if="{{item.originLabel}}" class="nb-row-meta">
+                  <image wx:if="{{!item.seed}}" class="nb-row-meta-ic" src="/assets/icons/pin.svg" mode="aspectFit" />
+                  <text>{{item.originLabel}}</text>
+                </view>
+              </view>
+              <text class="nb-row-go">›</text>
+            </view>
+          </block>
+        </view>
+        <view wx:if="{{restMore}}" class="nb-more" catchtap="onToggleRest">{{restExpanded ? '收起' : '查看全部 ' + rest.length + ' 位'}}</view>
+      </view>
+
+      <!-- 底部：关闭附近降为低强调文字入口（关闭逻辑不变） -->
+      <view class="nb-foot" bindtap="onToggleOff">关闭附近功能</view>
+    </block>
+  </block>
+
+  <!-- 手选城市浮层 -->
+  <view wx:if="{{showCity}}" class="nb-city-mask" bindtap="onCloseCity">
+    <view class="nb-city-panel" catchtap="noop">
+      <view class="nb-city-h">选择你所在的城市</view>
+      <view class="nb-city-sub">用于「同城」推荐；只到城市级，不含精确位置。</view>
+      <view class="nb-city-grid">
+        <view class="nb-city-chip" wx:for="{{cities}}" wx:key="geohash" data-gh="{{item.geohash}}" data-name="{{item.name}}" bindtap="onPickCity">{{item.name}}</view>
+      </view>
+      <view class="nb-city-close" bindtap="onCloseCity">取消</view>
+    </view>
+  </view>
+</view>

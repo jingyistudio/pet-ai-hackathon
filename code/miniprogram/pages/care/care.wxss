@@ -1,0 +1,257 @@
+@import "../../styles/tokens.wxss";
+
+/* 高级克制·单色（与寄养卡/主人信息同一套语言） */
+.care-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: #FBFAFE; }
+.care-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 2px; }
+.care-back { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: var(--fw-medium); color: #8A7DB8; transition: opacity var(--dur-fast) var(--ease-out); }
+.care-back:active { opacity: .6; }
+.care-back .bk { font-size: 20px; font-weight: var(--fw-bold); }
+.care-brand { font-size: 11px; font-weight: var(--fw-medium); color: #C3B9DE; letter-spacing: .02em; }
+
+.care-body { flex: 1; min-height: 0; padding: 8px 18px 40px; box-sizing: border-box; }
+.care-tailpad { height: 24px; }
+/* loading 骨架：灰底占位块轻呼吸 */
+.skel-card { padding: 14px 16px; border-radius: 18px; background: #fff; border: 0.5px solid rgba(150,120,200,.14); animation: skel-breathe 1.3s ease-in-out infinite; }
+.skel-card + .skel-card { margin-top: 12px; }
+.skel-row { display: flex; align-items: center; gap: 13px; }
+.skel-av { width: 60px; height: 60px; border-radius: 16px; flex: 0 0 60px; background: #EEEBF6; }
+.skel-lines { flex: 1; min-width: 0; }
+.skel-line { height: 12px; border-radius: 6px; background: #EEEBF6; }
+.skel-lines .skel-line + .skel-line { margin-top: 10px; }
+.skel-line.gap { margin-top: 10px; }
+.skel-line.w24 { width: 24%; }
+.skel-line.w36 { width: 36%; }
+.skel-line.w56 { width: 56%; }
+.skel-line.w64 { width: 64%; }
+.skel-line.w80 { width: 80%; }
+.skel-hint { margin-top: 18px; text-align: center; font-size: 12px; color: #B3A7D6; }
+@keyframes skel-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* 空/错误态 */
+.care-empty { padding: 48px 24px; text-align: center; }
+.ce-t { font-size: 16px; font-weight: var(--fw-bold); color: #3B2E63; }
+.ce-s { margin-top: 8px; font-size: 12.5px; color: #9990B5; line-height: 1.6; }
+.ce-btn { display: inline-block; margin-top: 18px; padding: 11px 22px; border-radius: 14px; font-size: 14px; font-weight: var(--fw-bold); color: #fff; background: #7C6BB0; transition: transform var(--dur-press) var(--ease-out); }
+.ce-btn:active { transform: scale(var(--press-btn)); }
+.ce-btn.ghost { color: #7C6BB0; background: rgba(124,107,176,.1); border: 0.5px solid rgba(124,107,176,.4); }
+
+/* 名字那一块（舞台下面）：基础样子，舞台版的覆写在文件后面 .cv-info 里 */
+.ch-expiry { font-size: 11.5px; font-weight: var(--fw-medium); color: #7C6BB0; padding-bottom: 9px; margin-bottom: 12px; border-bottom: 0.5px solid rgba(150,120,200,.12); }
+.ch-name { font-size: 18px; font-weight: var(--fw-bold); color: #2E2150; }
+.ch-sub { margin-top: 3px; font-size: 12px; color: #9990B5; }
+.ch-bio { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #6B6480; }
+
+.care-foot { margin-top: 22px; text-align: center; font-size: 12.5px; font-weight: var(--fw-medium); color: #9990B5; padding: 10px 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.care-foot .cf-ico { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; opacity: .7; }
+.care-foot:active { opacity: .6; }
+
+
+/*
+   舞台和首页 / 访客页同一张软光底图、同一套光；但照护卡的信息都在舞台下面（不叠在舞台上），
+   所以舞台矮一截（58vh），TA 站得低一点、头顶留给小助手气泡。
+   🚫 不用 filter / backdrop-filter（iOS 18.4+ 会吞整页点击），脚底影子用径向渐变画。 */
+.care-body { padding: 0; }             /* 覆盖上面的 8/18/40：舞台要通栏，内容区自己留边 */
+.care-pad { padding: 8px 18px 40px; }   /* 加载 / 出错 / 失效几种状态沿用原来的边距 */
+.care-content { padding: 0 18px 40px; }
+.care-top { padding-bottom: 2px; }
+
+.cv-stage { position: relative; height: 58vh; min-height: 400px; max-height: 560px; overflow: hidden; background: #F6EFFA; }
+.cv-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+/* 与访客页 .v-cover-grad、首页 .hc-bg-plain 同一渐变，改色三处一起改 */
+.cv-grad { background: linear-gradient(180deg, #FDF6EE 0%, #F6EFFA 44%, #F1E9F7 72%, #FCEFE4 100%); }
+.cv-soft { z-index: 1; top: 8%; animation: cvSoftIn .32s ease both; }
+@keyframes cvSoftIn { from { opacity: 0; } to { opacity: 1; } }
+/* 舞台底边化进下面的浅底内容区，不切出一条硬线 */
+.cv-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 5; pointer-events: none; background: linear-gradient(to top, #FBFAFE, rgba(251,250,254,0)); }
+
+.cv-topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; padding-left: 16px; box-sizing: border-box; pointer-events: none; }
+.cv-back { pointer-events: auto; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: var(--fw-bold); color: #8A7DB8; background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10); transition: transform var(--dur-press) var(--ease-out); }
+.cv-back:active { transform: scale(var(--press-btn)); }
+
+.cv-shadow { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: 170px; height: 22px; border-radius: 50%; z-index: 2; background: radial-gradient(ellipse at center, rgba(150,110,90,.18) 0%, rgba(150,110,90,0) 70%); }
+.cv-pet { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: 92%; height: 58%; z-index: 3; }
+.cv-pet-base { transition: opacity .3s ease; }
+.cv-pet-base.is-hidden { opacity: 0; }
+.cv-pet-anim { z-index: 4; opacity: 0; transition: opacity .3s ease; }
+.cv-pet-anim.is-ready { opacity: 1; }
+/* 点 TA：晃一下（和朋友主页「摸摸」vPetNuzzle 同一段）；点本领：蹦一下（同朋友主页 vPetHop）。
+   只动 transform，关键帧里必须带着 translateX(-50%)，不然 TA 会往右跳半个身位。 */
+.cv-pet.react-wiggle { animation: cvPetWiggle .62s ease-in-out; }
+@keyframes cvPetWiggle {
+  0%   { transform: translateX(-50%) rotate(0deg); }
+  25%  { transform: translateX(-50%) rotate(-3.5deg); }
+  55%  { transform: translateX(-50%) rotate(3deg); }
+  80%  { transform: translateX(-50%) rotate(-1.2deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+.cv-pet.react-hop { animation: cvPetHop .74s cubic-bezier(.34,1.3,.64,1); }
+@keyframes cvPetHop {
+  0%   { transform: translateX(-50%) translateY(0); }
+  22%  { transform: translateX(-50%) translateY(-20px); }
+  46%  { transform: translateX(-50%) translateY(0); }
+  66%  { transform: translateX(-50%) translateY(-9px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+/* 从 TA 身边冒出来的小图标：TA 身体两侧、腰那一带往上飘 120px 淡出——不从脸上飘过、飘不到头顶气泡那一带（不挡入口） */
+.cv-particles { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; pointer-events: none; }
+.cv-particle { position: absolute; bottom: 110px; opacity: 0; animation: cvFloat 1.2s ease-out forwards; }
+@keyframes cvFloat {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
+  22%  { opacity: 1; transform: translate(0, -14px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -120px) scale(1.12); }
+}
+
+/* 头顶气泡：尺寸、颜色和首页 .pet-says / 访客页 .v-soft .v-says 一致；在这里它就是小助手入口，所以尾巴上多一个「问问 ›」 */
+.cv-says-wrap { position: absolute; left: 0; right: 0; z-index: 6; display: flex; justify-content: center; padding: 0 24px; box-sizing: border-box; pointer-events: none; }
+.cv-says { pointer-events: auto; position: relative; max-width: calc(100vw - 104px); display: inline-flex; align-items: center; gap: 8px; padding: 10px 15px; border-radius: 18px; background: #FFFCF8; border: 1px solid rgba(219,189,154,.46); box-shadow: 0 12px 26px rgba(122,96,168,.20); animation: cvSaysPop .42s ease; transition: transform var(--dur-press) var(--ease-out); }
+.cv-says::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 7px solid #FFFCF8; }
+.cv-says.is-ask:active { transform: scale(var(--press-card)); }
+.cvs-ic { width: 15px; height: 15px; flex: 0 0 15px; opacity: .82; }
+/* 最多两行完整显示（⚠️ min-width:0 不能删，否则长句把气泡顶出屏幕而不是换行） */
+.cvs-line { flex: 0 1 auto; min-width: 0; font-size: 14.5px; font-weight: var(--fw-medium); line-height: 1.36; color: #51447f; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cvs-go { flex: 0 0 auto; font-size: 12.5px; font-weight: var(--fw-medium); color: #8A7DB8; }
+@keyframes cvSaysPop { 0% { transform: scale(.92); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+/* 气泡轻跳两下（一高一低，≈1 秒播完就停，不循环）：动的是外面那层通栏壳，不碰气泡自己的弹入和按下缩放。
+   nudge-1 / nudge-2 交替＝同一段动作换个名字，才能再播一次。「问问 ›」跟着往右探一下，指明点哪儿。 */
+.cv-says-wrap.nudge-1 { animation: cvNudgeA .95s ease-in-out; }
+.cv-says-wrap.nudge-2 { animation: cvNudgeB .95s ease-in-out; }
+@keyframes cvNudgeA { 0%, 34%, 62%, 100% { transform: translateY(0); } 16% { transform: translateY(-7px); } 48% { transform: translateY(-3px); } }
+@keyframes cvNudgeB { 0%, 34%, 62%, 100% { transform: translateY(0); } 16% { transform: translateY(-7px); } 48% { transform: translateY(-3px); } }
+.nudge-1 .cvs-go { animation: cvGoA .95s ease-in-out; }
+.nudge-2 .cvs-go { animation: cvGoB .95s ease-in-out; }
+@keyframes cvGoA { 0%, 40%, 72%, 100% { transform: translateX(0); } 20% { transform: translateX(3px); } 56% { transform: translateX(2px); } }
+@keyframes cvGoB { 0%, 40%, 72%, 100% { transform: translateX(0); } 20% { transform: translateX(3px); } 56% { transform: translateX(2px); } }
+
+/* 本领圆钮：尺寸、材质、标签和主人页软光舞台上的 .hc-rail / .hc-act-btn 逐项一致（pages/pet/pet.wxss：40px 圆、18px 图标、
+   10px 墨紫字、right 13px / top 53%）。那边改尺寸，这里一起改。09-17 晚起能点：按下缩一点（按钮档），点了 TA 蹦一下。 */
+.cv-rail { position: absolute; right: 13px; top: 53%; transform: translateY(-50%); z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+.cv-act { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cv-act-btn { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10); transition: transform var(--dur-press) var(--ease-out); }
+.cv-act:active .cv-act-btn { transform: scale(var(--press-btn)); }
+.cv-act-btn image { width: 18px; height: 18px; opacity: .74; }
+.cv-act text { font-size: 10px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+/* 「我会握手哦」：圆钮左边一颗小话泡（和头顶气泡同一种奶白底 + 细边），小尾巴指着圆钮；淡入停一下再淡出，1.8 秒 */
+.cv-act-say { position: absolute; right: 50px; top: 7px; height: 26px; line-height: 26px; padding: 0 11px; border-radius: 13px; white-space: nowrap; font-size: 13px; font-weight: var(--fw-medium); color: #51447f; background: #FFFCF8; border: 1px solid rgba(219,189,154,.46); box-shadow: 0 8px 18px rgba(122,96,168,.16); pointer-events: none; }
+.cv-act-say::after { content: ""; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid #FFFCF8; }
+.cv-act-say.say-a { animation: cvSayA 1.8s ease both; }
+.cv-act-say.say-b { animation: cvSayB 1.8s ease both; }
+@keyframes cvSayA { 0% { opacity: 0; transform: translateX(6px); } 14%, 80% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(0); } }
+@keyframes cvSayB { 0% { opacity: 0; transform: translateX(6px); } 14%, 80% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(0); } }
+
+/* 舞台下面的基础信息：不再是一张带小头像的卡（上面已经站着一只大的），名字放大到和首页名字同一级。
+   09-17 C3：宠物名字重一律 500（UI 手册「宠物名一律 500，层级靠字号」）；名字下面一行把原来「关于 TA」那张卡并进来。 */
+.cv-info { padding: 2px 4px 0; }
+.cv-info .ch-expiry { display: inline-block; padding: 4px 10px; margin-bottom: 10px; border-bottom: none; border-radius: 999px; background: rgba(124,107,176,.1); }
+.cv-info .ch-name { font-size: 25px; line-height: 1.15; font-weight: var(--fw-medium); }
+.cv-info .ch-sub { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+.cv-info .ch-bio { margin-top: 12px; font-size: 14px; line-height: 22px; color: #73679D; }
+
+/*
+   段里的样子和性格卡「怎么跟 TA 相处」同一种（32px 浅紫小圆图标 + 14px 小标题 + 正文，不套框），整页一个语言。
+   只有三处带底色：「这几天要做的」（有时效）、「千万别喂」（说错会出事，暖色）、「急事」（浅紫底收成一块）。 */
+.care-content { padding: 0 20px 40px; }
+
+/* 这几天要做的：切换条上面，切到哪段都看得到 */
+.cc-todo { margin-top: 24px; padding: 16px; border-radius: 18px; background: #F4EEFB; }
+.cc-todo-hd { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 22px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.cc-todo-ic { width: 16px; height: 16px; }
+.cc-todo-row { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 22px; color: var(--ink-deep); }
+.cc-todo-t { flex: 1; min-width: 0; }
+.cc-dot { flex: 0 0 10px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #A98FD8; background: #fff; }
+.cc-todo-row.warn .cc-dot { border-color: #E0875A; }
+.cc-todo-row.warn .cc-todo-t { color: #99341A; }
+.cc-todo-tag { flex: 0 0 auto; height: 22px; line-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: var(--fw-medium); color: #B4471F; background: #FDE9E0; }
+.cc-todo-more { margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+
+/* 切换条：浅紫底胶囊，选中那格白底 + 主色字；按下有轻反馈 */
+.cc-seg { margin-top: 28px; display: flex; padding: 4px; border-radius: 999px; background: #F1ECF8; }
+.cc-seg-i { flex: 1; height: 34px; line-height: 34px; text-align: center; border-radius: 999px; font-size: 14px; color: var(--ink-soft); transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.cc-seg-i:active { opacity: .7; }
+.cc-seg-i.on { background: #fff; color: var(--primary-dark); font-weight: var(--fw-medium); box-shadow: 0 4px 12px rgba(117,86,170,.12); }
+
+/* 往下滑过切换条后浮出来的小切换条：和页面底同色 + 一根发丝线；只切 opacity、不动布局（同朋友主页 .v-navbar） */
+.cc-fbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; box-sizing: content-box;
+  height: 44px; padding-left: 8px;
+  display: flex; align-items: center; gap: 4px;
+  background: #FBFAFE; border-bottom: 0.5px solid rgba(74,61,122,.08);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.cc-fbar.on { opacity: 1; pointer-events: auto; }
+.cc-fbar-back { flex: 0 0 32px; width: 32px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; color: var(--ink); }
+.cc-fbar-back:active { opacity: .6; }
+.cc-fbar-seg { flex: 1; min-width: 0; display: flex; padding: 3px; border-radius: 999px; background: #F1ECF8; }
+.cc-fbar-i { flex: 1; min-width: 0; height: 28px; line-height: 28px; text-align: center; border-radius: 999px; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.cc-fbar-i.on { background: #fff; color: var(--primary-dark); font-weight: var(--fw-medium); box-shadow: 0 3px 10px rgba(117,86,170,.12); }
+
+/* 每一段：留一个最小高度，短段换长段时底部那两行不会上下乱跳；新段淡入（只动 opacity / transform） */
+.cc-pane { min-height: 320px; padding-top: 4px; animation: ccPaneIn .22s var(--ease-out) both; }
+@keyframes ccPaneIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.cc-row { display: flex; align-items: flex-start; margin-top: 20px; }
+.cc-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: #F4EEFB; display: flex; align-items: center; justify-content: center; }
+.cc-ic image { width: 16px; height: 16px; }
+.cc-ic.w { background: #fff; }
+.cc-body { flex: 1; min-width: 0; margin-left: 12px; padding-top: 5px; }
+.cc-k { font-size: 14px; line-height: 22px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+/* 正文 #73679D：和性格卡「相处」正文同一色，奶白 / 冷白底上都过 AA */
+.cc-t { margin-top: 2px; font-size: 14px; line-height: 22px; color: #73679D; white-space: pre-line; }
+.cc-s { color: var(--ink-soft); }
+.cc-s.warn { color: #C2562B; font-weight: var(--fw-medium); }
+/* 千万别喂：暖色底往两边各伸出 12px，图标小圆换暖色 */
+.cc-row.warn { margin-left: -12px; margin-right: -12px; padding: 12px; border-radius: 16px; background: #FFF4EF; }
+.cc-row.warn .cc-ic { background: #FFE4D9; }
+.cc-row.warn .cc-k { color: #99341A; }
+.cc-row.warn .cc-t { color: #712B13; font-weight: var(--fw-medium); }
+.cc-pill { flex: 0 0 auto; align-self: center; margin-left: 10px; height: 30px; line-height: 30px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: var(--fw-medium); color: #7C6BB0; background: #fff; border: 1px solid rgba(124,107,176,.4); transition: transform var(--dur-press) var(--ease-out); }
+.cc-pill:active { transform: scale(var(--press-btn)); }
+.cc-disclaim { margin-top: 20px; font-size: 12px; line-height: 18px; color: var(--ink-faint); }
+.cc-empty { margin-top: 20px; font-size: 14px; line-height: 22px; color: var(--ink-soft); }
+.cc-more { margin-top: 12px; margin-left: 44px; font-size: 13px; color: #8A7DB8; }
+.cc-more:active { opacity: .6; }
+/* 记一笔：描边的次级按钮（头顶气泡是这页唯一的主入口） */
+.cc-ghost { margin-top: 24px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: #fff; border: 1px solid rgba(124,107,176,.45); font-size: 15px; font-weight: var(--fw-medium); color: #7C6BB0; transition: transform var(--dur-press) var(--ease-out); }
+.cc-ghost:active { transform: scale(var(--press-btn)); }
+.cc-ghost image { width: 16px; height: 16px; }
+
+/* 急事：一块浅紫底；打电话是这一段唯一的实心按钮 */
+.cc-em { margin-top: 20px; padding: 18px 16px; border-radius: 18px; background: #F6F3FC; }
+.cc-em-line { font-size: 13px; line-height: 20px; color: var(--ink-soft); }
+.cc-em-acts { margin-top: 12px; display: flex; gap: 10px; }
+.cc-em-line + .cc-em-acts, .cc-em-line + .cc-em-none { margin-top: 12px; }
+.cc-em-acts:first-child { margin-top: 0; }
+.cc-em-btn { flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; font-size: 15px; font-weight: var(--fw-medium); color: #7C6BB0; background: #fff; border: 1px solid rgba(124,107,176,.35); transition: transform var(--dur-press) var(--ease-out); }
+.cc-em-btn:active { transform: scale(var(--press-btn)); }
+.cc-em-btn image { width: 16px; height: 16px; }
+.cc-em-btn.call { color: #fff; background: #7C6BB0; border-color: #7C6BB0; box-shadow: 0 10px 22px rgba(124,107,176,.26); }
+.cc-em-none { font-size: 13px; color: var(--ink-faint); }
+.cc-ok { margin-top: 16px; font-size: 13px; line-height: 20px; font-weight: var(--fw-medium); color: #1D9E75; }
+/* 转发提醒（2026-08-09）：这张卡的微信转发是敞开的（帮忙看宠常要拉家人）——不禁，让要转发的人知道自己在传什么。
+   放在急事这一块最后、比正文更轻：它是提醒不是警告，不该吓到只是来帮忙的人。 */
+.cc-note { margin-top: 12px; padding-top: 12px; border-top: 0.5px solid rgba(150,120,200,.18); font-size: 12px; line-height: 18px; color: var(--ink-faint); }
+
+/* 放进「我帮看的」：一行浅色链接，不抢戏 */
+.cc-link { margin-top: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0; font-size: 13px; color: #8A7DB8; }
+.cc-link:active { opacity: .6; }
+.cc-link image { width: 14px; height: 14px; opacity: .8; }
+
+/* 性格卡组件（components/persona-card）外面这一层：只管和切换条的间距，卡本身的样子在组件里。 */
+.care-persona { display: block; margin-top: 24px; }
+
+.cn-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 50; background: rgba(46,33,80,.32); display: flex; align-items: flex-end; }
+.cn-sheet { width: 100%; box-sizing: border-box; max-height: 86vh; overflow-y: auto; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: #FBFAFE; }
+.cn-grip { width: 38px; height: 4px; border-radius: 2px; background: #DDD6EE; margin: 0 auto 12px; }
+.cn-title { font-size: 17px; font-weight: var(--fw-bold); color: #2E2150; margin-bottom: 4px; }
+.cn-grp { margin-top: 12px; }
+.cn-gk { display: block; font-size: 12px; color: #8A7DB8; margin-bottom: 7px; }
+.cn-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cn-chip { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; color: #51447f; background: #fff; border: 0.5px solid rgba(124,107,176,.28); transition: transform var(--dur-press) var(--ease-out); }
+.cn-chip:active { transform: scale(var(--press-btn)); }
+.cn-chip.on { color: #fff; background: #7C6BB0; border-color: #7C6BB0; }
+/* 单行输入框：固定 46px 高、只留左右内边距（上下 padding 会裁字，见 memory wechat-input-clips-text） */
+.cn-input { margin-top: 14px; height: 46px; padding: 0 14px; border-radius: 14px; background: #fff; border: 0.5px solid rgba(124,107,176,.28); font-size: 14px; color: #2E2150; box-sizing: border-box; }
+.cn-ph { color: #B8AED8; }
+.cn-submit { margin-top: 16px; text-align: center; padding: 13px 0; border-radius: 14px; font-size: 15px; font-weight: var(--fw-bold); color: #fff; background: #7C6BB0; box-shadow: 0 10px 22px rgba(124,107,176,.26); transition: transform var(--dur-press) var(--ease-out); }
+.cn-submit:active { transform: scale(var(--press-btn)); }
+.cn-submit.busy { opacity: .6; }
+.cn-cancel { margin-top: 6px; text-align: center; padding: 10px 0; font-size: 13px; color: #9990B5; }

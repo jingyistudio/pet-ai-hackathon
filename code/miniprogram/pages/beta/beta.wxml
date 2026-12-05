@@ -1,0 +1,28 @@
+<!-- 内测码门槛 sc-beta -->
+<view class="screen form-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位；值由 utils/capsule.js 全局注入 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onBack">‹</view>
+    <view class="form-title">体验码</view>
+    <view class="form-step">解锁更多次数</view>
+  </view>
+
+  <scroll-view scroll-y class="form-body">
+    <view class="form-hint">拿到体验码的朋友，在这里填上就能多画几张。也可以先看看官方的咪咪。</view>
+    <view class="beta-demo-link" bindtap="onDemo">先免费摸一只官方的小动物玩玩 ›</view>
+
+    <view class="ff">
+      <view class="ff-label">体验码</view>
+      <input class="ff-input" placeholder="输入你的体验码" placeholder-class="ph" maxlength="24" value="{{code}}" bindinput="onCode" />
+    </view>
+    <view class="cta-generate" bindtap="onActivate">解锁</view>
+
+    <view class="beta-wl">
+      <view class="beta-wl-hd">想要一个体验码？</view>
+      <view class="beta-wl-sub">留个联系方式，有新的体验名额第一时间告诉你。</view>
+      <input class="ff-input" placeholder="微信号 / 手机号" placeholder-class="ph" value="{{contact}}" bindinput="onContact" />
+      <view wx:if="{{!wlDone}}" class="beta-wl-btn" bindtap="onWaitlist">好，通知我</view>
+      <view wx:else class="beta-wl-done"><image class="beta-wl-done-ic" src="/assets/icons/check.svg" /><text>收到啦，有名额第一时间告诉你～</text></view>
+    </view>
+  </scroll-view>
+</view>

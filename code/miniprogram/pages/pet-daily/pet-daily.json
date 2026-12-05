@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "TA 的日常",
+  "navigationBarBackgroundColor": "#F1EBFA",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F6F3FC",
+  "usingComponents": {
+    "my-timeline": "/components/my-timeline/my-timeline"
+  }
+}

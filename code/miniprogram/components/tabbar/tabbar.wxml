@@ -1,0 +1,29 @@
+<!--
+     左边白胶囊＝首页 · 商店 · 我的，只放图标，当前那个垫一层浅紫圆；右边单独一颗紫色圆钮＝和 TA 说（聊天页），轻轻呼吸。
+     问候那格挪去首页左上角的铃铛、广场那格和中间「＋发动态」都去掉了（发东西走首页日常「写一条」或聊天里的顺手记）。
+     后面一层从透明到奶白的渐隐：页面内容滑到底会淡掉，不和按钮叠色。微信做不了真磨砂（安卓不支持、新 iOS 花屏还吞点击），
+     所以只用渐变，不用 backdrop-filter。读屏靠 aria-label（不显示文字标签）。 -->
+<view class="mm-fade"></view>
+<view class="mm-float {{entered ? 'is-in' : ''}}">
+  <view class="mm-pill">
+    <view class="mm-slot {{active==='home' ? 'is-on' : ''}}" data-tab="home" bindtap="onTab" aria-role="button" aria-label="首页">
+      <view class="mm-disc"></view>
+      <image class="mm-ic" mode="aspectFit" src="/assets/tabs/home-{{active==='home' ? 'on' : 'off'}}.svg" />
+    </view>
+    <view class="mm-slot {{active==='daily' ? 'is-on' : ''}}" data-tab="daily" bindtap="onTab" aria-role="button" aria-label="日常">
+      <view class="mm-disc"></view>
+      <image class="mm-ic" mode="aspectFit" src="/assets/tabs/daily-{{active==='daily' ? 'on' : 'off'}}.svg" />
+    </view>
+    <view class="mm-slot {{active==='shop' ? 'is-on' : ''}}" data-tab="shop" bindtap="onTab" aria-role="button" aria-label="商店">
+      <view class="mm-disc"></view>
+      <image class="mm-ic" mode="aspectFit" src="/assets/tabs/shop-{{active==='shop' ? 'on' : 'off'}}.svg" />
+    </view>
+    <view class="mm-slot {{active==='me' ? 'is-on' : ''}}" data-tab="me" bindtap="onTab" aria-role="button" aria-label="我的">
+      <view class="mm-disc"></view>
+      <image class="mm-ic" mode="aspectFit" src="/assets/tabs/me-{{active==='me' ? 'on' : 'off'}}.svg" />
+    </view>
+  </view>
+  <view class="mm-talk" bindtap="onTalk" aria-role="button" aria-label="和 TA 说">
+    <view class="mm-talk-core"><image class="mm-talk-ic" mode="aspectFit" src="/assets/icons/message-white.svg" /></view>
+  </view>
+</view>

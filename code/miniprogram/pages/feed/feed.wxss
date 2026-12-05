@@ -1,0 +1,28 @@
+@import "../../styles/tokens.wxss";
+
+/* 整页固定 + 内层滚动：screen 定高 + flex 列；scroll-view flex:1 + min-height:0（卡片样式在 feed-panel 组件里） */
+.feed-screen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--mist1), var(--mist3));
+}
+.feed-topbar {
+  flex: none;
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom: 1rpx solid rgba(120, 90, 180, 0.08);
+}
+.ft-row { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.ft-back { width: 60rpx; font-size: 44rpx; color: var(--ink); line-height: 1; transition: transform var(--dur-press) var(--ease-out); }
+.ft-back:active { transform: scale(var(--press-btn)); }
+.ft-title { font-size: var(--fs-h); font-weight: var(--fw-bold); color: var(--ink-deep); }
+.ft-right { width: 120rpx; text-align: right; font-size: var(--fs-sub); color: var(--primary-dark); font-weight: var(--fw-medium); transition: opacity var(--dur-press) var(--ease-out); }
+.ft-right:active { opacity: .6; }
+.ft-tabs { display: flex; gap: 28px; padding: 8px 20px 12px; }
+.ft-tab { font-size: var(--fs-body); color: var(--ink-soft); position: relative; padding-bottom: 4px; transition: transform var(--dur-press) var(--ease-out); }
+.ft-tab:active { transform: scale(var(--press-btn)); }
+.ft-tab.on { color: var(--ink-deep); font-weight: var(--fw-bold); font-size: 17px; }
+.ft-tab.on::after { content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 24px; height: 4rpx; border-radius: 2px; background: var(--primary); }
+
+.feed-body { flex: 1; min-height: 0; padding: 12px 12px 0; box-sizing: border-box; }

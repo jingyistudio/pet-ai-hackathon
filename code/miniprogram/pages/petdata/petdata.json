@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "reminder-picker": "/components/reminder-picker/reminder-picker",
+    "poop-sheet": "/components/poop-sheet/poop-sheet"
+  }
+}

@@ -1,0 +1,155 @@
+@import "../../styles/tokens.wxss";
+
+/* 「我的」= 安静的管理页：保留原有的柔紫玻璃卡质感/小圆角徽章/图标圆底，
+   只砍掉最初问题——顶部大卡片+大数字拆开、邀请入口的大图标和圆点装饰去掉、多张小卡合并成一张分组列表。 */
+.profile-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: var(--cream); }
+/*
+   微信的 scroll-view 把 padding 当成视口往里缩——内容滚到离底 124px 那条线就被一刀切掉，下面露出一条底色＝色块。
+   改成内容末尾一个垫高块 .prof-tail：视口一直通到屏幕底，卡片从拱形底座下面滑过去，跟首页一样；滚到底时最后一行正好停在拱上面。
+   垫高＝底栏行高 46 + 拱形探出 26 + 呼吸 4 + 安全区，和广场、周边两页同一个数（改底栏高度 / 拱形时三页一起改）。 */
+.profile-scroll { flex: 1; min-height: 0; padding: 14px 20px 0; box-sizing: border-box; }
+.prof-tail { height: calc(76px + env(safe-area-inset-bottom)); }
+
+/* 身份：轻量一行，不再用大卡包住用户信息和三项数字；也去掉了「我的」标题——
+   页面顶部直接从这一行开始，给足上下留白让它自己就是一个好点的按钮区 */
+.prof-id { display: flex; align-items: center; gap: 12px; padding: 10px 4px; margin: 0 -4px 18px; border-radius: 16px; transition: transform var(--dur-press) var(--ease-out); }
+.prof-id:active { transform: scale(var(--press-card)); background: rgba(172,143,218,.08); }
+.prof-av { width: 44px; height: 44px; border-radius: 50%; flex: 0 0 44px; background: var(--paper); }
+.prof-meta { flex: 1; min-width: 0; }
+.prof-name { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.prof-handle { margin-top: 2px; font-size: 11.5px; color: var(--ink-soft); }
+.prof-go { font-size: 18px; color: var(--muted); }
+
+.prof-sec { margin-top: 20px; }
+.prof-sec:first-of-type { margin-top: 0; }
+.prof-sec-hd { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 10px; }
+.prof-sec-tt { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); }
+.prof-sec-tt-soft { color: var(--ink-soft); }
+.prof-sec-go { font-size: 13px; color: var(--ink-soft); padding: 4px 2px; }
+.prof-sec-go:active { opacity: .55; }
+/* 编辑模式下「完成」提一档权重，让人一眼知道现在在编辑、点这里能退出 */
+.prof-sec-go.on { color: var(--primary-dark); font-weight: var(--fw-medium); }
+.prof-sec-note { font-size: 11px; color: var(--muted); }
+
+/* 柔紫玻璃卡：还原原本的质感，别再用纯白+发丝线的极简卡片 */
+.prof-group { border-radius: 20px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); box-shadow: var(--glass-sh); overflow: hidden; }
+
+/* 我的宠物：每只一行，紧凑但保留原有立体感 */
+.pet-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid rgba(150,120,200,.12); transition: transform var(--dur-press) var(--ease-out); }
+.pet-row:last-child { border-bottom: none; }
+.pet-row:active { transform: scale(var(--press-card)); }
+.pet-av { width: 48px; height: 48px; border-radius: 14px; flex: 0 0 48px; object-fit: contain; object-position: center bottom; background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(220,166,214,.18)); border: 1px solid rgba(255,255,255,.6); }
+.pet-main { flex: 1; min-width: 0; }
+.pet-name { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); }
+.pet-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-soft); }
+.pet-go { font-size: 13px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+/* 编辑模式：右边露出的「删除」——描边款，热区够大但不做成扎眼的红色实心块 */
+.pet-del { flex: 0 0 auto; padding: 5px 12px; border-radius: 999px; font-size: 12px; color: #d65b5b; border: 1px solid rgba(214,91,91,.32); transition: transform var(--dur-press) var(--ease-out); }
+.pet-del:active { transform: scale(var(--press-btn)); background: rgba(214,91,91,.08); }
+/* 使用中：小小的实心徽章，不放大、不做大背景舞台 */
+.pet-tag { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: var(--fw-medium); color: var(--white); background: var(--primary); vertical-align: middle; }
+.pet-empty { padding: 16px 4px; font-size: 12.5px; color: var(--ink-soft); text-align: center; line-height: 1.6; }
+/* ＋ 再养一只：低强调的虚线行，独立于宠物卡之外 */
+.pet-add { margin-top: 12px; padding: 12px 0; text-align: center; font-size: 13px; font-weight: var(--fw-medium); color: var(--primary-dark); background: rgba(172,143,218,.1); border: 1px dashed rgba(172,143,218,.4); border-radius: 14px; transition: transform var(--dur-press) var(--ease-out); }
+.pet-add:active { transform: scale(var(--press-btn)); background: rgba(172,143,218,.16); }
+
+/* 我帮看的：和自有宝贝明显分开——虚线分组、更冷的灰紫、圆头像 */
+.prof-group-dashed { background: rgba(238,235,246,.5); border: 1px dashed rgba(150,120,200,.34); box-shadow: none; }
+.watch-row { display: flex; align-items: center; gap: 11px; padding: 9px 14px; border-bottom: 1px solid rgba(150,120,200,.1); }
+.watch-row:last-child { border-bottom: none; }
+.watch-av { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 36px; object-fit: cover; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.7); }
+.watch-name { flex: 0 0 auto; font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.watch-meta { flex: 1; min-width: 0; text-align: right; font-size: 11px; color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 常用 / 管理后台：图标统一装进同一个浅紫圆底徽章——大小/底色都一样，不再「各不一样」；
+   合并成一张分组列表，不再每项单独起一张卡、不做圆点装饰 */
+.prof-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-bottom: 1px solid rgba(150,120,200,.12); transition: transform var(--dur-press) var(--ease-out); }
+.prof-row:last-child { border-bottom: none; }
+.prof-row:active { transform: scale(var(--press-card)); }
+.prof-row-badge { width: 32px; height: 32px; border-radius: 11px; flex: 0 0 32px; background: rgba(172,143,218,.16); display: flex; align-items: center; justify-content: center; }
+.prof-row-ic { width: 18px; height: 18px; }
+.prof-row-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.prof-row-tx .b { font-size: 13.5px; font-weight: var(--fw-medium); color: var(--ink); }
+.prof-row-tx .i { margin-top: 2px; font-size: 11px; color: var(--ink-soft); }
+.prof-row-go { font-size: 16px; color: var(--muted); }
+.prof-row-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--pink); margin-left: 6px; vertical-align: middle; }
+/* 管理后台「用户反馈」还没处理的条数（只有解锁管理后台的人看得到） */
+.prof-row-n { flex: none; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px; margin-right: 6px; border-radius: 9px; background: var(--pink); color: #fff; font-size: 10px; text-align: center; }
+
+/* ── 删除前的分岔屏（2026-08-09）─────────────────────────────────
+   两个出口都是不可逆的，所以刻意【不】做成并排两颗按钮：
+   「交给新家人」是带副标的实心大行，「收起这张主页」是下面一行小字，中间隔 26px 空白。
+   只想删掉误建那只的人，视线落在下面那行；真要送养的人，第一眼就看见上面那块。 */
+.pg-mask { position: fixed; inset: 0; background: rgba(30,20,50,.42); z-index: 60; }
+.pg-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--cream); border-radius: 22px 22px 0 0;
+  padding: 10px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 24px rgba(60,40,110,.2);
+}
+.pg-grip { width: 36px; height: 4px; border-radius: 999px; background: rgba(150,120,200,.25); margin: 0 auto 14px; }
+.pg-title { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink-deep); text-align: center; margin-bottom: 18px; }
+.pg-main {
+  background: #fff; border: 1px solid rgba(172,143,218,.3); border-radius: 15px;
+  padding: 14px 15px; box-shadow: 0 6px 18px rgba(117,86,170,.08);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pg-main:active { transform: scale(var(--press-card)); }
+.pg-main-t { display: block; font-size: 15px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.pg-main-s { display: block; font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-faint); margin-top: 5px; line-height: 1.55; }
+/* 26px 的空白是这一屏的关键：两个不可逆动作之间必须有物理距离 */
+.pg-lnk { margin-top: 26px; text-align: center; transition: opacity var(--dur-press) var(--ease-out); }
+.pg-lnk:active { opacity: .6; }
+.pg-lnk-t { display: block; font-size: 13.5px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.pg-lnk-s { display: block; font-size: 11.5px; font-weight: var(--fw-regular); color: var(--ink-faint); margin-top: 4px; }
+.pg-cancel {
+  margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(150,120,200,.14);
+  text-align: center; font-size: 13.5px; font-weight: var(--fw-regular); color: var(--ink-faint);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.pg-cancel:active { opacity: .6; }
+
+/* ── 「托人照看中」状态行（2026-08-09）──────────────────────────
+   卡发出去之后唯一能看见它还开着的地方。材质抄本页既有的行（不新造一种），
+   图标给一档暖橙而不是主色紫：它是「有件事还开着」的提醒，不是一个功能入口。 */
+.bo-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; transition: transform var(--dur-press) var(--ease-out); }
+.bo-row:active { transform: scale(var(--press-card)); }
+.bo-ic { flex: none; width: 34px; height: 34px; border-radius: 11px; background: rgba(239,159,39,.12); display: flex; align-items: center; justify-content: center; }
+.bo-ic image { width: 17px; height: 17px; opacity: .72; }
+.bo-tx { flex: 1; min-width: 0; }
+.bo-t { display: block; font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-deep); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bo-s { display: block; font-size: 11.5px; font-weight: var(--fw-regular); color: var(--ink-faint); margin-top: 3px; }
+.bo-go { flex: none; font-size: 15px; color: var(--ink-faint); }
+
+/* 「已挂牌」小标：每只一张的权益卡收进身份牌页以后，它留在「我的宝贝」那一行名字后面（同一个带勾的样式，不加新颜色） */
+.pk-chip { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 8px 0 6px; border-radius: var(--r-pill); background: rgba(172,143,218,.16); color: var(--primary-dark); font-size: 11px; font-weight: var(--fw-medium); }
+.pk-chip-ic { width: 11px; height: 11px; }
+.pet-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.pet-name-t { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pet-name .pet-tag { margin-left: 0; }
+.pet-chip { height: 18px; font-size: 10px; padding: 0 7px 0 5px; }
+
+/* ── 身份牌总览（2026-10-14）：一张卡说完几只挂上了、谁还没挂。整张能点，进身份牌页 ── */
+.ts-card { padding: 14px 16px 15px; border-radius: 20px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); box-shadow: var(--glass-sh); transition: transform var(--dur-press) var(--ease-out); }
+.ts-card:active { transform: scale(var(--press-card)); }
+.ts-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ts-t { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink-deep); font-variant-numeric: tabular-nums; }
+.ts-go { flex: none; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.ts-avs { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.ts-av { position: relative; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(220,166,214,.18)); border: 1px solid rgba(255,255,255,.7); }
+.ts-av-img { width: 100%; height: 100%; border-radius: 50%; opacity: .55; }
+.ts-av.on .ts-av-img { opacity: 1; }
+.ts-av-ok { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; }
+.ts-more { font-size: 12px; color: var(--ink-soft); }
+.ts-s { display: block; margin-top: 12px; font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
+
+/* 骨架（2026-10-14 · 「我的」一开始很卡）：本机没有上一次的、/api/me 还没回来时，「我的宝贝」两行灰的 +「身份牌」一张灰卡。
+   和日常那份同一个样子（只动 opacity）；名字、头像都不先摆，免得先错后改。 */
+.pf-skel { pointer-events: none; }
+.pf-skel-b, .pf-skel-line { background: rgba(150,120,200,.12); animation: pfSkel 1.2s ease-in-out infinite; }
+.pf-skel-b { border-color: transparent; }
+.pf-skel-line { height: 10px; border-radius: 5px; margin: 4px 0; }
+.pf-skel-line.w30 { width: 30%; height: 12px; } .pf-skel-line.w40 { width: 40%; } .pf-skel-line.w60 { width: 60%; } .pf-skel-line.w70 { width: 70%; margin-top: 12px; }
+.pf-skel .ts-avs { margin-top: 12px; }
+@keyframes pfSkel { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pf-skel-b, .pf-skel-line { animation: none; } }

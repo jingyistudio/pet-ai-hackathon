@@ -1,0 +1,33 @@
+<!-- 全封闭邀请制大门引导页（视觉沿用 circle-gate 组件的"皇冠+虚线空位"语言）· 无 emoji · 无奖励/利诱词 -->
+<view class="screen gt-screen" style="padding-top:{{safeTop}}px;">
+  <view class="gt-body">
+    <!-- 社交背书：只有真拿到邀请人宠物名才显示，绝不造假 -->
+    <view wx:if="{{inviterName}}" class="gt-inviter">「{{inviterName}}」邀请你进来</view>
+
+    <view class="gt-hero">
+      <view class="gt-circles">
+        <view class="gt-seat"></view>
+        <view class="gt-crown"><image class="gt-crown-ic" src="/assets/icons/crown.svg" mode="aspectFit" /></view>
+        <view class="gt-seat"></view>
+      </view>
+      <view class="gt-pill">邀请制</view>
+    </view>
+
+    <view class="gt-h1">这是一个被邀请才进得来的小圈子</view>
+    <view class="gt-sub">宠小传 只对被朋友带进来的人开放——为的是让你遇见的每个人，都值得认识。</view>
+
+    <!-- 方案A：进门只有"被邀请"这一条路（🔴 别在这加"输入内测码"，码不开门） -->
+    <view class="gt-card">
+      <view class="gt-way">
+        <view class="gt-way-ic"><image src="/assets/icons/send.svg" mode="aspectFit" /></view>
+        <text class="gt-way-tx">请朋友把自己家宝贝的主页分享给你，打开就自动进来了</text>
+      </view>
+    </view>
+
+    <view class="gt-btn" bindtap="onAskFriend">我有朋友在里面，让他们带我进来</view>
+    <view class="gt-link" bindtap="onRetry">
+      <image class="gt-link-ic" src="/assets/icons/refresh.svg" mode="aspectFit" />
+      <text>{{checking ? '正在确认…' : '已经打开过朋友的主页？刷新一下'}}</text>
+    </view>
+  </view>
+</view>

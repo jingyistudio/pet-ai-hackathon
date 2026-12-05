@@ -1,0 +1,110 @@
+/* 寄养 AI「问问 TA」沙箱 —— 整页固定 + 消息区内滚（wechat-page-fixed-inner-scroll）。
+   复用 assistant 的聊天语言：单一暖紫主色 + 干净白卡 + 大留白；无 emoji，图标走 assets/icons。 */
+@import "../../styles/tokens.wxss";
+
+.as-screen {
+  height: 100vh; overflow: hidden; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background: linear-gradient(170deg, var(--mist1) 0%, var(--mist2) 42%, var(--mist3) 100%);
+}
+
+/* ── 顶栏 ─────────────────────────────── */
+.as-top { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 8px; }
+.bk { width: 36px; height: 36px; line-height: 34px; text-align: center; font-size: 26px; color: var(--ink-soft); flex: none; transition: transform var(--dur-press) var(--ease-out); }
+.bk:active { transform: scale(var(--press-btn)); }
+.as-av { width: 38px; height: 38px; border-radius: 50%; flex: none; border: 1.5px solid #fff; box-shadow: 0 2px 8px rgba(117, 86, 170, .14); }
+.as-tt { display: flex; flex-direction: column; min-width: 0; }
+.as-name { font-size: 17px; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.as-sub { font-size: 11px; color: var(--ink-faint); margin-top: 1px; }
+
+/* ── 状态屏（loading / 打不开 / 失效） ─────────── */
+.as-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 40px 80px; text-align: center; }
+.as-state-t { font-size: 16px; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.as-state-s { margin-top: 8px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
+.as-state-btn {
+  margin-top: 18px; height: 44px; line-height: 44px; padding: 0 28px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%);
+  color: #fff; font-size: 14px; font-weight: var(--fw-bold); box-shadow: 0 8px 20px rgba(172, 143, 218, .3);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.as-state-btn:active { transform: scale(var(--press-btn)); }
+
+/* ── 消息流 ───────────────────────────── */
+.as-body { flex: 1; min-height: 0; }
+.as-msgs { padding: 6px 16px 12px; }
+.as-msgs-pad { height: 8px; }
+.as-row { display: flex; margin-top: 14px; align-items: flex-start; }
+.as-row.me { justify-content: flex-end; }
+.as-aiic {
+  width: 30px; height: 30px; border-radius: 50%; flex: none; margin-right: 8px; margin-top: 2px;
+  background: #fff; border: 1px solid rgba(150, 120, 200, .14);
+  display: flex; align-items: center; justify-content: center;
+}
+.as-aiic image { width: 16px; height: 16px; }
+.as-col { max-width: 78%; display: flex; flex-direction: column; align-items: flex-start; }
+.as-row.me .as-col { align-items: flex-end; }
+.as-bub { padding: 10px 14px; font-size: 15px; line-height: 1.55; word-break: break-all; }
+.as-bub.ai {
+  background: #fff; color: var(--ink);
+  border: 1px solid rgba(150, 120, 200, .12);
+  border-radius: 4px 16px 16px 16px;
+  box-shadow: 0 6px 18px rgba(117, 86, 170, .06);
+}
+.as-bub.me {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%);
+  color: #fff; border-radius: 16px 4px 16px 16px;
+  box-shadow: 0 6px 16px rgba(172, 143, 218, .28);
+}
+
+/* 打字中三点 */
+.as-typing { display: flex; gap: 5px; padding: 4px 2px; }
+.tdot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); animation: as-blink 1.1s infinite; }
+.tdot:nth-child(2) { animation-delay: .18s; }
+.tdot:nth-child(3) { animation-delay: .36s; }
+@keyframes as-blink { 0%, 70%, 100% { opacity: .28; } 35% { opacity: 1; } }
+
+/* 紧急拨打卡：只有真需要注意时才出现，信号色=暖橙红（全 App 唯一强色） */
+.as-urgent {
+  margin-top: 8px; display: flex; align-items: center; gap: 9px;
+  background: linear-gradient(135deg, #FFF3E9 0%, #FDE7EC 100%);
+  border: 1px solid rgba(232,84,122,.30); border-radius: 13px; padding: 10px 12px;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.as-urgent:active { transform: scale(var(--press-card)); }
+.as-urgent.plain { background: #FBF6F8; }
+.as-urgent-ic { width: 18px; height: 18px; flex: none; }
+.as-urgent-tx { display: flex; flex-direction: column; min-width: 0; }
+.as-urgent-t { font-size: 13px; font-weight: var(--fw-bold); color: #C0436A; }
+.as-urgent-s { font-size: 11px; color: #C0436A; opacity: .8; margin-top: 1px; }
+
+/* ── 快捷问题气泡（横滑一行） ─────────────── */
+.as-sugs { flex: none; white-space: nowrap; padding: 8px 12px 2px; box-sizing: border-box; }
+.as-sug {
+  display: inline-block; margin: 0 4px; font-size: 13px; font-weight: var(--fw-medium); color: var(--primary-dark);
+  background: rgba(255, 255, 255, .86); border: 1px solid rgba(150, 120, 200, .22);
+  padding: 8px 14px; border-radius: 999px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.as-sug:active { transform: scale(var(--press-btn)); }
+
+/* ── 输入栏（单行 input：height 46 + 只左右 padding，防微信裁字） ── */
+.as-inputbar {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+}
+.as-in {
+  flex: 1; height: 46px; padding: 0 16px; box-sizing: border-box;
+  background: #fff; border: 1px solid rgba(150, 120, 200, .18); border-radius: 23px;
+  font-size: 15px; color: var(--ink);
+}
+.as-in-ph { color: var(--ink-faint); }
+.as-send {
+  width: 46px; height: 46px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%);
+  box-shadow: 0 6px 16px rgba(172, 143, 218, .32);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.as-send:active { transform: scale(var(--press-btn)); }
+.as-send.off { opacity: .55; }
+.as-send image { width: 20px; height: 20px; }

@@ -1,0 +1,123 @@
+@import "../../styles/tokens.wxss";
+
+/* ── 整页形态（对齐 social-soon 的排版质感） ── */
+.cg-wrap {
+  padding: 20px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cg-titlebar {
+  font-size: var(--fs-h);
+  font-weight: var(--fw-bold);
+  color: var(--ink-deep);
+  margin-bottom: 40rpx;
+}
+
+/* 主视觉：皇冠圆底 + 两侧虚线空位（呼应邀请面板脸谱墙） */
+.cg-hero { display: flex; flex-direction: column; align-items: center; }
+.cg-circles { display: flex; align-items: center; gap: 26rpx; }
+.cg-crown {
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 50%;
+  background: #F1E9F8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cg-crown-ic { width: 60rpx; height: 60rpx; }
+.cg-seat {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px dashed rgba(172, 143, 218, 0.42);
+  background: rgba(172, 143, 218, 0.04);
+}
+.cg-pill {
+  margin-top: 22rpx;
+  background: #fff;
+  border: 1rpx solid rgba(130, 87, 201, 0.3);
+  color: #8257C9;
+  font-size: 22rpx;
+  padding: 5rpx 22rpx;
+  border-radius: var(--r-pill);
+}
+
+.cg-h1 {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-bold);
+  color: var(--ink-deep);
+  margin-top: 30rpx;
+  text-align: center;
+}
+.cg-sub {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin-top: 12rpx;
+  text-align: center;
+}
+
+/* 两条"怎么进来" */
+.cg-card {
+  align-self: stretch;
+  background: #fff;
+  border: 1px solid rgba(150, 120, 200, 0.12);
+  box-shadow: 0 8px 22px rgba(117, 86, 170, 0.07);
+  border-radius: 16px;
+  padding: 8px 16px;
+  margin-top: 30rpx;
+}
+.cg-way { display: flex; align-items: center; padding: 15rpx 0; }
+.cg-way-ic {
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 16rpx;
+  background: #F1EAF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.cg-way-ic image { width: 34rpx; height: 34rpx; }
+.cg-way-tx { margin-left: 18rpx; font-size: 14px; line-height: 1.5; color: var(--ink); }
+
+.cg-btn {
+  align-self: stretch;
+  height: 52px;
+  line-height: 52px;
+  text-align: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  color: #fff;
+  font-weight: var(--fw-bold);
+  font-size: 16px;
+  margin-top: 30rpx;
+  box-shadow: 0 10px 24px rgba(74, 45, 130, 0.18);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.cg-btn:active { transform: scale(var(--press-btn)); }
+.cg-link { font-size: 13px; color: var(--ink-soft); margin-top: 22rpx; text-align: center; }
+
+/* ── 半屏形态（visitor 点关注撞门）── */
+.cg-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 200;
+  background: rgba(46, 33, 80, 0.34);
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.cg-sheet {
+  background: #FDFAF6;
+  border-radius: 26px 26px 0 0;
+  padding: 14px 24px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center;
+  animation: cg-up .28s cubic-bezier(.22, .61, .36, 1);
+}
+@keyframes cg-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.cg-grip { width: 38px; height: 4px; border-radius: 99px; background: rgba(150, 120, 200, .28); margin: 0 auto 14px; }
+.cg-safe { height: 2px; }
+/* 半屏里排版收紧一点：卡片/按钮继承整页样式即可 */
+.cg-sheet .cg-h1 { font-size: 17px; margin-top: 24rpx; }
+.cg-sheet .cg-card { margin-top: 24rpx; }
+.cg-sheet .cg-btn { margin-top: 26rpx; }

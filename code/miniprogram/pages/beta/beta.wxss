@@ -1,0 +1,31 @@
+@import "../../styles/tokens.wxss";
+
+.form-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%); }
+.form-top { display: flex; align-items: center; padding: 8px 18px 10px; position: relative; }
+.pet-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.pet-back:active { transform: scale(var(--press-btn)); }
+.form-title { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+/* 右侧小字：跟着 flex 排在标题右边（不再绝对定位——那样会压住居中的标题，也会钻到胶囊底下）。
+   .form-top 的 padding-right 已经把胶囊那块地方让出来了。 */
+.form-step { flex: none; margin-left: 8px; font-size: 12px; font-weight: var(--fw-bold); color: var(--ink-soft); }
+.form-body { flex: 1; min-height: 0; padding: 4px 20px 40px; box-sizing: border-box; }
+.form-hint { font-size: 13px; line-height: 1.6; font-weight: var(--fw-medium); color: var(--ink-soft); }
+
+.beta-demo-link { margin-top: 14px; padding: 14px; border-radius: 14px; text-align: center; font-size: 14px; font-weight: var(--fw-bold); color: var(--primary-dark); background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); transition: transform var(--dur-press) var(--ease-out); }
+.beta-demo-link:active { transform: scale(var(--press-card)); }
+
+.ff { margin-top: 20px; }
+.ff-label { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); margin-bottom: 9px; }
+.ff-input { width: 100%; box-sizing: border-box; height: 50px; padding: 0 16px; border-radius: 14px; font-size: 15px; color: var(--ink); background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); }
+.ph { color: var(--ink-faint); }
+
+.cta-generate { margin-top: 20px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 16px 36px rgba(95,61,177,.32); transition: transform var(--dur-press) var(--ease-out); }
+.cta-generate:active { transform: scale(var(--press-btn)); }
+
+.beta-wl { margin-top: 28px; padding: 18px; border-radius: 18px; background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.6); }
+.beta-wl-hd { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); }
+.beta-wl-sub { margin: 6px 0 12px; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.beta-wl-btn { margin-top: 12px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: var(--fw-bold); color: var(--primary-dark); background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.66); transition: transform var(--dur-press) var(--ease-out); }
+.beta-wl-btn:active { transform: scale(var(--press-btn)); }
+.beta-wl-done { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; font-size: 13px; font-weight: var(--fw-medium); color: #2f9e6e; }
+.beta-wl-done-ic { width: 15px; height: 15px; flex: 0 0 auto; }

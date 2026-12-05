@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "social-soon": "/components/social-soon/social-soon"
+  }
+}

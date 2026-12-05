@@ -1,0 +1,42 @@
+<!-- 「TA 的日常」= 朋友圈式时间线。
+     主人自己看(mine)：私密 + 已公开 全部合并、每条可切「公开 / 仅自己」(用 my-timeline 组件)。
+     朋友来访看：只显示该宠物已公开的动态九宫格，点进朋友圈式详情。 -->
+<view class="pd-screen">
+  <scroll-view scroll-y class="pd-body" lower-threshold="160" bindscrolltolower="onReachBottom">
+    <!-- 主人自己：完整「我的记录」——私密的 + 已公开的都在，仅自己的带小锁，可一键公开到广场 -->
+    <block wx:if="{{mine}}">
+      <my-timeline id="mtl" pet-id="{{petId}}" pet-name="{{name}}"></my-timeline>
+    </block>
+
+    <!-- 朋友来访：只看该宠物已公开的动态 -->
+    <block wx:else>
+      <view wx:if="{{posts.length}}" class="pd-grid">
+        <view class="pd-cell" wx:for="{{posts}}" wx:key="id" data-i="{{index}}" catchtap="onTapPost">
+          <image class="pd-img" src="{{item.images[0]}}" mode="aspectFill" />
+          <view wx:if="{{item.aigc}}" class="pd-ai">AI</view>
+          <view class="pd-info">
+            <text wx:if="{{item.title}}" class="pd-cap">{{item.title}}</text>
+            <view class="pd-stats">
+              <text wx:if="{{item.timeText}}" class="pd-time">{{item.timeText}}</text>
+              <view class="pd-stat"><image class="pd-stat-ic" src="/assets/icons/heart.svg" mode="aspectFit" /><text>{{item.likes || 0}}</text></view>
+              <view class="pd-stat"><image class="pd-stat-ic" src="/assets/icons/star.svg" mode="aspectFit" /><text>{{item.favs || 0}}</text></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!loading && !posts.length}}" class="pd-empty">
+        <image class="pd-empty-ic" src="/assets/icons/id.svg" mode="aspectFit" />
+        <text class="pd-empty-t">还没有公开的动态</text>
+      </view>
+    </block>
+
+    <view class="pd-foot"></view>
+  </scroll-view>
+
+  <!--
+       私密与公开入口统一叫「发动态」，不再用「记一笔」区分 -->
+  <view wx:if="{{mine}}" class="pd-fab" catchtap="onAdd">
+    <text class="pd-fab-plus">＋</text><text>发动态</text>
+  </view>
+</view>

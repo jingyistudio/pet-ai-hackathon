@@ -1,0 +1,65 @@
+<!-- 我的记录时间轴（§6.1）：图片为主的卡片流（私密日记 + 已公开动态），按月倒序。
+     有照片=照片放大成卡片封面；纯文字=干净文字卡(不再塞便签占位图)。每条右上「···」→ 设为私密 / 删除。 -->
+<view class="mtl">
+  <view class="mtl-head">
+    <text class="mtl-t">{{petName ? petName + ' 的记录' : '我的记录'}}</text>
+    <text class="mtl-s">悄悄写的、公开发的，只有你能看到全部</text>
+  </view>
+
+  <view wx:if="{{empty && !loading}}" class="mtl-empty">
+    <image class="mtl-empty-ic" src="/assets/icons/note.svg" />
+    <text class="mtl-empty-t">还没记过什么，从今天开始</text>
+    <text class="mtl-empty-s">点底部「＋」发动态，默认只有你自己能看</text>
+  </view>
+
+  <block wx:for="{{items}}" wx:key="key">
+    <view wx:if="{{item.monthHead}}" class="mtl-month">{{item.monthHead}}</view>
+    <view class="mtl-card" data-key="{{item.key}}" data-pid="{{item.postId}}" bindtap="onOpen">
+      <!-- 有照片：整张卡片封面(图片为主)。加载失败(私图代理URL过期/公开图失效)→ onCoverError 收起封面,绝不留破图框 -->
+      <view wx:if="{{item.thumb}}" class="mtl-cover">
+        <image class="mtl-cover-img" src="{{item.thumb}}" mode="aspectFill" binderror="onCoverError" data-key="{{item.key}}" />
+        <view wx:if="{{item.photoCount > 1}}" class="mtl-count">{{item.photoCount}} 张</view>
+      </view>
+      <view class="mtl-cbody">
+        <view class="mtl-line1">
+          <view class="mtl-meta">
+            <text class="mtl-date">{{item.dateLabel}}</text>
+            <view class="mtl-badge {{item.vis === 'public' ? (item.statusText === '已下架' || item.statusText === '没通过审核' ? 'muted' : (item.statusText === '审核中' ? 'reviewing' : 'pub')) : 'pri'}}">
+              <image class="mtl-badge-ic" src="/assets/icons/{{item.vis === 'public' ? 'compass' : (item.vis === 'family' ? 'home' : 'lock')}}.svg" />
+              <text>{{item.statusText}}</text>
+            </view>
+          </view>
+          <view class="mtl-more" catchtap="onMore" data-key="{{item.key}}">···</view>
+        </view>
+        <!-- 已下架/没过审：一句温和说明，替代破图框 -->
+        <!-- 该有图却没图时必须留一句人话，绝不让它退化成一张看不出所以然的纯文字卡 -->
+        <view wx:if="{{item.stateNote}}" class="mtl-note">{{item.stateNote}}</view>
+        <text wx:if="{{item.text}}" class="mtl-text">{{item.text}}</text>
+        <!-- 公开⟷私密 双向切换：对称、卡上可见、一步可达；处理中显示 busy 防重复点 -->
+        <view wx:if="{{item.busy}}" class="mtl-act busy" catchtap="onBusyTap"><text>处理中…</text></view>
+        <!-- 独立日常：一颗「改谁能看」，三档互改（2026-10-22 · 1.4.2 ①；家人可见那条以前没入口） -->
+        <view wx:elif="{{item.canRange}}" class="mtl-act pri" catchtap="onRange" data-key="{{item.key}}">
+          <image class="mtl-act-ic" src="/assets/icons/{{item.vis === 'public' ? 'compass' : (item.vis === 'family' ? 'home' : 'lock')}}.svg" /><text>改谁能看</text>
+        </view>
+        <view wx:elif="{{item.canPublish && !slim}}" class="mtl-act pub" catchtap="onPublish" data-key="{{item.key}}">
+          <image class="mtl-act-ic" src="/assets/icons/compass.svg" /><text>公开到广场</text>
+        </view>
+        <view wx:elif="{{item.canUnpublish}}" class="mtl-act pri" catchtap="onUnpublish" data-key="{{item.key}}">
+          <image class="mtl-act-ic" src="/assets/icons/lock.svg" /><text>设为私密</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 往前翻（2026-09-19）：宿主滚到底时组件 loadMore()，翻的时候留一句，别让人以为到底了 -->
+  <view wx:if="{{loadingMore}}" class="mtl-more-tip">正在翻更早的记录…</view>
+
+  <!-- 周边转化钩子：翻着自己宝贝的记录时，顺手把 TA 做成周边(帽/手办) -->
+  <view wx:if="{{!empty && !loading}}" class="mtl-merch" bindtap="onMakeMerch">
+    <view class="mtl-merch-tx">
+      <text class="mtl-merch-t">把 {{petName || '宝贝'}} 做成帽子 / 手办</text>
+      <text class="mtl-merch-s">用 TA 的形象，做一件带在身边</text>
+    </view>
+    <text class="mtl-merch-go">去看看 ›</text>
+  </view>
+</view>

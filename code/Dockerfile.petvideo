@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1
+# 透明会动名片 · 加工 worker 镜像（微信云托管 · 独立服务）。
+# ⚠️ 放仓库根、专属名 Dockerfile.petvideo：worker 需从根 COPY tools/、lib/，构建上下文(目标目录)必须是仓库根。
+#   云托管新建服务：目标目录填 `/`，Dockerfile 名称填 `Dockerfile.petvideo`（名称框不接受带 / 的路径）。
+# 跑 tools/pet-video-pipeline/idle-worker.mjs：node(全链+上传) + python(PIL/numpy/scipy) + ffmpeg。
+# 必填环境变量：ARK_API_KEY + STORAGE_PROVIDER=cos-cloudrun + STORAGE_COS_BUCKET + STORAGE_COS_REGION。
+FROM node:20-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=80
+# imageio_ffmpeg 指向系统 ffmpeg：避免它运行时去海外下载 ffmpeg 二进制。
+ENV IMAGEIO_FFMPEG_EXE=/usr/bin/ffmpeg
+
+# ⚠️ 关键：numpy/scipy/Pillow/ffmpeg 全走【apt 预编译包】——精简镜像里 pip 装 scipy/numpy 反复失败(轮子/网络/编译)，
+#   改用 Debian 官方预编译包，针对本系统编好、装不挂。imageio_ffmpeg 是个小模块(只返回 ffmpeg 路径)，单独 pip 装。
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+     python3 python3-numpy python3-scipy python3-pil python3-pip ffmpeg gifsicle ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+RUN pip3 install --break-system-packages --no-cache-dir imageio-ffmpeg
+
+# npm 镜像源 + COS SDK（lib/storage 的 cos-cloudrun 实现用；自带临时密钥免配 SecretId/Key）
+RUN npm config set registry https://registry.npmmirror.com \
+  && npm config set fetch-timeout 300000
+RUN npm install --no-save --no-audit --no-fund cos-nodejs-sdk-v5@2.15.4
+
+# 代码：保持目录结构（idle-worker 相对 import ../../lib、gen-fullchain repoRoot=../.. 按位置解析）
+COPY tools/pet-video-pipeline ./tools/pet-video-pipeline
+COPY lib ./lib
+COPY package.json ./package.json
+
+EXPOSE 80
+CMD ["node", "tools/pet-video-pipeline/idle-worker.mjs"]

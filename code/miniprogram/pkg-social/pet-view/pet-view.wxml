@@ -1,0 +1,5 @@
+<!-- 家人视角 / 官方示例房：界面和首页是同一份 pages/pet/pet.wxml（见 pet-view.js）。
+     include 不带 <wxs> 和 <template> 的定义，所以 pb（pet-base.wxs）在这里声明一次、打卡那排的模板用 import 引进来。 -->
+<wxs src="../../utils/pet-base.wxs" module="pb" />
+<import src="../../pages/pet/pet.wxml" />
+<include src="../../pages/pet/pet.wxml" />

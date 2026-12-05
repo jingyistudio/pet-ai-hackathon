@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Moodmold AI 生成测试工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Moodmold AI Generation Workbench</p>
+        <h1>宠物形象与互动视频测试台</h1>
+      </div>
+      <div class="top-actions">
+        <button id="loadDemoButton" class="button secondary" type="button">载入咪咪 Demo</button>
+        <button id="exportMarkdownButton" class="button primary" type="button">导出记录</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel flow-panel" aria-labelledby="flow-title">
+        <div class="panel-heading">
+          <p class="eyebrow">Workflow</p>
+          <h2 id="flow-title">测试流程</h2>
+        </div>
+        <ol class="flow-list">
+          <li class="active">
+            <span>1</span>
+            <div>
+              <strong>上传 2 张照片</strong>
+              <p>正面 + 侧面/全身, 记录关键特征。</p>
+            </div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>
+              <strong>生成 1 张形象图</strong>
+              <p>先看像不像本人, 再看是否适合名片。</p>
+            </div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>
+              <strong>生成 4 段互动视频</strong>
+              <p>idle / nuzzle / bounce / tilt, 每段记录抽卡和成本。</p>
+            </div>
+          </li>
+          <li>
+            <span>4</span>
+            <div>
+              <strong>评分并决定下一步</strong>
+              <p>可用才接 API; 不可用先换 prompt 或服务。</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="note">
+          <strong>第一阶段不接 API。</strong>
+          这个工作台先帮你减少平台切换成本: prompt 复制、结果预览、打分和成本记录都集中在这里。
+        </div>
+      </section>
+
+      <section class="panel form-panel" aria-labelledby="run-title">
+        <div class="panel-heading inline">
+          <div>
+            <p class="eyebrow">Run Setup</p>
+            <h2 id="run-title">本次测试</h2>
+          </div>
+          <button id="newRunButton" class="icon-button" type="button" title="清空本次记录">Reset</button>
+        </div>
+
+        <div class="field-grid">
+          <label>
+            宠物名
+            <input id="petNameInput" type="text" value="咪咪" />
+          </label>
+          <label>
+            服务商
+            <select id="providerSelect">
+              <option>Nano Banana + 手动视频服务</option>
+              <option>即梦 Seedance</option>
+              <option>可灵 Kling</option>
+              <option>海艺 AI</option>
+              <option>通义万相</option>
+              <option>其他</option>
+            </select>
+          </label>
+          <label>
+            日期
+            <input id="dateInput" type="date" />
+          </label>
+          <label>
+            预算上限
+            <input id="budgetInput" type="number" min="0" step="0.01" value="30" />
+          </label>
+        </div>
+
+        <label class="wide-field">
+          宠物关键特征
+          <textarea id="traitsInput" rows="4">橘白短毛猫, 背部橘色虎斑, 白胸白肚, 四只白袜, 绿色眼睛, 粉色鼻子, 成年猫体态。</textarea>
+        </label>
+
+        <div class="prompt-tabs" role="tablist" aria-label="Prompt templates">
+          <button class="tab active" data-prompt="image" type="button">形象图</button>
+          <button class="tab" data-prompt="idle" type="button">Idle</button>
+          <button class="tab" data-prompt="nuzzle" type="button">Nuzzle</button>
+          <button class="tab" data-prompt="bounce" type="button">Bounce</button>
+          <button class="tab" data-prompt="tilt" type="button">Tilt</button>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-toolbar">
+            <strong id="promptTitle">image-v1</strong>
+            <button id="copyPromptButton" class="button secondary" type="button">复制 Prompt</button>
+          </div>
+          <textarea id="promptOutput" rows="14" spellcheck="false"></textarea>
+        </div>
+      </section>
+
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="panel-heading inline">
+          <div>
+            <p class="eyebrow">Preview</p>
+            <h2 id="preview-title">结果预览</h2>
+          </div>
+          <p id="mediaSummary" class="summary-pill">已载入 5 个示例素材</p>
+        </div>
+
+        <div class="media-grid">
+          <article class="media-card image-card">
+            <div class="media-header">
+              <strong>形象图</strong>
+              <input id="imageFileInput" type="file" accept="image/*" />
+            </div>
+            <img id="petImagePreview" src="../../assets/mimi.png" alt="宠物形象图预览" />
+          </article>
+
+          <article class="media-card">
+            <div class="media-header">
+              <strong>Idle</strong>
+              <input class="video-input" data-action="idle" type="file" accept="video/*" />
+            </div>
+            <video id="idleVideo" src="../../assets/mimi-idle.webm" controls muted loop playsinline></video>
+          </article>
+
+          <article class="media-card">
+            <div class="media-header">
+              <strong>Nuzzle</strong>
+              <input class="video-input" data-action="nuzzle" type="file" accept="video/*" />
+            </div>
+            <video id="nuzzleVideo" src="../../assets/mimi-nuzzle.webm" controls muted playsinline></video>
+          </article>
+
+          <article class="media-card">
+            <div class="media-header">
+              <strong>Bounce</strong>
+              <input class="video-input" data-action="bounce" type="file" accept="video/*" />
+            </div>
+            <video id="bounceVideo" src="../../assets/mimi-bounce.webm" controls muted playsinline></video>
+          </article>
+
+          <article class="media-card">
+            <div class="media-header">
+              <strong>Tilt</strong>
+              <input class="video-input" data-action="tilt" type="file" accept="video/*" />
+            </div>
+            <video id="tiltVideo" src="../../assets/mimi-tilt.webm" controls muted playsinline></video>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel scoring-panel" aria-labelledby="score-title">
+        <div class="panel-heading">
+          <p class="eyebrow">Score & Cost</p>
+          <h2 id="score-title">质量评分</h2>
+        </div>
+
+        <div class="score-grid" id="scoreGrid"></div>
+
+        <div class="cost-row">
+          <label>
+            图生图成本
+            <input id="imageCostInput" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label>
+            视频总成本
+            <input id="videoCostInput" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label>
+            总抽卡次数
+            <input id="drawCountInput" type="number" min="0" step="1" value="0" />
+          </label>
+        </div>
+
+        <div class="verdict">
+          <div>
+            <span>平均质量</span>
+            <strong id="averageScore">4.0</strong>
+          </div>
+          <div>
+            <span>总成本</span>
+            <strong id="totalCost">0.00</strong>
+          </div>
+          <div>
+            <span>建议</span>
+            <strong id="recommendation">可继续小样本横测</strong>
+          </div>
+        </div>
+
+        <label class="wide-field">
+          结论记录
+          <textarea id="notesInput" rows="5">咪咪素材作为 demo 可用于前端播放和工作台演示。正式横测时记录每段抽卡次数、成本、耗时和失败原因。</textarea>
+        </label>
+      </section>
+
+      <section class="panel export-panel" aria-labelledby="export-title">
+        <div class="panel-heading inline">
+          <div>
+            <p class="eyebrow">Record</p>
+            <h2 id="export-title">可复制测试记录</h2>
+          </div>
+          <button id="copyMarkdownButton" class="button secondary" type="button">复制记录</button>
+        </div>
+        <pre id="markdownOutput"></pre>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

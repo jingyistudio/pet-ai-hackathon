@@ -1,0 +1,406 @@
+@import "../../styles/tokens.wxss";
+
+/* 骨架照抄 pages/create（同一台真机被证明整页可点的"安全岛"）：100vh 固定壳 + flex 列 + 内层 scroll-view
+   + 流内底栏。⚠️ 别用「自然滚 + sticky 顶栏 + fixed 底栏」——iOS WebKit 对 sticky/fixed 合成层的点击命中
+   有官方在案的错位 bug(约30-40px)：高个子元素容得下错位仍可点、31px 的话题 chips 和底部发布条容不下=整片哑
+   */
+.pn-screen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--mist1), var(--mist3));
+}
+/* ⚠️ 不用 backdrop-filter：iOS 18.4+ 微信上 blur 会触发花屏级的合成层 bug，且该坏合成层会把整页
+   触摸命中错位/吞掉 → 全页点不动(标签/发布全失灵)、只在真机复现、模拟器正常(踩过)。
+   顶栏是 flex:none、内容在其下方独立滚动、并不从它底下穿过，无需真磨砂——直接用近实心白(假玻璃)即可。 */
+.pn-topbar {
+  flex: none;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1rpx solid rgba(120, 90, 180, 0.08);
+}
+.pn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+.pn-back {
+  width: 60rpx;
+  font-size: 44rpx;
+  color: var(--ink);
+}
+.pn-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-h);
+  font-weight: var(--fw-medium);
+  color: var(--ink-deep);
+}
+.pn-top-sp { width: 60rpx; }
+
+.pn-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 16px 20px;
+  box-sizing: border-box;
+}
+
+.pn-nopet { text-align: center; padding: 100rpx 40rpx; }
+.np-emoji { width: 80rpx; height: 80rpx; opacity: 0.6; }
+.np-tt { font-size: var(--fs-body); color: var(--ink); margin-top: 20rpx; }
+.np-btn {
+  display: inline-block;
+  margin-top: 28rpx;
+  background: var(--primary);
+  color: #fff;
+  font-size: var(--fs-sub);
+  padding: 16rpx 40rpx;
+  border-radius: var(--r-pill);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.np-btn:active { transform: scale(var(--press-btn)); }
+
+.pn-pet {
+  display: flex;
+  align-items: center;
+  background: var(--cream);
+  border-radius: var(--r-md);
+  padding: 12px;
+  box-shadow: var(--sh-1);
+}
+.pn-pet-avatar {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background: var(--paper);
+  flex: none;
+}
+.pn-pet-meta { margin-left: 12px; display: flex; flex-direction: column; }
+.pn-pet-name { font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--ink-deep); }
+.pn-pet-hint { font-size: var(--fs-cap); color: var(--ink-soft); margin-top: 2rpx; }
+
+/* §6.2 可见范围：系统开关条式的小切换（选中=白胶囊浮起），替代原来两张占半屏的大卡。
+   放在内容(照片/正文/标签)之后=让内容当主角；只占一行高，不再抢视觉重点。 */
+.pn-vis-wrap {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1rpx solid rgba(150, 120, 200, 0.16);
+}
+.pn-vis-label {
+  font-size: var(--fs-cap);
+  color: var(--ink-soft);
+  margin: 0 2px 8px;
+}
+/* 一行开关（2026-08-07 改版）：原来的左右分段块是这一屏唯一的灰色色块，材质和别处都不一样。
+   收成一行：左边说清「现在是哪种、意味着什么」，右边一个开关。整行可点。 */
+.pn-vis-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  min-height: 88rpx;  /* ≥44px 触控目标 */
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pn-vis-row:active { transform: scale(var(--press-card)); }
+.pn-vis-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4rpx; }
+.pn-vis-t { font-size: var(--fs-sub); font-weight: var(--fw-medium); color: var(--ink-deep); }
+.pn-vis-s { font-size: 22rpx; color: var(--ink-faint); line-height: 1.5; }
+/* 自绘开关（不用原生 <switch>：颜色不受控、和这套设计语言对不上） */
+.pn-switch {
+  flex: none; position: relative;
+  width: 88rpx; height: 50rpx; border-radius: var(--r-pill);
+  background: rgba(150, 120, 200, .22);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.pn-switch.on { background: linear-gradient(135deg, var(--primary), var(--primary2)); }
+.pn-switch-dot {
+  position: absolute; top: 5rpx; left: 5rpx;
+  width: 40rpx; height: 40rpx; border-radius: 50%; background: #fff;
+  box-shadow: 0 2rpx 6rpx rgba(80, 60, 130, .18);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.pn-switch.on .pn-switch-dot { transform: translateX(38rpx); }
+/* 首页「写一条」（2026-10-11 · E7 D①）：谁能看到三选一（只有你 / 家人 / 所有人），选中＝实心紫，其余白底细边。
+   这一屏的主色只给「选中的那一档」和底部「发出去」。 */
+.pn-vis3 { margin-top: 24px; padding-top: 18px; border-top: 1rpx solid rgba(150, 120, 200, 0.16); }
+.pn-vis3-label { font-size: var(--fs-sub); font-weight: var(--fw-medium); color: var(--ink-deep); margin: 0 2px 10px; }
+.pn-vis3-row { display: flex; gap: 8px; }
+.pn-vis3-seg {
+  flex: 1; height: 40px; border-radius: 12px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px solid #E6DDF2; color: var(--ink-soft); font-size: 13.5px;
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.pn-vis3-seg:active { transform: scale(var(--press-btn)); }
+.pn-vis3-seg.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pn-vis3-solo { flex: 0 0 33%; }
+.pn-vis3-hint { margin: 9px 2px 0; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+.pn-pin-row {
+  display: flex; align-items: center; gap: 8px; min-height: 88rpx; margin-top: 12px; padding-top: 10px;
+  border-top: 1rpx solid rgba(150, 120, 200, 0.12);
+}
+.pn-pin-t { font-size: var(--fs-sub); color: var(--ink-deep); }
+.pn-pin-s { font-size: 11px; color: var(--ink-faint); }
+.pn-pin-row .pn-switch { margin-left: auto; }
+
+/* 社交未开放：无开关、只有一行仅自己说明 */
+.pn-seg-hint {
+  font-size: 22rpx;
+  color: var(--ink-faint);
+  line-height: 1.5;
+  margin: 10rpx 2px 0;
+}
+.pn-seg-hint-solo { margin-top: 0; }
+
+/* 照片＝主角：第一张放大成封面（占满宽度），其余排成横向小图条 + 加图格 */
+.pn-cover {
+  position: relative;
+  margin-top: 16px;
+  height: 460rpx;
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.pn-cover-img { width: 100%; height: 100%; display: block; }
+.pn-cover-tag {
+  position: absolute; top: 14rpx; left: 14rpx;
+  background: rgba(48, 38, 86, .5); color: #fff;
+  font-size: 20rpx; padding: 4rpx 16rpx; border-radius: var(--r-pill);
+}
+.pn-cover-del {
+  position: absolute; top: 12rpx; right: 12rpx;
+  width: 48rpx; height: 48rpx; line-height: 44rpx; text-align: center;
+  background: rgba(30, 22, 55, .42); color: #fff; border-radius: 50%; font-size: 32rpx;
+}
+.pn-thumbs { margin-top: 12rpx; display: flex; flex-wrap: wrap; gap: 12rpx; }
+.pn-thumb {
+  flex: none;
+  width: 120rpx; height: 120rpx;
+  border-radius: 12rpx; overflow: hidden; position: relative;
+}
+.pn-thumb-img { width: 100%; height: 100%; display: block; }
+.pn-thumb-del {
+  position: absolute; top: 2rpx; right: 2rpx;
+  width: 32rpx; height: 32rpx; line-height: 30rpx; text-align: center;
+  background: rgba(0, 0, 0, .5); color: #fff; border-radius: 50%; font-size: 24rpx;
+}
+.pn-thumb-add {
+  border: 1rpx solid rgba(150, 120, 200, .18); background: var(--cream);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--primary-dark);
+}
+.pa-plus { font-size: 40rpx; line-height: 1; }
+.pa-n { font-size: 20rpx; color: var(--ink-faint); margin-top: 2rpx; }
+
+/* 无图时的大封面占位：照片当主角，比原来的小方块显著更大更醒目 */
+/*
+   虚线在界面语言里＝「未完成的占位」，而它是整屏最大的元素，一进来就在说「这儿空着」。
+   现在统一成【一种浅底 + 0.5px 细线】，紫色只留给「选中」和「发布」——只在用户做了选择、
+   要行动时才出现。参照 UI_DESIGN_PLAYBOOK「高级＝减法：单一主色 + 中性 + 大留白 + 细线」。 */
+.pn-photo-hero {
+  margin-top: 16px;
+  height: 340rpx;
+  border-radius: var(--r-md);
+  background: var(--cream);
+  border: 1rpx solid rgba(150, 120, 200, .18);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10rpx;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.pn-photo-hero:active { transform: scale(var(--press-card)); }
+/* 加号反过来：框安静下来，动作本身用实心主色顶上去，才是这一屏该被点的那个东西。
+   ⚠️ 用白色「＋」而不是 assets/icons/camera.svg：那个图标是紫色描边，而微信的 <image> 不能用
+   CSS 改 SVG 颜色（nfc-white/pin-white/send-white 就是为此另存的白色版）。另存一个白色相机
+   会多一份打包风险，白「＋」在这儿一样清楚、语义也更直白。 */
+.ph-plus {
+  width: 88rpx; height: 88rpx; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48rpx; line-height: 1; color: #fff;
+  box-shadow: 0 6rpx 16rpx rgba(120, 90, 180, .18);
+}
+.ph-t { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--ink-deep); }
+.ph-s { font-size: var(--fs-cap); color: var(--ink-faint); }
+
+.pn-title-in {
+  width: 100%;
+  box-sizing: border-box;
+  height: 46px;
+  margin-top: 16px;
+  padding: 0 14px;
+  background: var(--cream);
+  border-radius: var(--r-md);
+  font-size: var(--fs-h);
+  font-weight: var(--fw-bold);
+  color: var(--ink-deep);
+  box-shadow: var(--sh-1);
+}
+.pn-text {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 16px;
+  background: var(--cream);
+  border: 1rpx solid rgba(150, 120, 200, .18);
+  border-radius: var(--r-md);
+  padding: 16px;
+  font-size: var(--fs-body);
+  color: var(--ink-deep);
+  line-height: 1.65;
+  min-height: 200rpx;    /* 假框(纯 view)：短文保持框感，长文随内容长、超 400rpx(见 .pn-text-view)裁掉 */
+  box-shadow: var(--sh-1);
+}
+.pn-ph { color: var(--ink-faint); }
+/* 正文"假框"：普通 view(点它进独立写字页)。⚠️ 不给 overflow-y:auto——iOS 上滚动容器有独立手势识别器，
+   会把正下方(话题 chips)的触摸当"想滚我"吃掉(零假设工作流嫌疑T2)。长文只裁不滚(写/看全文都在写字页)。 */
+.pn-text-view {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 400rpx;
+  overflow: hidden;
+}
+.pn-text-view.is-ph { color: var(--ink-faint); }
+.pn-text-view .pn-ph-main { display: block; color: var(--ink-faint); }
+.pn-text-view .pn-ph-sub { display: block; font-size: var(--fs-cap); color: var(--ink-faint); opacity: .78; margin-top: 4rpx; }
+/* 点开后原地变成的输入框：沿用 .pn-text 的框感，只补 textarea 自身需要的行高/内边距归零(边框已在 .pn-text) */
+.pn-text-area { display: block; width: 100%; line-height: 1.65; }
+.pn-text-count { display: block; text-align: right; margin-top: 6rpx; font-size: var(--fs-cap); color: var(--ink-faint); }
+
+.pn-tags-label {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--ink-deep);
+  margin: 22px 2px 12rpx;
+}
+.pn-tags-hint { font-size: var(--fs-cap); font-weight: var(--fw-regular); color: var(--ink-faint); margin-left: 12rpx; }
+.pn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+.pn-tag {
+  font-size: var(--fs-sub);
+  line-height: 1;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border: 1rpx solid rgba(150, 120, 200, .18);
+  border-radius: var(--r-pill);
+  /* 话题气泡：未选=淡紫(mist3)、选中=实心紫(见 .on)。收成 ~64rpx 舒展 chip(不再 88rpx 大胖条)——
+     "点了不变紫"的真凶是 wx:for 外部数组表达式不重渲染(已改 tagChips)，与高度无关。 */
+  min-height: 64rpx;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 28rpx;
+  box-sizing: border-box;
+  border: 1rpx solid rgba(150, 120, 200, 0.12);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+/* 按下反馈只用 :active 缩放（不再用 hover-class）——hover-class 在 iOS 会在手指抬起时用 touchstart
+   的 class 快照覆盖掉 setData 刚上去的 .on 选中态，导致"点了标签不变紫"(真机独有·模拟器正常)。
+   对照 create/boarding(同款可点标签)：都只用 :active、零 hover-class。 */
+.pn-tag:active { transform: scale(var(--press-btn)); }
+.pn-tag.on {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  border-color: transparent;
+}
+/* 「＋自己写」和其它 chip 同款材质，只是字更淡 —— 虚线＝未完成的占位，这一屏已全部去掉 */
+.pn-tag-more { color: var(--ink-faint); }
+/* 加自己的标签：单行输入(防裁字用 height+左右padding) + 「加」按钮 */
+.pn-tag-addrow { display: flex; align-items: center; gap: 12rpx; margin-top: 12rpx; }
+.pn-tag-add {
+  flex: 1; min-width: 0; height: 40px; box-sizing: border-box; padding: 0 14px;
+  background: var(--cream); border-radius: var(--r-pill);
+  font-size: var(--fs-sub); color: var(--ink-deep);
+}
+.pn-tag-addbtn {
+  flex: none; height: 40px; line-height: 40px; padding: 0 22px; border-radius: var(--r-pill);
+  font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--ink-faint); background: var(--paper);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pn-tag-addbtn:active { transform: scale(var(--press-btn)); }
+.pn-tag-addbtn.on { color: #fff; background: var(--primary); }
+
+/* 公开须知：一句低调灰提示(信息性,不是同意项) */
+.pn-tip { margin: 16px 2px 0; font-size: var(--fs-cap); color: var(--ink-faint); line-height: 1.6; }
+.pn-check {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid var(--primary2);
+  color: #fff;
+  text-align: center;
+  line-height: 36rpx;
+  font-size: 28rpx;
+  flex: none;
+  margin-top: 2rpx;
+}
+.pn-check.on { background: var(--primary); border-color: var(--primary); }
+/* 固定底栏：同意勾选 + 发布 收在一起、一直露着(修「发布点不了」——你永远看得到差哪一步) */
+.pn-bottombar {
+  /* 流内底栏(flex:none·非 fixed)：fixed 合成层在 iOS 有命中错位在案 bug，create 骨架无一处 fixed 且可点 */
+  flex: none;
+  background: #fff;
+  border-top: 1rpx solid rgba(150, 120, 200, 0.16);
+  padding: 12px 16px;
+  box-shadow: 0 -6rpx 20rpx rgba(74, 45, 130, .05);
+}
+.pn-agree { display: flex; align-items: flex-start; gap: 12rpx; margin-bottom: 10px; }
+.pn-agree-tx { font-size: var(--fs-cap); color: var(--ink-soft); line-height: 1.5; }
+.pn-pub-btn {
+  height: 50px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  color: #fff; font-size: 16px; font-weight: var(--fw-bold);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(117, 86, 170, .24);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pn-pub-btn.off { opacity: .5; box-shadow: none; }
+.pn-pub-btn:active { transform: scale(var(--press-btn)); }
+/* 关键词不再用刺眼红,改成沉稳墨色轻强调——同意项该冷静、不该像报警 */
+.pn-em { color: var(--ink); font-weight: var(--fw-medium); }
+.pn-link { color: var(--primary-dark); text-decoration: underline; }
+
+/* 公开发布成功页(分享给朋友)：居中卡 + 遮罩。刚发完是最想炫耀的一刻，把它转成一次传播。 */
+.pn-done-mask {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(46, 33, 80, .42);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 40rpx;
+}
+.pn-done {
+  width: 100%; max-width: 600rpx;
+  background: #fff; border-radius: 24rpx;
+  padding: 44rpx 32rpx 28rpx;
+  text-align: center;
+  box-shadow: 0 20rpx 60rpx rgba(46, 33, 80, .25);
+}
+.pn-done-ic { width: 80rpx; height: 80rpx; }
+.pn-done-t { font-size: 34rpx; font-weight: var(--fw-bold); color: var(--ink-deep); margin-top: 8rpx; }
+.pn-done-s { font-size: 26rpx; color: var(--ink-soft); line-height: 1.55; margin-top: 12rpx; }
+.pn-done-hint { font-size: 24rpx; color: var(--ink-faint); margin-top: 26rpx; }
+.pn-done-share {
+  margin-top: 14rpx; width: 100%; height: 92rpx; line-height: 92rpx;
+  border-radius: 18rpx; font-size: 30rpx; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  box-shadow: 0 10rpx 24rpx rgba(117, 86, 170, .28);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pn-done-share::after { border: none; }
+.pn-done-share:active { transform: scale(var(--press-btn)); }
+.pn-done-close { margin-top: 18rpx; font-size: 26rpx; color: var(--ink-soft); padding: 10rpx; transition: opacity var(--dur-press) var(--ease-out); }
+.pn-done-close:active { opacity: .6; }
+
+/* 这条是谁的（首页 F1）：头像 + 名字的胶囊，可以多选；选中＝淡紫底 + 右上角小勾 */
+.pn-whose { margin: 4px 0 18px; }
+.pn-whose-hint { margin-left: 8px; font-size: 11.5px; font-weight: var(--fw-regular); color: var(--ink-faint); }
+.pn-whose-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.pn-wp {
+  position: relative; height: 44px; padding: 0 14px 0 5px; border-radius: 22px; box-sizing: border-box; display: flex; align-items: center; gap: 8px;
+  background: #fff; border: 1px solid rgba(150,120,200,.18); font-size: 14px; color: var(--ink);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pn-wp:active { transform: scale(var(--press-btn)); }
+.pn-wp.on { border-color: var(--primary); background: rgba(172,143,218,.12); color: var(--ink-deep); }
+.pn-wp-av { width: 34px; height: 34px; border-radius: 50%; background: #F1E9F7; }
+.pn-wp-n { max-width: 7em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-wp-ck { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; line-height: 18px; text-align: center; border: 1.5px solid #FFFCF8; }

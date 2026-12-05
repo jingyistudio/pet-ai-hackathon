@@ -1,0 +1,88 @@
+<!-- 候选形象 sc-candidate · 生成结果选择 -->
+<view class="screen form-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位，标题不会被压住；值由 utils/capsule.js 全局注入。
+       原来这里右上角还挂了一枚「候选」角标，正好压在胶囊底下（2026-08-10 真机实锤）——
+       它说的事标题和下面那句提示已经说清楚了，直接去掉，不再和胶囊抢那块地方。 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onBack">‹</view>
+    <view class="form-title">选一个 TA 的形象</view>
+  </view>
+
+  <scroll-view scroll-y class="form-body">
+    <!-- 次数用完就不再说「可以再试一次」(下面那颗按钮此时已置灰点不动)：界面不许说不成立的话 -->
+    <view class="form-hint">这是为 TA 画出的形象，满意就留下{{rerollLeft>0?'，或免费再试一次':''}}。</view>
+    <view class="cand-preview">
+      <image class="cand-img" src="{{candImg}}" mode="widthFix" bindload="onImgLoaded" binderror="onImgError" />
+      <!-- 透明大图从 COS 加载要几秒，期间显示加载态，避免一片空白(让用户以为没生成) -->
+      <view wx:if="{{imgLoading}}" class="cand-loading"><view class="cand-loading-dot"></view>形象加载中…</view>
+      <!-- 自动重试都失败(网络抖动) → 给手动重新加载入口,而不是只能整张重生成 -->
+      <view wx:elif="{{imgFailed}}" class="cand-loading cand-reload" catchtap="onImgReload">图没加载出来，点此重新加载 ↻</view>
+      <view class="ai-badge"><image class="ai-badge-ic" src="/assets/icons/sparkle.svg" /><text>AI 生成</text></view>
+    </view>
+
+    <!--
+         为什么要有：随机性锁不住，同一张照片每次画出来都不一样。原来「新的顶掉旧的」，
+         第 1 版挺好、想再试试、第 2 版更差时，第 1 版已经找不回来了。
+         ⚠️ on 挂在每项自己身上（wx:for 项 class 依赖外部变量时 setData 不重渲染，本页人格 chips 踩过）。 -->
+    <view class="cand-vers" wx:if="{{versionsShow}}">
+      <view class="cand-vers-lbl">画过的 {{versions.length}} 版 · 点一下换回来</view>
+      <scroll-view scroll-x class="cand-vers-row" enhanced show-scrollbar="{{false}}">
+        <view wx:for="{{versions}}" wx:key="url" class="cand-vthumb {{item.on?'on':''}}"
+              bindtap="onPickVersion" data-url="{{item.url}}">
+          <image class="cand-vthumb-img" src="{{item.url}}" mode="aspectFit" />
+          <text class="cand-vthumb-n">{{item.n}}</text>
+        </view>
+      </scroll-view>
+    </view>
+    <!-- §7.3 + P1-5：人格初判用「第一眼，TA 像是」(非定论、温柔，去 AI 味)；点过头/自己挑过后引子换成「好，那 TA 就是 / 你说」。
+         这一行永远显示【当前认定的那一型】(没表态=AI 这一版，表态过=用户认下的那一型)；
+         引子 + chip 形态与选中态 + 落库 source 一律由 candidate.js `_personaPatch` 一次算齐，别在别处单独改一项 -->
+    <view class="cand-persona" wx:if="{{personaType}}">
+      <view class="cand-persona-line">{{personaLead}} <text class="cand-persona-strong">{{personaType}} · {{personaName}}</text></view>
+      <view class="cand-persona-tag" wx:if="{{personaTagline}}">{{personaTagline}}</view>
+      <!-- REDESIGN §5.1：就地确认人格，零新增屏幕、零 AI 调用。结果随「就用这张」一起落库。
+           ⚠️ chip 永远是对着上面那一行说的：还没表态＝［像］［不太像 ›］；已经认下某一型＝只留［换一个 ›］。
+           表态后不留「像」——那时屏幕上已经是用户自己认下的型，再点「像」只会把它换回 AI 那版（旧 bug） -->
+      <view class="cand-vote">
+        <block wx:if="{{personaCanAgree}}">
+          <view class="cand-chip" bindtap="onPersonaYes">就是这样</view>
+          <view class="cand-chip {{personaPicking?'on':''}}" bindtap="onPersonaMore">换个性子 ›</view>
+        </block>
+        <block wx:else>
+          <view class="cand-chip {{personaPicking?'on':''}}" bindtap="onPersonaMore">换个性子 ›</view>
+        </block>
+      </view>
+      <view class="cand-pick" wx:if="{{personaPicking}}">
+        <view class="cand-pick-title">TA 的性子更像哪一种？</view>
+        <view class="cand-pick-row">
+          <view wx:for="{{personaList}}" wx:key="type" class="cand-chip {{item.on?'on':''}}"
+                bindtap="onPersonaPick" data-type="{{item.type}}">{{item.name}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ① 反馈区块：这张哪里不像 TA? -->
+    <view class="cand-feedback">
+      <!-- 上面刚问过「性子像不像」，这里补两个字说清问的是【画得】像不像，别让两处「像不像」撞在一起。
+           「还」字预设了「已经挺像了 + 还会更像」——自信，不自贬（对外文案铁律）。 -->
+      <view class="cand-feedback-title">这张画得哪里还不够像？</view>
+      <!-- 🔴 2026-08-10 起这句是【真的】：chip 的 id 会随「再试一次」送到后端，按白名单查表追加进出图口令
+           （candidate.js onRetry → genInput.rerollReason → generating.js → api/genai/image.js FIX_CLAUSES → {{FIX}}）。
+           ⚠️ 这条链路的后端部分【必须先部署】这句话才成立。若哪天回滚了后端，这句要同时改回去——
+           界面不许许一个自己兑现不了的承诺。 -->
+      <view class="cand-feedback-sub">点一个，下一版就照着这里重画。</view>
+      <view class="cand-chip-row">
+        <view class="cand-chip {{feedbackChip==='fur'?'on':''}}" bindtap="onFeedbackChip" data-id="fur">毛色不对</view>
+        <view class="cand-chip {{feedbackChip==='face'?'on':''}}" bindtap="onFeedbackChip" data-id="face">脸不像</view>
+        <view class="cand-chip {{feedbackChip==='body'?'on':''}}" bindtap="onFeedbackChip" data-id="body">体型不对</view>
+        <view class="cand-chip {{feedbackChip==='eyes'?'on':''}}" bindtap="onFeedbackChip" data-id="eyes">眼睛不像</view>
+        <view class="cand-chip {{feedbackChip==='style'?'on':''}}" bindtap="onFeedbackChip" data-id="style">风格不喜欢</view>
+        <view class="cand-chip {{feedbackChip==='other'?'on':''}}" bindtap="onFeedbackChip" data-id="other">其他</view>
+      </view>
+    </view>
+
+    <view class="cta-generate" bindtap="onAccept">就用这张</view>
+    <view class="cand-retry {{rerollLeft<=0?'disabled':''}}" bindtap="onRetry">再试一次（剩 {{rerollLeft}} 次）</view>
+    <view class="cand-change" bindtap="onChange">换一张照片</view>
+  </scroll-view>
+</view>

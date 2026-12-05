@@ -1,0 +1,95 @@
+@import "../../styles/tokens.wxss";
+
+/* 整页固定 + 内层滚动（写法见 PROJECT_STATUS「整页固定+内层滚动」；别用 disableScroll） */
+.screen { height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: var(--cream); }
+.body { flex: 1; min-height: 0; }
+
+.nav { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; padding-left: 6px; }
+.nav-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.nav-arrow { font-size: 30px; color: var(--ink); line-height: 1; }
+.nav-title { font-size: var(--fs-h); color: var(--ink); font-weight: var(--fw-medium); }
+
+.head { padding: 6px 22px 20px; }
+.eyebrow { font-size: var(--fs-cap); letter-spacing: .14em; color: var(--ink-faint); font-weight: var(--fw-medium); }
+.h1 { font-size: 27px; color: var(--ink-deep); font-weight: var(--fw-medium); line-height: 1.25; margin-top: 5px; }
+.note { font-size: var(--fs-body); color: var(--ink); line-height: 1.75; margin-top: 12px; }
+
+.sec { font-size: var(--fs-cap); letter-spacing: .14em; color: var(--ink-faint);
+       font-weight: var(--fw-medium); padding: 14px 22px 10px; }
+
+.card { background: #fff; border: 1rpx solid rgba(150,120,200,.16); border-radius: var(--r-md);
+        margin: 0 16px 10px; padding: 15px 16px; }
+.card-t { font-size: 14.5px; color: var(--ink-deep); font-weight: var(--fw-medium); }
+.card-b { font-size: 13.5px; color: var(--ink); line-height: 1.75; margin-top: 6px; }
+
+.row { display: flex; gap: 10px; padding: 11px 0; border-top: 1rpx solid rgba(150,120,200,.14); }
+.card > .row:first-of-type { border-top: none; padding-top: 12px; }
+.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); margin-top: 8px; flex: none; }
+.row-x { font-size: 13.5px; color: var(--ink); line-height: 1.7; flex: 1; }
+
+.card.soft { background: var(--mist3); border-color: transparent; }
+.soft-b { font-size: 13.5px; color: var(--ink); line-height: 1.75; margin-top: 6px; }
+.link { font-size: 13.5px; color: var(--primary-dark); margin-top: 10px; }
+
+.risks { padding: 0; }
+.risk { padding: 14px 16px; border-top: 1rpx solid rgba(150,120,200,.14); }
+.risk:first-child { border-top: none; }
+.risk-h { display: flex; align-items: center; gap: 7px; }
+.rdot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-warm); flex: none; }
+.risk-t { font-size: 14.5px; color: var(--ink-deep); font-weight: var(--fw-medium); }
+.risk-b { font-size: 13px; color: var(--ink); line-height: 1.7; margin-top: 7px; }
+
+.src { background: var(--mist3); border-radius: var(--r-md); margin: 16px 16px 0; padding: 15px 16px; }
+.src-h { font-size: 13.5px; color: var(--ink-deep); font-weight: var(--fw-medium); }
+.src-i { padding: 9px 0; border-top: 1rpx solid rgba(150,120,200,.18); margin-top: 8px;
+         display: flex; flex-direction: column; gap: 2px;
+         transition: transform var(--dur-press) var(--ease-out); }
+.src-i:active { transform: scale(.985); }
+.src-org { font-size: 12.5px; color: var(--primary-dark); }
+.src-title { font-size: 11.5px; color: var(--ink-faint); }
+.src-note { font-size: 11.5px; color: var(--ink-faint); line-height: 1.75; margin-top: 12px; }
+
+.empty { padding: 40px 26px; }
+.empty-t { font-size: 19px; color: var(--ink-deep); font-weight: var(--fw-medium); }
+.empty-b { font-size: 14px; color: var(--ink); line-height: 1.8; margin-top: 10px; }
+.btn { margin-top: 22px; height: 50px; border-radius: var(--r-md);
+       background: linear-gradient(135deg, var(--primary), var(--primary2));
+       color: #fff; font-size: 15.5px; font-weight: var(--fw-medium);
+       display: flex; align-items: center; justify-content: center;
+       transition: transform var(--dur-press) var(--ease-out); }
+.btn:active { transform: scale(var(--press-btn)); }
+
+.loading { flex: 1; display: flex; align-items: center; justify-content: center;
+           font-size: 14px; color: var(--ink-faint); }
+.tail { height: 40px; }
+
+/* 常听人说 / 其实：上下两行对照。错的那句划掉 + 调淡，正确的那句是主角——
+   不用读完整段就知道结论。比原来「误区：X → 事实：Y」挤成一行好扫得多。 */
+.myth { padding: var(--sp-3) 0; border-bottom: 1rpx solid rgba(120,90,180,.10); }
+.myth:last-child { border-bottom: none; }
+.myth-say {
+  display: block; font-size: var(--fs-cap); color: var(--ink-faint);
+  text-decoration: line-through; margin-bottom: 4rpx;
+}
+.myth-fact { display: block; font-size: var(--fs-sub); color: var(--ink); line-height: 1.7; }
+/* 「有几件事我自己说不出来」下面那句：安静的引子，不跟小节标题抢 */
+.sec-sub { font-size: var(--fs-cap); color: var(--ink-faint); margin: -4rpx var(--sp-2) var(--sp-2); }
+
+/* 一句话总结提上来做主角：原来它只是标题下的一行小字，其实是整份手册最有用的一句。
+   淡紫底块 + 一行引子，三秒钟就知道这个品种的核心。 */
+.hero { margin: var(--sp-3) var(--sp-2) var(--sp-2); padding: var(--sp-4); border-radius: var(--r-lg); background: rgba(172,143,218,.10); }
+.hero-k { font-size: var(--fs-cap); color: var(--primary-dark); margin-bottom: 6rpx; }
+.hero-v { font-size: var(--fs-sub); color: var(--ink); line-height: 1.7; font-weight: var(--fw-medium); }
+
+/* 日常照顾：折叠列表。八条全摊开＝一屏四百多字、每张卡长得一样；
+   收成一行行标题，一屏扫完，点哪条开哪条。发丝线分隔，不张张套卡（去 AI 味 §4）。 */
+.fold { margin: 0 var(--sp-2); background: #fff; border-radius: var(--r-lg); border: 1rpx solid rgba(150,120,200,.12); box-shadow: 0 8rpx 22rpx rgba(117,86,170,.07); padding: 0 var(--sp-4); }
+.fold-i { border-bottom: 1rpx solid rgba(120,90,180,.10); }
+.fold-i:last-child { border-bottom: none; }
+.fold-h { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3) 0; transition: transform var(--dur-press) var(--ease-out); }
+.fold-i:active .fold-h { transform: scale(.985); }
+.fold-t { font-size: var(--fs-sub); color: var(--ink); font-weight: var(--fw-medium); flex: 1; min-width: 0; }
+/* › 展开时转 90° 朝下——只动 transform，300ms 内，不用 ease-in */
+.fold-x { font-size: var(--fs-sub); color: var(--ink-faint); margin-left: var(--sp-3); transition: transform .18s var(--ease-out); }
+.fold-x.on { transform: rotate(90deg); }
+.fold-b { font-size: var(--fs-cap); color: var(--ink-soft); line-height: 1.8; padding-bottom: var(--sp-3); }

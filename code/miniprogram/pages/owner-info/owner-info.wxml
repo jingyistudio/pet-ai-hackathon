@@ -1,0 +1,40 @@
+<!-- 主人信息 sc-owner-info：填一次，寄养卡 + 走丢求助都自动带（09-29 不说「找回」：合作文件不许用找回类承诺） -->
+<view class="screen oi-screen" style="padding-top:{{safeTop}}px;">
+  <view class="oi-top"><view class="oi-back" bindtap="onBack"><text class="bk">‹</text>返回</view></view>
+  <view class="oi-head">
+    <view class="oi-title">你的联系方式</view>
+    <view class="oi-sub">填一次，寄养卡和走丢求助都自动带出，不用重复填</view>
+  </view>
+
+  <scroll-view scroll-y class="oi-body">
+    <view class="oi-field">
+      <view class="oi-lbl">联系电话</view>
+      <input class="oi-in" data-k="phone" value="{{owner.phone}}" bindinput="onInput" placeholder="能随时打通的手机号" placeholder-class="oi-ph" type="number" maxlength="20" />
+    </view>
+    <view class="oi-field">
+      <view class="oi-lbl">微信<text class="oi-opt"> · 选填</text></view>
+      <input class="oi-in" data-k="wechat" value="{{owner.wechat}}" bindinput="onInput" placeholder="微信号或备注名" placeholder-class="oi-ph" maxlength="40" />
+    </view>
+    <view class="oi-field">
+      <view class="oi-lbl">备用联系人<text class="oi-opt"> · 选填</text></view>
+      <input class="oi-in" data-k="backup" value="{{owner.backup}}" bindinput="onInput" placeholder="联系不上你时找谁，如 家人 138…" placeholder-class="oi-ph" maxlength="40" />
+    </view>
+    <view class="oi-field">
+      <view class="oi-lbl">24 小时急诊医院<text class="oi-opt"> · 选填</text></view>
+      <input class="oi-in" data-k="emergencyVet" value="{{owner.emergencyVet}}" bindinput="onInput" placeholder="就近能急诊的医院 名字 + 电话" placeholder-class="oi-ph" maxlength="60" />
+    </view>
+
+    <view class="oi-toggle">
+      <view class="oi-tg-tx"><text class="oi-tg-b">紧急时可先送医</text><text class="oi-tg-s">授权寄养人 / 捡到 TA 的人先送医，费用你承担；出事不耽误</text></view>
+      <switch checked="{{owner.canTreat}}" bindchange="onToggle" color="#7C6BB0" />
+    </view>
+
+    <!-- 🔴 这句原来写的是「走失模式开启时，**才**会把电话/微信公开给扫码的人」——不实。
+         寄养卡(pages/care)同样会把这里的电话和微信给到任何拿到那张卡的人
+         （api/pet/boarding.js buildBoardingResponse 明确放行 owner.phone/wechat，
+         而且取的是服务端最新值，主人后来改了号码旧卡也跟着变）。
+         一句能被用户验证为假的隐私说明，比不说更伤——按现实改（2026-08-09）。
+         2026-09-11 再补：09-02 上线的身份牌两级联系也会用到这个电话（扫牌的人能一键打给你），这里必须说到。 -->
+    <view class="oi-foot"><image class="oi-foot-ic" src="/assets/icons/lock.svg" mode="aspectFit" /><text>存在你手机本地和你的账号里。走失模式开着、或者你发出寄养卡的时候，对方能看到这里的电话和微信，才好第一时间找到你；绑了身份牌以后，扫牌的人还能一键打给你（页面不显示号码，拨出时对方会看到，可在「TA 的牌子」里关）</text></view>
+  </scroll-view>
+</view>

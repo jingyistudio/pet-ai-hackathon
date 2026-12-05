@@ -1,0 +1,85 @@
+@import "../../styles/tokens.wxss";
+
+.form-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%); }
+.form-top { display: flex; align-items: center; padding: 8px 18px 10px; position: relative; }
+.pet-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.pet-back:active { transform: scale(var(--press-btn)); }
+.form-title { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+/* 顶栏右上角不再放任何东西：那块是微信胶囊的地盘（原 .form-step「候选」已删，见 wxml）。 */
+.form-body { flex: 1; min-height: 0; padding: 4px 20px 40px; box-sizing: border-box; }
+.form-hint { font-size: 13px; line-height: 1.6; font-weight: var(--fw-medium); color: var(--ink-soft); margin-bottom: 16px; }
+
+/* 候选预览卡（对齐 H5 .cand-preview）*/
+.cand-preview { position: relative; width: 100%; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #fff, rgba(247,238,255,.55)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; min-height: 280px; }
+/* 合规：AI 生成内容显式标识 */
+.ai-badge { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: var(--fw-medium); color: #fff; background: rgba(74,61,122,.5); }
+.ai-badge-ic { width: 12px; height: 12px; flex: 0 0 auto; }
+.cand-img { width: 100%; height: auto; display: block; }
+/* 候选大图加载态：透明大图从 COS 下来要几秒，先显示「加载中」转圈，避免空白被当成没生成 */
+.cand-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.cand-loading-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(120,90,180,.25); border-top-color: rgba(120,90,180,.9); animation: cand-spin .8s linear infinite; }
+/* 加载失败的手动重新加载入口（可点） */
+.cand-reload { color: var(--primary-dark); font-weight: var(--fw-bold); padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.85); box-shadow: 0 3px 10px rgba(120,90,170,.18); transition: transform var(--dur-press) var(--ease-out); }
+.cand-reload:active { transform: translate(-50%, -50%) scale(var(--press-btn)); }
+@keyframes cand-spin { to { transform: rotate(360deg); } }
+/* §7.3 AI 初判揭晓：第一行「AI 觉得 TA 是 …」+ 第二行 tagline */
+.cand-persona { margin: 0 0 14px; text-align: center; line-height: 1.5; }
+.cand-persona-line { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.cand-persona-strong { font-size: 16px; font-weight: var(--fw-bold); color: var(--ink); }
+.cand-persona-tag { margin-top: 5px; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); line-height: 1.5; }
+/* 人格就地确认：两颗 chips 紧贴 tagline（靠距离说明「问的是上面这句」），选中＝主色渐变实心白字 */
+.cand-vote { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+/* 8 型 chips 展开区：淡入 + 上移 8px（只动 transform/opacity），chip 走全页同一套 .cand-chip */
+.cand-pick { margin-top: 12px; animation: cand-pick-in var(--dur-base) var(--ease-out) both; }
+.cand-pick-title { font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); line-height: 1.4; }
+.cand-pick-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 9px; }
+@keyframes cand-pick-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .cand-pick { animation: none; }
+}
+
+/* ① 反馈区块：干净白卡（原来是半透明白叠在页面渐变上，白 chip 放上去会发糊） */
+.cand-feedback { margin: 0 0 14px; padding: 14px; border-radius: 16px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.07); }
+.cand-feedback-title { font-size: 13px; font-weight: var(--fw-bold); color: var(--ink); line-height: 1.35; }
+.cand-feedback-sub { font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); line-height: 1.45; margin-top: 3px; }
+.cand-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* ⚠️ 全页唯一一套 chip（人格 8 型 / 两颗表态 / 反馈原因共用）：未选=白底细边、选中=渐变实心白字，
+   规格照设计手册 padding 8px 16px（对齐 pages/petdata .chip）。别再分大小两版——
+   同一屏两套 chip 视觉打架，而且核心控件反而更弱、层级是反的。 */
+.cand-chip { border: 1px solid rgba(172,143,218,.28); border-radius: 999px; padding: 8px 16px; background: #fff; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink); line-height: 1.2; transition: transform var(--dur-press) var(--ease-out); }
+.cand-chip:active { transform: scale(var(--press-btn)); }
+.cand-chip.on { color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); border-color: transparent; box-shadow: 0 5px 12px rgba(150,120,210,.18); }
+
+.cta-generate { height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); box-shadow: 0 16px 36px rgba(95,61,177,.32); transition: transform var(--dur-press) var(--ease-out); }
+.cta-generate:active { transform: scale(var(--press-btn)); }
+.cand-retry { margin-top: 10px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: var(--fw-bold); color: var(--primary-dark); background: rgba(172,143,218,.14); transition: transform var(--dur-press) var(--ease-out); }
+.cand-retry:active { transform: scale(var(--press-btn)); }
+.cand-retry.disabled { opacity: .45; }
+.cand-change { margin-top: 8px; text-align: center; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); padding: 8px; transition: opacity var(--dur-fast) var(--ease-out); }
+.cand-change:active { opacity: .6; }
+/* 「分享解锁次数」利诱面板已删（合规红线·禁利诱分享），对应 .cand-locked/.cand-share-unlock 样式一并移除。 */
+
+/*
+   零新增步骤：不点它，流程和以前一模一样。缩略图 52px、圆角 12、选中态只用主色一个圈，
+   不另起颜色（高级＝减法，单强调色）。 */
+.cand-vers { margin-top: 12px; }
+.cand-vers-lbl {
+  font-size: 11.5px; color: var(--ink-faint); margin-bottom: 7px;
+}
+.cand-vers-row { white-space: nowrap; }
+.cand-vthumb {
+  display: inline-block; position: relative; width: 52px; height: 52px; margin-right: 9px;
+  border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, #FDF6EE, #F3ECF8);
+  border: 1px solid rgba(150,120,200,.12); box-sizing: border-box;
+  transition: transform var(--dur-press, .12s) var(--ease-out, ease-out);
+}
+.cand-vthumb:last-child { margin-right: 0; }
+.cand-vthumb:active { transform: scale(var(--press-card, .985)); }
+.cand-vthumb.on {
+  border: 2px solid var(--primary); box-shadow: 0 0 0 3px rgba(172,143,218,.16);
+}
+.cand-vthumb-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.cand-vthumb-n {
+  position: absolute; top: 1px; left: 4px; font-size: 9px; color: var(--ink-faint); line-height: 1.4;
+}
+.cand-vthumb.on .cand-vthumb-n { color: var(--primary); font-weight: var(--fw-bold, 700); }

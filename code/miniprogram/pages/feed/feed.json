@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "feed-panel": "/components/feed-panel/feed-panel",
+    "social-soon": "/components/social-soon/social-soon"
+  }
+}

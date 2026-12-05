@@ -1,0 +1,96 @@
+/* 加个提醒 half-sheet · 自带色值（同 invite-sheet 的做法，不依赖页面 tokens），色卡照 DESIGN_TOKENS */
+.rp-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 200;
+  background: rgba(46,33,80,.42);
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.rp-sheet {
+  background: #FDFAF6; border-radius: 26px 26px 0 0;
+  padding: 14px 18px calc(18px + env(safe-area-inset-bottom));
+  animation: rp-up .28s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes rp-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.rp-grip { width: 32px; height: 4px; border-radius: 99px; background: rgba(150,120,200,.26); margin: 0 auto 14px; }
+
+.rp-t { font-size: 16px; font-weight: 700; color: #2E2150; }
+.rp-s { font-size: 11px; color: #B3A7D6; margin-top: 4px; }
+.rp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.rp-back { font-size: 20px; color: #8A7DB8; line-height: 1; padding: 0 4px 2px 0; }
+
+/* ① 常用六格 */
+.rp-grid { display: flex; flex-wrap: wrap; margin-top: 6px; }
+.rp-cell {
+  width: 33.33%; box-sizing: border-box; padding: 12px 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transition: transform .12s cubic-bezier(.22,.61,.36,1);
+}
+.rp-cell:active { transform: scale(.96); }
+.rp-ic { width: 46px; height: 46px; border-radius: 50%; background: #F5F0FB; display: flex; align-items: center; justify-content: center; }
+.rp-ic-img { width: 22px; height: 22px; }
+.rp-n { font-size: 13px; color: #4A3D7A; }
+.rp-c { font-size: 11px; color: #B3A7D6; }
+.rp-more { text-align: center; font-size: 13px; color: #AC8FDA; padding: 10px 0 2px; }
+
+/* ② 全部事项：四列格子（同 ① 的语言，只是更密——这一层是"菜单"，要一屏看见更多件事） */
+.rp-scroll { max-height: 56vh; margin-top: 4px; }
+.rp-grp { font-size: 12px; color: #8A7DB8; padding: 14px 0 2px; }
+.rp-agrid { display: flex; flex-wrap: wrap; }
+.rp-acell {
+  width: 25%; box-sizing: border-box; padding: 11px 1px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  transition: transform .12s cubic-bezier(.22,.61,.36,1);
+}
+.rp-acell:active { transform: scale(.94); }
+.rp-aic { width: 40px; height: 40px; border-radius: 50%; background: #F5F0FB; display: flex; align-items: center; justify-content: center; }
+.rp-aic-img { width: 19px; height: 19px; }
+/* 名字最多 5 个字（体内外同驱），四列下 12px 刚好一行放得下，不许换行挤掉周期那行 */
+.rp-an { font-size: 12px; color: #4A3D7A; white-space: nowrap; }
+.rp-ac { font-size: 10px; color: #B3A7D6; white-space: nowrap; }
+.rp-custom { font-size: 13px; color: #AC8FDA; padding: 14px 0 8px; }
+
+/* ③ 确认 */
+.rp-line {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 0; border-bottom: 1rpx solid rgba(150,120,200,.14);
+}
+.rp-line.last { border-bottom: none; }
+.rp-l { font-size: 13px; color: #8A7DB8; }
+.rp-v { font-size: 15px; color: #2E2150; }
+.rp-v.plain { color: #4A3D7A; }
+.rp-hint { font-size: 11.5px; line-height: 1.5; color: #9A8FC0; margin: 10px 2px 2px; }
+.rp-tip {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: #F5F0FB; border-radius: 12px; padding: 11px 13px; margin: 14px 0 16px;
+  font-size: 12px; color: #8A7DB8;
+}
+.rp-tip-ic { width: 16px; height: 16px; flex: 0 0 16px; margin-top: 1px; }
+/* 两行：第一行说结果（TA 会提醒你），第二行说那个勾选框——第二行更淡，是说明不是承诺 */
+.rp-tip-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+/* ⏪ .rp-tip-s 随那句「勾上『总是保持以上选择』」一起删（2026-08-14，理由见 wxml 同批注释） */
+.rp-cta {
+  margin-top: 16px; height: 52px; border-radius: 16px; color: #fff; font-size: 15px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #AC8FDA 0%, #DBA3D6 100%);
+  box-shadow: 0 10px 24px rgba(95,61,177,.22);
+  transition: transform .12s cubic-bezier(.22,.61,.36,1);
+}
+.rp-cta:active { transform: scale(.97); }
+
+/* 〔首页 F2〕上次是哪天 / 多久一次 / 下次（带年份星期） */
+.rp-q { margin: 16px 2px 10px; font-size: 13.5px; font-weight: 500; color: #2E2150; }
+.rp-seg { display: flex; gap: 8px; }
+.rp-seg-wrap { flex-wrap: wrap; }
+.rp-sg-pk { flex: 1; }
+.rp-sg {
+  flex: 1; height: 38px; padding: 0 10px; border-radius: 12px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px solid rgba(150,120,200,.2); font-size: 13.5px; color: #4A3D7A; white-space: nowrap;
+  transition: transform .12s ease-out;
+}
+.rp-seg-wrap .rp-sg { flex: 1 0 20%; }
+.rp-sg:active { transform: scale(.97); }
+.rp-sg.on { background: #AC8FDA; border-color: #AC8FDA; color: #fff; }
+.rp-res { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: rgba(172,143,218,.12); display: flex; flex-direction: column; gap: 4px; }
+.rp-res-t { font-size: 15px; font-weight: 500; color: #2E2150; }
+.rp-res-d { color: #6E5AAE; }
+.rp-res-s { font-size: 12px; color: #8A7DB8; }
+.rp-cta-off { opacity: .45; }

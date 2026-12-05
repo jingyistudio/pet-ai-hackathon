@@ -1,0 +1,255 @@
+<wxs src="../../utils/pet-base.wxs" module="pb" />
+<!-- 寄养交接卡 sc-care：寄养人点开看到的照护卡（干净单色）
+     「问问 TA 的小助手」从页面最底下挪到 TA 头顶的气泡里（和首页「来陪我聊聊天嘛 聊聊 ›」同一个位置、同一种样子）。
+     -->
+<view class="screen care-screen">
+  <scroll-view scroll-y class="care-body" scroll-top="{{scrollTop}}" scroll-with-animation="{{true}}" bindscroll="onBodyScroll">
+    <!-- 还没拿到卡（加载 / 出错 / 失效 / 主人没填）：只有一条普通顶栏，没有舞台 -->
+    <block wx:if="{{loading || loadError || expired || !ready}}">
+      <!-- padding-right 给右上角微信胶囊(··· ⊙)让位，右侧 moodmold 标不会被压住。值由 utils/capsule.js 全局注入 -->
+      <view class="care-top" style="padding-top:{{safeTop + 6}}px; padding-right:{{capsuleReserve}}px;">
+        <view class="care-back" bindtap="onBack"><text class="bk">‹</text>返回</view>
+        <text class="care-brand">宠小传</text>
+      </view>
+      <view class="care-pad">
+        <!-- loading：轻骨架卡（头卡 + 两节占位），别只有一行字 -->
+        <block wx:if="{{loading}}">
+          <view class="skel-card">
+            <view class="skel-row">
+              <view class="skel-av"></view>
+              <view class="skel-lines"><view class="skel-line w56"></view><view class="skel-line w36"></view></view>
+            </view>
+          </view>
+          <view class="skel-card"><view class="skel-line w24"></view><view class="skel-line w80 gap"></view></view>
+          <view class="skel-card"><view class="skel-line w24"></view><view class="skel-line w64 gap"></view></view>
+          <view class="skel-hint">正在打开照护卡…</view>
+        </block>
+
+        <block wx:elif="{{loadError}}">
+          <view class="care-empty">
+            <view class="ce-t">照护卡没能打开</view>
+            <view class="ce-s">网络好像不太顺，或这张卡暂时打不开，稍后再试试～</view>
+            <view class="ce-btn" bindtap="onRetry">重试</view>
+          </view>
+        </block>
+
+        <block wx:elif="{{expired}}">
+          <view class="care-empty">
+            <view class="ce-t">这张照护卡已经收回啦，谢谢你照顾 TA</view>
+            <view class="ce-s">到期了，或者主人已经把 TA 接回家了。还要帮忙的话，请主人再发一张就好～</view>
+            <view class="ce-btn ghost" bindtap="onMakeOwn">也给我家宝贝做一张 →</view>
+          </view>
+        </block>
+
+        <block wx:else>
+          <view class="care-empty">
+            <view class="ce-t">{{name}} 的主人还没填照护卡</view>
+            <view class="ce-s">请主人在小程序里填好、再发给你就好～</view>
+            <view class="ce-btn ghost" bindtap="onMakeOwn">也给我家宝贝做一张 →</view>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <block wx:else>
+      <!-- ① 会动的主页：软光舞台 + TA + 头顶气泡（与首页 / 访客页同一张底图、同一套光） -->
+      <view class="cv-stage">
+        <view class="cv-bg cv-grad"></view>
+        <image class="cv-bg cv-soft" src="/assets/soft-light/soft-light-stage-v1.jpg" mode="aspectFill" />
+        <view class="cv-topbar" style="padding-top:{{safeTop}}px; padding-right:{{capsuleReserve}}px;">
+          <view class="cv-back" bindtap="onBack">‹</view>
+          <text class="care-brand">宠小传</text>
+        </view>
+        <view class="cv-shadow"></view>
+        <!-- 双层：静态形象常驻；会动版（主人做过才有）下载好后淡入盖上，与首页 .hc-pet-base / .hc-pet-anim 同一套。
+             两层都能点（点 TA ＝ 晃一下 + 冒爪印），动作 class 两层一起挂，叠着的两张图才不会错开。
+                有会动版就用会动图的第 0 帧（和会动图像素级重合，换的那一下不挪不变大小）；没有会动版、或首帧没加载出来才用形象图。 -->
+        <image class="cv-pet cv-pet-base {{animReady ? 'is-hidden' : ''}} {{petReact ? 'react-' + petReact : ''}}" src="{{pb.base({ idleAnim: anim, poster: '', avatar: avatar }, baseFail)}}" data-src="{{pb.base({ idleAnim: anim, poster: '', avatar: avatar }, baseFail)}}" mode="aspectFit" bindtap="onPetTap" binderror="onBaseErr" />
+        <image wx:if="{{anim}}" class="cv-pet cv-pet-anim {{animReady ? 'is-ready' : ''}} {{petReact ? 'react-' + petReact : ''}}" webp="{{true}}" src="{{anim}}" mode="aspectFit" bindload="onAnimLoad" binderror="onAnimError" bindtap="onPetTap" />
+        <view class="cv-particles">
+          <image wx:for="{{particles}}" wx:key="id" class="cv-particle" src="{{item.icon}}" style="left:{{item.left}}%; --dx:{{item.dx}}px; width:{{item.size}}px; height:{{item.size}}px; animation-delay:{{item.delay}}ms;" />
+        </view>
+        <!-- 头顶气泡＝小助手入口：有限时 token 才能问（只答卡上已有的信息，绝不读私密日记）；主人自己预览时只是一句话、点了没反应。
+             ⚠️ 外面这层通栏居中壳不能省：气泡靠 left:50% 定位时可用宽度只剩半屏，长句在第 7 个字被切（访客页 .v-says-wrap 同一份病历）。 -->
+        <view class="cv-says-wrap {{nudge ? 'nudge-' + nudge : ''}}" style="top:{{safeTop + 54}}px;">
+          <view class="cv-says {{token ? 'is-ask' : ''}}" bindtap="onAskAI">
+            <image class="cvs-ic" src="/assets/icons/sparkle.svg" mode="aspectFit" />
+            <!-- ⚠️ 这句守住 10 个字以内：气泡里留给字的宽度≈屏宽−202px，360 宽的安卓一行只放得下 10 个字。
+                 也别再在这句里写「问我」——尾巴上已经有「问问 ›」，连着读是重复的。 -->
+            <text class="cvs-line">{{token ? '怎么喂我、怕什么' : '主人拜托你照顾我啦'}}</text>
+            <text wx:if="{{token}}" class="cvs-go">问问 ›</text>
+          </view>
+        </view>
+        <!-- 本领：主人挑的最拿手几样，舞台右边竖排，和主人页右排（撒娇 / 蹦跳 / 教把戏）一模一样的圆形小钮。
+             09-17 晚能点了：点一下 TA 蹦一下，圆钮左边冒一句「我会握手哦」、1.8 秒自己收起；不跳页、不换头顶气泡里的字，气泡仍是唯一的主入口。
+             没挑就整块不显示——不摆写死的「撒娇 / 蹦跳」：每只都一样的东西说明不了这一只（访客页 07-28 撤掉「TA 会的把戏」同一个理由）。 -->
+        <view wx:if="{{skills.length}}" class="cv-rail">
+          <view wx:for="{{skills}}" wx:key="label" class="cv-act" data-i="{{index}}" bindtap="onSkillTap">
+            <view class="cv-act-btn"><image src="{{item.icon}}" mode="aspectFit" /></view><text>{{item.label}}</text>
+            <view wx:if="{{skillSay && skillSay.i === index}}" class="cv-act-say {{skillSay.tick % 2 ? 'say-a' : 'say-b'}}">{{skillSay.text}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="care-content">
+        <!-- ② 这是谁：托付期限 + 名字 + 一行基本情况（品种 · 年龄 · 性别 · 体重 · 绝育）+ 小传。
+             原来「关于 TA」单独一张卡、再加一行「主人拜托你照顾 TA，这是 TA 的照护卡」——期限和头顶气泡已经说了，09-17 并掉。 -->
+        <view class="cv-info">
+          <view wx:if="{{expiryText}}" class="ch-expiry">主人托付照顾 · {{expiryText}}前有效</view>
+          <view class="ch-name">{{name}}</view>
+          <view wx:if="{{factLine}}" class="ch-sub">{{factLine}}</view>
+          <view wx:if="{{bio}}" class="ch-bio">{{bio}}</view>
+        </view>
+
+        <!-- ③ 这几天要做的（第一期 · 后端现算）：到卡到期那天为止要到期的驱虫 / 疫苗 / 护理 + 在吃的药。
+             放在切换条上面：有时效，切到哪段都看得到。老后端没有就整块不出。 -->
+        <view wx:if="{{todo.length}}" class="cc-todo">
+          <view class="cc-todo-hd"><image class="cc-todo-ic" src="/assets/icons/bell.svg" mode="aspectFit" />这几天要做的</view>
+          <view wx:for="{{todo}}" wx:key="text" class="cc-todo-row {{item.warn ? 'warn' : ''}}"><view class="cc-dot"></view><text class="cc-todo-t">{{item.text}}</text><text wx:if="{{item.tag}}" class="cc-todo-tag">{{item.tag}}</text></view>
+          <view wx:if="{{todoMore}}" class="cc-todo-more">还有 {{todoMore}} 件，点「身体」看全部</view>
+        </view>
+
+        <!-- ④ 分段切换：这张卡有哪几段就出哪几格（见 care.js buildSegs） -->
+        <view class="cc-seg" aria-role="tablist">
+          <view wx:for="{{segs}}" wx:key="k" class="cc-seg-i {{item.on ? 'on' : ''}}" data-k="{{item.k}}" bindtap="onSeg" aria-role="tab" aria-selected="{{item.on}}">{{item.t}}</view>
+        </view>
+
+        <!-- 照顾：「千万别喂」永远第一条（说错会出事，暖色底）；其余照做卡时填的顺序 -->
+        <view wx:if="{{seg === 'care'}}" class="cc-pane">
+          <view wx:if="{{b.forbidden}}" class="cc-row warn">
+            <view class="cc-ic"><image src="/assets/icons/ban.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">千万别喂</view><view class="cc-t">{{b.forbidden}}</view></view>
+          </view>
+          <view class="cc-row">
+            <view class="cc-ic"><image src="/assets/icons/bowl.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">怎么喂</view><view class="cc-t">{{b.feeding || '—'}}{{b.feedWhat ? ('，' + b.feedWhat) : ''}}</view></view>
+          </view>
+          <view wx:if="{{b.toilet}}" class="cc-row">
+            <view class="cc-ic"><image src="/assets/icons/{{toiletIcon}}.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">{{toiletLabel}}</view><view class="cc-t">{{b.toilet}}</view></view>
+          </view>
+          <view wx:if="{{fear}}" class="cc-row">
+            <view class="cc-ic"><image src="/assets/icons/mood-sad.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">怕什么</view><view class="cc-t">{{fear}}</view></view>
+          </view>
+          <view wx:if="{{soothe}}" class="cc-row">
+            <view class="cc-ic"><image src="/assets/icons/heart.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">怎么安抚</view><view class="cc-t">{{soothe}}</view></view>
+          </view>
+          <view wx:if="{{b.habit}}" class="cc-row">
+            <view class="cc-ic"><image src="/assets/icons/moon.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">作息 · 习惯</view><view class="cc-t">{{b.habit}}</view></view>
+          </view>
+        </view>
+
+        <!-- 身体：新后端现算的健康要点（疫苗 / 驱虫 / 护理 / 在吃的药 / 过敏 / 病史 + 常去医院一键拨号）；老后端照旧显示做卡那一刻的旧快照。
+             「最近状态」（主人那边 AI 总结的近况）也放这一段最后。
+             2026-09-19 care-3：新后端带了 health 却一行都算不出来（比如疫苗只在 AI 聊天里口述过、没逐条记）→ 照旧显示旧快照，别让这一格只剩一句免责。 -->
+        <view wx:if="{{seg === 'health'}}" class="cc-pane">
+          <block wx:if="{{hasHealth && (healthRows.length || vetName || vetPhone)}}">
+            <view wx:for="{{healthRows}}" wx:key="index" class="cc-row">
+              <view class="cc-ic"><image src="/assets/icons/{{item.icon}}.svg" mode="aspectFit" /></view>
+              <view class="cc-body"><view class="cc-k">{{item.k}}</view><view class="cc-t">{{item.v}}<text wx:if="{{item.s}}" class="cc-s {{item.warn ? 'warn' : ''}}"> · {{item.s}}</text></view></view>
+            </view>
+            <view wx:if="{{vetName || vetPhone}}" class="cc-row">
+              <view class="cc-ic"><image src="/assets/icons/hospital.svg" mode="aspectFit" /></view>
+              <view class="cc-body"><view class="cc-k">常去医院</view><view class="cc-t">{{vetName || '医院'}}</view></view>
+              <view wx:if="{{vetPhone}}" class="cc-pill" bindtap="onCallVet">打电话</view>
+            </view>
+          </block>
+          <view wx:elif="{{b.careLine}}" class="cc-row">
+            <view class="cc-ic"><image src="/assets/icons/stethoscope.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">疫苗 · 驱虫</view><view class="cc-t">{{b.careLine}}</view></view>
+          </view>
+          <view wx:if="{{b.recap}}" class="cc-row">
+            <view class="cc-ic"><image src="/assets/icons/note.svg" mode="aspectFit" /></view>
+            <view class="cc-body"><view class="cc-k">最近状态</view><view class="cc-t">{{b.recap}}</view></view>
+          </view>
+          <view class="cc-disclaim">身体不舒服，请直接联系主人或带去看兽医</view>
+        </view>
+
+        <!-- 记录（第一期 · 只有新后端才有这一格）：拿到同一张卡的几个人互相看得到；「记一笔」是描边的次级按钮，头顶气泡仍是这页唯一的主入口 -->
+        <view wx:if="{{seg === 'notes'}}" class="cc-pane">
+          <block wx:if="{{notes.length}}">
+            <block wx:for="{{notes}}" wx:key="id">
+              <view wx:if="{{notesAll || index < 3}}" class="cc-row">
+                <view class="cc-ic"><image src="/assets/icons/pencil.svg" mode="aspectFit" /></view>
+                <view class="cc-body"><view class="cc-k">{{item.when}} · {{item.who}}</view><view class="cc-t">{{item.body}}</view></view>
+              </view>
+            </block>
+            <view wx:if="{{notes.length > 3}}" class="cc-more" bindtap="onToggleNotesAll">{{notesAll ? '收起' : '看全部 ' + notes.length + ' 条'}}</view>
+          </block>
+          <view wx:else class="cc-empty">照看 TA 时随手记一笔，主人那边看得到</view>
+          <view wx:if="{{token}}" class="cc-ghost" bindtap="onOpenNote"><image src="/assets/icons/pencil.svg" mode="aspectFit" />记一笔</view>
+        </view>
+
+        <!-- 急事：主人电话（实心，这一段唯一的实心按钮）+ 微信；备用联系人 / 24 小时急诊 / 能不能先送医 -->
+        <view wx:if="{{seg === 'em'}}" class="cc-pane">
+          <view class="cc-em">
+            <view wx:if="{{b.returnDate}}" class="cc-em-line">主人预计 {{b.returnDate}} 回来</view>
+            <view wx:if="{{b.owner.phone || b.owner.wechat}}" class="cc-em-acts">
+              <view wx:if="{{b.owner.phone}}" class="cc-em-btn call" bindtap="onCall">打电话给主人</view>
+              <view wx:if="{{b.owner.wechat}}" class="cc-em-btn" bindtap="onCopyWx"><image src="/assets/icons/message.svg" mode="aspectFit" />复制微信</view>
+            </view>
+            <view wx:else class="cc-em-none">主人暂未留联系方式</view>
+            <view wx:if="{{b.owner.backup}}" class="cc-row">
+              <view class="cc-ic w"><image src="/assets/icons/phone.svg" mode="aspectFit" /></view>
+              <view class="cc-body"><view class="cc-k">备用联系人</view><view class="cc-t">{{b.owner.backup}}</view></view>
+            </view>
+            <view wx:if="{{b.owner.emergencyVet}}" class="cc-row">
+              <view class="cc-ic w"><image src="/assets/icons/sos.svg" mode="aspectFit" /></view>
+              <view class="cc-body"><view class="cc-k">24 小时急诊</view><view class="cc-t">{{b.owner.emergencyVet}}</view></view>
+            </view>
+            <view wx:if="{{b.owner.canTreat}}" class="cc-ok">✓ 紧急时可以先送医，费用主人承担</view>
+            <!-- 〔2026-08-09〕这张卡的微信「转发」是敞开的：帮忙看宠常常要拉上家人，剥掉转发
+                 拦不住截图、却掐死了真需求。所以不禁，改成让要转发的人知道自己在传什么。
+                 主人侧的可见性（卡还开着 / 随时收回）才是这件事真正的解，见 profile 状态行。 -->
+            <view wx:if="{{b.owner.phone || b.owner.wechat}}" class="cc-note">这张卡上有主人的电话 · 要多一个人帮忙，让主人再发一张给对方</view>
+          </view>
+        </view>
+
+        <!-- 性格：性格卡 + 「怎么跟 TA 相处」（组件 components/persona-card，和朋友主页共用，改样子两边一起变）；不是 8 型之一就没有这一格 -->
+        <view wx:if="{{seg === 'persona'}}" class="cc-pane">
+          <persona-card wx:if="{{personaType}}" class="care-persona" type="{{personaType}}" />
+        </view>
+
+        <!-- 放进「我帮看的」：登录寄养人把这只放进「我的」页临时货架，下次不用翻微信找链接。点了才登录(onLoad 保持零登录)。一行浅色链接，不抢戏。 -->
+        <view wx:if="{{token}}" class="cc-link" bindtap="onWatch"><image src="/assets/icons/pin.svg" mode="aspectFit" />放进「我帮看的」，下次好找 ›</view>
+
+        <view class="care-foot" bindtap="onMakeOwn"><image class="cf-ico" src="/assets/icons/paw.svg" mode="aspectFit" />也给你家宝贝做一张专属主页</view>
+      </view>
+    </block>
+    <view class="care-tailpad"></view>
+  </scroll-view>
+
+  <!-- 往下滑过切换条后浮出来的小切换条（09-17 C3）：返回 + 同样那几格，长的一段看到一半也能换。
+       和朋友主页滑动顶栏 .v-navbar 同一个做法：平时透明不接点击，只切 opacity 不动布局；padding-right 给右上角胶囊让位。 -->
+  <view wx:if="{{ready && !loading}}" class="cc-fbar {{segFloat ? 'on' : ''}}" style="padding-top:{{safeTop}}px; padding-right:{{capsuleReserve}}px;">
+    <view class="cc-fbar-back" bindtap="onBack">‹</view>
+    <view class="cc-fbar-seg" aria-role="tablist">
+      <view wx:for="{{segs}}" wx:key="k" class="cc-fbar-i {{item.on ? 'on' : ''}}" data-k="{{item.k}}" bindtap="onSeg" aria-role="tab" aria-selected="{{item.on}}">{{item.t}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{sheet.open}}" class="cn-mask" bindtap="onCloseNote">
+    <view class="cn-sheet" catchtap="onNoop">
+      <view class="cn-grip"></view>
+      <view class="cn-title">今天的我怎么样？</view>
+      <view wx:for="{{sheet.groups}}" wx:for-item="g" wx:key="key" class="cn-grp">
+        <text class="cn-gk">{{g.title}}</text>
+        <view class="cn-chips">
+          <view wx:for="{{g.opts}}" wx:for-item="o" wx:key="v" class="cn-chip {{o.on ? 'on' : ''}}" data-k="{{g.key}}" data-v="{{o.v}}" bindtap="onPickNote">{{o.t}}</view>
+        </view>
+      </view>
+      <input class="cn-input" value="{{sheet.text}}" bindinput="onNoteText" maxlength="60" placeholder="想跟主人说的一句话（选填）" placeholder-class="cn-ph" />
+      <view class="cn-grp">
+        <text class="cn-gk">你是我的</text>
+        <view class="cn-chips">
+          <view wx:for="{{labelChips}}" wx:key="t" class="cn-chip {{item.on ? 'on' : ''}}" data-t="{{item.t}}" bindtap="onPickLabel">{{item.t}}</view>
+        </view>
+      </view>
+      <view class="cn-submit {{sheet.saving ? 'busy' : ''}}" bindtap="onSubmitNote">{{sheet.saving ? '正在记…' : '记好了'}}</view>
+      <view class="cn-cancel" bindtap="onCloseNote">先不记</view>
+    </view>
+  </view>
+</view>

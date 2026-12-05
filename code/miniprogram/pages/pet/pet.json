@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "tabbar": "/components/tabbar/tabbar",
+    "pet-blocks": "/components/pet-blocks/pet-blocks",
+    "invite-sheet": "/components/invite-sheet/invite-sheet"
+  },
+  "disableScroll": true
+}

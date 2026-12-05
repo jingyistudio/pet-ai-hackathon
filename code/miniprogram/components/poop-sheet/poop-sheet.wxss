@@ -1,0 +1,86 @@
+/* 记一次便便 half-sheet · 自带色值（同 reminder-picker / invite-sheet 的做法），色卡照 DESIGN_TOKENS */
+.ps-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 200;
+  background: rgba(46,33,80,.42);
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.ps-sheet {
+  background: #FDFAF6; border-radius: 26px 26px 0 0;
+  max-height: 88vh; display: flex; flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: ps-up .28s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes ps-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.ps-grip { width: 32px; height: 4px; border-radius: 99px; background: rgba(150,120,200,.26); margin: 14px auto 12px; }
+.ps-head { display: flex; align-items: center; gap: 8px; padding: 0 18px 4px; }
+.ps-t { font-size: 16px; font-weight: 700; color: #2E2150; }
+.ps-nth { font-size: 11px; color: #8A7DB8; background: rgba(172,143,218,.14); border-radius: 999px; padding: 3px 9px; }
+.ps-x { margin-left: auto; font-size: 24px; color: #B3A7D6; line-height: 1; padding: 0 2px; }
+/*
+   `<scroll-view>` 在微信里带一个内置的 width:100%，而全局默认是 content-box ——
+   于是 100% + 左右各 18 的 padding = **比容器宽 36px**，整块内容往右溢出、右边一律被裁。
+   隔壁 reminder-picker 没事是因为它的 padding 挂在外层 <view> 上（宽度 auto 的块级元素
+   padding 会自然内缩，不撑宽）。**结论：任何 scroll-view 只要写 padding，就必须同时写
+   box-sizing: border-box**，别指望它跟 view 表现一样。 */
+.ps-body { max-height: 66vh; padding: 0 18px; box-sizing: border-box; width: 100%; }
+
+/* 照片：最大的那块，先本地显示再后台传 */
+.ps-photos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.ps-ph { position: relative; width: 92px; height: 92px; border-radius: 14px; overflow: hidden; }
+.ps-ph-img { width: 100%; height: 100%; }
+.ps-ph-up { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; line-height: 22px; text-align: center;
+  font-size: 11px; color: #fff; background: rgba(46,33,80,.5); }
+.ps-ph-x { position: absolute; top: 2px; right: 4px; width: 20px; height: 20px; line-height: 19px; text-align: center;
+  font-size: 15px; color: #fff; background: rgba(46,33,80,.42); border-radius: 50%; }
+.ps-add {
+  width: 92px; height: 92px; border-radius: 14px; border: 1rpx dashed rgba(172,143,218,.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  font-size: 12px; color: #AC8FDA; transition: transform .12s cubic-bezier(.22,.61,.36,1);
+}
+.ps-add.ghost { color: #B3A7D6; }
+.ps-add:active { transform: scale(.96); }
+.ps-add-ic { width: 20px; height: 20px; }
+.ps-priv { font-size: 11px; color: #B3A7D6; line-height: 1.5; margin-top: 7px; }
+
+.ps-lbl { font-size: 12px; color: #8A7DB8; margin: 16px 0 8px; }
+.ps-lbs { font-size: 11px; color: #B3A7D6; margin-left: 5px; }
+.ps-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.ps-chip {
+  font-size: 12.5px; color: #7B6BA8; background: #fff; border: 1px solid rgba(150,120,200,.22);
+  padding: 7px 13px; border-radius: 999px; transition: transform .12s cubic-bezier(.22,.61,.36,1);
+}
+.ps-chip:active { transform: scale(.96); }
+.ps-chip.on { color: #fff; background: linear-gradient(135deg, #AC8FDA 0%, #DBA3D6 100%); border-color: transparent; }
+/* 带血是唯一标红的一档：兽医口径里它是"立即就医"级别的信号，不能和其它现象长一个样 */
+.ps-chip.bad { color: #fff; background: #E8547A; border-color: transparent; }
+
+/* 取样提示：暖色但不刺眼——它是"怎么准备"，不是警报 */
+.ps-note {
+  display: flex; align-items: flex-start; gap: 7px;
+  background: #FFF6EC; border-radius: 12px; padding: 10px 12px; margin-top: 12px;
+  font-size: 11.5px; color: #B0742C; line-height: 1.55;
+}
+.ps-note-ic { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 1px; }
+
+.ps-line { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1rpx solid rgba(150,120,200,.14); }
+.ps-l { font-size: 13px; color: #8A7DB8; }
+.ps-v { font-size: 15px; color: #2E2150; }
+/* 单行输入框必须给固定高度、只留左右内距——上下 padding 会被微信裁字（本仓踩过两次） */
+.ps-in { height: 46px; box-sizing: border-box; padding: 0 12px; margin-top: 12px;
+  background: #F7F4FC; border: 1px solid rgba(150,120,200,.18); border-radius: 12px; font-size: 14px; color: #4A3D7A; }
+.ps-ph-tx { color: #B3A7D6; }
+
+/* 「TA 今天没拉」：安静的一行，不抢主流程；点了变成已选态 */
+.ps-none { margin-top: 14px; text-align: center; font-size: 12.5px; color: #AC8FDA; padding: 8px 0; }
+.ps-none.on { color: #6E5AAE; font-weight: 500; }
+.ps-tail { height: 8px; }
+
+.ps-foot { padding: 12px 18px 16px; }
+.ps-cta {
+  height: 52px; border-radius: 16px; color: #fff; font-size: 15px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #AC8FDA 0%, #DBA3D6 100%);
+  box-shadow: 0 10px 24px rgba(95,61,177,.22);
+  transition: transform .12s cubic-bezier(.22,.61,.36,1);
+}
+.ps-cta:active { transform: scale(.97); }

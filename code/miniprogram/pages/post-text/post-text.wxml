@@ -1,0 +1,39 @@
+<!-- 独立写字页（专门用来打字的那一页，通用：名字 / 悄悄话 / 灵魂小传 / 招牌动作 /
+     自定义标签 / 外链标题网址 / 动态正文… 都跳这里写；其余页面按计划逐步搬过来）。
+     ⚠️ 布局铁律：可点的东西（返回 / 完成）全部排在输入控件【上方】——iOS 的 textarea 幽灵命中层
+     只吞它下方的点击；而且输入控件等参数到齐才渲染，整页生命周期里只挂载一次。 -->
+<view class="pt-screen" style="padding-top:{{safeTop}}px;">
+
+  <!-- padding-right 让开微信胶囊：不让位「完成」就压在胶囊底下点不到（2026-08-08 真机实锤）。
+       .pt-title 是相对本条绝对定位的，padding 变了它会跟着自动收窄，不用另调。 -->
+  <view class="pt-bar" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pt-back" bindtap="onBack" hover-class="none"><text class="pt-bk">‹</text>返回</view>
+    <!-- 标题是相对 padding box 绝对定位的 = 不吃父级 padding-right，得自己让一次，
+         否则它按老的 right:96px 摊开，会和被推到胶囊左边的「完成」叠在一起。 -->
+    <text class="pt-title" style="right:{{capsuleReserve}}px;">{{title}}</text>
+    <view class="pt-done" bindtap="onDone" hover-class="none">完成</view>
+  </view>
+
+  <!-- 示例行：小屏 + 键盘弹起挤不下时会自动收起（foldHints），把高度让给正在写的那一行。 -->
+  <view class="pt-hints" wx:if="{{hints.length && !foldHints}}">
+    <text class="pt-hint" wx:for="{{hints}}" wx:key="index">{{item}}</text>
+  </view>
+
+  <view class="pt-meta">
+    <text class="pt-count {{showCount ? 'on' : ''}}">{{count}} / {{max}}</text>
+  </view>
+
+  <block wx:if="{{ready}}">
+    <textarea wx:if="{{multiline}}" class="pt-ta" style="height:{{taH}}px;"
+      value="{{initText}}" focus="{{focus}}" cursor="{{cursor}}" maxlength="{{max}}"
+      placeholder="{{ph}}" placeholder-class="pt-ph"
+      show-confirm-bar="{{false}}" adjust-position="{{false}}" disable-default-padding="{{true}}"
+      bindinput="onInput" bindkeyboardheightchange="onKb" />
+    <input wx:else class="pt-in"
+      value="{{initText}}" focus="{{focus}}" cursor="{{cursor}}" maxlength="{{max}}"
+      placeholder="{{ph}}" placeholder-class="pt-ph"
+      confirm-type="done" adjust-position="{{false}}"
+      bindinput="onInput" bindconfirm="onDone" />
+  </block>
+
+</view>

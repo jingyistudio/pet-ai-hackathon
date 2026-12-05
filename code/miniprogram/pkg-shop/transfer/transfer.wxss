@@ -1,0 +1,165 @@
+@import "../../styles/tokens.wxss";
+
+/* 主页交接 · 展示层。设计语言照抄本仓：单一丁香紫强调 + 墨字灰度 + 0.5px 发丝线 + 大留白。
+   ⚠️ 零 backdrop-filter（微信不支持 + iOS 吞点击）；点击反馈统一三档且都带 transition。 */
+
+.tr-screen { height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(165deg, var(--mist1), var(--mist3)); }
+.tr-top { height: 48px; flex: none; display: flex; align-items: center; padding: 0 16px; }
+.tr-back { width: 34px; height: 34px; line-height: 31px; font-size: 26px; color: var(--ink-soft); }
+.tr-brand { margin-left: auto; font-size: 12px; letter-spacing: 1px; color: var(--ink-faint); }
+.tr-body { flex: 1; min-height: 0; padding: 0 16px; box-sizing: border-box; }
+
+/* 头区 */
+.tr-hero { display: flex; align-items: center; gap: 12px; padding: 14px 2px 20px; }
+.tr-hero image { width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 2px solid #fff; box-shadow: 0 6px 16px rgba(117, 86, 170, .12); }
+.tr-hero text { display: block; color: var(--ink-deep); font-size: var(--fs-title); font-weight: var(--fw-bold); }
+.tr-hero text + text { margin-top: 4px; color: var(--ink-faint); font-size: 12px; font-weight: var(--fw-regular); }
+
+.tr-section { padding: 20px 0; border-bottom: .5px solid rgba(150, 120, 200, .18); }
+.tr-label { display: block; color: var(--ink-deep); font-size: 15px; font-weight: var(--fw-bold); }
+.tr-hint { margin-top: 12px; color: var(--ink-faint); font-size: 11px; line-height: 1.6; }
+
+.tr-pick { display: flex; align-items: flex-start; gap: 11px; padding: 15px 2px; border-bottom: .5px solid rgba(150, 120, 200, .11); transition: transform var(--dur-press) var(--ease-out); }
+.tr-pick:active { transform: scale(var(--press-card)); }
+.tr-box { width: 20px; height: 20px; flex: none; margin-top: 1px; box-sizing: border-box; border-radius: 6px; border: 1.5px solid rgba(172, 143, 218, .55); color: #fff; font-size: 12px; line-height: 17px; text-align: center; transition: background var(--dur-fast) var(--ease-out); }
+.tr-pick.on .tr-box, .tr-memory.on .tr-box, .tr-ack.on .tr-box { background: linear-gradient(135deg, var(--primary), var(--primary2)); border-color: var(--primary); }
+.tr-box-sm { width: 18px; height: 18px; border-radius: 5px; line-height: 15px; font-size: 11px; }
+.tr-pick-tx { flex: 1; min-width: 0; }
+.tr-pick-tx text { display: block; color: var(--ink); font-size: 13px; }
+.tr-pick-tx text + text { margin-top: 4px; color: var(--ink-faint); font-size: 11px; line-height: 1.5; }
+.tr-pick.on .tr-pick-tx text:first-child { color: var(--ink-deep); font-weight: var(--fw-medium); }
+.tr-pick-more { flex: none; color: var(--primary-dark); font-size: 11px; margin-top: 2px; }
+.tr-mems { padding: 4px 0 2px 31px; }
+.tr-memory { display: flex; align-items: flex-start; gap: 10px; padding: 11px 2px; border-bottom: .5px solid rgba(150, 120, 200, .11); transition: transform var(--dur-press) var(--ease-out); }
+.tr-memory:active { transform: scale(var(--press-card)); }
+.tr-memory text { flex: 1; color: var(--ink-soft); font-size: 12px; line-height: 1.55; }
+.tr-memory.on text { color: var(--ink); }
+/* 邀请发出后：范围已在服务端冻结 → 只读展示，不再是可点控件 */
+.tr-readonly { margin-top: 12px; color: var(--ink); font-size: 13px; line-height: 1.7; }
+
+/* ② 交接之后＝角色改变，不是失去 */
+.tr-after { margin-top: 12px; }
+.tr-after text { display: block; color: var(--ink); font-size: 13px; line-height: 1.7; }
+.tr-after text + text { margin-top: 8px; }
+.tr-after-solo { margin: 22px 0 0; padding: 14px 14px; background: #fff; border: 1px solid rgba(150, 120, 200, .12); border-radius: var(--r-md); }
+.tr-stay { margin-top: 16px; padding: 12px 14px; border-radius: var(--r-sm); background: rgba(255, 255, 255, .72); }
+.tr-stay text { display: block; color: var(--ink-deep); font-size: 12px; font-weight: var(--fw-medium); }
+.tr-stay text + text { margin-top: 5px; color: var(--ink-soft); font-size: 11px; font-weight: var(--fw-regular); line-height: 1.6; }
+
+/* ③ 竖线时间轴：当前步实心、其余空心；不是进度条、不是打勾清单 */
+.tr-steps { margin-top: 14px; }
+.tr-step { display: flex; gap: 12px; }
+.tr-rail { width: 10px; flex: none; display: flex; flex-direction: column; align-items: center; }
+.tr-dot { width: 9px; height: 9px; flex: none; margin-top: 5px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(150, 120, 200, .42); background: transparent; }
+.tr-line { flex: 1; width: 0; min-height: 12px; margin-top: 4px; border-left: .5px solid rgba(150, 120, 200, .3); }
+.tr-step.on .tr-dot { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 4px rgba(172, 143, 218, .16); }
+.tr-step.done .tr-dot { background: rgba(172, 143, 218, .5); border-color: transparent; }
+.tr-step-tx { flex: 1; min-width: 0; padding-bottom: 16px; }
+.tr-step-tx text { display: block; color: var(--ink-faint); font-size: 13px; }
+.tr-step-tx text + text { margin-top: 4px; font-size: 11px; line-height: 1.5; }
+.tr-step.done .tr-step-tx text:first-child { color: var(--ink-soft); }
+.tr-step.on .tr-step-tx text:first-child { color: var(--ink-deep); font-weight: var(--fw-medium); }
+.tr-step.on .tr-step-tx text + text { color: var(--ink-soft); }
+
+/* 现在这一步：只有等/只需转发时，用一张干净白卡代替「没有主按钮」的空屏 */
+.tr-now { margin-top: 22px; padding: 16px 16px; background: #fff; border: 1px solid rgba(150, 120, 200, .12); border-radius: var(--r-md); box-shadow: 0 8px 22px rgba(117, 86, 170, .07); }
+.tr-now text { display: block; color: var(--ink-deep); font-size: 14px; font-weight: var(--fw-medium); }
+.tr-now text + text { margin-top: 6px; color: var(--ink-soft); font-size: 12px; font-weight: var(--fw-regular); line-height: 1.65; }
+
+/* 主行动 */
+.tr-primary { height: 52px; line-height: 52px; margin-top: 22px; text-align: center; border-radius: var(--r-md); color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary2)); box-shadow: 0 10px 24px rgba(117, 86, 170, .22); font-size: 16px; font-weight: var(--fw-bold); transition: transform var(--dur-press) var(--ease-out); }
+.tr-primary:active { transform: scale(var(--press-btn)); }
+.tr-primary.off { opacity: .55; box-shadow: none; }
+.tr-now + .tr-primary { margin-top: 14px; }
+/* open-type="share" 必须用原生 button：写死宽度 + 去掉自带边框，否则真机会缩成一小块 */
+.tr-btn { width: 100%; box-sizing: border-box; padding: 0; margin-left: 0; margin-right: 0; border: none; }
+.tr-btn::after { border: none; }
+/* 次级动作（幽灵按钮）：留给「收回」这类必须看得见、但不该抢主位的行动 */
+.tr-second { height: 46px; line-height: 44px; margin-top: 14px; text-align: center; box-sizing: border-box; border-radius: var(--r-md); background: #fff; border: 1px solid rgba(172, 143, 218, .45); color: var(--primary-dark); font-size: 14px; font-weight: var(--fw-medium); transition: transform var(--dur-press) var(--ease-out); }
+.tr-second:active { transform: scale(var(--press-btn)); }
+.tr-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 14px; }
+.tr-link { color: var(--primary-dark); font-size: 12px; transition: opacity var(--dur-press) var(--ease-out); }
+.tr-link:active { opacity: .6; }
+.tr-link-quiet { color: var(--ink-soft); }
+.tr-under { margin-top: 10px; text-align: center; color: var(--ink-faint); font-size: 11px; }
+
+/* 长按确认（2026-09-23）：完成交接 / 接下 TA 这两个不可逆动作，按住 700ms 才生效——
+   按住即松手，进度条瞬间缩回去（tr-hold-fill 默认 .15s 快速回弹），不会误触发。
+   fill 是一层半透明白色叠在主色按钮上，从左往右填满，视觉上和「进度条」一致。 */
+.tr-hold { position: relative; height: 52px; margin-top: 22px; overflow: hidden; border-radius: var(--r-md); background: linear-gradient(135deg, var(--primary), var(--primary2)); box-shadow: 0 10px 24px rgba(117, 86, 170, .22); }
+.tr-hold-fill { position: absolute; inset: 0; width: 0%; background: rgba(255, 255, 255, .32); transition: width .15s ease-out; }
+.tr-hold.go .tr-hold-fill { width: 100%; transition: width 700ms linear; }
+.tr-hold-tx { position: relative; z-index: 1; display: block; height: 52px; line-height: 52px; text-align: center; color: #fff; font-size: 16px; font-weight: var(--fw-bold); }
+.tr-hold.off { opacity: .55; pointer-events: none; }
+
+/* 交接记录（低频 · 发丝线列表行，不套卡；只读流水，动作都在主行动区） */
+.tr-history { margin-top: 6px; }
+.tr-transfer { padding: 13px 0; border-bottom: .5px solid rgba(150, 120, 200, .11); }
+.tr-transfer text { display: block; color: var(--ink); font-size: 13px; }
+.tr-transfer text + text { margin-top: 4px; color: var(--ink-faint); font-size: 10px; line-height: 1.4; }
+
+/* 接收方：主页全貌 */
+.tr-card { margin: 8px 0 4px; padding: 24px 20px 20px; text-align: center; background: #fff; border: 1px solid rgba(150, 120, 200, .12); border-radius: var(--r-lg); box-shadow: 0 8px 22px rgba(117, 86, 170, .07); }
+.tr-card-av { width: 88px; height: 88px; border-radius: 50%; background: var(--mist3); }
+.tr-card-nm { display: block; margin-top: 14px; color: var(--ink-deep); font-size: var(--fs-title); font-weight: var(--fw-bold); }
+.tr-card-sp { display: block; margin-top: 5px; color: var(--ink-soft); font-size: 12px; }
+.tr-card-tip { display: block; margin-top: 14px; color: var(--ink-faint); font-size: 12px; }
+.tr-preview { margin-top: 12px; color: var(--ink); font-size: 13px; line-height: 1.7; }
+
+/* 半屏确认（全页零 wx.showModal） */
+.tr-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 200; background: rgba(46, 33, 80, .38); display: flex; flex-direction: column; justify-content: flex-end; }
+.tr-sheet { background: var(--cream); border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); animation: tr-up var(--dur-base) var(--ease-drawer); }
+@keyframes tr-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.tr-grip { width: 38px; height: 4px; border-radius: 99px; background: rgba(150, 120, 200, .28); margin: 0 auto 18px; }
+.tr-sheet-t { display: block; color: var(--ink-deep); font-size: 18px; font-weight: var(--fw-bold); }
+.tr-sheet-b { display: block; margin-top: 12px; color: var(--ink); font-size: 13px; line-height: 1.75; }
+.tr-sheet-n { display: block; margin-top: 8px; color: var(--ink-faint); font-size: 11px; line-height: 1.6; }
+.tr-ack { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 12px 13px; border-radius: var(--r-sm); background: rgba(255, 255, 255, .8); border: .5px solid rgba(150, 120, 200, .18); transition: transform var(--dur-press) var(--ease-out); }
+.tr-ack:active { transform: scale(var(--press-card)); }
+.tr-ack text { flex: 1; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.tr-ack.on text { color: var(--ink-deep); font-weight: var(--fw-medium); }
+.tr-go { height: 52px; line-height: 52px; margin-top: 16px; text-align: center; border-radius: var(--r-md); color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary2)); box-shadow: 0 10px 24px rgba(117, 86, 170, .22); font-size: 16px; font-weight: var(--fw-bold); transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+.tr-go:active { transform: scale(var(--press-btn)); }
+.tr-go.off { opacity: .42; box-shadow: none; }
+.tr-go.off:active { transform: none; }
+.tr-later { margin-top: 14px; text-align: center; color: var(--ink-soft); font-size: 13px; transition: opacity var(--dur-press) var(--ease-out); }
+.tr-later:active { opacity: .6; }
+.tr-safe { height: 4px; }
+
+/* 骨架 / 空态 */
+.tr-loading { padding: 24px 16px; }
+.tr-loading view { height: 88px; margin-top: 14px; border-radius: var(--r-sm); background: rgba(255, 255, 255, .72); }
+.tr-loading view:first-child { margin-top: 0; }
+.tr-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 40px 80px; text-align: center; }
+.tr-empty image { width: 38px; height: 38px; opacity: .55; }
+.tr-empty-t { margin-top: 14px; color: var(--ink-deep); font-size: var(--fs-h); font-weight: var(--fw-bold); }
+.tr-empty-b { margin-top: 10px; color: var(--ink-soft); font-size: 12px; line-height: 1.7; }
+.tr-empty-go { margin-top: 22px; padding: 0 26px; height: 44px; line-height: 42px; box-sizing: border-box; border-radius: var(--r-md); background: #fff; border: 1px solid rgba(172, 143, 218, .45); color: var(--primary-dark); font-size: 14px; font-weight: var(--fw-medium); transition: transform var(--dur-press) var(--ease-out); }
+.tr-empty-go:active { transform: scale(var(--press-btn)); }
+.tr-pad { height: calc(28px + env(safe-area-inset-bottom)); }
+
+/* ── 交接完成回执（2026-08-09）───────────────────────────────────
+   替掉原来的 toast + reLaunch。一生可能只做一次的事，做完该有一张正经的回执：
+   交过去了什么、失去了什么，白纸黑字摆一次。
+   ⚠️ 刻意没有关闭叉、点蒙版也不关：唯一出口是那颗「好」。它不是弹窗，是这条路的终点。 */
+.rc-mask { position: fixed; inset: 0; background: rgba(30,20,50,.5); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.rc-card { width: 100%; max-width: 330px; background: var(--cream); border-radius: 22px; padding: 26px 22px 20px; box-shadow: 0 18px 48px rgba(40,25,80,.28); }
+.rc-ic { width: 52px; height: 52px; border-radius: 50%; background: rgba(29,158,117,.13); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+.rc-ic image { width: 24px; height: 24px; }
+.rc-t { font-size: 18px; font-weight: var(--fw-medium); color: var(--ink-deep); text-align: center; }
+.rc-s { font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft); text-align: center; margin-top: 8px; line-height: 1.6; }
+.rc-list { background: #fff; border: 1px solid rgba(150,120,200,.14); border-radius: 14px; padding: 13px 14px; margin-top: 18px; }
+.rc-list-t { display: block; font-size: 11px; font-weight: var(--fw-regular); color: var(--ink-faint); margin-bottom: 7px; }
+.rc-list-i { display: block; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-deep); line-height: 1.85; }
+/* 失去了什么：用暖橙底而不是红——这不是错误，是一件慎重的事做完了 */
+.rc-warn { font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-soft); line-height: 1.65; margin-top: 14px; padding: 11px 12px; background: rgba(250,238,218,.55); border-radius: 12px; }
+.rc-tip { font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-soft); line-height: 1.65; margin-top: 12px; }
+.rc-btn {
+  margin-top: 20px; height: 50px; border-radius: 15px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  color: #fff; font-size: 15px; font-weight: var(--fw-medium);
+  box-shadow: 0 8px 20px rgba(135,93,206,.26);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.rc-btn:active { transform: scale(var(--press-btn)); }

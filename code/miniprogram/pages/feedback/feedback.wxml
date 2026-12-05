@@ -1,0 +1,58 @@
+<!-- 帮助与反馈 pages/feedback。
+     ⚠️ 本页零原生 <input>/<textarea>（iOS 18.4+ 幽灵命中层会吞掉「发送」）——打字一律跳 pages/post-text。 -->
+<view class="fb-screen" style="padding-top:{{safeTop}}px;">
+
+  <view class="fb-top">
+    <view class="fb-back" bindtap="onBack">‹</view>
+    <view class="fb-title">{{sent ? '' : '说给我们听'}}</view>
+    <view class="fb-pad"></view>
+  </view>
+
+  <!-- ① 写反馈 -->
+  <scroll-view wx:if="{{!sent}}" scroll-y class="fb-body">
+    <view class="fb-lead">你说的每一句我们都看得到。想到什么写什么，不用客气。</view>
+
+    <view class="fb-sec">想说的是</view>
+    <view class="fb-chips">
+      <view class="fb-chip {{item.on ? 'on' : ''}}" wx:for="{{kinds}}" wx:key="key"
+        data-k="{{item.key}}" bindtap="onPickKind">{{item.label}}</view>
+    </view>
+
+    <!-- 遇到问题才问手机：能省下大半的排查时间，其余类型不打扰 -->
+    <block wx:if="{{kind === 'bug'}}">
+      <view class="fb-sec">你用的是</view>
+      <view class="fb-chips">
+        <view class="fb-chip {{item.on ? 'on' : ''}}" wx:for="{{oses}}" wx:key="key"
+          data-k="{{item.key}}" bindtap="onPickOs">{{item.label}}</view>
+      </view>
+    </block>
+
+    <view class="fb-card" bindtap="onWrite">
+      <text wx:if="{{text}}" class="fb-card-tx">{{text}}</text>
+      <text wx:else class="fb-card-ph">{{textPh}}</text>
+    </view>
+
+    <view class="fb-row" bindtap="onWriteContact">
+      <text class="fb-row-l">留个联系方式</text>
+      <text class="fb-row-v {{contact ? '' : 'ph'}}">{{contact || '选填'}}</text>
+      <text class="fb-row-go">›</text>
+    </view>
+    <view class="fb-note">留下的话，弄好了我们回来告诉你。</view>
+
+    <view class="fb-bottom-space"></view>
+  </scroll-view>
+
+  <view wx:if="{{!sent}}" class="fb-foot">
+    <view class="fb-send {{canSend ? '' : 'soft'}}" bindtap="onSend">{{sending ? '发送中…' : '发送'}}</view>
+    <view class="fb-wx" bindtap="onCopyWx">要发截图？加微信找我们 · moodmold</view>
+  </view>
+
+  <!-- ② 发出去之后 -->
+  <view wx:else class="fb-done">
+    <image class="fb-done-ic" src="/assets/icons/check.svg" mode="aspectFit" />
+    <view class="fb-done-tt">收到了</view>
+    <view class="fb-done-sub">谢谢你愿意说这一句。{{contact ? '有进展我们来找你。' : '我们会一条条看完。'}}</view>
+    <view class="fb-done-btn" bindtap="onBack">好</view>
+  </view>
+
+</view>

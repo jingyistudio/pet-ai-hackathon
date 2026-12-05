@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "nearby-panel": "/pkg-social/components/nearby-panel/nearby-panel",
+    "social-soon": "/components/social-soon/social-soon"
+  }
+}

@@ -1,0 +1,274 @@
+<!-- 商品详情 sc-product · 固定顶栏 + 可滚详情 + 固定底栏。
+     有 gallery 的商品（宠物防丢牌）：4:5 产品图 + 完整电商详情图；
+     其余商品：保留原「大图 + 看我的版本 mockup + 卖点」布局。 -->
+<view class="pd-screen {{p.gallery ? 'warm' : ''}}">
+  <!-- 固定顶栏 -->
+  <view class="pd-top" style="padding-top:{{safeTop}}px;">
+    <view class="pd-back" bindtap="onBack">‹</view>
+    <view class="pd-toptitle">商品详情</view>
+    <view class="pd-top-pad"></view>
+  </view>
+
+  <scroll-view scroll-y class="pd-body">
+
+    <!-- ══════════ 新版：4:5 产品图 + 完整电商详情图（宠物防丢牌） ══════════ -->
+    <block wx:if="{{p.gallery}}">
+      <!-- 固定 4:5 展示位（750×938rpx），不随图动态改高、不裁切拉伸；本地图已预加载，切换无白屏 -->
+      <view class="pd-gallery-wrap">
+        <swiper class="pd-gallery" current="{{gIndex}}" bindchange="onGallerySwipe"
+                circular="{{p.gallery.length > 1}}" duration="320" interval="4500" autoplay="{{p.gallery.length > 1}}">
+          <swiper-item wx:for="{{p.gallery}}" wx:key="*this">
+            <image class="pd-gallery-img" src="{{item}}" mode="aspectFill" />
+          </swiper-item>
+        </swiper>
+        <view wx:if="{{p.gallery.length > 1}}" class="pd-dots">
+          <view wx:for="{{p.gallery}}" wx:key="*this" class="pd-dot {{gIndex===index ? 'on' : ''}}"
+                data-i="{{index}}" bindtap="onDot"></view>
+        </view>
+      </view>
+
+      <!-- 信息：微标签 / 商品名 / 副句 / 价格 / 发货 -->
+      <view class="pd-lead">
+        <view class="pd-brandtag"><text class="pd-brandtag-b">MOODMOLD</text> {{p.microTag}}</view>
+        <view class="pd-name2">{{p.name}}</view>
+        <view wx:if="{{p.sub}}" class="pd-sub2">{{p.sub}}</view>
+        <!-- 挂上就送（身份牌 · 首页 F 八）：标题下最显眼的那条，淡紫小条 -->
+        <view wx:if="{{p.gift}}" class="pd-gift">
+          <view class="pd-gift-t">{{p.gift.t}}</view>
+          <view class="pd-gift-d">{{p.gift.d}}</view>
+        </view>
+        <view wx:if="{{p.detailLead}}" class="pd-lead-copy">{{p.detailLead}}</view>
+        <!-- 🔁 排 bug 6-9（2026-10-13）：老分享卡点进停售的那几样（10-04 商店下架），以前照样讲预约金和价格、一个字不提停了 -->
+        <view wx:if="{{p.salesStopped}}" class="pd-stopped">这件暂停制作了，现在下不了单。想要的话，点下面问问客服。</view>
+        <view class="pd-price2"><text class="pd-cur2">¥</text>{{p.priceYuan}}</view>
+        <view class="pd-deliv2"><image class="pd-deliv2-ic" src="{{p.deliveryIcon}}" mode="aspectFit" />{{p.delivery}}</view>
+      </view>
+
+      <!-- 「挂上以后，TA 就有」（身份牌 · 首页 F 六.1）：只列已上线 / 这一批就上的权益；最后一样「一块牌，一个家」
+           只在入场券开关开着时出现（product.js onLoad 筛）。这一版式原来不显示卖点（只有长图），所以放在长图前面。 -->
+      <view wx:if="{{p.perksTitle}}" class="pd-perks">
+        <view class="pd-card-tt">{{p.perksTitle}}</view>
+        <view class="pd-hl" wx:for="{{p.highlights}}" wx:key="t">
+          <view class="pd-hl-ic"><image src="{{item.ic}}" mode="aspectFit" /></view>
+          <view class="pd-hl-main">
+            <view class="pd-hl-t">{{item.t}}</view>
+            <view class="pd-hl-d">{{item.d}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!--
+             「这枚牌，想做给谁？」＋ 头像行「绑定 TA 的主页二维码 / 选好后，我们会把这一枚做给 TA」。
+             那是旧机制（下单时定好刻哪只的码）。现在**牌是空白量产件、收到后主人自己扫背面的码绑**
+             （`utils/products.js` 注释与 `api/admin/tag-mint.js` 权威；工厂 317 块也是空白出厂、一块一码），
+             页面留着旧问法 ＝ 上面让买家选一只、下面告诉他收到自己绑，**两句话互相打架**。
+             → 整块去掉；买家少一步，多只装也不用选。
+             ⚠️ 连带删掉的：`onPickPetRow` / `_loadPickPets` / `_promptCreatePet` / `_wantTag`
+                以及 `onPreorder`、`onWant` 里 gallery 的特殊分支（都只为这块存在，留着就是会再打架的死代码）。
+             ⚠️ 下单不再带 petId：后端 `lib/orders.js` 那列本来就可空（`body.petId || null`），
+                结算页也只拿它挑「看我的版本」那张图、挑不到就用官方样品图，都不会炸。 -->
+
+      <!-- 购买须知（2026-10-18）：退换规则必须在【付款前】说清楚。宠物身份牌走长图版式，页面上没有旧版式的「放心下单」那一块，
+           所以放在这里（卖点卡和长图之间）。这一句和结算页、订单详情、小程序政策页、隐私补充文档逐字一致
+            test-shop-flow-1018 S17 守着，并且要求它出现在长图版式这一支里）。改一处几处一起改。 -->
+      <view class="pd-buyinfo">
+        <view class="pd-card-tt">购买须知</view>
+        <view class="pd-buyinfo-p">全国包邮，发货后可以在订单里看物流、确认收货。</view>
+        <view class="pd-buyinfo-p">宠物身份牌是标准商品，收到后未使用、未损坏的，7 天内可以无理由退货（寄回运费由你承担）；有质量问题（如破损、印错、发错货）的，联系客服补发或退款，运费由我们承担。未发货前可以申请取消。</view>
+      </view>
+
+      <!--
+              `<text class="pd-detail-title">把 TA 的主页，挂在身上</text>`，
+              而紧接着的第 1 张详情图上印的大标题就是「把 TA 的档案，挂在身上。」——同一句话连着出现两次。
+              → 删掉页面上这一行，只留「产品详情」小标（电商页要有分节标签）。
+              ⚠️ 以后往详情图里加带大标题的图时，先看一眼页面上有没有同一句话；
+                 页面文字和图里的字是两个人在不同时候写的，最容易撞。
+                 `.pd-detail-title` 的样式留着没删，以后这里要放别的小标还能用。 -->
+      <view class="pd-detail-head">
+        <text class="pd-detail-kicker">产品详情</text>
+      </view>
+      <view class="pd-detail-stack">
+        <image wx:for="{{p.detailImages}}" wx:key="*this" class="pd-detail-image" src="{{item}}" mode="widthFix" />
+      </view>
+
+    </block>
+
+    <!-- ══════════ 旧版：大图 + 看我的版本 + 卖点（帽 / 钥匙扣 / 手办等） ══════════ -->
+    <block wx:else>
+      <!-- 🔁 排 bug 6-9 补（10-13 截图时发现）：停售的那几样（钥匙扣 / 帽子 / 手办）走的都是这一版，第一版只在名片牌那版加了这条＝一次都没显示过。
+           放在最上面，一进来就看得到。 -->
+      <view wx:if="{{p.salesStopped}}" class="pd-stopped pd-stopped-top">这件暂停制作了，现在下不了单。想要的话，点下面问问客服。</view>
+      <view class="pd-hero">
+        <!-- 官方样品有多张时，自动轮播；用户的专属效果图仍只完整展示一张。 -->
+        <swiper wx:if="{{!showMine && p.heroImages && p.heroImages.length > 1}}" class="pd-product-swiper"
+                current="{{gIndex}}" bindchange="onGallerySwipe" circular="{{true}}"
+                autoplay="{{true}}" interval="4500" duration="320">
+          <swiper-item wx:for="{{p.heroImages}}" wx:key="*this">
+            <image src="{{item}}" mode="aspectFit" binderror="onMyImgError" />
+          </swiper-item>
+        </swiper>
+        <image wx:else src="{{showMine && myImg ? myImg : p.img}}" mode="aspectFit" binderror="onMyImgError" />
+        <view wx:if="{{!showMine && p.heroImages && p.heroImages.length > 1}}" class="pd-product-dots">
+          <view wx:for="{{p.heroImages}}" wx:key="*this" class="pd-product-dot {{gIndex===index ? 'on' : ''}}"></view>
+        </view>
+        <!-- 生成中遮罩 -->
+        <view wx:if="{{mockState==='loading'}}" class="pd-mock-loading">
+          <view class="pd-mock-spin"></view>
+          <view class="pd-mock-tip">正在为{{petName ? (' ' + petName + ' ') : '你的宝贝'}}定制<text class="pd-mock-sub">约 30–60 秒，做好自动显示</text></view>
+        </view>
+        <!-- 版本切换（生成好后） -->
+        <view wx:if="{{myImg}}" class="pd-ver">
+          <view class="pd-ver-tab {{showMine ? 'on' : ''}}" bindtap="onShowMine">我的版本</view>
+          <view class="pd-ver-tab {{!showMine ? 'on' : ''}}" bindtap="onShowSample">官方样品</view>
+        </view>
+      </view>
+
+      <!-- 多宠物：选「给谁定制这个」→ 切谁就看谁做好的样子（用户有 ≥2 只宠物时才出现）。
+           2026-09-19（shop-11）：不再跟「看我的版本」绑在一起——那个功能关了，选宝贝仍要能选，选中的那只会带到结算页。 -->
+      <view wx:if="{{showPetSwitch}}" class="pd-petpick {{mockState==='loading' ? 'busy' : ''}}">
+        <text class="pd-petpick-lb">给谁定制</text>
+        <scroll-view scroll-x class="pd-petpick-row">
+          <view wx:for="{{pets}}" wx:key="id" class="pd-pet {{selectedPetId===item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onPickPet">
+            <image class="pd-pet-av" src="{{item.avatar}}" mode="aspectFill" />
+            <text class="pd-pet-nm">{{item.name}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 个性化 CTA：把 TA 的形象套到这个产品上（静默查期间不显示，避免闪一下） -->
+      <view wx:if="{{canMock && !myImg && !mockChecking}}" class="pd-mock-cta {{mockState==='loading' ? 'busy' : ''}}" bindtap="onTryMine">
+        <image class="pd-mock-cta-ic" src="/assets/icons/paw.svg" />
+        <text class="pd-mock-cta-tx">{{mockState==='loading' ? '定制中…' : (petName ? ('看看 ' + petName + ' 做成这个') : '看看我的宠物做成这个')}}</text>
+        <text wx:if="{{mockState!=='loading'}}" class="pd-mock-cta-go">›</text>
+      </view>
+      <!-- 重新生成：换了形象后主动更新（生成过才显示） -->
+      <view wx:if="{{myImg && mockState!=='loading'}}" class="pd-mock-redo" bindtap="onRegenerate">
+        <text class="pd-mock-redo-ic">↻</text>换了 TA 的形象？重新生成
+      </view>
+
+      <view class="pd-info">
+        <text class="pd-badge {{p.badgeType==='hot' ? '' : 'presale'}}">{{p.badge}}</text>
+        <view class="pd-name">{{p.name}}</view>
+        <view class="pd-price">{{p.price}}<text wx:if="{{p.priceSub}}" class="pd-price-sub">{{p.priceSub}}</text></view>
+        <view class="pd-desc">{{p.desc}}</view>
+        <view class="pd-delivery"><image class="pd-delivery-ic" src="{{p.deliveryIcon}}" mode="aspectFit" />{{p.delivery}}</view>
+      </view>
+
+      <!-- 卖点 -->
+      <view class="pd-card">
+        <view class="pd-card-tt">为什么值得做</view>
+        <view class="pd-hl" wx:for="{{p.highlights}}" wx:key="t">
+          <view class="pd-hl-ic"><image src="{{item.ic}}" mode="aspectFit" /></view>
+          <view class="pd-hl-main">
+            <view class="pd-hl-t">{{item.t}}</view>
+            <view class="pd-hl-d">{{item.d}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 放心下单 -->
+      <view class="pd-trust">
+        <view class="pd-trust-tt">放心下单</view>
+        <view class="pd-trust-row"><text class="pd-trust-ic">✓</text>用 TA 的专属形象定制，独一无二</view>
+        <!-- 停售的：预约金、发货那几句都不说（下不了单，说了是空话 · 排 bug 6-9） -->
+        <block wx:if="{{p.salesStopped}}"></block>
+        <block wx:elif="{{isDeposit}}">
+          <view class="pd-trust-row"><text class="pd-trust-ic">✓</text>先付预约金锁定名额，客服一对一确认形象与款式，满意再制作</view>
+          <!-- 退款规则必须在【付款前】就说清楚，这是消费者权益的硬要求，不是可删的装饰文案 -->
+          <view class="pd-trust-row"><text class="pd-trust-ic">✓</text>预约金可抵总价，开始制作前可全额退</view>
+        </block>
+        <block wx:else>
+          <view class="pd-trust-row"><text class="pd-trust-ic">✓</text>现货标准款，下单时选好收货地址，付款后 1–2 天内发出</view>
+          <view class="pd-trust-row"><text class="pd-trust-ic">✓</text>牌到手扫一下就绑定 TA 的主页，不用等设计稿</view>
+        </block>
+        <!-- ⚠️ 这行别写「收款 / 付款 / 转账」：小程序页面上明写"在微信里收款"＝当众描述绕开微信支付，
+             是审核会盯的点。我们本来也不在小程序里发生交易，如实写"客服跟进款式与寄送"就够了。 -->
+        <view wx:if="{{isDeposit}}" class="pd-trust-row"><text class="pd-trust-ic">✓</text>尾款由客服跟你确认，全国包邮</view>
+        <view wx:else class="pd-trust-row"><text class="pd-trust-ic">✓</text>全国包邮，发货后可以在订单里看物流、确认收货</view>
+        <view class="pd-trust-row"><text class="pd-trust-ic">✓</text>收货信息只用于发货和售后，不会公开到主页</view>
+      </view>
+
+      <view class="pd-notice">{{p.notice}}</view>
+    </block>
+
+  </scroll-view>
+
+  <!-- 固定底部下单条。gallery 商品：左价格 + 右唯一主按钮「选 TA，去定制」；其余：单按钮。
+       payable=后端有对应 SKU 且已开放 → 「预约定制 · 付预约金」走结算；否则回落「找客服定制」半屏（兜底）。 -->
+  <view wx:if="{{p.gallery}}" class="pd-foot pd-foot-split" style="padding-bottom:calc(10px + env(safe-area-inset-bottom));">
+    <view class="pd-foot-price"><text class="pd-foot-cur">¥</text>{{p.priceYuan}}</view>
+    <!-- 按钮上直接写"现在付多少"。只写「预约定制」会让人以为要付全款 ¥49.9 而不敢点。 -->
+    <view wx:if="{{payable}}" class="pd-foot-cta" bindtap="onPreorder">{{isDeposit ? ('预约定制 · ¥' + payYuan) : ('给 TA 做一枚 · ¥' + payYuan)}}</view>
+    <view wx:else class="pd-foot-cta" bindtap="onWant">{{p.cta || '找客服定制'}}</view>
+  </view>
+  <view wx:else class="pd-foot" style="padding-bottom:calc(10px + env(safe-area-inset-bottom));">
+    <view wx:if="{{payable}}" class="pd-foot-buy solo" bindtap="onPreorder">{{isDeposit ? ('预约定制 · 付预约金 ¥' + payYuan) : ('直接购买 ¥' + payYuan)}}</view>
+    <view wx:else class="pd-foot-buy solo" bindtap="onWant">找客服定制</view>
+  </view>
+
+  <!-- 规格弹层（点加购/立即购买才出现；名片牌无规格，不会用到） -->
+  <view class="sku-mask {{showSku ? 'show' : ''}}" bindtap="onCloseSku"></view>
+  <view class="sku-sheet {{showSku ? 'show' : ''}}" catchtap="noop">
+    <view class="sku-grab"></view>
+    <view class="sku-hd">
+      <view class="sku-hd-img"><image src="{{curImg}}" mode="aspectFit" /></view>
+      <view class="sku-hd-meta">
+        <view class="sku-hd-price">{{curPriceLabel}}<text wx:if="{{p.priceSub}}" class="sku-hd-sub">{{p.priceSub}}</text></view>
+        <view class="sku-hd-sel">已选 · {{specLabel || p.name}}</view>
+      </view>
+      <view class="sku-hd-close" bindtap="onCloseSku">✕</view>
+    </view>
+
+    <scroll-view scroll-y class="sku-bd">
+      <view wx:for="{{p.specGroups}}" wx:for-item="g" wx:key="key" class="sku-group">
+        <view class="sku-group-tt">{{g.label}}</view>
+        <view class="pd-opts {{g.compact ? 'compact' : ''}}">
+          <view wx:for="{{g.opts}}" wx:for-item="o" wx:key="label"
+                class="pd-opt {{sel[g.key]===o.label ? 'on' : ''}}"
+                data-k="{{g.key}}" data-v="{{o.label}}" bindtap="onSpec">
+            <view wx:if="{{o.img || o.thumb}}" class="pd-opt-thumb"><image src="{{o.img || o.thumb}}" mode="aspectFill" /></view>
+            <view class="pd-opt-main">
+              <view class="pd-opt-name">{{o.label}}</view>
+              <view wx:if="{{o.sub}}" class="pd-opt-sub">{{o.sub}}</view>
+            </view>
+            <text wx:if="{{o.priceYuan}}" class="pd-opt-price">¥{{o.priceYuan}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{p.cartable}}" class="sku-qty-row">
+        <text class="sku-qty-lb">数量</text>
+        <view class="pd-qty">
+          <view class="pd-qty-btn {{qty<=1 ? 'off' : ''}}" data-d="-1" bindtap="onQty">−</view>
+          <text class="pd-qty-n">{{qty}}</text>
+          <view class="pd-qty-btn" data-d="1" bindtap="onQty">＋</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="sku-foot" style="padding-bottom:calc(10px + env(safe-area-inset-bottom));">
+      <view class="sku-confirm" bindtap="onSkuConfirm">{{skuMode === 'buy' ? ((isDeposit ? '选好了，付预约金 ¥' : '选好了，去支付 ¥') + payYuan) : (skuMode === 'cart' ? '加入购物车' : '选好了，找客服')}}</view>
+    </view>
+  </view>
+
+  <!-- 客服半屏（2026-10-18 起用微信原生客服，不再让用户去加客服微信）：这里只做一件事——让用户直接和我们聊。
+       一屏一个主行动（联系客服），其余都是说明。别再加第二个按钮。 -->
+  <view class="cs-mask {{showService ? 'show' : ''}}" bindtap="onCloseService"></view>
+  <view class="cs-sheet {{showService ? 'show' : ''}}" catchtap="noop">
+    <view class="sku-grab"></view>
+    <view class="cs-body" style="padding-bottom:calc(18px + env(safe-area-inset-bottom));">
+      <view class="cs-close" bindtap="onCloseService">✕</view>
+      <view class="cs-tt">联系客服，帮你定制</view>
+      <view class="cs-sub">把 TA 的样子和你想要的款式说一声，我们确认好细节就安排制作。</view>
+
+      <view wx:if="{{servicePicked}}" class="cs-picked">
+        <text class="cs-picked-lb">你已经选好的</text>
+        <text class="cs-picked-v">{{p.name}}{{servicePicked ? ' · ' : ''}}{{servicePicked}}</text>
+      </view>
+
+      <button class="cs-btn cs-btn-contact" open-type="contact" hover-class="none" show-message-card="true"
+        send-message-title="{{p.name + (servicePicked ? (' · ' + servicePicked) : '')}}" send-message-path="{{'pkg-shop/product/product?id=' + p.id}}">联系客服</button>
+      <view class="cs-tip">点一下就能在小程序里和我们聊，发照片、问款式都行</view>
+    </view>
+  </view>
+</view>

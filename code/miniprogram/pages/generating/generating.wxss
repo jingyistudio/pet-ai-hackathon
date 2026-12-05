@@ -1,0 +1,95 @@
+/* 生成中 sc-gen · 与 App 统一（圆形聚光版）
+   照抄首页/主页的展示语言：淡紫→奶油渐变舞台 + 抠好的透明形象 + drop-shadow 落地；只动 transform/opacity。 */
+.gen-screen {
+  min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column;
+  padding: 0 26px; position: relative;
+  background: linear-gradient(180deg, #EFE8FA 0%, #E3D3F3 45%, #F6E3E9 76%, #FBEFE4 100%);
+}
+
+.gen-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 16px; position: relative; z-index: 4;
+}
+.gen-kicker { font-size: 11px; font-weight: 600; letter-spacing: .14em; color: #8A7DB8; }
+.gen-cancel {
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: #8A7DB8; border-radius: 50%;
+  transition: transform .14s cubic-bezier(.2,.9,.3,1);
+}
+.gen-cancel:active { transform: scale(.94); background: rgba(120,90,180,.08); }
+
+/* 舞台：一个固定的「聚光点」容器，内部叠柔光圆 / 呼吸光晕 / 接地影 / 透明形象 */
+.stagearea {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1; min-height: 240px;
+}
+.spot { position: relative; width: 220px; height: 236px; }
+
+/* 柔光圆：一圈发光的白，柔边、无硬框——给「圆形」的包裹感又不生硬 */
+.disc {
+  position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -104px 0 0 -100px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%, rgba(255,255,255,.9) 0%, rgba(255,255,255,.48) 52%, rgba(255,255,255,0) 72%);
+  z-index: 1;
+}
+/* 呼吸光晕：等待时「TA 在光里聚形」，随进度(auraOpacity)渐亮；只动 transform(呼吸) */
+.aura {
+  position: absolute; left: 50%; top: 50%; width: 210px; height: 210px; margin: -109px 0 0 -105px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(172,143,218,.55) 0%, rgba(219,163,214,.28) 40%, rgba(172,143,218,0) 70%);
+  z-index: 1; animation: gen-breathe 3.4s ease-in-out infinite; transition: opacity .8s ease;
+}
+@keyframes gen-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+/* 接地软影：完成时淡入，让 TA 站稳（配合 pet 的 drop-shadow） */
+.ground {
+  position: absolute; left: 50%; top: 50%; width: 124px; height: 22px; margin: 74px 0 0 -62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(40,25,80,.24) 0%, rgba(40,25,80,0) 70%);
+  opacity: 0; z-index: 1; transition: opacity .6s ease .1s;
+}
+/* 透明形象：等待时不显示，完成时上浮淡入、站定；drop-shadow 与首页/主页一致(静态,不动画) */
+.pet {
+  position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -108px 0 0 -100px;
+  z-index: 2; opacity: 0; transform: translateY(16px);
+  filter: drop-shadow(0 14px 20px rgba(40,25,80,.28));
+  transition: opacity .6s ease, transform .75s cubic-bezier(.2,1.25,.4,1);
+}
+.stagearea.revealed .pet { opacity: 1; transform: translateY(0); }
+.stagearea.revealed .ground { opacity: 1; }
+
+/* 底部：单行情绪文案交叉淡入 + 细进度条 + 等待语 */
+.gen-panel { position: relative; z-index: 3; padding: 0 0 40px; }
+.stagebox { position: relative; height: 26px; margin-bottom: 16px; }
+.line {
+  position: absolute; left: 0; right: 0; text-align: center; line-height: 26px;
+  font-size: 16px; font-weight: 500; color: #2E2150; letter-spacing: .01em; white-space: nowrap;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .5s cubic-bezier(.16,.84,.32,1), transform .5s cubic-bezier(.16,.84,.32,1);
+}
+.line.on { opacity: 1; transform: translateY(0); }
+.line.done-line { font-weight: 600; }
+.bar { height: 5px; border-radius: 999px; background: rgba(172,143,218,.22); overflow: hidden; }
+.fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #AC8FDA, #DBA3D6); transition: width .8s linear; }
+.gen-wait { display: block; margin-top: 12px; text-align: center; font-size: 11.5px; color: #8A7DB8; letter-spacing: .04em; }
+
+/* 失败态：干净居中，暖调；严格只给「重试 / 换照片」两个按钮 */
+.gen-fail {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; position: relative; z-index: 1; padding-bottom: 40px;
+}
+.gen-fail-ic { width: 44px; height: 44px; opacity: .9; }
+.gen-fail-tt { margin-top: 14px; font-size: 18px; font-weight: 600; color: #2E2150; }
+.gen-fail-sub { margin-top: 8px; font-size: 13px; line-height: 1.6; color: #8A7DB8; max-width: 260px; }
+.gen-fail-btns { margin-top: 22px; display: flex; flex-direction: column; width: 100%; max-width: 280px; }
+.gen-fail-btn {
+  height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 500; color: #7A5FC0;
+  background: rgba(255,255,255,.6); border: 1px solid rgba(172,143,218,.35);
+  transition: transform .14s cubic-bezier(.2,.9,.3,1);
+}
+.gen-fail-btn:active { transform: scale(.97); }
+.gen-fail-btn + .gen-fail-btn { margin-top: 12px; }
+.gen-fail-btn.primary {
+  background: linear-gradient(135deg, #AC8FDA, #DBA3D6); border-color: transparent; color: #fff;
+  box-shadow: 0 10px 24px rgba(120,100,200,.28);
+}

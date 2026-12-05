@@ -1,0 +1,89 @@
+<view class="screen">
+  <!-- 顶栏：右侧留出微信胶囊的地盘（capsuleReserve 由 utils/capsule.js 自动注入每一页） -->
+  <view class="nav" style="padding-top:{{statusBarHeight}}px;padding-right:{{capsuleReserve}}px;">
+    <view class="nav-back" bindtap="onBack" hover-class="none"><text class="nav-arrow">‹</text></view>
+    <text class="nav-title">{{petName}}的品种手册</text>
+  </view>
+
+  <scroll-view class="body" scroll-y="{{true}}" wx:if="{{!loading}}">
+
+    <!-- 没填品种 / 还没收录 -->
+    <view wx:if="{{!data.known}}" class="empty">
+      <view class="empty-t">{{data.hint || '还不知道 TA 是什么品种'}}</view>
+      <view class="empty-b">告诉我们 TA 是什么品种，这里就会长出一份只属于 TA 的养护手册——什么时候该注意什么，都写好了。</view>
+      <view class="btn" bindtap="onGoFill">去补上品种</view>
+    </view>
+
+    <block wx:else>
+      <view class="head">
+        <view class="eyebrow">{{data.stageLabel ? data.stageLabel + ' · 这个阶段' : '品种手册'}}</view>
+        <view class="h1">我是{{data.breedText}}</view>
+      </view>
+      <!-- 一句话总结提上来做主角（原来只是标题下的小字，其实是整份手册最有用的一句） -->
+      <view class="hero">
+        <view class="hero-k">我这个品种，一辈子就盯这些</view>
+        <view class="hero-v">{{data.note}}</view>
+      </view>
+
+      <!-- 现在这个阶段（年龄不明时不给，改成引导补生日） -->
+      <view class="card" wx:if="{{data.stageTips.length}}">
+        <view class="card-t">我现在这个阶段</view>
+        <view class="row" wx:for="{{data.stageTips}}" wx:key="*this">
+          <view class="dot"></view><text class="row-x">{{item}}</text>
+        </view>
+      </view>
+      <view class="card soft" wx:elif="{{data.needAge}}">
+        <view class="card-t">还不知道我多大</view>
+        <view class="soft-b">知道我多大，这里就能告诉你「我现在这个阶段」该注意什么——幼年、青年、成年、老年，要留心的不是一回事。</view>
+        <view class="link" bindtap="onGoFill">去填我的生日</view>
+      </view>
+
+      <!-- 八条日常照顾原来全摊开＝一屏四百多字，每张卡还长得一模一样，眼睛没有落点
+           一屏能扫完全部，关心哪条点哪条。标题本来就写得好（「别让我吃太油」），本来就该当目录用。
+           ⚠️ open 必须挂在每个 item 上、每次重建数组 —— wx:for 的 class 依赖外部变量时
+           setData 后不会重渲染（本仓踩过，见记忆 wechat-wxfor-external-array-class-no-rerender）。 -->
+      <view class="sec">平时这样照顾我</view>
+      <view class="fold">
+        <view class="fold-i" wx:for="{{cards}}" wx:key="t" data-i="{{index}}" bindtap="onCard">
+          <view class="fold-h">
+            <text class="fold-t">{{item.t}}</text>
+            <text class="fold-x {{item.open ? 'on' : ''}}">›</text>
+          </view>
+          <view wx:if="{{item.open}}" class="fold-b">{{item.b}}</view>
+        </view>
+      </view>
+
+      <!-- 🔴 这一段写的是什么时候该送医院，刻意【不用】宠物撒娇的口吻（COPY_VOICE_PLAYBOOK §6）。
+           只在开头由它把话交出去，正文保持客观——主人会把可爱的话滑过去，真出事就晚了。 -->
+      <view class="sec" wx:if="{{data.risks.length}}">有几件事我自己说不出来</view>
+      <view class="sec-sub" wx:if="{{data.risks.length}}">看到这些，别等下一次体检</view>
+      <view class="card risks" wx:if="{{data.risks.length}}">
+        <view class="risk" wx:for="{{data.risks}}" wx:key="label">
+          <view class="risk-h"><view class="rdot"></view><text class="risk-t">{{item.label}}</text></view>
+          <view class="risk-b">{{item.watch}}</view>
+        </view>
+      </view>
+
+      <view class="sec" wx:if="{{data.myths.length}}">常听人说我，其实</view>
+      <view class="card" wx:if="{{data.myths.length}}">
+        <view class="myth" wx:for="{{data.mythPairs}}" wx:key="fact">
+          <text wx:if="{{item.say}}" class="myth-say">{{item.say}}</text>
+          <text class="myth-fact">{{item.fact}}</text>
+        </view>
+      </view>
+
+      <view class="src">
+        <view class="src-h">这些内容来自哪里</view>
+        <view class="src-i" wx:for="{{data.sources}}" wx:key="url" data-url="{{item.url}}" bindtap="onSource">
+          <text class="src-org">{{item.org}}</text>
+          <text class="src-title">{{item.title}}</text>
+        </view>
+        <view class="src-note">这里写的是这个品种普遍要注意的事，不是对 TA 的诊断。身体不舒服，请找兽医看看。</view>
+      </view>
+    </block>
+
+    <view class="tail"></view>
+  </scroll-view>
+
+  <view class="loading" wx:else>正在翻 TA 的手册…</view>
+</view>

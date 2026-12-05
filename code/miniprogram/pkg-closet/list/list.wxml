@@ -1,0 +1,25 @@
+<!-- 给 TA 穿上同款 · 4 件（2026-10-14 两种样子）：4 件 AI 画的样衣并排，实物图完整显示不裁，点一件进详情。
+     正式版：标「内测中」（10-14 由「上线中」改）、一句还在跟服装品牌谈，没有扫吊牌 / 衣橱（顾客手里还没有带码的衣服）。
+     体验版：标「演示」，底下照旧「扫吊牌上的码」+「我的衣橱」。不写「合作品牌」：还没签品牌。 -->
+<view class="cd-screen" style="padding-top:{{safeTop}}px;">
+  <view class="cd-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="cd-back" bindtap="onBack">‹</view>
+    <text class="cd-title">给 TA 穿上同款</text>
+    <text wx:if="{{demo}}" class="cd-demo">演示</text>
+    <text wx:else class="cl-soon">内测中</text>
+  </view>
+  <view class="cd-body">
+    <text class="cd-lead">{{demo ? '买了衣服，扫吊牌上的码，就能给你家 TA 穿上同款。这里是演示：4 件都是 AI 画的样衣，现在不在售。' : '以后买宠物衣服，扫一下吊牌，TA 的主页上就穿上同款。还在跟服装品牌谈，想要的人多就先上。'}}</text>
+    <view class="cl-grid">
+      <view wx:for="{{garments}}" wx:key="id" class="cl-card" data-g="{{item.id}}" bindtap="onItem">
+        <view class="cl-ph"><image class="cl-img" src="{{item.img}}" mode="aspectFit" /><text class="cd-ai">AI 生成</text></view>
+        <text class="cl-name">{{item.name}}</text>
+        <text class="cl-note">{{demo ? item.note : (wanted[item.id] ? '已想要' : item.note)}}</text>
+      </view>
+    </view>
+    <block wx:if="{{demo}}">
+      <view class="cd-btn cl-scan" bindtap="onScan"><image class="cd-btn-ic" src="/assets/icons/scan-white.svg" mode="aspectFit" /><text>扫吊牌上的码</text></view>
+      <text class="cd-link" bindtap="onCloset">我的衣橱 ›</text>
+    </block>
+  </view>
+</view>

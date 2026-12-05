@@ -1,0 +1,147 @@
+<!-- 记录此刻 · compose（照片为主·少打字·私密/公开一眼看懂去处）。红线：公开发布前收一次《社区公约》同意；发帖无奖励。 -->
+<view class="screen pn-screen">
+  <view class="pn-topbar" style="padding-top:{{safeTop}}px;">
+    <!-- 排 bug 低（2026-10-13）：右上角是胶囊的地盘——标题「写一条 XX 的日常」名字一长就钻到胶囊底下 -->
+    <view class="pn-row" style="height:44px; padding-right:{{capsuleReserve}}px;">
+      <view class="pn-back" bindtap="onBack">‹</view>
+      <view class="pn-title">{{homeMode ? (whose.length > 1 ? '写一条日常' : ('写一条 ' + petName + ' 的日常')) : '记录此刻'}}</view>
+      <view class="pn-top-sp"></view>
+    </view>
+  </view>
+
+  <!-- 100vh 壳 + 内层 scroll-view + 流内底栏(照 create/boarding 的可点骨架)。 -->
+  <scroll-view scroll-y class="pn-body">
+    <!-- 没有宠物 -->
+    <view wx:if="{{noPet}}" class="pn-nopet">
+      <image class="np-emoji" src="/assets/icons/egg.svg" />
+      <view class="np-tt">先有一只宝贝，才能记录 TA 的此刻</view>
+      <view class="np-btn" bindtap="onGoCreate">去创建我的宝贝 →</view>
+    </view>
+
+    <block wx:else>
+      <!-- 记给哪只宝贝（统一「点头像切」组件 §6.4） -->
+      <!-- 首页「写一条」进来的（homeMode）：就是记给首页那只，不出切换（家人写的是别人家的 TA，更不能切）。 -->
+      <pet-switcher wx:if="{{!homeMode}}" label="以 TA 的身份记录" bind:change="onPetChange"></pet-switcher>
+      <!-- 〔2026-10-12 · 首页 F1〕先选「这条是谁的」，可以多选，默认是刚才在看的那只；只养一只（加上一起养的也只有一只）不出这一排。
+           排第一的那只（_whoseMain）是这条的主人：TA 回的一句只让它回，不刷屏。选了一起养的别人家那只，就只能发「家人」档。 -->
+      <view wx:if="{{homeMode && whose.length > 1}}" class="pn-whose">
+        <view class="pn-vis3-label">这条是谁的<text class="pn-whose-hint">可以多选</text></view>
+        <view class="pn-whose-row">
+          <view wx:for="{{whose}}" wx:key="id" class="pn-wp {{item.on ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onToggleWhose">
+            <image class="pn-wp-av" src="{{item.avatar}}" mode="aspectFill" /><text class="pn-wp-n">{{item.name}}</text>
+            <view wx:if="{{item.on}}" class="pn-wp-ck">✓</view>
+          </view>
+        </view>
+        <view wx:if="{{whoseNote}}" class="pn-vis3-hint">{{whoseNote}}</view>
+      </view>
+
+      <!-- 照片＝主角：无图＝大封面占位；有图＝第一张放大成封面 + 其余小图条 -->
+      <view wx:if="{{!photos.length}}" class="pn-photo-hero" bindtap="onAddPhoto">
+        <view class="ph-plus">＋</view>
+        <text class="ph-t">加照片</text>
+        <text class="ph-s">第一张就是封面 · 最多 9 张</text>
+      </view>
+      <block wx:else>
+        <view class="pn-cover">
+          <image class="pn-cover-img" src="{{photos[0]}}" mode="aspectFill" data-index="0" bindtap="onPreview" />
+          <view class="pn-cover-tag">封面</view>
+          <view class="pn-cover-del" catchtap="onDelPhoto" data-index="0">×</view>
+        </view>
+        <view class="pn-thumbs">
+          <block wx:for="{{photos}}" wx:key="*this">
+            <view wx:if="{{index > 0}}" class="pn-thumb">
+              <image class="pn-thumb-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
+              <view class="pn-thumb-del" catchtap="onDelPhoto" data-index="{{index}}">×</view>
+            </view>
+          </block>
+          <view wx:if="{{photos.length < 9}}" class="pn-thumb pn-thumb-add" bindtap="onAddPhoto">
+            <text class="pa-plus">＋</text><text class="pa-n">{{photos.length}}/9</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 正文：点一次原地变成可打字的输入框（照 pages/boarding「特别叮嘱」的写法——点开后常驻显示，
+           不做失焦卸载，本页也没有 backdrop-filter，与那次 iOS 真机故障的组合因素不同）。 -->
+      <view wx:if="{{!textEditing}}" class="pn-text pn-text-view {{text ? '' : 'is-ph'}}" bindtap="onStartEditText">
+        <block wx:if="{{text}}">{{text}}</block>
+        <block wx:else><text class="pn-ph-main">说说这一刻…</text><text class="pn-ph-sub">{{petName}} 今天有什么新鲜事？（选填）</text></block>
+      </view>
+      <textarea wx:else class="pn-text pn-text-area" value="{{text}}" bindinput="onTextInput"
+        placeholder="{{petName}} 今天有什么新鲜事？（选填）" placeholder-class="pn-ph" maxlength="500" auto-height focus="{{textEditing}}" />
+      <text wx:if="{{textEditing}}" class="pn-text-count">{{text.length}}/500</text>
+
+      <!--
+           选中＝实心紫——整屏只有「选中」和「发布」用主色，其余全是中性底 + 0.5px 细线。 -->
+      <!-- 话题只给原来那条「记录此刻」：首页日常是写给家里人看的，E7 D① 没有话题这一排。 -->
+      <view wx:if="{{!homeMode}}" class="pn-tags-label">话题<text class="pn-tags-hint">点一下贴上，可多选</text></view>
+      <view wx:if="{{!homeMode}}" class="pn-tags">
+        <!-- ⚠️ chip 一律 <view>（非 <text>）：整块可点。页面内【绝不常驻原生 <input>/<textarea>】(iOS 浮层盖标签)——
+             自定义话题走 wx.showModal。话题不再加 # 前缀（2026-08-07 改版）：那个井号不承担功能（存的本来就是「日常」），
+             却让八个 chip 看起来更碎。浏览页 pages/post 的动态标签仍带 #——那里 # 是内容里的话题标记，
+             这里是「选项」，语境不同，不必强行统一。 -->
+        <view class="pn-tag {{item.on ? 'on' : ''}}" wx:for="{{tagChips}}" wx:key="t"
+          data-t="{{item.t}}" bindtap="onToggleTag">{{item.t}}</view>
+        <view class="pn-tag pn-tag-more" bindtap="onAddCustomTag">＋ 自己写</view>
+      </view>
+
+      <!-- 谁能看到：清楚说明去处（addr ⑤）。社交已开放才给切换；未开放＝安静一行仅自己说明。 -->
+      <!-- 首页「写一条」（E7 D①）：谁能看到三选一，默认「家人」；下面一句话说清这一档谁能看到。
+           家人自己写：只有「家人」一档，不摆这排、只说一句。「所有人」受社交有没有开放管着（没开放就不摆，和老规矩一样）。
+           「放在最上面」只给主人、只给帖子（只有你＝私密日记，没有置顶这回事）；最多 3 条，满了发出去时会说。 -->
+      <view wx:if="{{homeMode}}" class="pn-vis3">
+        <view class="pn-vis3-label">谁能看到</view>
+        <!-- 家人写：只有这一档，摆一颗选中的「家人」说清楚去处（点不动），不让人以为漏了选项。 -->
+        <view wx:if="{{familyRole}}" class="pn-vis3-row"><view class="pn-vis3-seg on pn-vis3-solo">家人</view></view>
+        <view wx:if="{{!familyRole}}" class="pn-vis3-row">
+          <view class="pn-vis3-seg {{vis3 === 'private' ? 'on' : ''}}" data-v="private" bindtap="onPickVis3">只有你</view>
+          <view class="pn-vis3-seg {{vis3 === 'family' ? 'on' : ''}}" data-v="family" bindtap="onPickVis3">家人</view>
+          <view wx:if="{{socialOpen}}" class="pn-vis3-seg {{vis3 === 'public' ? 'on' : ''}}" data-v="public" bindtap="onPickVis3">所有人</view>
+        </view>
+        <view class="pn-vis3-hint">{{vis3 === 'private' ? '只有你翻得到' : (vis3 === 'public' ? ('喜欢小动物的人都能看到 ' + petName + '，照片会先过一下审核') : '一起养 TA 的人能看到，也能点心心、留一句话')}}</view>
+        <view wx:if="{{!familyRole && vis3 !== 'private'}}" class="pn-pin-row" bindtap="onTogglePin">
+          <text class="pn-pin-t">放在最上面</text><text class="pn-pin-s">最多 3 条</text>
+          <view class="pn-switch {{pinTop ? 'on' : ''}}"><view class="pn-switch-dot"></view></view>
+        </view>
+      </view>
+      <view wx:else class="pn-vis-wrap">
+        <block wx:if="{{socialOpen}}">
+          <!--
+               色块、材质和别处都不一样；而「只给自己 / 公开」本就是二选一，一个开关更直观、也省一行高。
+               整行可点（≥44px 触控目标），开＝公开——公开是需要主动打开的动作，默认关＝只给自己。 -->
+          <view class="pn-vis-row" bindtap="onToggleVis">
+            <view class="pn-vis-tx">
+              <text class="pn-vis-t">{{visibility === 'public' ? '公开到广场' : '只给自己'}}</text>
+              <text class="pn-vis-s">{{visibility === 'public' ? ('喜欢小动物的人都能看到 ' + petName + '，照片会先过一下审核') : '只有你翻得到，想给朋友看时随时能改'}}</text>
+            </view>
+            <view class="pn-switch {{visibility === 'public' ? 'on' : ''}}"><view class="pn-switch-dot"></view></view>
+          </view>
+        </block>
+        <!-- 社交收起的版本：只说这一版真有的事。⚠️ 别在这儿写「广场很快开放」——
+             没申报社交类目却预告社区功能，等于对外宣传未申报的服务。 -->
+        <view wx:else class="pn-seg-hint pn-seg-hint-solo">悄悄存进 {{petName}} 的记录，只有你翻得到。</view>
+      </view>
+    </block>
+  </scroll-view>
+
+  <view wx:if="{{!noPet}}" class="pn-bottombar" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
+    <!--
+         真机上不显示/不回调，曾让「公开」永远发不出去。整行可点切换；《社区公约》链接单独 catchtap 进详情页。 -->
+    <view wx:if="{{visibility === 'public'}}" class="pn-agree" bindtap="onToggleAgree">
+      <view class="pn-check {{agreedPublic ? 'on' : ''}}">{{agreedPublic ? '✓' : ''}}</view>
+      <view class="pn-agree-tx">已阅读并同意<text class="pn-link" catchtap="onOpenPolicy">《社区公约》</text>，可公开这些内容（不含他人 / 未成年人隐私）</view>
+    </view>
+    <view class="pn-pub-btn {{canSubmit ? '' : 'off'}}" bindtap="onSubmit">{{submitting ? (homeMode ? '正在发…' : '发布中…') : (homeMode ? (vis3 === 'private' ? '记下来' : '发出去') : '发布')}}</view>
+  </view>
+
+  <!-- 公开发布成功页——顺手分享给朋友(审核中也可先分享会动主页)。刚发完=最想炫耀的一刻 -->
+  <view wx:if="{{published}}" class="pn-done-mask">
+    <view class="pn-done">
+      <image class="pn-done-ic" src="/assets/icons/check.svg" />
+      <view class="pn-done-t">发布成功</view>
+      <view class="pn-done-s">{{publishedReviewing ? '照片正在审核，通过后就会在广场公开显示～' : '已发布到广场，大家都能看到啦～'}}</view>
+      <view class="pn-done-hint">顺手分享给朋友，让更多人认识 {{petName}}</view>
+      <button class="pn-done-share" open-type="share" hover-class="none">分享给朋友</button>
+      <view class="pn-done-close" bindtap="onDoneClose">完成</view>
+    </view>
+  </view>
+</view>

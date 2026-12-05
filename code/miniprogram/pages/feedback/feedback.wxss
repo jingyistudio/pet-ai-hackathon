@@ -1,0 +1,159 @@
+@import "../../styles/tokens.wxss";
+
+/* 整页固定 + 内层滚动（写法见记忆 wechat-page-fixed-inner-scroll：
+   screen 用 height:100vh + overflow:hidden，scroll-view 必须 flex:1; min-height:0）。 */
+.fb-screen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--mist1), var(--mist3));
+  font-family: var(--font);
+}
+
+.fb-top { flex: none; display: flex; align-items: center; height: 44px; padding: 0 var(--sp-4); }
+.fb-back {
+  width: 60rpx; font-size: 44rpx; line-height: 1; color: var(--ink);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fb-back:active { transform: scale(var(--press-btn)); }
+.fb-title { flex: 1; text-align: center; font-size: var(--fs-h); font-weight: var(--fw-medium); color: var(--ink-deep); }
+.fb-pad { width: 60rpx; }
+
+.fb-body { flex: 1; min-height: 0; padding: var(--sp-2) var(--sp-5) 0; box-sizing: border-box; }
+
+.fb-lead {
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: var(--sp-2) 0 var(--sp-6);
+}
+
+.fb-sec {
+  font-size: var(--fs-sub);
+  color: var(--ink-faint);
+  margin-bottom: var(--sp-3);
+}
+
+.fb-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-6); }
+.fb-chip {
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  border: 1rpx solid rgba(150, 120, 200, 0.18);
+  font-size: var(--fs-sub);
+  color: var(--ink-soft);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fb-chip:active { transform: scale(var(--press-btn)); }
+.fb-chip.on {
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  border-color: transparent;
+  color: #fff;
+}
+
+/* 正文：一张干净白卡，点一下跳写字页。空态就是那句占位提示，不另外画输入框的样子——
+   画成输入框会让人以为能就地打字，点下去却跳走，反而错愕。 */
+.fb-card {
+  background: #fff;
+  border: 1rpx solid rgba(150, 120, 200, 0.12);
+  box-shadow: 0 8px 22px rgba(117, 86, 170, 0.07);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  min-height: 132px;
+  box-sizing: border-box;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fb-card:active { transform: scale(var(--press-card)); }
+.fb-card-tx { font-size: var(--fs-body); line-height: 1.7; color: var(--ink-deep); white-space: pre-wrap; }
+.fb-card-ph { font-size: var(--fs-body); line-height: 1.7; color: var(--ink-faint); }
+
+/* 联系方式：低频选填项，降成一条发丝线列表行，别再套一张一样的白卡（去 AI 味第 4 条）。 */
+.fb-row {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  margin-top: var(--sp-5);
+  border-top: 1rpx solid rgba(150, 120, 200, 0.14);
+  border-bottom: 1rpx solid rgba(150, 120, 200, 0.14);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fb-row:active { transform: scale(var(--press-card)); }
+.fb-row-l { flex: none; font-size: var(--fs-body); color: var(--ink-deep); }
+.fb-row-v {
+  flex: 1; text-align: right; padding: 0 var(--sp-2);
+  font-size: var(--fs-body); color: var(--ink);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.fb-row-v.ph { color: var(--ink-faint); }
+.fb-row-go { flex: none; font-size: 32rpx; color: var(--ink-faint); }
+
+.fb-note { font-size: var(--fs-cap); color: var(--ink-faint); margin-top: var(--sp-2); line-height: 1.6; }
+
+.fb-bottom-space { height: var(--sp-8); }
+
+.fb-foot {
+  flex: none;
+  padding: var(--sp-4) var(--sp-5) calc(var(--sp-5) + env(safe-area-inset-bottom));
+}
+.fb-send {
+  height: 52px;
+  line-height: 52px;
+  text-align: center;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  color: #fff;
+  font-size: var(--fs-h);
+  font-weight: var(--fw-medium);
+  box-shadow: 0 10px 24px rgba(117, 86, 170, 0.22);
+  transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.fb-send:active { transform: scale(var(--press-btn)); }
+/* 还没写字时不做成"死按钮"：淡一档提示"还差一句话"，点下去直接把写字页递上来。 */
+.fb-send.soft { opacity: 0.5; box-shadow: none; }
+.fb-wx {
+  margin-top: var(--sp-3);
+  text-align: center;
+  font-size: var(--fs-sub);
+  color: var(--ink-faint);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.fb-wx:active { opacity: 0.6; }
+
+/* 发出去之后 */
+.fb-done {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--sp-8) 10vh;
+}
+.fb-done-ic { width: 44px; height: 44px; opacity: 0.8; }
+.fb-done-tt {
+  margin-top: var(--sp-5);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-medium);
+  color: var(--ink-deep);
+}
+.fb-done-sub {
+  margin-top: var(--sp-3);
+  text-align: center;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.fb-done-btn {
+  margin-top: var(--sp-8);
+  min-width: 168px;
+  height: 48px;
+  line-height: 48px;
+  text-align: center;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  color: #fff;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fb-done-btn:active { transform: scale(var(--press-btn)); }

@@ -1,0 +1,83 @@
+/* DESIGN_TOKENS · 权威来源见仓库根 /DESIGN_TOKENS.md（CLAUDE.md line 23 双端锚点）
+   本文件须与 DESIGN_TOKENS.md 保持一致。
+   用法：页面 wxss 顶部 @import "../../styles/tokens.wxss";
+   变量挂在 page 上，全页可用 var(--xxx)。 */
+page {
+  /* 主色（暖调·洗干净提亮：避免发灰发脏，干净马卡龙柔色） */
+  --primary: #AC8FDA;
+  --primary2: #DBA3D6;
+  --primary-dark: #6E5AAE;
+  --accent: #AC8FDA;
+  --accent2: #DBA3D6;
+  /* 情绪色 */
+  --pink: #e8547a;
+  --green: #3DC87A;
+  --purple: #7B6EF6;
+  --blue: #8A8FD4;
+  --blue2: #6B70C4;
+  /* 墨色文字 */
+  --ink: #4A3D7A;
+  --ink-soft: #8A7DB8;
+  --text: #1a1a1a;
+  --muted: #999;
+  --white: #fff;
+  /* 标签 */
+  --tag-pink: #E8A0C4;
+  --tag-mint: #7FD4A8;
+  /* 柔雾背景三段（暖调·提亮去灰：干净奶油→柔粉→柔丁香，不发脏） */
+  --mist1: #FCF7F3;
+  --mist2: #FAF1F2;
+  --mist3: #F4ECF6;
+  --bg: #FBF5F1;
+  /* 毛玻璃 */
+  --glass-bg: rgba(255,255,255,0.42);
+  --glass-bd: rgba(255,255,255,0.62);
+  --glass-sh: 0 8px 24px rgba(120,90,180,0.12);
+  /* 字体（不内嵌自定义字体，避免主包超过微信上传限制） */
+  --font: 'MiSans','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+
+  /* ── §1「去 AI 味」设计令牌（新增 · 逐页迁移中；首先用于 create 上传页 §6） ──
+     以下变量为追加，未改动上方任何既有变量，故对其它未迁移页面零影响。 */
+  --ink-deep: #2E2150;     /* 最重：标题 / 品牌名 / 价格 */
+  --ink-faint: #B3A7D6;    /* 最弱：辅助文字 / placeholder */
+  --cream: #FDFAF6;        /* 大面积留白底（干净暖白） */
+  --paper: #F8F2EE;        /* 次级卡底（干净暖纸） */
+  --accent-warm: #F3A45C;  /* 冷暖对比信号点（30秒 / 官方示例 / 价格） */
+  /* 字重三档（精调 2026-07-06：去掉最重 800、常用降 500，整体更克制精致；弃 900/1000/800） */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  /* 字号阶梯（精调 2026-07-06：标题收一号 22→20 / 18→16，去"又粗又大"；正文以下不动，保可读） */
+  --fs-display: 28px; --fs-title: 20px; --fs-h: 16px; --fs-body: 15px; --fs-sub: 13px; --fs-cap: 11px;
+  /* 间距 4px 节奏 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  /* 圆角（补齐两端；同心圆角铁律：内圆角 = 外圆角 − 内边距，嵌套四周留白等宽才高级） */
+  --r-xs: 8px;   /* chip / 标签 / 嵌在卡里的小控件 */
+  --r-sm: 12px; --r-md: 16px; --r-lg: 22px;
+  --r-xl: 28px;  /* 弹层 / 底部 sheet 顶 / 主视觉大卡 */
+  --r-pill: 999px;
+  /* 阴影 3 级（统一紫锚 rgba(74,45,130)） */
+  --sh-1: 0 8px 24px rgba(74,45,130,.10);
+  --sh-2: 0 14px 32px rgba(74,45,130,.16);
+  --sh-3: 0 20px 42px rgba(74,45,130,.22);
+
+  /* ── §2 动效令牌（2026-07-04 新增 · 与色卡/间距同级）───────────────────────────
+     用法：transition: transform var(--dur-press) var(--ease-out);
+     铁律：① 只动 transform / opacity（别动 width/height/margin/left/top → 重排掉帧）；
+           ② UI 动画 < 300ms；③ 别用 ease-in / linear（无限 loading 除外）；
+           ④ 点击反馈统一三档：按钮/chip/小图标 scale(.97) · 大卡/行 scale(.985) · 文字链 opacity(.6)，且都要有 transition（无过渡=瞬切=呆板的根因）。 */
+  --dur-press: 140ms;   /* 按压反馈 */
+  --dur-fast:  180ms;   /* 小交互：chip / 开关 / 视图切换 */
+  --dur-base:  260ms;   /* 常规：卡片状态 / 抽屉升起 / 遮罩淡入 */
+  --dur-enter: 380ms;   /* 入场 / 大转场 */
+  --dur-breath: 3600ms; /* idle 呼吸周期（只给宠物本体 / 唯一主 CTA / AI 气泡；幅度≤4px、缩放≤1.5%） */
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);    /* 强 ease-out：交互 / 入场首选 */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* iOS 抽屉 / 弹层升起 */
+  --ease-move:   cubic-bezier(0.77, 0, 0.175, 1);   /* 元素在屏内移动 / 形变 */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* 轻弹性回弹：按压 / 互动（原已在用，沉淀成变量） */
+  --press-btn: 0.97;    /* 按钮 / chip / 小图标钮 :active 统一缩放 */
+  --press-card: 0.985;  /* 大卡 / 行 / 可点面板 :active 统一缩放 */
+
+  background: var(--bg);
+  font-family: var(--font);
+}

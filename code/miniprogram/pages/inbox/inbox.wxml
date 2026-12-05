@@ -1,0 +1,113 @@
+<!-- 「最近的问候」· 社交回音闭环 T-ECHO 第一刀
+     这一页只呈现「谁来过、谁给了心心」，**没有任何回复能力**（不发消息、不私聊）——
+     出口只有两个：去看那条动态、去看那位朋友的主页。改之前先读
+     -->
+<view class="ib-screen" style="padding-top:{{safeTop}}px;">
+
+  <!-- 顶栏：返回 + 标题。四个筛选栏另起一行——右上角是微信胶囊的地盘，挤过去会被压住。 -->
+  <view class="ib-top">
+    <view class="ib-back" bindtap="onBack">‹</view>
+    <view class="ib-title">最近的问候</view>
+    <view class="ib-top-tail"></view>
+  </view>
+
+  <!-- 这一版不申报社交类目时：整块社交内容不渲染，也不打任何社交接口。 -->
+  <block wx:if="{{!socialUiEnabled}}">
+    <scroll-view scroll-y class="ib-body"><social-soon /></scroll-view>
+  </block>
+
+  <block wx:else>
+    <!-- 筛选：切换只过滤已经拉回来的这批，不跳页；每一栏各自清各自的已读 -->
+    <view class="ib-chips">
+      <view class="ib-chip {{item.on ? 'on' : ''}}" wx:for="{{chips}}" wx:key="key" data-key="{{item.key}}" bindtap="onSwitchChip">{{item.label}}</view>
+    </view>
+
+    <scroll-view scroll-y class="ib-body" bindscrolltolower="onReachBottom">
+
+      <!-- 首屏骨架：别闪白屏 -->
+      <view wx:if="{{loading && !items.length && !loadError}}" class="ib-card">
+        <view class="ib-skel-row" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+          <view class="ib-skel-ava"></view>
+          <view class="ib-skel-col">
+            <view class="ib-skel-line w70"></view>
+            <view class="ib-skel-line w30"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 没拉到：可重试，别让用户对着空白 -->
+      <view wx:elif="{{loadError}}" class="ib-empty">
+        <image class="ib-empty-ic" src="/assets/icons/paw.svg" mode="aspectFit" />
+        <view class="ib-empty-t">这会儿没连上</view>
+        <view class="ib-empty-s">等一下下，再点一次试试</view>
+        <view class="ib-btn ib-btn-ghost" bindtap="onRetry">重试</view>
+      </view>
+
+      <!-- 一条合并流 -->
+      <block wx:elif="{{viewItems.length}}">
+        <view class="ib-card">
+          <view
+            class="ib-row {{item.isNew ? 'is-new' : ''}} {{item.muted ? 'is-muted' : ''}} {{item.tappable ? 'is-tappable' : ''}}"
+            wx:for="{{viewItems}}"
+            wx:key="id"
+            data-i="{{index}}"
+            bindtap="onTapItem"
+            bindlongpress="onLongPressItem"
+          >
+            <!-- 头像叠放（合并后最多 3 张）；没有主页的朋友用一枚淡紫爪印顶上，不冒充别人的头像 -->
+            <view class="ib-avas">
+              <!-- 内层循环必须显式改名 wx:for-index，否则默认的 index 会遮住外层那条的下标 -->
+              <view class="ib-ava" wx:for="{{item.avatars}}" wx:for-item="av" wx:for-index="ai" wx:key="k">
+                <image wx:if="{{av.u}}" class="ib-ava-img" src="{{av.u}}" mode="aspectFill" />
+                <image wx:else class="ib-ava-ph" src="/assets/icons/paw.svg" mode="aspectFit" />
+              </view>
+              <!-- 本次新增：品牌淡紫小圆点（永远不做红色数字角标） -->
+              <view wx:if="{{item.isNew}}" class="ib-dot"></view>
+            </view>
+
+            <view class="ib-main">
+              <!-- text 由后端拼好整句，前端只渲染 -->
+              <view class="ib-text">{{item.text}}</view>
+              <view class="ib-meta">
+                <text wx:if="{{item.official}}" class="ib-tag">官方伙伴</text>
+                <text wx:if="{{item.timeText}}" class="ib-time">{{item.timeText}}</text>
+              </view>
+            </view>
+
+            <!-- 右侧二选一：能回关就给「也关注 TA」，否则给那条动态的小图 -->
+            <view
+              wx:if="{{item.canFollowBack}}"
+              class="ib-follow {{item.followed ? 'on' : ''}} {{item.busy ? 'busy' : ''}}"
+              data-i="{{index}}"
+              catchtap="onFollowBack"
+            >{{item.followed ? '已关注' : '也关注 TA'}}</view>
+            <image wx:elif="{{item.thumb}}" class="ib-thumb" src="{{item.thumb}}" mode="aspectFill" />
+          </view>
+        </view>
+
+        <view wx:if="{{loadingMore}}" class="ib-foot-tip">正在翻更早的问候</view>
+        <!-- 只有几条时不必宣布"到底了"，那句话反而把空旷感放大 -->
+        <view wx:elif="{{noMore && viewItems.length > 5}}" class="ib-foot-tip">已经看到最早的一条了</view>
+      </block>
+
+      <!-- 有问候、但这一栏还空着 -->
+      <view wx:elif="{{items.length}}" class="ib-empty">
+        <image class="ib-empty-ic" src="/assets/icons/paw.svg" mode="aspectFit" />
+        <view class="ib-empty-t">这一栏还很安静</view>
+        <view class="ib-empty-s">换一栏看看，别的问候都在那儿</view>
+      </view>
+
+      <!-- 一条都还没有：一句温柔的话 + 唯一主行动 -->
+      <view wx:else class="ib-empty">
+        <image class="ib-empty-ic" src="/assets/icons/paw.svg" mode="aspectFit" />
+        <view class="ib-empty-t">还没有人来打招呼</view>
+        <view wx:if="{{myPetName}}" class="ib-empty-s">把 {{myPetName}} 的主页送给一位朋友，最快能收到第一个心心</view>
+        <view wx:else class="ib-empty-s">把主页送给一位朋友，最快能收到第一个心心</view>
+        <button wx:if="{{hasPet}}" class="ib-btn" open-type="share" hover-class="none">送出我的主页</button>
+        <view wx:else class="ib-btn" bindtap="onCreatePet">做一张主页</view>
+      </view>
+
+      <view class="ib-foot"></view>
+    </scroll-view>
+  </block>
+</view>

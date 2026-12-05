@@ -1,0 +1,203 @@
+<!-- AI 助手 v0 · 简单对话框 + 推荐问题气泡 + 快答引导填写（CONTENT_AI_SYSTEM_SPEC §6） -->
+<view class="as-screen" style="padding-top:{{safeTop}}px;">
+
+  <!-- 顶栏：照护模式保留医疗边界；陪伴模式明确是 AI 表达。 -->
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位：不让位「声音」入口和那行小字会钻到胶囊底下。值由 utils/capsule.js 全局注入 -->
+  <view class="as-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="bk" bindtap="onBack">‹</view>
+    <image class="as-av" src="{{petImg}}" mode="aspectFill" />
+    <view class="as-tt">
+      <text class="as-name">{{petName}}</text>
+      <text class="as-sub">{{demo ? '官方示例 · 先摸摸跟 TA 聊天的手感' : (mode === 'voice' ? '由你的记录慢慢长成的 AI 表达' : '回答仅供参考 · 涉及病情请咨询兽医')}}</text>
+    </view>
+    <view wx:if="{{mode === 'voice'}}" class="as-top-act" bindtap="onVoiceProfile">声音</view>
+  </view>
+
+  <!-- 模式切换（有声音档案才出）+ 这段聊天的清空/复制（聊过就出，不再只给陪伴模式） -->
+  <view wx:if="{{!noPet && (voiceAvailable || msgs.length)}}" class="as-modebar">
+    <block wx:if="{{voiceAvailable}}">
+      <view class="as-mode {{mode === 'care' ? 'on' : ''}}" data-mode="care" bindtap="onToggleMode">照顾 TA</view>
+      <view class="as-mode {{mode === 'voice' ? 'on' : ''}}" data-mode="voice" bindtap="onToggleMode">和 TA 聊聊</view>
+    </block>
+    <view wx:if="{{!demo}}" class="as-mode-link" bindtap="onOpenMemories">TA 记得的</view>
+    <view class="as-mode-link" bindtap="onClearConversation">清空</view>
+    <view class="as-mode-link" bindtap="onCopyConversation">复制</view>
+  </view>
+
+  <!-- 没连上（本机也没有宠物）：不当成没有宝贝（2026-10-14） -->
+  <view wx:if="{{netErr && !noPet && !petId}}" class="as-empty" bindtap="onRetryMe">
+    <image class="as-empty-ic" src="/assets/icons/sparkle.svg" mode="aspectFit" />
+    <text class="as-empty-t">刚才没连上</text>
+    <text class="as-empty-s">网好一点的时候再试一次</text>
+    <view class="as-empty-btn">再试一次 ›</view>
+  </view>
+
+  <!-- 没有自己的宠物：空态 -->
+  <view wx:elif="{{noPet}}" class="as-empty">
+    <image class="as-empty-ic" src="/assets/icons/sparkle.svg" mode="aspectFit" />
+    <text class="as-empty-t">你还没有自己的宝贝</text>
+    <text class="as-empty-s">先给 TA 做一张主页，我就能懂 TA 啦</text>
+    <view class="as-empty-btn" bindtap="onGoCreate">去创建 ›</view>
+  </view>
+
+  <!-- 消息流 -->
+  <scroll-view wx:else scroll-y class="as-body" scroll-into-view="{{scrollTo}}" scroll-with-animation>
+    <view class="as-msgs">
+      <block wx:for="{{msgs}}" wx:key="id">
+      <!-- 分隔线：恢复上次聊天时插一条，让人知道下面是新的 -->
+      <view wx:if="{{item.role === 'sep'}}" id="m{{item.id}}" class="as-sep"><text>{{item.text}}</text></view>
+      <view wx:elif="{{!item.hidden}}" id="m{{item.id}}" class="as-row {{item.role === 'me' ? 'me' : 'ai'}} {{item.fillSummary ? 'is-summary' : ''}}">
+        <view wx:if="{{item.role !== 'me'}}" class="as-aiic"><image src="{{petImg}}" mode="aspectFill" /></view>
+        <view class="as-col">
+          <!-- 主动养护提醒小标签：豆豆主动发的这条是「成长提醒」等，标一下区别于普通回答 -->
+          <view wx:if="{{item.reminderTag}}" class="as-remtag">{{item.reminderTag}}</view>
+          <!-- 没字又不是「正在输入」就不画气泡（09-22：咪咪示范的推荐问题前面多出一个空白气泡——pushAi('', { demoChips }) 只为挂 chips） -->
+          <view wx:if="{{item.typing || item.text}}" class="as-bub {{item.role === 'me' ? 'me' : 'ai'}}">
+            <view wx:if="{{item.typing}}" class="as-typing {{item.slow ? 'is-slow' : ''}}"><view class="tdot"></view><view class="tdot"></view><view class="tdot"></view></view>
+            <text wx:if="{{item.typing && item.slow}}" class="as-slow">TA 想得认真一点，马上就好</text>
+            <text wx:else user-select>{{item.text}}</text>
+          </view>
+          <!-- 没答上来：一键用刚才那句再问一次（不用重打） -->
+          <view wx:if="{{item.retry}}" class="as-retry" data-mid="{{item.id}}" bindtap="onRetry">
+            <image class="as-retry-ic" src="/assets/icons/refresh.svg" mode="aspectFit" />
+            <text>再问一次</text>
+          </view>
+          <view wx:if="{{item.demoChips && !item.chipsDone}}" class="as-chips">
+            <view class="chip" wx:for="{{item.demoChips}}" wx:for-item="c" wx:key="*this" data-label="{{c}}" bindtap="onDemoAsk">{{c}}</view>
+          </view>
+          <view wx:if="{{item.chips && !item.chipsDone}}" class="as-chips">
+            <view class="chip" wx:for="{{item.chips}}" wx:for-item="c" wx:key="*this" data-label="{{c}}" data-mid="{{item.id}}" bindtap="onFillChip">{{c}}</view>
+          </view>
+          <!-- 提醒引导按钮：点一个话题→当作一句提问发给现有问答（分段引导式对话） -->
+          <view wx:if="{{item.topicChips && !item.chipsDone}}" class="as-topics">
+            <view class="as-topic" wx:for="{{item.topicChips}}" wx:for-item="c" wx:key="chip" data-q="{{c.q}}" data-mid="{{item.id}}" bindtap="onTopicChip">{{c.chip}}</view>
+          </view>
+          <!-- 紧急分级：AI 判断可能需尽快就医 → 一键打给常去医院（没填则引导去补） -->
+          <view wx:if="{{item.urgent && item.vetPhone}}" class="as-urgent" data-mid="{{item.id}}" bindtap="onCallVet">
+            <image class="as-urgent-ic" src="/assets/icons/phone.svg" mode="aspectFit" />
+            <view class="as-urgent-tx">
+              <text class="as-urgent-t">情况可能比较急</text>
+              <text class="as-urgent-s">点一下打给 {{item.vetName}} ›</text>
+            </view>
+          </view>
+          <view wx:elif="{{item.urgent}}" class="as-urgent" bindtap="onGoFillVet">
+            <image class="as-urgent-ic" src="/assets/icons/hospital.svg" mode="aspectFit" />
+            <view class="as-urgent-tx">
+              <text class="as-urgent-t">建议尽快联系兽医</text>
+              <text class="as-urgent-s">常去医院还没填，点这里补上，下次能一键拨打 ›</text>
+            </view>
+          </view>
+          <view wx:if="{{item.voiceCare}}" class="as-care-switch" bindtap="onSwitchCare">
+            <image class="as-care-switch-ic" src="/assets/icons/hospital.svg" mode="aspectFit" />
+            <view><text class="as-care-switch-t">涉及照护，换到“照顾 TA”</text><text class="as-care-switch-s">健康问题交给更严谨的方式回答</text></view>
+          </view>
+          <!-- 顺手记：聊到的事一键成记录 -->
+          <view wx:if="{{item.record}}" class="as-rec {{item.record.saved ? 'done' : ''}}" data-mid="{{item.id}}" bindtap="onSaveRecord">
+            <image class="as-rec-ic" src="/assets/icons/note.svg" mode="aspectFit" />
+            <view class="as-rec-tx">
+              <text class="as-rec-t">{{item.record.text}}</text>
+              <text class="as-rec-s">{{item.record.saved ? (item.record.savedText || '已记好 ✓') : item.record.kindLabel + (item.record.kind === 'health' ? '，点一下就好 ›' : ' ›')}}</text>
+            </view>
+            <!-- 2026-10-08：动态类默认家人能看（点整张卡）；想只给自己看点这里。聊天里不给「所有人」那档。 -->
+            <text wx:if="{{item.record.kind === 'diary' && !item.record.saved}}" class="as-rec-self" data-mid="{{item.id}}" data-vis="private" catchtap="onSaveRecord">只给自己</text>
+          </view>
+          <!-- 越聊越懂：TA 记住了一件事。当场明示 + 一键撤销（绝不偷偷记） -->
+          <view wx:if="{{item.memory}}" class="as-mem {{item.memory.forgotten ? 'gone' : ''}}">
+            <image class="as-mem-ic" src="/assets/icons/heart.svg" mode="aspectFit" />
+            <text class="as-mem-t">{{item.memory.forgotten ? '好，这件事我不记了' : '这件事我记住了：' + item.memory.text}}</text>
+            <text wx:if="{{!item.memory.forgotten}}" class="as-mem-x" data-mid="{{item.id}}" catchtap="onForgetMemory">不用记</text>
+          </view>
+          <!-- 带路：AI 觉得这事 App 里有专门的地方 → 直接给一个能点过去的按钮 -->
+          <view wx:if="{{item.goto}}" class="as-goto" data-url="{{item.goto.url}}" data-gid="{{item.goto.id}}" bindtap="onGoto">
+            <text class="as-goto-t">{{item.goto.label}}</text>
+            <text class="as-goto-go">›</text>
+          </view>
+          <!-- 轻反馈：内测期收「答得好不好」的真数据；只记行为不传内容 -->
+          <view wx:if="{{item.canRate}}" class="as-rate">
+            <block wx:if="{{!item.rated}}">
+              <view class="as-rate-btn" data-mid="{{item.id}}" data-v="up" catchtap="onRate">有用</view>
+              <view class="as-rate-btn" data-mid="{{item.id}}" data-v="down" catchtap="onRate">没用</view>
+            </block>
+            <text wx:else class="as-rate-done">{{item.rated === 'up' ? '谢谢，我会继续加油' : '收到，我会改进'}}</text>
+          </view>
+        </view>
+      </view>
+      </block>
+      <view class="as-msgs-pad" id="mend"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 推荐问题气泡（引导填写中先收起，防分心） -->
+  <scroll-view wx:if="{{!noPet && sugs.length && !fillOn}}" scroll-x class="as-sugs" enhanced show-scrollbar="{{false}}">
+    <view class="as-sug" wx:for="{{sugs}}" wx:key="*this" data-q="{{item}}" bindtap="onSugTap">{{item}}</view>
+  </scroll-view>
+
+  <!-- 按住说话时浮在输入栏上方：边说边出字；上滑变「松开手指，这句不发」 -->
+  <view wx:if="{{vRec}}" class="as-vpanel {{vCancel ? 'cancel' : ''}}">
+    <view class="as-vwave"><view class="w"></view><view class="w"></view><view class="w"></view><view class="w"></view><view class="w"></view></view>
+    <text class="as-vtext">{{vText || '我在听，你说～'}}</text>
+    <text class="as-vhint">{{vCancel ? '松开手指，这句就不发了' : '松开发送 · 上滑取消'}}</text>
+  </view>
+
+  <!-- 输入栏：有「同声传译」插件时左边多一个 麦克风/键盘 切换；说话模式下中间换成「按住 说话」 -->
+  <view wx:if="{{!noPet}}" class="as-inputbar">
+    <view wx:if="{{vInAvail && !demo}}" class="as-vtoggle" bindtap="onToggleVoiceInput">
+      <image hidden="{{vInMode}}" src="/assets/icons/mic.svg" mode="aspectFit" />
+      <image hidden="{{!vInMode}}" src="/assets/icons/keyboard.svg" mode="aspectFit" />
+    </view>
+    <view wx:if="{{vInMode && vInAvail && !demo}}" class="as-hold {{vRec ? 'on' : ''}} {{vCancel ? 'cancel' : ''}}"
+      bindtouchstart="onVoiceStart" catchtouchmove="onVoiceMove" bindtouchend="onVoiceEnd" bindtouchcancel="onVoiceEnd">{{vRec ? (vCancel ? '松开取消' : '松开发送') : '按住 说话'}}</view>
+    <block wx:else>
+      <input class="as-in" value="{{inputVal}}" bindinput="onInput" bindconfirm="onSend" confirm-type="send"
+        placeholder="{{fillExpectText ? '打给我，我帮你记进档案' : (mode === 'voice' ? '和 TA 说说话…' : '问问题，或者说说 TA 的小习惯…')}}" placeholder-class="as-in-ph"
+        cursor-spacing="14" maxlength="200" />
+      <view class="as-send {{sending ? 'off' : ''}}" bindtap="onSend"><image src="/assets/icons/send.svg" mode="aspectFit" /></view>
+    </block>
+  </view>
+
+  <!-- 「TA 记得的事」：越聊越懂攒下来的东西。开着一个能看能删的门，是这个功能的隐私前提，不是附加功能 -->
+  <view wx:if="{{memSheet}}" class="mem-mask" bindtap="onCloseMemories" catchtouchmove="noop">
+    <view class="mem-sheet" catchtap="noop">
+      <view class="mem-grip"></view>
+      <view class="mem-head">
+        <view class="mem-hicon"><image class="mem-hic" src="/assets/icons/heart.svg" mode="aspectFit" /></view>
+        <view class="mem-htx">
+          <text class="mem-title">{{petName}} 记得的事</text>
+          <text class="mem-sub">TA 的小档案，和你跟 TA 说过的，只有你看得到</text>
+          <text wx:if="{{!memLoading && memList.length >= 60}}" class="mem-full">TA 的小本本写满啦，忘掉几条才能记新的</text>
+        </view>
+      </view>
+
+      <scroll-view scroll-y class="mem-body">
+        <view wx:if="{{memFacts.length || memMissing}}" class="mem-sec">TA 的小档案</view>
+        <view wx:if="{{memFacts.length}}" class="mem-facts">
+          <view class="mem-fact" wx:for="{{memFacts}}" wx:key="k">
+            <text class="mem-fact-k">{{item.k}}</text>
+            <text class="mem-fact-v">{{item.v}}</text>
+          </view>
+        </view>
+        <view wx:if="{{memMissing}}" class="mem-miss" bindtap="onFillFromSheet">
+          <text class="mem-miss-t">还没告诉 TA：{{memMissing}}</text>
+          <text class="mem-miss-go">现在告诉 TA ›</text>
+        </view>
+
+        <!-- 下半截：聊天里 TA 记住的（要问后台） -->
+        <view class="mem-sec">你跟 TA 说过的</view>
+        <view wx:if="{{memLoading}}" class="mem-empty"><text class="mem-empty-s">正在翻 TA 记住的事…</text></view>
+        <block wx:elif="{{memList.length}}">
+          <view class="mem-item" wx:for="{{memList}}" wx:key="id">
+            <text class="mem-item-t">{{item.text}}</text>
+            <text wx:if="{{item.byOwner}}" class="mem-item-tag">你写的</text>
+            <text class="mem-item-x" data-id="{{item.id}}" catchtap="onForgetInSheet">忘掉</text>
+          </view>
+        </block>
+        <view wx:else class="mem-empty">
+          <text class="mem-empty-t">还没有</text>
+          <text class="mem-empty-s">跟 TA 说说怕什么、爱吃什么，TA 会一件件记在心里</text>
+        </view>
+      </scroll-view>
+
+      <view class="mem-done" bindtap="onCloseMemories">知道了</view>
+    </view>
+  </view>
+</view>

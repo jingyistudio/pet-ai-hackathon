@@ -1,0 +1,178 @@
+<!-- 主页装修「积木块」通用组件：纯展示 + 编辑手势（jiggle / 左上减号删除 / 右下角拖拽改大小 / 长按拖拽换位 / 加块）。
+     只认 {id,type,size,icon,title,sub,img,code,name2,chips}，不掺宠物领域知识；
+     对父页 triggerEvent：blockschange / deleteblock / addblockrequest / dragstate。
+     ── 软光卡片（2026-07-19 v7 · 模块专属底纹）──
+     暖白卡面 + 极细暖边 + 圆润边角 + 柔影是共用骨架；「光和轨道」按模块类型各铺一张专属底纹(item.skin)：
+       性格=淡紫同心轨道 / 心情=中央奶杏光晕(压淡防黄块) / 悄悄话=浅桃椭圆轨道。
+     照片故事=真实照片铺满 + 底部暖白渐变承接标题；标签=干净暖白 + 白胶囊。
+     底纹在最底层(pb-skin)、内容永远压在上层；主人编辑页与朋友页共用同一套皮肤，只差编辑控件显隐。 -->
+<view class="pb-wrap {{editable ? 'pb-editing' : ''}}">
+  <view class="pb-grid">
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
+      class="pb-cell pb-{{item.size}} {{item.ph ? 'pb-ph' : ''}} {{dragId === item.id ? 'pb-ghost' : ''}} {{overIndex === index && dragging ? 'pb-over' : ''}} {{item.grow ? 'pb-grow' : ''}} {{item.settle ? 'pb-settle' : ''}}"
+      data-index="{{index}}"
+      data-id="{{item.id}}"
+      bindtap="onCellTap"
+      bindtouchstart="onTouchStart"
+      bindlongpress="onLongPress"
+      bindtouchmove="onTouchMove"
+      bindtouchend="onTouchEnd"
+      bindtouchcancel="onTouchEnd">
+      <!-- pb-tool：工具块（首页工作台）专用的排版钩子。宽格要横排（图标在左、字在右），
+           而 .pb-s21 是所有宽块共用的尺寸类，光靠它会连主页块一起改到 → 必须多一个类。 -->
+      <!-- pb-lv-*：到期两档信号色（soon=该做了 / overdue=欠着了），只有「接下来」这类块会带 level。 -->
+      <view class="pb-in pb-m-{{item.type}} {{item.tool ? 'pb-tool' : ''}} {{item.level ? 'pb-lv-' + item.level : ''}}">
+        <!-- 模块专属底纹：性格/心情/悄悄话各一张，铺在卡片最底层(cover+center)、不吃点击；
+             照片/标签/链接不铺（item.skin 为空，天然不渲染）。 -->
+        <image wx:if="{{item.skin}}" class="pb-skin" src="{{item.skin}}" mode="aspectFill" />
+
+        <!-- ① 照片故事：真实照片铺满卡片 + 底部「透明→暖白」CSS 渐变承接标题；不铺任何底纹图 -->
+        <block wx:if="{{item.type === 'photo'}}">
+          <image class="pb-img" src="{{item.img}}" mode="aspectFill" />
+          <!-- 图还没过内容安全审核：仅主人装修态叠「审核中·朋友暂时看不到」角标，访客端服务端只给过审图、天然无 pending -->
+          <view wx:if="{{editable && item.pending}}" class="pb-pending">
+            <text class="pb-pending-t">审核中</text>
+            <text class="pb-pending-s">朋友暂时看不到</text>
+          </view>
+          <view wx:if="{{item.sub || item.title}}" class="pb-photo-foot">
+            <text wx:if="{{item.sub}}" class="pb-photo-lb">{{item.sub}}</text>
+            <text wx:if="{{item.title}}" class="pb-photo-cap">{{item.title}}</text>
+          </view>
+        </block>
+
+        <!-- ② 主页链接：色块徽标 + 标题（不用商标 logo） -->
+        <block wx:elif="{{item.type === 'link'}}">
+          <view class="pb-link">
+            <view class="pb-badge" style="background:{{item.badgeColor}}">{{item.badge}}</view>
+            <text class="pb-title">{{item.title}}</text>
+            <text wx:if="{{item.sub}}" class="pb-sub">{{item.sub}}</text>
+          </view>
+        </block>
+
+        <!-- ③ 性格：代号大字当主视觉，底纹 persona-orbit 提供淡紫同心轨道 -->
+        <block wx:elif="{{item.type === 'persona' && item.code}}">
+          <text wx:if="{{item.sub}}" class="pb-lb">{{item.sub}}</text>
+          <view class="pb-body pb-persona">
+            <text class="pb-code">{{item.code}}</text>
+            <text wx:if="{{item.name2}}" class="pb-code-name">{{item.name2}}</text>
+          </view>
+        </block>
+
+        <!-- ④ 今天的心情：一个词落在 mood-halo 的中央奶杏光晕上 -->
+        <block wx:elif="{{item.type === 'mood'}}">
+          <text wx:if="{{item.sub}}" class="pb-lb">{{item.sub}}</text>
+          <view class="pb-body pb-mood">
+            <text class="pb-word">{{item.title}}</text>
+          </view>
+        </block>
+
+        <!-- ⑤ 一句悄悄话：成对引号（线性文字符号，不写进底图）+ quote-orbit 浅桃轨道 -->
+        <block wx:elif="{{item.type === 'declaration'}}">
+          <text wx:if="{{item.sub}}" class="pb-lb">{{item.sub}}</text>
+          <view class="pb-body pb-say">
+            <text class="pb-quote pb-quote-l">“</text>
+            <text class="pb-saytx">{{item.title}}</text>
+            <text class="pb-quote pb-quote-r">”</text>
+          </view>
+        </block>
+
+        <!-- ⑥ 小标签：干净暖白 + 一排白胶囊细淡紫边（不铺任何底纹） -->
+        <block wx:elif="{{item.type === 'tags' && item.chips && item.chips.length}}">
+          <view class="pb-tags">
+            <text wx:if="{{item.sub}}" class="pb-lb pb-lb-inline">{{item.sub}}</text>
+            <view class="pb-chips">
+              <text wx:for="{{item.chips}}" wx:for-item="c" wx:key="*this" class="pb-chip">{{c}}</text>
+            </view>
+          </view>
+        </block>
+
+        <!-- ⑦b 工具块（首页工作台，T-HOME 刀3）：数字卡(big+unit+label) 或 文字卡(title+hint)。
+             tool:true 是唯一判据——跟其余六种"主页内容"分支平级，但不携带宠物领域知识（big/unit/
+             label/title/hint 都是通用展示字段），组件依旧不掺"这是体重还是养宠开销"这种业务概念。 -->
+        <!-- ⑦b 工具块（首页工作台）：三层排版——图标 / 数值或标题 / 底行(说明 + 就地动作)。
+             靠图形分辨类目，不用逐个读标题；数值放大成视觉锚点。
+             但没抄参考图的双色块交替(多色＝不高级，本项目单强调色)，也没抄它"所有模块都摆出来、
+             没数据就显 0"的做法(那是一整面零墙，我们刚修掉的问题)。 -->
+        <block wx:elif="{{item.tool}}">
+          <view wx:if="{{item.icon}}" class="pb-tic"><image class="pb-tic-i" src="{{item.icon}}" mode="aspectFit" /></view>
+          <!-- 有数值＝数据卡：大数字当锚点；否则＝入口卡：标题当锚点 -->
+          <view wx:if="{{item.big}}" class="pb-tn">{{item.big}}<text class="pb-tu">{{item.unit}}</text></view>
+          <text wx:else class="pb-tt">{{item.title}}</text>
+          <view class="pb-trow">
+            <text class="pb-tl">{{item.big ? item.label : item.hint}}</text>
+            <!-- 就地动作区（装修态一律不渲染：那时手指在摆位置，不该顺手改了数据）──
+                 ① step：−/＋ 计数，能加也能减，别做成"点一下就 +1"的单向操作
+                    （2026-08-14 起没有任何块用它了，食/水计数已撤；分支留着不删是因为
+                     组件被主页块和工具块共用，删绑定要连组件一起动）
+                 ② pick：<picker> 包一颗小按钮，点了从底部升起系统滚轮，选完即存、不跳页
+                 ③ act：一颗就地完成按钮（「已经打了」），点一下把这件事办完、不跳页。
+                    2026-08-14 为「接下来」那一格加的——复用 pick 那颗 .pb-tact 的样式，
+                    不新造第二种小按钮外观（同一个位置长同一个样，用户不用重新认）。 -->
+            <block wx:if="{{!editable}}">
+              <view wx:if="{{item.step}}" class="pb-step">
+                <view class="pb-stepbtn" data-type="{{item.type}}" data-delta="-1" catchtap="onToolStep" catchlongpress="noop">−</view>
+                <view class="pb-stepbtn" data-type="{{item.type}}" data-delta="1" catchtap="onToolStep" catchlongpress="noop">＋</view>
+              </view>
+              <picker wx:elif="{{item.pick}}" mode="multiSelector" range="{{pickRange}}" value="{{item.pickValue}}"
+                      data-type="{{item.type}}" bindchange="onToolPick" catchtap="noop" catchlongpress="noop">
+                <view class="pb-tact">{{item.pickLabel}}</view>
+              </picker>
+              <view wx:elif="{{item.act}}" class="pb-tact" data-type="{{item.type}}"
+                    catchtap="onToolAct" catchlongpress="noop">{{item.actLabel}}</view>
+              <text wx:elif="{{item.view || item.add || item.dial}}" class="pb-tarw">›</text>
+            </block>
+          </view>
+        </block>
+
+        <!-- ⑦ 兜底（招牌动作 / 占位空块 / 没解析出代号的性格）：小图标 + 一句话 -->
+        <block wx:else>
+          <text wx:if="{{item.sub}}" class="pb-lb">{{item.sub}}</text>
+          <view class="pb-body pb-plain">
+            <image wx:if="{{item.icon}}" class="pb-ic" src="{{item.icon}}" mode="aspectFit" />
+            <text class="pb-word pb-word-sm">{{item.title}}</text>
+          </view>
+        </block>
+      </view>
+
+      <view wx:if="{{editable}}" class="pb-del" data-id="{{item.id}}" catchtap="onDelete" catchlongpress="noop">
+        <text class="pb-del-x">−</text>
+      </view>
+      <view wx:if="{{editable && !item.tool}}" class="pb-edit"><image class="pb-edit-ic" src="/assets/icons/pencil.svg" mode="aspectFit" /></view>
+      <view wx:if="{{editable && resizable}}" class="pb-rs" data-index="{{index}}" catchtouchstart="onResizeStart" catchtouchmove="onResizeMove" catchtouchend="onResizeEnd" catchtouchcancel="onResizeEnd" catchlongpress="noop"></view>
+    </view>
+
+    <!-- 静态尾格：不进 list、不吃长按/拖拽，selectAll('.pb-cell') 天然选不到它们（见 pet-blocks.js _measure）。 -->
+    <view
+      wx:for="{{tailTiles}}"
+      wx:for-item="tt"
+      wx:key="key"
+      class="pb-tail {{tt.wide ? 'pb-s21' : ''}} {{tt.sug ? 'pb-tail-sug' : ''}}"
+      data-key="{{tt.key}}"
+      catchtap="onTailTap">
+      <text class="pb-tail-lb">{{tt.label}}</text>
+      <text wx:if="{{tt.arrow}}" class="pb-tail-arw">›</text>
+    </view>
+  </view>
+
+  <!-- 加块入口：主人页自带更漂亮的「还想让朋友认识 TA 的哪一面」选择器时传 show-add="{{false}}" 关掉这行 -->
+  <view wx:if="{{editable && showAdd}}" class="pb-add" catchtap="onAdd" catchlongpress="noop">
+    <text class="pb-add-plus">＋</text><text>添加一个块</text>
+  </view>
+
+  <!-- 拖拽时跟手的悬浮克隆（fixed，不吃点击）。floatOut：拖出网格外时半透明+缩小，见 pet-blocks.wxss。 -->
+  <view wx:if="{{dragging}}" class="pb-float {{floatOut ? 'pb-float-out' : ''}}" style="left:{{floatX}}px;top:{{floatY}}px;width:{{floatW}}px;height:{{floatH}}px;">
+    <view class="pb-in {{dragType === 'photo' ? 'pb-m-photo' : ''}}">
+      <block wx:if="{{dragType === 'photo'}}">
+        <image class="pb-img" src="{{dragImg}}" mode="aspectFill" />
+      </block>
+      <block wx:else>
+        <view class="pb-body pb-plain">
+          <image wx:if="{{dragIcon}}" class="pb-ic" src="{{dragIcon}}" mode="aspectFit" />
+          <text class="pb-word pb-word-sm">{{dragTitle}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,6 @@
+# BiRefNet 抠图服务依赖（CPU 推理）。基于 api/requirements.txt + scipy（defringe 必需）。
+onnxruntime>=1.16.0,<1.19.0
+pillow>=10.0.0
+numpy>=1.24.0,<2
+# scipy.ndimage.distance_transform_edt 做边缘去污；缺了会退化成 MaxFilter（画质降），故必装。
+scipy>=1.11.0

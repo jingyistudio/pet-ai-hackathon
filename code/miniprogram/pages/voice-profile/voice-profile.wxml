@@ -1,0 +1,48 @@
+<view class="vp-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位，右侧 moodmold 标不会被压住。值由 utils/capsule.js 全局注入 -->
+  <view class="vp-top" style="padding-right:{{capsuleReserve}}px;"><view class="vp-back" bindtap="onBack">‹</view><text class="vp-brand">宠小传</text></view>
+
+  <view wx:if="{{loading}}" class="vp-loading"><view class="vp-skel hero"></view><view class="vp-skel"></view><view class="vp-skel short"></view></view>
+  <view wx:elif="{{unavailable}}" class="vp-empty">
+    <image src="/assets/icons/lock.svg" mode="aspectFit" /><text class="vp-empty-t">这个入口还没为你打开</text><text class="vp-empty-s">准备好后，TA 会在小助手里等你。</text>
+  </view>
+
+  <scroll-view wx:else scroll-y class="vp-body">
+    <view class="vp-hero">
+      <image class="vp-avatar" src="{{pet.avatar}}" mode="aspectFill" /><view><text class="vp-name">{{pet.name}}</text><text class="vp-sub">由你的记录慢慢长成的 AI 表达</text></view>
+    </view>
+
+    <view class="vp-section">
+      <text class="vp-label">TA 怎么说话</text>
+      <view class="vp-chips"><view wx:for="{{styles}}" wx:key="id" class="vp-chip {{item.on ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onStyle">{{item.label}}</view></view>
+      <view class="vp-field"><text>TA 怎么自称</text><input value="{{profile.selfReference}}" data-k="selfReference" bindinput="onField" maxlength="12" placeholder="例如：我" /></view>
+      <view class="vp-field"><text>TA 怎么叫你</text><input value="{{profile.ownerReference}}" data-k="ownerReference" bindinput="onField" maxlength="24" placeholder="例如：妈妈 / 爸爸 / 你的名字" /></view>
+    </view>
+
+    <view class="vp-section">
+      <text class="vp-label">让 TA 更像 TA</text>
+      <view class="vp-field"><text>喜欢什么</text><input value="{{profile.likes}}" data-k="likes" bindinput="onField" maxlength="160" placeholder="摸哪里、玩具、零食、最爱待的地方" /></view>
+      <view class="vp-field"><text>会怕什么</text><input value="{{profile.fears}}" data-k="fears" bindinput="onField" maxlength="160" placeholder="陌生人、打雷、洗澡…" /></view>
+      <view class="vp-field"><text>怎么安抚</text><input value="{{profile.comfort}}" data-k="comfort" bindinput="onField" maxlength="160" placeholder="轻声叫名字、躲进小窝…" /></view>
+      <view class="vp-mini-title">TA 常说的话</view>
+      <view class="vp-phrases"><view wx:for="{{profile.phrases}}" wx:key="*this" class="vp-phrase" data-value="{{item}}" bindtap="onRemovePhrase">{{item}} <text>×</text></view><view wx:if="{{profile.phrases.length < 3}}" class="vp-phrase add" bindtap="onAddPhrase">加一句</view></view>
+    </view>
+
+    <view class="vp-section memories">
+      <!-- ⚠️ 原为「让 TA 记住的事」——「让 TA 记住」把这只宠物写成了一个会保存记忆的存在，
+           -->
+      <view class="vp-line"><text class="vp-label">想让 TA 知道的事</text><text class="vp-add" bindtap="onAddMemory">记下一件</text></view>
+      <text class="vp-note">只有你主动记在这里的文字，才会被“和 TA 聊聊”引用。</text>
+      <view wx:if="{{!memories.length}}" class="vp-memory-empty">还没有，先写一件 TA 的习惯或忌讳吧。</view>
+      <view wx:for="{{memories}}" wx:key="id" class="vp-memory" data-id="{{item.id}}" bindlongpress="onDeleteMemory"><text>{{item.text}}</text><text class="vp-memory-sub">只在你和 TA 聊天时使用</text></view>
+    </view>
+
+    <view class="vp-consent">
+      <checkbox-group bindchange="onConsent"><label class="vp-check"><checkbox value="adult" checked="{{profile.adultConfirmed}}" color="#AC8FDA" />我已满 18 岁，并同意将上述已选择的资料和当次提问发送给 AI 服务，仅用于生成“和 TA 聊聊”的回答。</label></checkbox-group>
+      <view class="vp-enable {{profile.aiEnabled ? 'on' : ''}}" bindtap="onToggleEnabled"><image src="/assets/icons/message.svg" mode="aspectFit" /><view><text>{{profile.aiEnabled ? '已开启“和 TA 聊聊”' : '暂不开启“和 TA 聊聊”'}}</text><text>聊天不会自动写进档案；关闭后，AI 不再读取这些资料。</text></view></view>
+    </view>
+    <view class="vp-footnote">涉及健康、用药或紧急情况时，会切换到更严谨的“照顾 TA”。</view>
+    <view class="vp-save {{saving ? 'off' : ''}}" bindtap="onSave">{{saving ? '正在保存…' : '保存 TA 的说话方式'}}</view>
+    <view class="vp-pad"></view>
+  </scroll-view>
+</view>

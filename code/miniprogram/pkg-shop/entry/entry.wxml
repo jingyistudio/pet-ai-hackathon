@@ -1,0 +1,22 @@
+<!--
+     放在 pkg-shop 分包：主包快满了（见 pages/home/home.js 抬头），这页只有没牌的新用户才会来。 -->
+<view class="en-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊让位，值由 utils/capsule.js 全局注入 -->
+  <view class="en-top" style="padding-right:{{capsuleReserve}}px;"><view class="en-back" bindtap="onBack">‹</view></view>
+  <view class="en-body">
+    <view class="en-badge"><image class="en-badge-ic" src="/assets/icons/qrcode.svg" mode="aspectFit" /></view>
+    <view class="en-title">一块身份牌，一个 TA 的家</view>
+    <view class="en-sub">
+      <view>给 TA 建档要先有一块身份牌。</view>
+      <view>牌挂在 TA 身上，捡到 TA 的人扫一下就能打给你。</view>
+    </view>
+    <view class="en-fill"></view>
+    <view class="en-btn" hover-class="en-btn-on" bindtap="onScan">
+      <image class="en-btn-ic" src="/assets/icons/scan-white.svg" mode="aspectFit" /><text>我有牌，扫一扫</text>
+    </view>
+    <view class="en-ghost" hover-class="en-ghost-on" bindtap="onShop">
+      <image class="en-btn-ic" src="/assets/icons/shopping-bag.svg" mode="aspectFit" /><text>还没有牌，去看看</text>
+    </view>
+    <view class="en-hint" hover-class="en-hint-on" bindtap="onClaimCode">从宠物店带 TA 回家的，有领取码也可以直接领<text class="en-hint-go">›</text></view>
+  </view>
+</view>

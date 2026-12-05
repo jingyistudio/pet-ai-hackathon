@@ -1,0 +1,1391 @@
+<!-- 宠物房 sc-pet · 数据驱动（咪咪来自 /api/me） -->
+<wxs src="../../utils/pet-base.wxs" module="pb" />
+
+<!-- 今天的打卡那一排（E7 · 2026-10-11）：主人和家人的顺手记最前面都是它，长得一模一样，写一份给两处用。
+     G1（2026-10-12 · 草图 drafts/2026-10-12-checkin-G1）：点卡＝记一次（一天能记好几次，再点不再是删）；
+     卡上「今天 N 次」+ 最新两条「你 18:30 · 妈妈 08:12」+「明细 ›」（catchtap，不连带记一次）。 -->
+<template name="ck-grid">
+  <view class="ck-grid">
+    <view wx:for="{{checkins}}" wx:key="kind" class="ck-card {{item.done ? 'is-done' : ''}} {{item.busy ? 'is-busy' : ''}}" data-kind="{{item.kind}}" catchtap="onCheckinTap">
+      <view class="ck-ic"><image class="ck-ic-i" src="{{item.icon}}" mode="aspectFit" /></view>
+      <view class="ck-th"><text class="ck-t">{{item.label}}</text><text wx:if="{{item.count}}" class="ck-n">今天 {{item.count}} 次</text></view>
+      <text class="ck-s">{{item.sub}}</text>
+      <text wx:if="{{item.count}}" class="ck-more" data-kind="{{item.kind}}" catchtap="onCkDetail">明细 ›</text>
+    </view>
+  </view>
+</template>
+<view class="screen" id="sc-pet">
+
+  <!-- pr-fading（T-HOME 刀2）：切态转场用，白卡内容大幕增减(工作台/动态/谁能看到/主按钮整块隐现)
+       时先整体淡出再淡入，不做成原地消失/暴增，见 pet.js _switchZone + pet.wxss .petroom。
+       pr-friend＝朋友视角态（预览/编辑），给白卡底部留出固定操作条 .fv-bar 的位置。 -->
+  <view class="petroom {{isDemo ? 'petroom--demo' : ''}} {{sheetFading ? 'pr-fading' : ''}} {{friendView ? 'pr-friend' : ''}}">
+
+    <!-- scroll-top 绑 scrollTop：切态时归零，配合上面的淡出淡入做成明确转场，不让人看见半截被切掉的内容。
+         锁滚动看两片网格各自的拖拽开关（T-HOME 刀3 坑2）：主页块/工作台块是两个独立组件实例，
+         各自 binddragstate 一个开关，任一片正在拖就整页锁滚——不能共用一个开关，否则另一片
+         拖动时滚动没锁上，起手量的坐标会跟实际位置错位（"我拖到左上，它跑到右下"）。 -->
+    <!--
+         E7 那套「舞台钉住 + 白卡盖上来三档吸附」整个撤掉，回到 1.2.9 的整页往下滑：舞台在上、白卡跟在下面。
+         舞台左右滑换宠物、名字下那排小点也一起撤（换宠物回左上角头像）。日常流挪去底部「日常」那一格（pkg-social/daily）。 -->
+    <scroll-view scroll-y="{{!(blocksDragging || benchDragging)}}" scroll-top="{{scrollTop}}" scroll-into-view="{{scrollInto}}" scroll-with-animation="{{!!scrollInto}}" class="home-scroll">
+      <!-- 上板块「游戏框」：整屏出血场景铺到最顶(状态栏后面也是场景) + 会动宠物 + 顶栏控件浮在画面上 -->
+      <view class="home-cover {{sceneIsGrad ? 'hc-soft' : ''}}">
+        <!-- 默认「软光舞台」：不放真实房间/森林，只有一层暖白柔光把 TA 照亮。
+             底层先铺同色 CSS 渐变(秒出、绝不闪白)，上面再盖软光舞台底图；
+             ⚠️ 宠物永远是独立的一层(下面 .hc-pet-base / .hc-pet-anim)，绝不把 TA 烧进背景图。 -->
+        <block wx:if="{{sceneIsGrad}}">
+          <view class="hc-bg hc-bg-plain"></view>
+          <image class="hc-bg hc-bg-soft" src="/assets/soft-light/soft-light-stage-v1.jpg" mode="aspectFill" />
+        </block>
+        <!-- 走到这个分支只剩一种可能：自己上传过的背景（内置场景现在只有「简约」，走上面渐变分支） -->
+        <image wx:else class="hc-bg" src="{{sceneBg}}" mode="aspectFill" />
+        <!-- 顶部薄暗纱只给真实场景照片用：软光舞台本来就亮，加暗纱反而脏 -->
+        <view wx:if="{{!sceneIsGrad}}" class="hc-topscrim" style="height:{{safeTop + 50}}px;"></view>
+        <!-- 隐藏预加载：把三段把戏切片(摸摸/玩耍/呼唤)悄悄下进缓存，点把戏换 src 时直接命中→不闪、不消失。
+             ⚠️ 由 onIdleAnimLoad 在待机图加载好之后才挂上来，不在进房同一帧跟待机图抢带宽。
+             （已验证修法见 EXECUTION_BOARD §3 2026-06-26；本节点在 01b79ab 多框合并时被误删，此处恢复） -->
+        <image wx:for="{{clipPreload}}" wx:key="*this" src="{{item}}" webp="{{true}}" mode="aspectFit" class="clip-preload" />
+        <!-- 宠物双层（不互斥；两层都带 .hc-pet → 同位置同尺寸，盖上几乎无感）：
+             ① 底层静态形象常驻 → 会动图下载/解码期间画面不空白；
+             ② 会动层(透明 webp/gif) bindload 后淡入盖上(animReady)，底层同时淡出，避免同屏两只。
+                有会动图就用会动图的第 0 帧（poster，和会动图像素级重合，换的那一下不挪不变大小）；没有会动图才用形象图。
+                poster 和会动图同是 600px，盖上之后看到的就是这个清晰度，不会「先清楚再变糊」。 -->
+        <image class="hc-pet hc-pet-base {{rawImg ? 'is-raw' : ''}} {{animReady ? 'is-hidden' : ''}} {{clipOn ? 'is-under' : ''}} {{clipFx ? 'no-fade' : ''}} {{reacting ? (reactKind ? 'react-' + reactKind : 'react') : ''}} {{idleStir ? 'idle-stir' : ''}}" src="{{pb.base(pet, baseFail)}}" data-src="{{pb.base(pet, baseFail)}}" mode="aspectFit" bindtap="onAct" data-act="feed" binderror="onBaseErr" />
+        <image wx:if="{{pet.idleAnim}}" class="hc-pet hc-pet-anim {{animReady ? 'is-ready' : ''}} {{clipOn ? 'is-under' : ''}} {{clipFx ? 'no-fade' : ''}} {{reacting ? (reactKind ? 'react-' + reactKind : 'react') : ''}} {{idleStir ? 'idle-stir' : ''}}" webp="{{true}}" src="{{pet.idleAnim}}" mode="aspectFit" bindtap="onAct" data-act="feed" bindload="onIdleAnimLoad" binderror="onIdleAnimError" />
+        <!-- 动作片那一层（2026-10-19）：呼吸那层不换地址；片子在这里加载好才露出来（clipOn），露的同时呼吸藏住，放满这一段自己的长度再收起。见 pet.js _playClip -->
+        <image wx:if="{{clipSrc}}" class="hc-pet hc-pet-clip {{clipOn ? 'is-on' : ''}}" webp="{{true}}" src="{{clipSrc}}" mode="aspectFit" bindtap="onAct" data-act="feed" bindload="onClipLoad" binderror="onClipError" />
+        <view class="hc-particles"><image wx:for="{{particles}}" wx:key="id" class="pet-particle" src="{{item.icon}}" style="left:{{item.left}}%; --dx:{{item.dx}}px; width:{{item.size}}px; height:{{item.size}}px; animation-delay:{{item.delay}}ms;" /></view>
+        <!-- 唯一台词气泡（合并原 AI 助手气泡）：互动/换心情/换场景/待机时 TA 说的话；有 AI 提醒(疫苗到期等)时由 TA 自己念出来。
+             可点 → 打开 AI 助手聊天；末尾「聊聊 ›」提示能点进去聊。bubbleTick 交替重放弹入动画。 -->
+        <!-- 唯一台词气泡：最多两行，水平居中钉在 TA 头顶上方那条空带(top=safeTop+54，状态条正下方、从不与宠物打架)，
+             底部小尾巴朝下指着 TA → 像从 TA 头顶冒出来的话；点→AI 聊天。样式/尾巴见 pet.wxss .pet-says。
+             ⚠️ 外面这层 .pet-says-wrap 是 2026-08-14 新加的居中壳，不是可有可无的一层 div：
+                气泡原来靠 left:50% 定位，绝对定位下可用宽度只剩半屏，所以每句话都在第 7 个字被切掉
+                top 从 +72 提到 +54：气泡长高成两行后要留出下面「装修」键的位置，见 .hc-scene-btn 抬头。 -->
+        <!-- 「聊聊 ›」在朋友视角态隐藏（T-HOME 刀2）：AI 聊天是主人才有的入口，朋友的气泡
+             (visitor.wxml .v-says)只有一句话没有这个尾巴——装修态要跟朋友看到的一致。
+             onAskAssistant 自己也挡了这一态下的点击（双保险，见 pet.js），这里只是不露出误导性的文案。 -->
+        <!--
+             TA 说家里真发生的事，按先后挑一句（pet.js _pickBubble：扫牌 > 3 天内到期 > 刚学会的本领 > 下午还没打的卡 > 家人今天的日常 > 平常话）。
+             点气泡＝去 TA 说的那件事（onBubbleTap）；右边那行小字说去哪：正在说那件事（bubble === factLine）就是那件事的去处（factGo），
+             平常话就是「聊聊 ›」（家人「问问 TA ›」，talkGo）。点 TA＝蹭一下 + 换下一句。
+             朋友视角预览（friendView 且不是家人）照朋友那边的样子：只有一句话、不摆去处、点了不跳。 -->
+        <view wx:if="{{bubble}}" class="pet-says-wrap" style="top:{{safeTop + 54}}px;">
+          <view class="pet-says {{bubbleTick ? 'pop-a' : 'pop-b'}}" catchtap="onBubbleTap">
+            <image class="ps-ic" src="/assets/icons/sparkle.svg" mode="aspectFit" />
+            <text class="ps-line">{{bubble}}</text>
+            <text wx:if="{{!friendView || familyView}}" class="ps-go">{{bubble === factLine ? factGo : talkGo}}</text>
+          </view>
+        </view>
+
+        <!--
+             它是对这块舞台动手的工具，不是关于 TA 的信息，所以离开名字行、浮到舞台右上角。
+             ⚠️ 竖直位置刻意压在气泡下面：气泡是居中且会随台词长短伸缩的，两者同高时长台词一定会撞上；
+             错开一档就永远不会打架。2026-08-14 气泡改成最多两行(约 58px 高)后重算过：
+               气泡 top=safeTop+54 → 两行底边 safeTop+112 → 加小尾巴 6px ＝ safeTop+118
+               这颗键 safeTop+128 → 中间稳定留 10px，一行时留得更多。
+             改气泡字号/内距/行数，这个数就要重算一次。
+             与下面 .hc-rail 的把戏按钮同一条右边线(right:13px)，读起来是一列工具。 -->
+        <!-- 「装修」浮动工具键（2026-08-08 定版）——舞台上唯一的编辑入口。
+             〔沿革〕这里一度是两颗：「换场景」改背景 +「改资料」改内容。真机上两颗带字胶囊压着
+             更根本的是，这两件事在用户脑子里本来就是同一件——我要打理一下我家这一页。
+             合成一颗之后：舞台＝一颗工具 + 两颗互动，一类归一类；点开的面板里背景在上、
+             朋友会看到的内容在下（见本文件 .sheet-scene），换背景仍然是点开就能选，一步没多。
+             -->
+        <!-- 家人 / 朋友视角不摆：装修是主人的事（E7 B① 家人那列没有「装修」）。 -->
+        <view wx:if="{{!friendView}}" class="hc-scene-btn" style="top:{{safeTop + 128}}px;" catchtap="onScene">
+          <image class="hcs-ic" src="/assets/icons/palette.svg" mode="aspectFit" />
+          <text>装修</text>
+        </view>
+
+        <!-- 顶栏浮在场景上：左=一枚圆头像(切换宠物/进档案)，右=装修 + 发给朋友。心情/换场景已挪到底部名字旁。
+             ⚠️ 名字 2026-08-08 从这里去掉：舞台下方那个 25px 的大名字才是主角，一屏写两遍名字
+             是同一件事说了两次；这颗胶囊只剩「现在陪着谁」这一个身份意义。
+             ⚠️ 向下小箭头只在养了两只以上时出现（multiPet）：只有一只时点开一个只有一只的列表
+             是让人空跑一趟，那种情况点头像直接进档案（onAvatarTap 里分流）。
+             朋友视角态整块隐藏（T-HOME 刀2）：这颗头像(切宠/开档案)+装修+分享都是主人才有的东西，
+             朋友的舞台(visitor.wxml .v-topbar)只有返回箭头和分享，没有这些——装修态要如实反映。 -->
+        <!-- 〔2026-10-12 · 首页 F1〕主人 / 家人：左上角放回圆头像 + 名字 ▾（点开＝原来的「现在陪着谁？」），铃铛挪到它右边。
+             家人看的是别人家的 TA：头像那颗只认人、不切换（家人页是从主人自己的切换半屏另开的），▾ 也不摆。
+             「发给朋友」不回这一排：分享在白卡底部「让朋友认识 TA」。 -->
+        <view wx:if="{{(!friendView && !isDemo && pet.id) || familyView}}" class="hc-top hc-top-own" style="padding-top:{{safeTop}}px; padding-right:{{capsuleReserve}}px;">
+          <view class="own-row">
+            <view class="own-pill" bindtap="onAvatarTap">
+              <image class="own-ava" src="{{pet.avatar || pet.poster}}" mode="aspectFill" />
+              <text class="own-name">{{pet.name}}</text>
+              <image wx:if="{{!familyView && (multiPet || coRaised.length)}}" class="own-chev" src="/assets/icons/chevron-down.svg" mode="aspectFit" />
+            </view>
+            <view class="own-bell" catchtap="onBell" aria-role="button" aria-label="{{bellDot ? '最近的问候，有新的' : '最近的问候'}}">
+              <image class="own-bell-ic" src="/assets/icons/bell.svg" mode="aspectFit" />
+              <view wx:if="{{bellDot}}" class="own-bell-dot"></view>
+            </view>
+          </view>
+        </view>
+        <!-- 官方示例房还用原来那一排：它要那枚「官方示例」角标 + 「发给朋友」（见下面注释）。 -->
+        <view wx:if="{{!friendView && isDemo}}" class="hc-top" style="padding-top:{{safeTop}}px; padding-right:{{capsuleReserve}}px;">
+          <view class="hc-statusbar">
+            <view class="status-pill" bindtap="onAvatarTap">
+              <image class="status-avatar" src="{{pet.avatar}}" mode="aspectFill" />
+              <!-- 「官方示例」角标必须留在舞台上（2026-08-08 差点被顺手删掉）：底部那条 .demo-coach
+                   「这不是你的猫」要滚到底才看得见，而新用户的第一眼在这儿。少了它，试玩房看起来
+                   就像"我已经有一只狗了"——这正是 ONBOARDING_UX §S3 要防的误解。 -->
+              <text wx:if="{{isDemo}}" class="pet-badge demo">官方示例</text>
+              <image wx:if="{{multiPet}}" class="status-chev" src="/assets/icons/chevron-down.svg" mode="aspectFit" />
+            </view>
+          </view>
+          <!-- 两颗都是白玻璃：全页唯一的实心紫留给白卡底部那颗主按钮，顶栏不跟它抢。
+               -->
+          <view class="room-actions">
+            <!-- 装修：纯图标圆钮（33px），点进朋友视角预览 + 就地改主页块。
+                 这是主页摆放/编辑的唯一入口——白卡上那行「TA 的主页 ›」2026-08-08 已撤，
+                 「改主页」是低频动作，不该在白卡主路径上占一整行。 -->
+            <!--
+                 ① 「装修」这个功能本身撤了——主页版式改成我们定死、主人只填内容，
+                    所以不再需要一个通往「摆积木块」的入口；
+                 ② 它是一颗无字圆钮，混在顶栏工具里，点下去却整页换成另一个界面
+                 替代品＝舞台右侧那颗带字的「改资料」（见本文件 .hc-edit-btn），点开是一张填写页。
+                 ⚠️ onOpenCard / friendView / _switchZone 那套换态代码本轮【故意保留】、只是没有入口了：
+                    -->
+            <!-- 发给朋友：白玻璃胶囊。原生 <button open-type="share"> 透明铺满当热区；
+                 bindtap 只用来记一次来源埋点，不拦截分享本身。 -->
+            <view class="pet-cap-btn">
+              <image class="pcb-ic" src="{{icon.share}}" mode="aspectFit" />
+              <text class="pcb-tx">发给朋友</text>
+              <button class="pib-share-hit" open-type="share" hover-class="none" bindtap="onShareTap" data-from="topbar"></button>
+            </view>
+          </view>
+        </view>
+        <!-- 朋友视角态的返回箭头（2026-07-29 真机反馈后加）：这两态把顶栏胶囊整块藏了，
+             必须补一个明确出口，否则只能靠底部浮条那一颗按钮退出——万一没滚到底就找不着，
+             本来就是这么一枚箭头，预览态放它反而更真实。
+             预览态点＝回首页；编辑态点＝先落库再退回预览（见 pet.js onFriendViewBack）。 -->
+        <view wx:if="{{friendView}}" class="hc-back" style="top:{{safeTop + 2}}px;" catchtap="onFriendViewBack">‹</view>
+        <!-- 这枚角标现在也是「TA 的样子」的入口（重新画一版 / 让 TA 动起来）。
+             编辑主页抽屉删掉后，「重新画一版」是全 App 唯一的重画入口且消耗出图额度，必须有个找得到的家；
+             刻意不挂长按——长按在这一页已经是「进装修工作台」，两种长按两种结果，而且长按没人找得到。 -->
+        <!--
+             家人点它不打开主人的「TA 的样子」（那里是重画 / 换图，主人的事）——onAiTag 里家人态直接不响应。 -->
+        <view wx:if="{{pet.avatar || pet.poster}}" class="hc-ai" catchtap="onAiTag">AI 生成</view>
+        <!-- AI 助手入口已并进上方唯一台词气泡 .pet-says（点气泡进聊天）：屏上只留一个气泡，疫苗等提醒由 TA 自己念出来。 -->
+        <!-- 右排「TA 会的把戏」：基础把戏（免费自带·点→现有动画）。见技能系统 EXEC_BRIEF_SKILLS
+             〔沿革〕2026-08-08 「＋教把戏」那一格连同占位半屏一起撤过一次（Phase 2 从未开工，
+                提审前占位列收起后点进去只剩一句「知道了」＝一个什么都不发生的入口）。
+                点开的半屏第一件事就是「让 TA 动起来」（真流程、免费），下面「想让 TA 学哪个」点一下
+                ＝真上报一条意向（跟商城「我想要这个」同一套做法），没有锁标、不写「敬请期待」。
+             ⚠️ 这一排最多 3 颗：再多会顶到下面的名字（见 pet.wxss .hc-rail 抬头实测数字），
+                第 4 颗要先把定位从百分比改成顶部锚定。
+             朋友视角态隐藏（T-HOME 刀2）：这排是「玩 TA」的互动按钮；
+             朋友自己的互动按钮在 visitor.wxml .v-rail（摸摸/打招呼/送心心），不是一回事。 -->
+        <!--
+             第三颗「教把戏」改叫「加本领」；挑满 3 样时右排放不下第 4 颗圆钮（高度预算见 pet.wxss .hc-rail 抬头），
+             「改本领」退成三颗下面一颗小胶囊。点本领＝TA 蹦一下、说「我会握手哦」（pet.js _onSkillAct）。 -->
+        <!-- 〔2026-10-11 · E7 E①–E④ 把本领做成动作〕
+             E③ 在学：那几颗换成「学着呢」、外圈一道淡紫的圈转着（is-learning），不摆「加本领 / 改本领」；
+             E④ 新学会的那几颗右上角一颗淡紫小点（item.isNew，点过一次就消失）。
+             〔2026-10-12 · 首页 F〕① 这一列改成从「装修」下面往下排（top 锚在装修底下 10px，见 pet.wxss .hc-rail 抬头）：
+             ②「做成动作」挪到这一列最下面：绑了牌、有呼吸、还有免费段数、还有能做没做的才出现（skillMakeOn）；
+             没绑牌的猫狗照样有这一颗（skillBuyOn），点开不是做动作，而是「挂上身份牌，TA 就会动」那张半屏（showTagBuy）。 -->
+        <view wx:if="{{!friendView}}" class="hc-rail {{railTight ? 'is-tight' : ''}}" style="top:{{safeTop + 165}}px;">
+          <view wx:for="{{tricks}}" wx:key="slot" class="hc-act {{item.learning ? 'is-learning' : ''}}" data-act="{{item.act}}" data-name="{{item.name}}" catchtap="onAct"><view class="hc-act-btn"><image src="{{item.icon}}" mode="aspectFit" /><view wx:if="{{item.isNew}}" class="hc-act-new"></view></view><text>{{item.name}}</text></view>
+          <block wx:if="{{!skillLearning}}">
+            <view wx:if="{{!skillsFull}}" class="hc-act hc-act-teach" catchtap="onTeachTrick"><view class="hc-act-btn"><image src="/assets/icons/plus.svg" mode="aspectFit" /></view><text>{{teachLabel}}</text></view>
+            <view wx:else class="hc-act-edit" catchtap="onTeachTrick"><text>改本领</text></view>
+          </block>
+          <view wx:if="{{skillMakeOn || skillBuyOn}}" class="hc-make" catchtap="onSkillMakeOpen"><image class="hc-make-ic" src="/assets/icons/sparkle-white.svg" mode="aspectFit" /><text>做成动作</text></view>
+          <!-- 「学着呢」挂太久（本机记的开始时间超 30 分钟 / 没记）：原来「加本领 / 改本领」和「做成动作」在学的时候都藏着，主人想点都没有按钮（2026-10-18 · 图图 / 722 卡了一天多）。 -->
+          <view wx:if="{{skillLearning && skillStuck}}" class="hc-make" catchtap="onSkillRetry"><text>重新试一次</text></view>
+        </view>
+        <!-- 预览态：换上朋友那边真实会看到的三颗（visitor.wxml .v-ract 同款：摸摸/打招呼/送心心）。
+             但只藏不补 → 舞台右侧空出一块，而且预览在说谎：朋友打开明明是能逗 TA 的，预览却显得
+             那儿什么都没有。这一态的职责是"如实照出朋友看到的样子"，所以照着访客页原样摆。
+             只读示意：点了不真的触发互动（这是我自己的房间），给一句话说明朋友能做什么。
+             点本领＝TA 蹦一下、说「我会握手哦」，和朋友那边点了一模一样（onPeekSkill，不记互动数）。 -->
+        <view wx:if="{{editingZone === 'cardPreview' || familyView}}" class="hc-rail" style="top:{{safeTop + 165}}px;">
+          <block wx:if="{{peekSkills.length}}">
+            <view wx:for="{{peekSkills}}" wx:key="label" class="hc-act" data-name="{{item.label}}" catchtap="onPeekSkill"><view class="hc-act-btn"><image src="{{item.icon}}" mode="aspectFit" /></view><text>{{item.label}}</text></view>
+          </block>
+          <block wx:else>
+            <view class="hc-act" data-a="paw" catchtap="onPeekAct"><view class="hc-act-btn"><image src="/assets/icons/paw.svg" mode="aspectFit" /></view><text>摸摸</text></view>
+            <view class="hc-act" data-a="hi" catchtap="onPeekAct"><view class="hc-act-btn"><image src="/assets/icons/message.svg" mode="aspectFit" /></view><text>打招呼</text></view>
+            <view class="hc-act" data-a="heart" catchtap="onPeekAct"><view class="hc-act-btn"><image src="/assets/icons/heart.svg" mode="aspectFit" /></view><text>送心心</text></view>
+          </block>
+        </view>
+        <view class="hc-info">
+          <!-- 〔沿革〕2026-07-28：名字右边原本挂着「心情」「换场景」两颗一模一样的 chip，把两件
+               性质完全不同的事做成了同一个样子——心情是「TA 现在怎么样」＝信息，换场景是
+               「我要改这块背景」＝工具。当时的解法是心情下沉到性格行、换场景升成舞台浮动键。
+               2026-08-08 再调一次：心情回到名字右边（贴着名字读才是「图图，今天开朗」），
+               但换场景仍然留在舞台右上角当工具键——两者不再是同一种材质，不会再读成一对孪生 chip。 -->
+          <!-- 名字直接点开写字页改（T-HOME 刀2，2026-07-29）：「主页上的 TA」半屏已删——
+               名字是那个半屏瘦身后唯一没法并进主页画布的字段（招牌动作/灵魂小传都能摆成块、
+               点块就能改），干脆改成点名字直达写字页，比"点名字→开半屏→点名字行→写字页"
+               少两级。这也正是朋友视角态"点哪儿改哪儿"的一部分——名字是朋友能看到的内容。 -->
+          <!-- 行1：名字 + 心情（2026-08-08）。心情从性格行末尾挪到名字右边 8px——贴着名字读就是
+               一句「图图，今天开朗」；文案只留情绪词，「今天 ·」这个前缀不带信息、只占地方。
+               ⚠️ .hc-name 的字号/字重/省略号一个字符没动，只是外面套了一层可压缩的 .hc-nm，
+               让长名字被省略而不是把心情挤出屏幕。 -->
+          <view class="hc-nameline">
+            <view class="hc-nm"><text class="hc-name" catchtap="onEditName">{{pet.name}}</text></view>
+            <!--
+                 主人首页、家人、朋友预览都摆（朋友 / 路人那边在 visitor.wxml 同一处）。没挂牌的什么都不显示，不写「未挂牌」。
+                 数据：主人 /api/me 每只带 animUnlocked；家人视角要后台 familyPetView 多给这一个字段（没给之前就不显示）。 -->
+            <view wx:if="{{pet.animUnlocked && !isDemo}}" class="hc-tagged"><image class="hc-tagged-ic" src="/assets/icons/check.svg" mode="aspectFit" /><text>已挂牌</text></view>
+            <!--
+                 气泡就会跟着换（onPickMood 里 bubble 与 mood 同批 setData），气泡已经在说今天的
+                 TA 了；名字旁再挂一个词，还正好跟下面那排小标签撞成两种长得像的 chip，
+                 一屏里"名字带 chip + 三行字 + 又一排 chip"读起来就是挤。
+                 心情没有消失：改心情挪进「装修」面板独立一段（见 .sheet-scene 里「TA 今天怎么样」），
+                 那儿写清了它管的是气泡那句话。onMoodTap/showMoodPick 那张老半屏本轮保留不删，
+                 只是主页上没有入口了——先跑一版再清。 -->
+          </view>
+          <!-- 三行阶梯：名字(25/500·主角) → 身份+性格(13/400) → 一句自我介绍(12.5/400)。
+               ⚠️ 朋友视角态**必须走另一套分支**：访客主页(api/pet/public.js buildIdentity)的口径是
+                 「≥2 段身份独占一行 + 代号·性格名」，那是朋友真会看到的样子，预览态照抄它，
+                 一个字都不改。主人态才是下面合并成一行的新版——两套并存不是重复，是「预览不许说谎」。 -->
+          <view class="hc-meta">
+            <block wx:if="{{friendView}}">
+              <view wx:if="{{identitySolo}}" class="hc-ident" catchtap="onGoPetData">{{identityLine}}</view>
+              <view class="hc-sub">
+                <text wx:if="{{stageSubLine}}" class="hc-sub-tx" catchtap="onOpenPersona">{{stageSubLine}}</text>
+              </view>
+            </block>
+            <!-- 行2（主人态）：「狗 · 3 岁 · 社交小太阳 · 测一测 ›」。
+                 ENFP 这类四字母代号砍掉——它对主人没有信息量，「社交小太阳」才是人读得懂的那半。
+                 「测一测」不再是方角小标签（跟心情 chip 长得像一对孪生标签），改成接在串后面
+                 当一句话读，只提一档色。各段各自 catchtap：身份→档案，性格/测一测→性格报告。
+                 ⚠️ .hc-sub-per 的 min-width:0 + 更大 flex-shrink 不能删：长性格名要先被压，
+                 才轮不到把「测一测」这个转化钩子挤出屏幕。 -->
+            <view wx:else class="hc-sub">
+              <text wx:if="{{identityLine}}" class="hc-sub-tx hc-sub-id" catchtap="onGoPetData">{{identityLine}}</text>
+              <text wx:if="{{identityLine && personaName}}" class="hc-sub-dot">·</text>
+              <text wx:if="{{personaName}}" class="hc-sub-tx hc-sub-per" catchtap="onOpenPersona">{{personaName}}</text>
+              <!--
+                   （personaIsGuess），在出图那页点过「像」或测过一次就再也找不到——主人以为功能没了。现在测过也一直在，
+                   点进去是性格页（页里会写「重新测一测」）。官方试玩房照旧不摆。 -->
+              <text wx:if="{{personaType && !isDemo}}" class="hc-quiz" catchtap="onOpenPersona">· 测一测 ›</text>
+            </view>
+            <!-- 行3：一句自我介绍（2026-08-08 新增）。优先用主人自己写的那句；没写过就用真实字段
+                 拼一句真话（性格标签 + 品种）；两样都没有才是一句可以点的邀请。
+                 限一行，点哪种都去写字页改这一句（本页零原生输入控件）。
+                 朋友视角态不显示：朋友的舞台(visitor.wxml .v-hero-info)没有这一行，
+                 这句话在朋友那边是摆在主页块里的——预览态显示它就是在说谎。 -->
+            <view wx:if="{{!friendView && introLine}}" class="hc-intro {{introInvite ? 'is-invite' : ''}}" catchtap="onEditIntro">{{introLine}}</view>
+            <!-- 〔2026-09-18〕朋友视角态也摆那句话和小标签：朋友主页名字下面本来就有这两样（quote＝主人写的那句 declaration、
+                 小标签＝pet.tags 前 3 个，见 visitor.wxml .v-hero-source / .v-tags），预览不摆就是在说谎。
+                 上面那条「朋友的舞台没有这一行」的注释是 08-08 之前的事：那天起朋友那边就显示主人写的那句了。
+                 只摆主人真写过的那句（朋友那边没有拼出来的句子和邀请语），不接点击（预览态不改东西）。 -->
+            <view wx:if="{{friendView && stageQuote}}" class="hc-intro">{{stageQuote}}</view>
+            <view wx:if="{{friendView && stageTags.length}}" class="hc-tags">
+              <text wx:for="{{stageTags}}" wx:key="*this" class="hc-tag">{{item}}</text>
+            </view>
+            <!-- 行4：TA 的小标签（2026-08-09 新增）——和朋友那边一字不差。
+                 🔴 为什么主人这边也要显示：朋友能看到的，主人得看得到，否则他不知道自己发出去的
+                    是什么样子。两页信息区完全同构，正是这一版的核心（不再有"我看到的和朋友看到的不一样"）。
+                 🔴 为什么用 chips 不用「A · B · C」灰字串：标签是**属性**，上面那句自我介绍是
+                    **TA 说的话**，两种东西用同一种灰字排在一起，读下来就是四行灰字＝挤
+                 点任意一颗进「装修」面板改（那儿是标签唯一的编辑入口）。 -->
+            <view wx:if="{{!friendView && stageTags.length}}" class="hc-tags" catchtap="onScene">
+              <text wx:for="{{stageTags}}" wx:key="*this" class="hc-tag">{{item}}</text>
+            </view>
+          </view>
+        </view>
+        <!-- 下行箭头已撤（2026-07-26）：白卡多盖上来 12px 之后，卡的圆弧本身就说明了「下面还有」，
+             靠一枚箭头告诉人这一屏不是全部 = 结构没讲清楚才需要的补丁。 -->
+      </view>
+
+      <!-- 下板块「TA 的主页」：一整块白，圆弧上叠——动态置顶 + 主页积木门面 + 养宠/记录小入口 + 碰一下主按钮，都在白底上顺下来 -->
+      <view class="home-sheet">
+        <!-- 会动版生成的 生成中/失败/满意确认 临时态(平时不显示) -->
+        <view wx:if="{{genVideoing}}" class="genv-panel">
+          <view class="genv-head">
+            <view class="pet-genv-dot"></view>
+            <view class="genv-copy">
+              <text class="genv-title">{{genVideoTitle}}</text>
+              <text class="genv-sub">{{genVideoHint}}</text>
+            </view>
+            <text class="genv-time">{{genVideoElapsedText}}</text>
+          </view>
+        </view>
+        <view wx:elif="{{genVideoError}}" class="genv-panel genv-panel-error">
+          <view class="genv-error-title">{{genVideoError}}</view>
+          <view class="genv-error-sub">{{genVideoErrorHint}}</view>
+          <view class="genv-error-actions">
+            <view class="genv-error-ghost" catchtap="onDismissGenVideoError">先放一放</view>
+            <view wx:if="{{canGenVideo}}" class="genv-error-primary" catchtap="onGenVideo">再试一次</view>
+          </view>
+        </view>
+        <view wx:elif="{{pet.idleAnim && !videoDone}}" class="genv-confirm">
+          <text class="genv-confirm-q">喜欢这个会动的 TA 吗？</text>
+          <view class="genv-confirm-act genv-confirm-yes" catchtap="onConfirmVideo"><image class="gca-ic" src="/assets/icons/mood-happy.svg" mode="aspectFit" /><text>就用 TA</text></view>
+          <view wx:if="{{canGenVideo}}" class="genv-confirm-act genv-confirm-redo" catchtap="onGenVideo"><image class="gca-ic" src="/assets/icons/refresh.svg" mode="aspectFit" /><text>换一个</text></view>
+        </view>
+
+        <!-- 家人一起养（2d·Seg D）：家人打开的别人家宝贝主页正文。这一刀只读——会看、还没到能记那一刀。
+             顶上一条「你和主人一起照顾 TA」；下面是顺手记（最近到期的养护 + 体重 + 最近几条记录）。
+             看不到的块（开销 / 遛弯 / 走丢设置 / 主人联系方式）在白名单里根本没给，自然不出现，不写说明挂着（界面稿第三稿）。 -->
+        <!-- 〔2026-10-11 · E7 B①②〕家人这边的面板：顺手记（没有「编辑」）→ 今天的打卡（和主人同一排，谁点的写谁）→
+             快到日子的那件（7 天内变紫、「做完了」）/ 记体重 / 别喂这些 / 记一条。日常在底部「日常」那一格（首页 F 起不在这里）。
+             原来的「最近记的」记录流按图拿掉——谁今天做了什么看打卡那一排；健康记录本身一条没少，主人那边的档案页都在。
+             家人这边没有的（主人的事）：养宠开销、编辑、＋ 加个常用的、整理 TA 的资料、TA 走丢了、让朋友认识 TA、加本领、装修。
+             〔首页 F〕「你和主人一起照顾 TA」那句从 E7 的顶上一排（已撤）挪回白卡最上面。 -->
+        <view wx:if="{{familyView}}" class="fam-body home-bench" id="{{familyView ? 'benchSec' : ''}}">
+          <view class="fam-together"><image class="fam-together-ic" src="/assets/icons/home.svg" mode="aspectFit" /><text>你和主人一起照顾 {{pet.name}}</text></view>
+          <view class="home-sec-head"><text class="deco-lbl">顺手记</text></view>
+          <block wx:if="{{checkins.length}}"><template is="ck-grid" data="{{checkins}}" /></block>
+          <view class="fc-grid">
+            <view wx:for="{{famCards}}" wx:key="key" class="fc-card {{item.wide ? 'fc-wide' : ''}} {{item.purple ? 'fc-purple' : ''}}" data-key="{{item.key}}" catchtap="onFamCardTap">
+              <view class="ck-ic"><image class="ck-ic-i" src="{{item.icon}}" mode="aspectFit" /></view>
+              <text class="ck-t">{{item.title}}</text>
+              <view class="fc-row">
+                <text class="fc-s">{{item.sub}}</text>
+                <text wx:if="{{item.act}}" class="fc-act" catchtap="onFamDueDone">{{item.act}}</text>
+                <text wx:elif="{{item.arrow}}" class="fc-arw">›</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 工作台/动态/谁能看到 TA/主按钮 朋友视角态整块隐藏（T-HOME 刀2，2026-07-29）：
+             这四样都是主人才有的东西——记录工具、私密动态入口、对外分享设置、发主页按钮，
+             朋友翻开这只宠物的主页(visitor.wxml)压根没有这些。装修态在做"预览朋友会看到什么
+             + 顺手改内容"，留着这四样等于说谎（不是变灰——变灰意味着"朋友也能看到但暂时不能点"，
+             而朋友根本看不到，必须整块 wx:if 掉）。 -->
+        <block wx:if="{{!friendView}}">
+        <!--
+             移动会好一点」）。08-08 那版把动态放在最上面，理由是"第一眼该是 TA 最近怎么样"；
+             把一行浅内容压在宠物和工具之间，等于让每天要用的功能往下沉一屏。动态挪到工具区之后，
+             位置仍然显眼、点得到，只是不再挡在最常用的东西前面。 -->
+
+        <!-- 工作台「顺手记」：默认三块只读工具起步（T-HOME 刀1），刀3 起可长按拖拽自定义/加/删。
+             同刀1 删掉了近况行(.home-recent)——它显示的体重/疫苗到期被这里的两块接住了，
+             深链目标原样保留在各自块的 tap 上，信息不丢。
+             ⚠️ 系统默认摆的块守「缺席即静默」：新用户从没进过装修态时体重没数据就不出现；
+             一旦摆法被存过(mm_bench_layout)，写进去的每一项都不再悄悄消失，空态显邀请文案
+             （见 utils/bench-blocks.js 抬头「存储演进」）。
+             材质刻意做成「凹槽」(浅底无阴影)，跟下面主页入口行的「浮纸」材质区分——
+             不需要额外图标/文案就能看出「这一片是我自己的工具，那一片是朋友看到的主页」。
+             拖拽引擎复用 components/pet-blocks（跟主页块同一个组件）：resizable=false（工具块
+             尺寸按类型写死，不给改大小手柄）；tail-tiles 浏览态挂「全部›」，装修态不挂——
+             加块走下面常驻的横滑条(.bench-add)，跟主页块 .deco-add 同一套模式。 -->
+        <!-- ⚠️ 用 pet.id 判显隐，不用 benchBlocks.length：全删光时 benchBlocks 是空数组，
+             但整块还得留着收成「全部›」一行（边界状态表要求，不留空白）——只有真没有宠物
+             （isDemo/还没建档）才整块不渲染。 -->
+        <view wx:if="{{!isDemo && pet.id}}" class="home-sec home-bench" id="{{familyView ? '' : 'benchSec'}}">
+          <!--
+               感觉，点击编辑按钮可以移动和添加功能模块」。长按保留(iOS 桌面手感)，但不再是唯一入口。
+               装修态时这颗变「完成」——跟主页那边「改好了」同一种材质(安静文字链)，两处一致。 -->
+          <view class="home-sec-head">
+            <text class="deco-lbl">顺手记</text>
+            <text wx:if="{{editingZone === 'bench'}}" class="hsh-more" catchtap="onBenchDone">完成</text>
+            <text wx:else class="hsh-more" catchtap="onBenchRequestEdit">编辑</text>
+          </view>
+          <!-- 〔2026-10-11 · E7 / 入场券批 F〕今天的打卡并进顺手记、排在最前：喂饭 · 遛弯 · 铲屎（猫）· 喂药（在吃药才出现）。
+               谁做了写谁几点（「妈妈 08:12」），没做的是虚线框「点一下」；每天零点自然清空（后台按上海日历日存）。
+               点错了再点一下自己点过的那张＝撤回（问候里那条也一起撤）；别人点的点不动，只说一句是谁几点做的。
+               后台 /api/pet/checkin 没上线（老后台 404）时 checkins 为空，这一排整块不出现——不摆点了没反应的卡。
+               编辑态换成下面那段「每天打卡」开关（选这只要哪几项）。 -->
+          <block wx:if="{{editingZone !== 'bench' && checkins.length}}"><template is="ck-grid" data="{{checkins}}" /></block>
+          <view wx:if="{{editingZone === 'bench' && checkinSettings}}" class="ck-set">
+            <view class="ck-set-h"><text class="ck-set-t">每天打卡</text><text class="ck-set-s">零点清空 · 家人也能点</text></view>
+            <view wx:for="{{checkinSettings}}" wx:key="kind" class="ck-row" data-kind="{{item.kind}}" catchtap="onCheckinKindToggle">
+              <image class="ck-row-ic" src="{{item.icon}}" mode="aspectFit" />
+              <text class="ck-row-t">{{item.label}}</text>
+              <text wx:if="{{item.note}}" class="ck-row-n">{{item.note}}</text>
+              <view class="ck-sw {{item.on ? 'on' : ''}}"><view class="ck-sw-k"></view></view>
+            </view>
+            <text class="ck-set-sub">常用的 · 按住拖动排顺序</text>
+          </view>
+          <!--
+               ① 7 天内到日子的那件照旧单独一条紫色、带「做完了」（dueStrip）；
+               ② 下面一张小列表，最多三件、都带日期，不是今年的写年份（nextList）；右上「＋」加提醒、「全部 ›」进「要按时做的」。
+               刚在「加个提醒」里记好的那条亮一下、标「刚加」。编辑态不摆这两样（「接下来」回到网格里那一格，能拖能删）。 -->
+          <block wx:if="{{editingZone !== 'bench'}}">
+            <view wx:if="{{dueStrip}}" class="nx-due" catchtap="onNextAll">
+              <view class="nx-due-ic"><image class="nx-due-i" src="/assets/icons/bell.svg" mode="aspectFit" /></view>
+              <view class="nx-due-tx"><text class="nx-due-t">{{dueStrip.title}}</text><text class="nx-due-s">{{dueStrip.dateLine}}</text></view>
+              <text wx:if="{{dueStrip.actLabel}}" class="nx-due-act" catchtap="onDueStripDone">{{dueStrip.actLabel}}</text>
+            </view>
+            <view wx:if="{{nextOn}}" class="nx-card">
+              <view class="nx-hd">
+                <view class="nx-hd-ic"><image class="nx-hd-i" src="/assets/icons/bell.svg" mode="aspectFit" /></view>
+                <text class="nx-hd-t">接下来</text>
+                <view class="nx-add" catchtap="onNextAdd" aria-role="button" aria-label="加个提醒">＋</view>
+                <text class="nx-all" catchtap="onNextAll">全部 ›</text>
+              </view>
+              <view wx:for="{{nextList}}" wx:key="name" class="nx-row {{item.fresh ? 'is-fresh' : ''}}" catchtap="onNextAll">
+                <view class="nx-a"><view class="nx-n"><text>{{item.name}}</text><text wx:if="{{item.fresh}}" class="nx-new">刚加</text></view><text wx:if="{{item.sub}}" class="nx-s">{{item.sub}}</text></view>
+                <view class="nx-z"><text class="nx-d">{{item.date}}</text><text class="nx-w">{{item.when}}</text></view>
+              </view>
+              <view wx:if="{{!nextList.length}}" class="nx-empty" catchtap="onNextAdd">{{dueStrip ? '再往后暂时没有了' : '还没有要按时做的'}} · 加一个 ›</view>
+            </view>
+          </block>
+          <pet-blocks
+            blocks="{{benchBlocks}}"
+            editable="{{editingZone === 'bench'}}"
+            resizable="{{false}}"
+            show-add="{{false}}"
+            tail-tiles="{{benchTail}}"
+            pick-range="{{benchPickRange}}"
+            bindblockschange="onBenchBlocksChange"
+            binddeleteblock="onBenchBlockDelete"
+            bindtapblock="onBenchTapBlock"
+            bindtoolstep="onBenchToolStep"
+            bindtoolpick="onBenchToolPick"
+            bindtoolact="onBenchToolAct"
+            bindrequestedit="onBenchRequestEdit"
+            bindtailtap="onBenchTailTap"
+            binddragstate="onBenchDragState" />
+          <!-- 装修态的手势说明：跟主页块 .deco-hint 同一句式，告诉人现在能做什么。
+               工具块尺寸按类型写死，所以不提「拖右下角改大小」。 -->
+          <view wx:if="{{editingZone === 'bench'}}" class="deco-hint">长按拖动换位 · 点左上角减号删掉</view>
+          <!-- E7：「＋ 加个常用的」一条细虚线行，一直在网格下面（有建议格时它让位，建议格自己就是「加一个」）。点了进编辑态挑。 -->
+          <view wx:if="{{editingZone !== 'bench' && !benchTail.length}}" class="bench-addrow" catchtap="onBenchRequestEdit">＋ 加个常用的</view>
+          <!--
+               和主按钮下面那条「谁能看到 TA」是同一类东西却被主按钮劈成上下两半，看着像掉队的。
+               现在收成主按钮上方唯一一行（图标+标题+›，和上面顺手记同宽同重）；名字改成动词开头，
+               「档案」是名词、点之前不知道是看还是改。下面那条「谁能看到 TA」已整条删除（见下）。
+               〔旧注释存档〕原来是网格里的一格，卡片行高提到 104 之后那一格太空（三个字撑不满），
+               挪下来做一行轻文字链。刻意不带 ›——白卡里 › 的名额已经给了「谁能看到 TA」和主页入口行，
+               这里用主色本身表明可点就够（见 pet.wxss 版式契约③）。
+               ⚠️ 文案跟目的地同名（2026-07-30）：原来写「看全部记录」，点进去的页面标题却是
+               「图图 的档案」，名字对不上；而且那一页现在装的是记录 + 档案两组，"记录"这个词
+               只盖住了一半。叫「TA 的档案」跟顶栏胶囊、目的地标题三处一致，零错位。 -->
+          <!--
+               背景：「谁能看到 TA」那个半屏 08-08 已整个删掉，寄养卡和走失模式都搬进了这一页里——
+               （那会重新造出重复入口），是让人知道这两件事存在。所以由这一行来说：标题是动作，
+               副标点名里面有什么。低频功能靠"被提到"发现，不必各自占一个首页入口。 -->
+          <!--
+               这条没变：走丢是极低频的临时状态，把它常驻在主页像天天提醒一件坏事。
+               但真开着的时候"安静"就不再是优点了：一个正在对外公开手机号的状态，
+               在主人这边必须一眼看见、且能一步关掉（这一条 08-09 就定了，当时只做到"看见"，
+               关还要进两层；现在「TA 回来了」就在这儿）。
+               ⚠️ 文案叫「TA 回来了」不叫「关闭」——按下这颗按钮的时刻，人是高兴的。 -->
+          <view wx:if="{{editingZone !== 'bench' && lostOn}}" class="home-lost" catchtap="onGoLostSetting">
+            <image class="hl-ic" src="/assets/icons/sos.svg" mode="aspectFit" />
+            <view class="hl-tx">
+              <!-- 只留了微信时如实说「微信」（2026-10-20）：以前一律写「电话正在对外公开」，其实对外只有微信 -->
+              <text class="hl-b">{{lostNoPhone ? '微信正在对外公开' : '电话正在对外公开'}}</text>
+              <text wx:if="{{lostUntilText}}" class="hl-s">{{lostUntilText}}</text>
+            </view>
+            <view class="hl-btn" catchtap="onLostBack">TA 回来了</view>
+          </view>
+          <!-- 走丢开着却没留电话（只留了微信）：红条下面轻轻一行，点了打开走丢半屏、停在电话那一格（2026-10-20 · 1.4.2 A）。
+               家人看不到（走丢设置只有主人能改）。 -->
+          <view wx:if="{{editingZone !== 'bench' && lostOn && lostNoPhone && !familyView}}" class="home-lost-tip" catchtap="onLostAddPhone">填个电话，捡到的人能直接打给你 ›</view>
+          <!-- 到点自动关了、还不到 7 天（2026-09-19 · USER-2）：同一个位子问一句「TA 回来了吗？」。
+               超过 7 天不再问（不天天提醒一件坏事）。两颗按钮都在这儿一步办完。 -->
+          <view wx:elif="{{editingZone !== 'bench' && lostExpired}}" class="home-lost home-lost-ask">
+            <view class="hla-top">
+              <image class="hl-ic" src="/assets/icons/sos.svg" mode="aspectFit" />
+              <view class="hl-tx">
+                <text class="hl-b">{{lostExpiredLine}}</text>
+                <text class="hl-s">TA 回来了吗？</text>
+              </view>
+            </view>
+            <view class="hla-acts">
+              <view class="hl-btn" catchtap="onLostBack">回来了</view>
+              <view class="hl-btn hla-again" catchtap="onLostReopen">还没，再开 72 小时</view>
+            </view>
+          </view>
+          <view wx:if="{{editingZone !== 'bench' && (lostOn || lostExpired) && sightTop}}" class="home-sight" catchtap="onGoSightings">
+            <image class="hs-ic" src="/assets/icons/pin.svg" mode="aspectFit" />
+            <view class="hs-tx">
+              <text class="hs-b">有人在「{{sightTop.place}}」附近看到了 TA</text>
+              <text class="hs-s">{{sightTop.ago}}{{sightCount > 1 ? ' · 一共 ' + sightCount + ' 条' : ''}}</text>
+            </view>
+            <text class="hs-go">看地图 ›</text>
+          </view>
+          <view wx:if="{{editingZone !== 'bench'}}" class="home-file" catchtap="onGoPetData">
+            <image class="hf-ic" src="/assets/icons/clipboard.svg" mode="aspectFit" />
+            <view class="hf-tx">
+              <text class="hf-t">整理 TA 的资料</text>
+              <!-- 〔首页 F2〕资料里那一页改名「要按时做的」（原来叫「身体记录」，名字里看不出有提醒），这里跟着同名 -->
+              <text class="hf-s">要按时做的 · 出门寄养 · 谁能看到 TA</text>
+            </view>
+            <!-- 平时唯一的走丢入口：一句安静的问句，点了直接落到那个开关（不用先进档案页）。
+                 它占的正是上面那条红标的位子 —— 同一个地方、同一件事的两个状态，用户只学一次。
+                 副标里原来的「走丢联系」四个字随之删掉：那是"被提到"，这是"能点"，留两处等于重复。 -->
+            <text wx:if="{{!lostOn && !lostExpired}}" class="hf-lost-q" catchtap="onGoLostSetting">TA 走丢了？</text>
+            <text class="hf-go">›</text>
+          </view>
+          <!--
+               「AI 生成」角标（.hc-ai，catchtap="onOpenLook"，pet.wxml:129）。真有人要用再口头告诉他怎么点。
+               -->
+          <!-- 装修态常驻加块横滑条：候选＝还没摆上工作台的类型，过滤逻辑跟主页块相反
+               （不看有没有数据，见 utils/bench-blocks.js availableToAdd）。 -->
+          <view wx:if="{{editingZone === 'bench'}}" class="bench-add">
+            <text class="ba-q">还想顺手记点什么？</text>
+            <scroll-view scroll-x class="ba-scroll" enhanced="{{true}}" show-scrollbar="{{false}}">
+              <view class="ba-row">
+                <view wx:for="{{benchAddTiles}}" wx:key="type" class="ba-tile" data-type="{{item.type}}" catchtap="onBenchAddPick">{{item.label}}</view>
+                <view class="ba-tile ba-own" catchtap="onBenchAddOwn">＋ 自己加一个</view>
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+
+        <!--
+             点进去看全部（私密 + 已公开的时间线）。门面区只放这一行，别展开成大卡跟「主页」抢焦点。 -->
+        <!-- 🔴 恒常显示（2026-07-28 修回归）：这一行以前是 `dailyPosts.length` 才渲染，
+             而「TA 的日常」的另一个入口在被删掉的管理面板里 —— 于是一条动态都没发过的人
+             空的时候不摆一条死信息，按「空位是邀请」写成一句可以点的话。
+             ⚠️ wx:if 保持它自己的 `!isDemo`，**别并进上面顺手记那个 `!isDemo && pet.id` 容器**——
+             一并进去，没建档的人就又没有入口了，正是上面这条回归修过的那个坑。 -->
+        <!-- 〔2026-10-11 · E7〕原来这里是一行「动态 · N 条」入口、点了另开一页。E7 把日常做成面板最后一段；
+             〔2026-10-12 · 首页 F1〕日常又挪出首页，成了底部「日常」那一格（pkg-social/daily，几只放一起看），首页这里什么都不放。
+             那一页 pages/pet-daily 还在（管理私密 / 公开那套），日常页里点一条「只有你」的日记仍会去那儿。 -->
+
+        </block>
+
+        <!-- 主页装修：可拖拽积木块（主人摆好，朋友打开主页看到的就是这一份）。
+             ⚠️ 2026-08-08 起这一整块**只在朋友视角态 / 官方试玩房渲染**：浏览态那行主页入口
+             (.cardrow「TA 的主页 · 已点亮 N 个小小侧面 ›」)已经撤掉——改主页是低频动作，
+             不该在白卡主路径上占一整行。
+                主人只填内容（pages/card-edit），舞台右上角那颗调色板圆钮同日撤掉。
+                于是【本块在主人这边已经没有任何入口能进】，只剩官方试玩房那一支还在渲染。
+                代码故意留着不删：先让真机跑一版新流程，确认无误再清。要回退＝把圆钮那行放回顶栏。
+             整块外面必须带 wx:if：不然浏览态会剩一个空的 .home-sec.home-deco，
+             白白吃掉它自己的 margin-top:32，看起来就是动态和顺手记之间莫名多出一大条空白。 -->
+        <view wx:if="{{(friendView || isDemo) && !familyView}}" class="home-sec home-deco">
+          <!-- 朋友视角态（预览 or 编辑）共用同一片网格：区别只在 editable，以及预览态不显示
+               「点亮几面」/手势说明/加块条这些主人专属的脚手架。
+               ⚠️ 预览态 resolveBlocks 走 keepEmpty=false（见 pet.js _rebuildBlocks），空块整块不渲染
+               ——朋友本来就看不到空块，预览态显示占位邀请语就是在说谎。 -->
+          <block wx:if="{{friendView}}">
+            <!-- ⚠️ 「{{name}}的主页」那个 20px 标题已删（2026-07-28）：白卡本身就是那张主页，
+                 再给自己起个标题＝名字一屏出现第三次、且白卡最大的字排在第四位（视觉重量与顺序相反）。
+                 换成一行 12.5px 的组小标签（抄样板页 boarding 的 .grp-lbl，故意做小做轻不做成标题感）。
+                 出口按钮在底部固定浮条 .fv-bar，不在这儿重复放一个。 -->
+            <view class="home-sec-head">
+              <!-- 「碰一下」2026-08-06 已从本页撤掉（实体牌还在打样，用户手里没有牌），下面 cardrow
+                   那句同源文案当天就改了，这一处漏了 → 指向一个不存在的功能。同口径收成「朋友看到的」。 -->
+              <text class="deco-lbl">主页 <text class="deco-lbl-h">· 朋友看到的</text></text>
+            </view>
+            <!-- 「已点亮几面」只在编辑态出现：它是给正在摆的人看的进度陈述，预览态要的是
+                 「朋友看到什么」，多这一行就不纯粹了。不给总数/百分比/等级（禁游戏化）。 -->
+            <view wx:if="{{editingZone === 'card'}}" class="lit-row">
+              <view class="lit-dots"><view wx:for="{{litDots}}" wx:key="*this" class="lit-dot" style="animation-delay:{{index * 70}}ms;"></view></view>
+              <text class="lit-t">已点亮 {{litCount}} 个小小侧面</text>
+            </view>
+            <pet-blocks
+              blocks="{{resolvedBlocks}}"
+              editable="{{editingZone === 'card'}}"
+              show-add="{{false}}"
+              bindblockschange="onBlocksChange"
+              binddeleteblock="onBlockDelete"
+              bindaddblockrequest="onBlockAdd"
+              bindeditblock="onBlockEdit"
+              bindtaplink="onBlockTapLink"
+              bindtapblock="onBlockEdit"
+              binddragstate="onBlocksDragState" />
+            <!-- 预览态且一块真内容都没有：朋友现在打开就是这么空，如实说出来 + 指一条路。
+                 （摆过布局但全是空块才会走到这，没摆过的压根不进预览态、直接进编辑态。） -->
+            <view wx:if="{{editingZone !== 'card' && !resolvedBlocks.length}}" class="fv-empty">
+              <text class="fv-empty-t">朋友现在还看不到什么</text>
+              <text class="fv-empty-s">点右下角「编辑」，给 TA 添几笔</text>
+            </view>
+            <view wx:if="{{editingZone === 'card'}}" class="deco-hint">点一下改内容 · 长按拖动换位 · 拖右下角改大小</view>
+            <!-- 「还能点亮 TA 的哪一面」：带真内容预览的小卡片（性格显 TA 的代号、心情显今天那个词、照片显日常图），
+                 点一格＝原来的 onAddBlockPick，「更多」＝原来的加块弹层（主页链接都在里面）。事件与数据零改。 -->
+            <view wx:if="{{editingZone === 'card'}}" class="deco-add">
+              <text class="da-q">还想让朋友认识 TA 的哪一面？</text>
+              <scroll-view scroll-x class="da-scroll" enhanced="{{true}}" show-scrollbar="{{false}}">
+                <view class="da-row">
+                  <view wx:for="{{addContentTiles}}" wx:key="type" class="da-tile" data-type="{{item.type}}" catchtap="onAddBlockPick">
+                    <!-- 小样＝那张暖白纸的迷你版，让人点之前就看得见点亮以后长什么样 -->
+                    <view class="da-prev">
+                      <image wx:if="{{item.thumb}}" class="da-prev-img" src="{{item.thumb}}" mode="aspectFill" />
+                      <block wx:elif="{{item.code}}"><view class="da-halo"></view><text class="da-code">{{item.code}}</text></block>
+                      <block wx:elif="{{item.word}}"><view class="da-glow"></view><text class="da-word">{{item.word}}</text></block>
+                      <block wx:elif="{{item.type === 'declaration'}}"><text class="da-quote">“</text><view class="da-lines"><view class="da-line"></view><view class="da-line da-line-s"></view></view></block>
+                      <block wx:elif="{{item.type === 'tags'}}"><view class="da-chips"><view class="da-chip"></view><view class="da-chip da-chip-s"></view><view class="da-chip"></view></view></block>
+                      <image wx:else class="da-prev-ic" src="{{item.icon}}" mode="aspectFit" />
+                    </view>
+                    <text class="da-lb">{{item.label}}</text>
+                    <text wx:if="{{item.hint}}" class="da-hint">{{item.hint}}</text>
+                  </view>
+                  <view class="da-tile" catchtap="onBlockAdd">
+                    <view class="da-prev da-prev-more"><text class="da-more-plus">＋</text></view>
+                    <text class="da-lb">更多</text>
+                    <text class="da-hint">链接、招牌动作…</text>
+                  </view>
+                </view>
+              </scroll-view>
+            </view>
+            <!-- 出口按钮已挪到 scroll-view 外的固定浮条 .fv-bar（见本文件底部）：
+                 -->
+          </block>
+          <!-- 官方试玩房（P2-17）：白卡上的工作台/动态/主按钮全是主人专属、整块 wx:if 掉了，
+               不给这一态一份内容，新用户第一次进来看到的就是一张空白卡。这里如实摆出咪咪的主页本身
+               （只读）——试玩房要证明的正是"主页长这样"，而不是让人对着空白猜。
+               点任意一块 → onBlockEdit 的 isDemo 分支温柔提示「做一张你自己的吧」，顺着下面的上传 CTA 走。 -->
+          <block wx:else>
+            <view class="home-sec-head"><text class="deco-lbl">TA 的主页 <text class="deco-lbl-h">· 朋友打开会看到这些</text></text></view>
+            <pet-blocks
+              blocks="{{resolvedBlocks}}"
+              editable="{{false}}"
+              resizable="{{false}}"
+              show-add="{{false}}"
+              bindtapblock="onBlockEdit"
+              bindtaplink="onBlockTapLink" />
+          </block>
+        </view>
+
+        <!-- L4「谁能看到 TA」+ 主按钮 朋友视角态整块隐藏（承接上面工作台/动态那个 block，
+             .home-deco 隔在中间必须留在 block 外——这是唯一"切态时内容会变"的区域）。 -->
+        <block wx:if="{{!friendView}}">
+        <!--
+             主按钮**下方**的一行文字链。
+             为什么降级：底部原本三块（主页行 / 谁能看到 / 主按钮）标题里都带「朋友·看到」，
+               一起的」）。拆开看它们其实是三个不同的动词：
+                 主页行 = 改（主页上放什么）· 主按钮 = 发（拉新主路径，最高频）· 本行 = 管（照护卡/走失/交给新家人，很低频）
+               所以顺序定成 改 → 发 → 管，把最低频的那个降为文字链，让一屏只剩一个实心主按钮。
+             ⚠️ 刻意【不是】把分享收进本行的半屏里（那是最直觉的合并方向）：分享是本月拉新
+               主路径，塞进二级面板等于主路径多一次点击；该让位的是低频管理项，不是高频动作。
+             位置从主按钮上方挪到下方：原先摆上方是怕被底部防丢牌浮条（.nfc-aha）压住——现在它是一行
+               不带 › 的轻文字链、不是可点卡片，浮条只会盖住白卡最末尾的留白，不影响它。
+             （本行实际渲染在下面主按钮之后，见那里。）
+
+             幽灵按钮「预览朋友看到的样子」已删（T-HOME 刀2，2026-07-29）：预览入口收成一处——
+             同样的跳转(onPreviewCard)保留在「谁能看到 TA」半屏里那行"看看朋友那边长什么样›"
+             (.who-preview)，两个入口做同一件事没必要留两个。 -->
+
+        <!--
+             为什么不再分两态：实体 NFC 牌还在打样、用户手里根本没有牌，让他「碰一下」等于把
+             全页最大的按钮指向一件他做不到的事；而分享才是现在真正想让他做的（拉新主路径）。
+             ——这其实和 2026-07-29 那次改动是同一个道理，只是当时留了「有牌就说碰一下」这条尾巴，
+
+             〔旧规则存档，NFC 牌真正发货后照这个改回来〕
+               没牌 → 原生分享按钮；有牌 → 「碰一下，交换主页」进 pages/share。
+               改回办法：本行 wx:if 加回 `&& !hasNfcTag`，并补一行
+               <view wx:elif="{{!isDemo}}" class="home-cta" bindtap="onShare">…碰一下，交换主页</view>
+               判据 hasNfcTag 仍在 pet.js 正常计算（/api/me 的 nfcTokens 映射），没有删。
+               pet.js 的 onShare()（跳 pages/share）也保留着，现在暂时没有调用方。
+               pages/share 本身仍可从访客页进入（visitor.js「我也有宝贝」那条路），不是孤儿页。
+
+             ⚠️ 原生 <button open-type="share"> 的宽度：必须 `width:100% !important`。
+                微信自带一条压得过普通 class 的默认宽度 184px，只写 width:100% 会被吃掉、
+                按钮缩成一小块（2026-08-06 模拟器实测 184px → 加 !important 后 358px）。
+                别照抄访客页 .v-cta-share——那个是靠 flex:1 撑开的，换到非 flex 父容器就失效。
+                详见 pet.wxss .home-cta-share 上方注释。 -->
+        <!-- 文案 2026-08-08 改：原来是「把 TA 的主页发给朋友」＝在描述我要做的动作（发送），
+             没说清为什么值得发。改成「让朋友认识 TA」说的是结果，也正好呼应产品那句
+             「碰一下，认识我的宠物」。按钮下面补一行副文案说清朋友那边会发生什么。
+             ⚠️ 图标换成 send-white：紫渐变按钮上原来那枚 share.svg 是丁香紫描边(#9B86D9)，
+                压在同色系的紫底上几乎看不见——深色底上要白图标只能用现成的 *-white.svg
+                （微信 <image> 改不了 SVG 颜色，见 UI_ICON_PLAYBOOK）。 -->
+        <button wx:if="{{!isDemo}}" class="home-cta home-cta-share" open-type="share" hover-class="none" bindtap="onShareTap" data-from="footer"><image class="hcta-ic" src="/assets/icons/send-white.svg" mode="aspectFit" /><text>让朋友认识 TA</text></button>
+        <!--
+             ——原来唯一的门是舞台右上角那枚调色板图标，图标没有文字、又混在工具位里，发现不了。
+             这行正好长在主按钮底下、说的又正是"朋友那边会怎样"，顺着读下来点进去最自然。 -->
+        <!-- 「先看看 ›」2026-08-08 改指 onPreviewCard：打开【真的那张访客主页】(pages/visitor?from=preview)，
+             不再进本页那个模拟出来的「朋友视角态」。
+                就撞上了「预览里没有动态，朋友那边其实有」。用一份不准的预览去决定要不要发给朋友，
+                这个功能本身就不成立。打开真页＝所见即所享，永远不会对不上。
+                「怎么跳走了」是因为原来那颗无字圆钮看起来像"看一眼"、点下去却整页变样。 -->
+        <!--
+             目前感觉不需要让用户看见这个走丢模式吧」）：这一行平时该回答的是"这张卡会被谁看到"，
+             而不是拿走失模式当日常说明——走失是极低频的临时状态，天天摆在主按钮下面像在提醒
+             一件坏事。点开仍是**真的那张访客主页**（所见即所享，不是模拟预览）。
+             ⚠️ 保留一个极短的开着提示「· 电话公开中」：走失模式会把你的手机号对任何拿到链接的人
+             公开，**一个正在对外公开联系方式的状态，不该在主人这边完全无声**（08-07 体检那条
+             「设为私密其实没私密」就是这种无声状态酿的）。平时这半句根本不出现。 -->
+        <!--
+             融合一起」）。它和上面那行本来就是同一类东西——都是"管这张卡"，却被主按钮劈成上下两半，
+             读起来像掉队的。合并后白卡末尾只剩一颗主按钮，一屏一个主行动。
+             两件事都有去处，没有丢：
+               · 「朋友那边长什么样」→ 收进档案页那一行（petdata 概览「谁能看到 TA」行，同一处还有
+                 寄养卡和走失模式，本来就是一组）；
+               · 「电话公开中」这个状态 → 挪到上面「整理 TA 的资料」那一行的小标上，仍然一点就能关。 -->
+        <!-- 谁能看到 TA · 电话公开中 —— 见上 -->
+        </block>
+
+      </view>
+    </scroll-view>
+
+    <!-- 朋友视角态的固定操作条（2026-07-29 真机反馈后从内容流末尾挪出来）：
+         内容一长就得滚到底才发现。改成 fixed 浮在 tabbar 上方(bottom 照抄 .nfc-aha 那套
+         70px+安全区)，两态各说各的事：
+           编辑态：左"边改边存，不用手动保存" + 右「改好了」→ 回预览态再看一眼成果
+           预览态：说明 +「继续装修」+ 一颗实心的「就这样发给朋友」
+         原来预览态右下只有「编辑」，这条路是**死的**：装修完点「改好了」回到预览，
+         想发出去还得退出本态、滚白卡到底找那颗 .home-cta-share。装修和分享是同一件事的
+         两半，中间不该有一次"退出去再找"。预览态就是"我看过了，可以发了"的那一刻，
+         主按钮必须长在这儿。编辑态维持单行不变——那一态的唯一行动是「改好了」，别抢。
+         ⚠️ 分享必须是原生 <button open-type="share">，<text> 拉不起微信转发面板；
+            原生 button 要显式写死宽度，否则会缩成一小块（见 .fv-send 注释）。
+         ⚠️ 不盖住 tabbar：底栏照常可点，任何时候都能走开，不把人困在这一态。 -->
+    <view wx:if="{{friendView && !familyView}}" class="fv-bar {{editingZone === 'card' ? '' : 'fv-bar--preview'}}">
+      <block wx:if="{{editingZone === 'card'}}">
+        <text class="fv-tx">边改边存，不用手动保存</text>
+        <text class="fv-btn" catchtap="onCardDone">改好了</text>
+      </block>
+      <block wx:else>
+        <view class="fv-row">
+          <text class="fv-tx">朋友打开，看到的就是这些</text>
+          <text class="fv-edit" catchtap="onCardEdit">继续装修 ›</text>
+        </view>
+        <button class="fv-send" open-type="share" hover-class="none" bindtap="onShareTap" data-from="cardPreview"><image class="fv-send-ic" src="/assets/icons/send-white.svg" mode="aspectFit" /><text>就这样发给朋友</text></button>
+      </block>
+    </view>
+
+  </view>
+
+  <!-- 扫空白牌建好档、第一次落到首页（入场券批 F）：顶上说一句牌已经绑好，4 秒后自己收起。 -->
+  <view wx:if="{{tagToast}}" class="top-toast" style="top:{{safeTop + 44}}px;">{{tagToast}}</view>
+
+  <!-- ONBOARDING_UX §S3：官方试玩房常驻「这不是你的猫」钩子（占有欲制造上传动机，禁解锁/升级/限时利诱） -->
+  <view class="demo-coach" wx:if="{{isDemo}}" bindtap="onExitDemo">
+    <view class="dc-tx"><text class="dc-t">这不是你的猫</text><text class="dc-s">喜欢这种感觉？把主角换成你家 TA →</text></view>
+    <view class="dc-cta">上传照片</view>
+  </view>
+
+  <!-- U-2：首访防丢牌 CTA（紧贴主页诞生那刻，低门槛 ¥29 起，禁解锁/升级）。
+       ⚠️ 这里的价格是写死的字，改 utils/products.js 的 nfc_kit 价格时要一起改（2026-09-07 曾漏成 ¥29.9 与商店 ¥29 起打架）。 -->
+  <!-- 首访 NFC 纪念 CTA。⚠️ 必须等 pet 就位再露：它是 fixed 浮条，判定期会浮在加载遮罩上头，
+       无宠用户还会白白烧掉这个「只弹一次」的机会。 -->
+  <!-- ⚠️ 必须加 !friendView（2026-07-29）：这条和朋友视角态的 .fv-bar 是**同一个坐标**
+       (left/right 12 + bottom 70 + z-index 30)。首访用户正好会同时满足两个条件——弹着这条
+       又点进主页编辑——两条会严丝合缝地叠在一起，下面那条完全点不到。
+       首访 aha 只弹一次，让它给当前这件正在做的事让路。 -->
+  <view class="nfc-aha" wx:if="{{showNfcAha && pet && !friendView}}">
+    <view class="nfc-aha-close" catchtap="onCloseNfcAha">✕</view>
+    <view class="nfc-aha-main" bindtap="onNfcAha">
+      <image class="nfc-aha-ic" src="/assets/icons/id.svg" mode="aspectFit" />
+      <view class="nfc-aha-tx">
+        <text class="nfc-aha-t">给 TA 挂一枚身份牌</text>
+        <text class="nfc-aha-s">宠物身份牌 · ¥29 起，扫一下就能联系到主人 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 家人一起养（2d·Seg D·⑦b）：主人同意后第一次进来说一次「看不到什么」，点「知道啦」记标记、以后不出。
+       文案跟着能力走——D1+D2 已经能看也能记，就这么说；「到期提醒发给你」是家人订阅那刀（F）的事、还没做，先不提前承诺。 -->
+  <view wx:if="{{showFamilyIntro}}" class="fam-intro-mask">
+    <view class="fam-intro-card">
+      <view class="fam-intro-t">你和主人一起照顾 {{pet.name}} 了</view>
+      <view class="fam-intro-m">TA 的近况、性格、怎么跟 TA 相处你都能看到，体重、喂药、便便这些也能帮着记一笔。开销、主人自己写的动态、主人的电话和微信，留给主人自己。</view>
+      <view class="fam-intro-btn" catchtap="onFamilyIntroOk">知道啦</view>
+    </view>
+  </view>
+
+  <!-- 家人「记一条」半屏（2d·Seg D2）：点一类 → 填一处 → 记下，走 api.healthOps 按条写。
+       -->
+  <view wx:if="{{showFamRec}}" class="fam-rec-mask" catchtap="onFamRecClose">
+    <view class="fam-rec-sheet" catchtap="noop">
+      <view class="fam-rec-title">记一条</view>
+      <view class="fam-rec-kinds">
+        <view class="kchip {{recKind==='weight'?'on':''}}" data-k="weight" catchtap="onFamRecKind">体重</view>
+        <view class="kchip {{recKind==='poop'?'on':''}}" data-k="poop" catchtap="onFamRecKind">便便</view>
+        <view wx:if="{{famHasMed}}" class="kchip {{recKind==='medication'?'on':''}}" data-k="medication" catchtap="onFamRecKind">喂药</view>
+        <view class="kchip {{recKind==='care'?'on':''}}" data-k="care" catchtap="onFamRecKind">护理</view>
+        <view class="kchip {{recKind==='vaccine'?'on':''}}" data-k="vaccine" catchtap="onFamRecKind">疫苗</view>
+        <view class="kchip {{recKind==='deworming'?'on':''}}" data-k="deworming" catchtap="onFamRecKind">驱虫</view>
+      </view>
+      <view wx:if="{{recKind==='weight'}}" class="fam-rec-field">
+        <!-- 排 bug 低（2026-10-13）：本页零原生输入控件（iOS 18.4+ 整页点不动的雷），打字一律去写字页 -->
+        <view class="fam-rec-input {{recWeight ? '' : 'is-ph'}}" catchtap="onFamRecWeightTap">{{recWeight || '称了多少，点这里填数字'}}</view>
+      </view>
+      <view wx:elif="{{recKind==='poop'}}" class="fam-rec-chips">
+        <view class="vchip {{recPoop==='成形'?'on':''}}" data-v="成形" catchtap="onFamRecPoop">成形</view>
+        <view class="vchip {{recPoop==='偏软'?'on':''}}" data-v="偏软" catchtap="onFamRecPoop">偏软</view>
+        <view class="vchip {{recPoop==='稀'?'on':''}}" data-v="稀" catchtap="onFamRecPoop">稀</view>
+        <view class="vchip {{recPoop==='none'?'on':''}}" data-v="none" catchtap="onFamRecPoop">没拉</view>
+      </view>
+      <view wx:elif="{{recKind==='care'}}" class="fam-rec-chips">
+        <view class="vchip {{recText==='洗澡'?'on':''}}" data-v="洗澡" catchtap="onFamRecCare">洗澡</view>
+        <view class="vchip {{recText==='剪指甲'?'on':''}}" data-v="剪指甲" catchtap="onFamRecCare">剪指甲</view>
+        <view class="vchip {{recText==='体检'?'on':''}}" data-v="体检" catchtap="onFamRecCare">体检</view>
+      </view>
+      <view wx:elif="{{recKind==='medication'}}" class="fam-rec-hint">记一次喂药：谁、几点喂的，家里人都看得到</view>
+      <view wx:elif="{{recKind==='vaccine' || recKind==='deworming'}}" class="fam-rec-field">
+        <view class="fam-rec-input {{recText ? '' : 'is-ph'}}" catchtap="onFamRecTextTap">{{recText || (recKind==='medication' ? '喂了什么药' : (recKind==='vaccine' ? '打了什么疫苗（可留空）' : '驱的什么虫（可留空）'))}}</view>
+      </view>
+      <view wx:else class="fam-rec-hint">先选上面一类</view>
+      <view class="fam-rec-save {{recKind ? '' : 'is-off'}}" catchtap="onFamRecSave">记下</view>
+    </view>
+  </view>
+
+  <!-- 重做完成 → 「原版 vs 新版」对比挑选：点哪个用哪个，另一个丢弃（不盲目覆盖，新版更差也能退回原版） -->
+  <view wx:if="{{compare}}" class="genv-cmp-mask">
+    <view class="genv-cmp-card">
+      <view class="genv-cmp-title"><text>挑一个你更喜欢的</text><image class="gct-ic" src="/assets/icons/paw.svg" mode="aspectFit" /></view>
+      <view class="genv-cmp-sub">点哪个就用哪个，另一个会丢弃</view>
+      <view class="genv-cmp-row">
+        <view class="genv-cmp-item" catchtap="onPickAnim" data-which="old">
+          <image class="genv-cmp-prev" webp="{{true}}" src="{{compare.oldAnim}}" mode="aspectFit" />
+          <view class="genv-cmp-lb">原来这版</view>
+          <view class="genv-cmp-btn">用这个</view>
+        </view>
+        <view class="genv-cmp-item" catchtap="onPickAnim" data-which="new">
+          <image class="genv-cmp-prev" webp="{{true}}" src="{{compare.newAnim}}" mode="aspectFit" />
+          <view class="genv-cmp-lb genv-cmp-lb-new"><text>新生成</text><image class="gcl-ic" src="/assets/icons/sparkle.svg" mode="aspectFit" /></view>
+          <view class="genv-cmp-btn genv-cmp-btn-new">用这个</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!--
+       记录→底部「＋」，养宠数据→主页「养宠·记录」卡，让 TA 动起来→编辑主页「形象区」。
+       -->
+
+  <!--
+       它是 100% 中转站：三行代码全是「关掉自己 + 跳到别处」，自己什么都不装；而且第三行
+       「TA 的日常」和白卡上那条动态行是同一个目的地，纯重复。三个去处都各自有了更近的家：
+         · 编辑资料 → 名字改成舞台点名字直达写字页，招牌动作/灵魂小传归到主页画布点块就能改
+                      （原来中转过一次「主页上的 TA」半屏，T-HOME 刀2 2026-07-29 又把那个半屏删了）
+         · TA 的健康 → 白卡工作台「体重」「接下来」两块（T-HOME 刀1），点进养宠数据
+         · TA 的日常 → 白卡上本来就有的那条动态行
+       顶栏胶囊的职责后来又变过一版（2026-07-29）：不是切换宠物，是直接开档案——
+       物种/毛色/品种/生日/性别这些"填一次不会再改"的资料全在那儿，切换宠物走档案页
+       自己的顶栏（见 pages/petdata），不劳这颗胶囊分心。 -->
+
+  <!-- 「主页上的 TA」半屏已删（T-HOME 刀2，2026-07-29）：名字改成舞台点名字直达写字页
+       （见 .hc-name catchtap="onEditName"）；招牌动作/灵魂小传归到主页画布「点块就能改」
+       这套统一机制（见 onBlockEdit case 'signatureMove'/'bio'）；物种/毛色/品种/生日/性别
+       本来就在养宠数据档案，顶栏胶囊/身份行早已直达那里，不需要这个半屏再转一道。 -->
+
+  <!-- 「TA 的样子」半屏（点舞台「AI 生成」角标打开）：重新画一版 / 让 TA 动起来。
+       「重新画一版」是全 App 唯一的重画入口，且消耗出图额度——编辑抽屉删掉后必须有个找得到的家。
+       〔沿革 · 别再把「让 TA 动起来」加回来〕
+         · 2026-08-08：教把戏面板当时是空壳、被整块删掉，而「生成会动版」是条真流程，
+           入口不能跟着没，临时接到了这个半屏当第二行。
+         · 2026-08-09：教把戏面板重建，会动放回顶部当【第一个免费把戏】（带「免费 ›」）——
+           这一行从那一刻起就冗余了，只是没人撤。
+           「会动＝第一个免费把戏」）。撤掉后本半屏只剩两行，两条都是换长相，一屏一件事。
+         代价＝会动少一个入口，但把戏那颗在舞台右排常驻可见，不比藏在角标里的这个难找。
+       -->
+  <view wx:if="{{showLook}}" class="sheet-mask" bindtap="closeLook">
+    <view class="sheet sheet-who" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">TA 的样子</text>
+      <view class="who-card" bindtap="onLookRegen">
+        <view class="who-c-tx">
+          <text class="who-c-t">重新画一版 TA</text>
+          <text class="who-c-s">按新照片重画，原来这版会被替换掉</text>
+        </view>
+        <text class="who-c-go">去换</text>
+      </view>
+      <!--
+           主人自己 P 的、找人画的、我们单独发给他的一版，都从这里换上。
+           服务端会顺手抠成透明 PNG（不抠的话舞台上是一块方的），并自动送内容安全。 -->
+      <view class="who-card" style="margin-top:10px" bindtap="onLookUseMine">
+        <view class="who-c-tx">
+          <text class="who-c-t">用我自己的图</text>
+          <text class="who-c-s">从相册选一张，直接换成 TA 的样子</text>
+        </view>
+        <text class="who-c-go">去选</text>
+      </view>
+      <!--
+           换形象是单向门（pets.image_url 被直接覆盖），而每次生成都不一样、新的未必更好。
+           ⚠️ 会动版补不回来（换形象时后端清了 idle_webp），确认弹窗里已说清。 -->
+      <!--
+           数据来自 media_assets（每次接受形象都记了一行，图一直在 COS 上，此前从没人读）。
+           ⚠️ 只有一张（＝没得可换）时整块不显示。⚠️ on 挂在项自身，别用外部变量比对。 -->
+      <view wx:if="{{lookHistShow}}" class="who-hist">
+        <text class="who-hist-lbl">以前的样子 · 点一下换回去</text>
+        <scroll-view scroll-x class="who-hist-row" enhanced show-scrollbar="{{false}}">
+          <view wx:for="{{lookHistory}}" wx:key="url" class="who-hthumb {{item.on?'on':''}}"
+                bindtap="onPickHistory" data-url="{{item.url}}">
+            <image class="who-hthumb-img" src="{{item.url}}" mode="aspectFit" />
+          </view>
+        </scroll-view>
+      </view>
+      <view wx:if="{{prevAvatar}}" class="who-card" style="margin-top:10px" bindtap="onLookRevert">
+        <view class="who-c-tx">
+          <text class="who-c-t">换回上一版</text>
+          <text class="who-c-s">换回你上次那张，会动的效果要重新做</text>
+        </view>
+        <text class="who-c-go">换回</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 🗑 编辑主页底部抽屉已整个删掉（2026-07-26）。它是「什么都有一点、什么都不完整」的中转站：
+       形象区 / 基本信息 / 两张外跳链接卡 / 今日心情 / 性格标签 / 招牌动作 / 一句悄悄话 / 灵魂小传 / 带朋友进来
+       九段并列，没有主次；而且它和主页积木块是**同一批字段的两套编辑器**（抽屉要点保存、块面板改完即存），
+       用户得学两遍。删之前把里面每一样都安顿好了：
+         · 形象区「重画一版」 → 舞台上「AI 生成」角标打开的「TA 的样子」（和「教新把戏」同一处）
+         · 名字 → 舞台点名字直达写字页；招牌动作 / 灵魂小传 → 主页画布点块就能改
+           （三个字段原来先中转过一次「主页上的 TA」半屏，T-HOME 刀2 2026-07-29 又把那个半屏删了；
+           种类/毛色更早的 2026-07-29 就已经搬去了养宠数据档案，见下一条）
+         · 今日心情 / 性格标签 / 一句悄悄话 → 主页上点那一块就地改
+         · 性格档案 → 点主页上的性格块进报告页
+         · 养宠数据（种类/毛色/品种/生日/性别/健康）→ 白卡工作台 + 顶栏胶囊，都直接进档案
+         · 带朋友进来 → 「谁能看到 TA」面板底部
+       ⚠️ 随它一起消失的还有这一页最后 6 个原生 <input>/<textarea>（iOS 18.4+ 整页点不动的雷）。 -->
+
+
+  <!-- 切换宠物半屏（点舞台左上那枚圆头像打开，只在养了两只以上时才走这条）。
+       ⚠️ 自绘列表，不用 wx.showActionSheet：那个 itemList 上限 6 项，养到第 7 只会整个弹不出来
+          而且不报错（components/pet-switcher 抬头已记过这个坑）。
+       ⚠️ 选中态用每格自带的 item.on，不在 wxml 里对外部数组做比较——wx:for 项的 class 依赖
+          外部数组时 setData 后不重渲染（老坑，见 pet.wxml 换背景面板同款注释）。 -->
+  <view wx:if="{{showPetPick}}" class="sheet-mask" bindtap="closePetPick">
+    <view class="sheet sheet-petpick" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">现在陪着谁？</text>
+      <text class="sheet-sub">点一只换过去 · 点右边直接改 TA 的资料</text>
+      <view wx:for="{{petPickList}}" wx:key="id" class="psw-row {{item.on ? 'on' : ''}}" data-id="{{item.id}}" catchtap="onPickPet">
+        <image class="psw-ava" src="{{item.avatar}}" mode="aspectFill" />
+        <text class="psw-name">{{item.name}}</text>
+        <text wx:if="{{item.on}}" class="psw-cur">在这儿</text>
+        <!-- 右侧独立热区：点它＝切到 TA 并直接进 TA 的资料页（catchtap 已挡住冒泡，不会再触发整行的切换）。
+             -->
+        <text class="psw-file" data-id="{{item.id}}" catchtap="onPickPetData">资料</text>
+      </view>
+      <!-- 家人一起养（2d·Seg B）：我一起照顾的别人家宝贝单独一组，点了进 TA 的家人主页（看 + 记）。
+           没有「资料」那颗（家人不改主人的资料）；右边一枚小标签说清这是一起照顾的、不是我自己的。 -->
+      <block wx:if="{{coPickList.length}}">
+        <view class="psw-group">一起照顾的</view>
+        <view wx:for="{{coPickList}}" wx:key="id" class="psw-row psw-row-fam" data-id="{{item.id}}" catchtap="onPickCoPet">
+          <image class="psw-ava" src="{{item.avatar}}" mode="aspectFill" />
+          <text class="psw-name">{{item.name}}</text>
+          <text class="psw-fam-tag">一起照顾</text>
+        </view>
+      </block>
+      <!-- 「＋ 再添一只」提到这里：这半屏已经是"我所有宝贝"的集中视图，加一只本来就该在这儿。
+           原来要去「我的」页找＝3 击，现在 2 击。🔴 删除**不**放这里：不可逆的动作留在「我的」页，
+           -->
+      <view class="psw-add" catchtap="onAddPetFromPick">
+        <view class="psw-add-ic">＋</view>
+        <text class="psw-add-t">再添一只</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ⑦ 今日心情·轻选浮层（从顶部心情卡点开）：选一个词，换主页气泡/氛围。不记历史/不打卡/不积分。 -->
+  <!-- 打卡 G1：记完底部 5 秒「记好了：你 18:30 喂了饭　撤回」 -->
+  <view wx:if="{{ckUndo}}" class="ck-undo"><text class="ck-undo-t">{{ckUndo.text}}</text><text class="ck-undo-b" catchtap="onCkUndo">撤回</text></view>
+  <!-- 打卡 G1：喂饭 / 喂药一小时内有人记过，再点先问一句（两个人都以为对方没喂 / 都喂了，是一起养最容易出的事） -->
+  <view wx:if="{{ckAsk}}" class="sheet-mask" bindtap="onCkAskNo">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">{{ckAsk.line}}</text>
+      <text class="sheet-sub">还要再记一次吗？</text>
+      <view class="ck-ask-btns"><view class="ck-ask-no" catchtap="onCkAskNo">不用了</view><view class="ck-ask-yes" catchtap="onCkAskYes">再记一次</view></view>
+    </view>
+  </view>
+  <!-- 打卡 G1：「明细 ›」今天这件的每一条——自己记的能删（删前确认），别人记的只能看；下面是其他几件今天的情况 -->
+  <view wx:if="{{ckDetail}}" class="sheet-mask" bindtap="closeCkDetail">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">{{ckDetail.title}}</text>
+      <view class="ckd-list">
+      <view wx:for="{{ckDetail.rows}}" wx:key="key" class="ckd-row">
+        <text class="ckd-time">{{item.time}}</text><text class="ckd-who">{{item.who}}</text>
+        <text wx:if="{{item.mine}}" class="ckd-del" data-key="{{item.key}}" catchtap="onCkDel">删掉</text>
+        <text wx:else class="ckd-note">{{item.note}}</text>
+      </view>
+      <view wx:if="{{!ckDetail.rows.length}}" class="ckd-row"><text class="ckd-note">今天还没有记录</text></view>
+      </view>
+      <view wx:for="{{ckDetail.others}}" wx:key="kind" class="ckd-other"><text class="ckd-ol">{{item.label}}</text><text class="ckd-ov">{{item.line}}</text></view>
+      <text class="ckd-week" catchtap="onCkWeek">最近 7 天谁做了什么 ›</text>
+    </view>
+  </view>
+  <!-- 家人版「我和 TA」（排 bug 5-8）：点左上头像打开。到期提醒开关 + 不再一起照顾。开关是画的（本页零原生输入控件） -->
+  <view wx:if="{{famSet}}" class="sheet-mask" bindtap="closeFamSet">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">我和 {{pet.name}}</text>
+      <view class="fs-row" catchtap="onFamDueToggle" aria-role="switch" aria-checked="{{famSet.due}}">
+        <view class="fs-tx"><text class="fs-t">到期提醒</text><text class="fs-s">疫苗、驱虫、护理快到日子时，微信提醒我</text></view>
+        <view class="fs-tg {{famSet.due ? 'on' : ''}}"><view class="fs-knob"></view></view>
+      </view>
+      <text class="fs-leave" catchtap="onFamLeave">不再一起照顾 TA</text>
+    </view>
+  </view>
+  <view wx:if="{{showMoodPick}}" class="sheet-mask" bindtap="closeMoodPick">
+    <view class="sheet sheet-mood" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">TA 今天心情怎么样？</text>
+      <text class="sheet-sub">选一个，主页的气泡和氛围会跟着变～</text>
+      <view class="mood-chips mood-chips-big">
+        <view wx:for="{{moodChoices}}" wx:key="mood" class="mood-chip {{moodWord === item.word ? 'on' : ''}}" data-i="{{index}}" bindtap="onPickMood">
+          <text>{{item.word}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 邀请面板 half-sheet（次入口「带朋友进来」弹出，与「我的」页共用同一组件）。CTA 走本页 onShareAppMessage（已带 &invite=）。 -->
+
+  <!-- 「摆够 3 面 → 邀请去朋友视角看一眼」半屏已删（2026-07-29）：「改好了」现在直接落回
+       -->
+
+  <!--
+       · 预览「看看朋友那边长什么样」→ 主按钮下面那行副标（同批 2026-08-08 改成入口「先看看 ›」）
+       · 照护卡 / 走失模式 / 数字交接 → 养宠数据页「档案」组本来就有这三行（petdata.wxml，且走失的权威写入方一直在那儿）
+       · 带朋友进来 → 「我的」页的邀请卡（那儿是主入口，这里一直只是次入口）
+       连带删掉的还有 data 里的 showShareWho/careLine/lostLine/lostOn/transferAvailable、
+       onOpenShare/closeShareWho/onSharePreview/onShareCare/onShareLost/onShareTransfer/onShareInvite
+       七个方法、19 条 .who-* 样式，以及本页的 invite-sheet 组件。
+       （.who-card/.who-c-* 这 5 条**留着**——「TA 的样子」半屏一直在复用，见 pet.wxss 同批注释。）
+       ⚠️ 别再把它加回来：多一个入口就多一处要同步的状态副标，而这五件事的权威状态都不在这一页。 -->
+
+  <!-- 单字段文本浮层（宣言 / 招牌动作）已整个撤掉（2026-07-26）：它是一个带 focus 的原生 <input>，
+       而「浏览态点块就能改」把它从「进装修才可能开」变成了每天的主路径——正好落在 iOS 18.4+
+       常驻原生输入控件会让整页点击失效的雷上。改成跳 pages/post-text 独立写字页（见 pet.js _openTextPage）。 -->
+
+  <!-- 就地编辑·性格标签面板（点「性格标签」块弹出）：已选点一下删、候选点一下加，≤6。
+       原来这里是「空输入框 + 加上」——8 型人格每型自带 3 个标签、性格测试也产出标签，
+       却还让人一个字一个字打。现在本型的排最前当候选；真要自己写才跳写字页（本页零输入控件）。 -->
+  <view wx:if="{{showTagsEdit}}" class="sheet-mask" bindtap="closeTagsEdit">
+    <view class="sheet sheet-fedit" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">用几个词形容 TA</text>
+      <text class="sheet-sub">点上面的可以删掉 · 最多 6 个</text>
+      <view wx:if="{{tagsEditList.length}}" class="tag-wrap tags-edit-wrap">
+        <view wx:for="{{tagsEditList}}" wx:key="*this" class="tag-chip" data-i="{{index}}" bindtap="onTagsEditRemove">
+          <text>{{item}}</text><text class="tag-x">✕</text>
+        </view>
+      </view>
+      <block wx:if="{{tagsEditList.length < 6}}">
+        <view class="tag-wrap tags-sugg-wrap">
+          <view wx:for="{{tagsEditSuggest}}" wx:key="*this" class="tag-sugg" data-t="{{item}}" bindtap="onTagsEditPick">{{item}}</view>
+        </view>
+        <view class="tag-own" bindtap="onTagsEditCustom">我自己写 ›</view>
+      </block>
+      <view class="fedit-btn" bindtap="saveTagsEdit">保存</view>
+    </view>
+  </view>
+
+  <!-- 就地编辑·社交主页链接面板（点「链接」块/「添加一个块→加一个主页链接」弹出）：选平台 + 标题 + 账号名/网址。 -->
+  <view wx:if="{{showLinkEdit}}" class="sheet-mask" bindtap="closeLinkEdit">
+    <view class="sheet sheet-fedit" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">TA 的其他主页</text>
+      <text class="sheet-sub">微信打不开外部链接，访客点了会先复制、再去对应 App 里打开</text>
+      <view class="mood-chips" style="margin-top:14px">
+        <view wx:for="{{linkPlatforms}}" wx:key="key" class="mood-chip {{linkPlatformKey === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="onLinkPlatformPick">
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+      <!-- 两处打字改成跳写字页（本页零原生输入控件）：点这行看到的是当前值，点了去另一页写。 -->
+      <view class="link-row" bindtap="onEditLinkLabel">
+        <text class="link-row-k">显示标题</text>
+        <text class="link-row-v {{linkLabel ? '' : 'ph'}}">{{linkLabel || '如「TA 的小红书」'}}</text>
+        <text class="link-row-arw">›</text>
+      </view>
+      <view class="link-row" bindtap="onEditLinkValue">
+        <text class="link-row-k">账号或网址</text>
+        <text class="link-row-v {{linkValue ? '' : 'ph'}}">{{linkValue || '粘贴过来就行'}}</text>
+        <text class="link-row-arw">›</text>
+      </view>
+      <view class="fedit-btn" bindtap="saveLinkEdit">保存</view>
+    </view>
+  </view>
+
+  <!-- 「教 TA 新把戏」半屏（舞台右排第三颗打开）。
+       〔沿革〕2026-08-08 整块删过一次：当时它是空壳（占位列 08-06 收起后只剩一句「知道了」）。
+         ① 顶部＝「让 TA 动起来」——真流程、免费、点了就生成会动版（和「TA 的样子」半屏同一条路，
+            两个门都通，这个卖点不能再只藏在角标里）。已经会动 / 名额用完 / 形象还没好，各给一句
+            说得通的话（teachMoveSub 在 js 里算好，wxml 不堆三层三元表达式）。
+         ② 下面「想让 TA 学哪个」＝点一下真上报一条 trick_wish（走早就部署好的 /api/events，零后端），
+            我们据此知道大家最想要哪个动作，Phase 2 先做票数高的。
+       ⚠️ 铁律：不摆锁标、不写「敬请期待」、不写「暂未开放」——这一版做法与商城「我想要这个」
+          意向登记同源（那套已经过审跑通）。选中态用每项自带的 item.on（wx:for 项 class 不查外部数组·老坑）。 -->
+  <view wx:if="{{showTeach}}" class="sheet-mask" bindtap="closeTeach">
+    <view class="sheet sheet-teach" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">{{skillMode ? 'TA 会的本领' : '教 TA 新把戏'}}</text>
+      <text class="sheet-sub">{{skillMode ? '挑最拿手的 3 样，朋友和帮忙照看的人都看得到' : '把戏就是 TA 会做的动作，朋友翻开主页也看得到'}}</text>
+      <!-- 读成一本技能簿：上面一组＝现在就有的，下面一组＝TA 还在学的。
+           这一对分组标签是「哪个现在能要、哪个还不能」的**全部机关**——08-09 上午没有它，
+           -->
+      <!-- 砍视频成本(2026-10-02)：用户端会动生成关着时，普通用户这里不摆任何「生成」卡——
+           已经会动的老宠物仍显示「会动·学会了」(teachMoveDone)；管理员/dev(userVideoGen) 照常能生成。 -->
+      <text wx:if="{{teachMoveDone || userVideoGen}}" class="teach-grp teach-grp-top">{{teachTopGrp}}</text>
+      <view wx:if="{{teachCanMove}}" class="teach-base" catchtap="goGenVideo">
+        <view class="teach-ic teach-ic-on"><image src="/assets/icons/sparkle.svg" mode="aspectFit" /></view>
+        <!-- ⚠️ .teach-s 是单行 nowrap + 省略号：右边还挤着「免费 ›」，可用宽度只剩 ~200px（约 16 个字），
+             再长就会被裁成「…」。这句原本写「第一个把戏 · 主页会呼吸，朋友打开就看到 TA 在动」＝22 字，实测会裁。 -->
+        <view class="teach-tx"><text class="teach-t">让 TA 动起来</text><text class="teach-s">朋友打开主页，就看到 TA 在动</text></view>
+        <view class="teach-free">免费 ›</view>
+      </view>
+      <!--
+           它们长得就是一张可点的卡，手指按上去却什么都不发生＝页面像坏了。都走 goGenVideo：
+           onGenVideo 自己会按情况给一句 toast（名额用完 / 形象还没就绪 / 示例宠物），
+           已经会动的还会问要不要重做。原则：**屏上任何长得像按钮的东西，按下去必须有回应。** -->
+      <view wx:elif="{{teachMoveDone}}" class="teach-base teach-base-done" catchtap="goGenVideo">
+        <view class="teach-ic teach-ic-on"><image src="/assets/icons/sparkle.svg" mode="aspectFit" /></view>
+        <view class="teach-tx"><text class="teach-t">会动</text><text class="teach-s">学会了 · 主页上的 TA 一直在动</text></view>
+        <image class="teach-check" src="/assets/icons/check.svg" mode="aspectFit" />
+      </view>
+      <view wx:elif="{{userVideoGen}}" class="teach-base teach-base-done" catchtap="goGenVideo">
+        <view class="teach-ic"><image src="/assets/icons/sparkle.svg" mode="aspectFit" /></view>
+        <view class="teach-tx"><text class="teach-t">让 TA 动起来</text><text class="teach-s">{{teachMoveSub}}</text></view>
+      </view>
+      <!-- 🔓 2026-10-04「会动按绑定金属身份牌解锁」：这只没绑牌 → 一张通用引导卡（点卡＝去「我的身份牌」看怎么绑；
+           下面那行小字＝还没有牌就去商店防丢牌）。🔴 不列具体本领：按技能出片还没通，列了就是做不到的承诺。
+           -->
+      <view wx:elif="{{bindCta}}" class="teach-base" catchtap="goBindTag">
+        <view class="teach-ic teach-ic-on"><image src="/assets/icons/sparkle.svg" mode="aspectFit" /></view>
+        <view class="teach-tx">
+          <text class="teach-t">绑定身份牌，让 TA 动起来</text>
+          <text class="teach-s teach-link" catchtap="goShopTag">还没有身份牌？去看看 ›</text>
+        </view>
+      </view>
+      <!--
+           🔴 文案红线：这里**不准**出现「上线中 / 敬请期待 / 暂未开放」——那是在说产品没做完。
+              说的是宠物的状态：TA 还在学。开关与提审注意事项见 pet.js 的 TRICK_WISH_OPEN 抬头。
+           点一颗＝告诉 TA 先练哪个：chip 变实 + 底下提示换句 + 一句 toast，三重回应（不能再"点了像没反应"）。 -->
+      <!--
+           后台 lib/pet-skills.js 也只收这些）。挂上去以后主页右排、照护卡、朋友主页三处都显示。
+           换掉「TA 还在学」是为了不打架：「转圈圈还在学」和「会转圈」不能同时出现在一张半屏里。
+           底下主按钮：改过＝「挂上去」（存），没改＝「知道了」（关）。一屏一个主按钮。 -->
+      <block wx:if="{{skillMode}}">
+        <!-- 砍视频成本（2026-10-02 · 方向A）：原来右边那句「会动的样子，之后解锁」已拿掉——会动下线期间不对新用户
+             -->
+        <text class="teach-grp">TA 会什么</text>
+        <view class="teach-wish">
+          <view wx:for="{{teachSkills}}" wx:key="label" class="teach-chip sk {{item.on ? 'on' : ''}}" data-label="{{item.label}}" catchtap="onSkillChip">
+            <image class="tw-ic" src="{{item.icon}}" mode="aspectFit" />
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+        <text class="teach-soon">{{teachSkillTip}}</text>
+        <view class="teach-ok" catchtap="onSaveSkills">{{teachSkillsDirty ? '挂上去' : '知道了'}}</view>
+      </block>
+      <block wx:else>
+        <block wx:if="{{trickWishOpen}}">
+          <text class="teach-grp">TA 还在学</text>
+          <view class="teach-wish">
+            <view wx:for="{{teachWish}}" wx:key="slot" class="teach-chip {{item.on ? 'on' : ''}}" data-slot="{{item.slot}}" catchtap="onWishTrick">
+              <image class="tw-ic" src="{{item.icon}}" mode="aspectFit" />
+              <text>{{item.name}}</text>
+            </view>
+          </view>
+          <text class="teach-soon">{{teachWishTip}}</text>
+        </block>
+        <view class="teach-ok" catchtap="closeTeach">知道了</view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 〔2026-10-11 · E7 E②〕「把这 N 个本领做成动作」半屏：照 TA 现在会动的样子做，每样一小段。
+       默认＝主人在「会的本领」里挑的（能做的），不够从能做的里补；点一下换（最多 = 还能做几段，封顶 3）。
+       分钟数和 pet.js SKILL_MAKE_MINUTES 一致；后台做完会在问候里记一条，1.4.0 只站内、不推微信）。
+       不是猫狗的不出这个入口（skillGen 为 null），只有呼吸。chips / 主按钮复用「会的本领」那张半屏的样子（.teach-*）。 -->
+  <view wx:if="{{showSkillMake}}" class="sheet-mask" bindtap="closeSkillMake">
+    <view class="sheet sheet-teach" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">把这 {{skillMakeN}} 个本领做成动作</text>
+      <text class="sheet-sub">{{skillMakeSub}}</text>
+      <view class="teach-wish">
+        <view wx:for="{{skillMakeOpts}}" wx:key="label" class="teach-chip sk {{item.on ? 'on' : ''}}" data-label="{{item.label}}" catchtap="onSkillMakeChip">
+          <image class="tw-ic" src="{{item.icon}}" mode="aspectFit" />
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+      <text class="teach-soon">{{skillMakeTip}}</text>
+      <view class="teach-ok {{skillMakeN ? '' : 'mk-off'}}" catchtap="onSkillMakeStart">开始做</view>
+      <text class="mk-foot">大约 20 分钟。可以先去做别的，学会了在问候里叫你。</text>
+    </view>
+  </view>
+
+  <!-- 〔2026-10-12 · 首页 F2 / 买牌时机①〕没绑牌的猫狗点「做成动作」：不做动作，告诉他挂上身份牌就送——
+       1 段呼吸（已经会呼吸的不摆这一格）+ 2 段动作（照他挑的本领，不够从能做的里补；10-19 起 3 → 2）。
+       下面一对按钮和入场券说明页（pkg-shop/entry）同一对、同一个落点：扫牌 → 领取页（已有的宝贝就绑上去）；没牌 → 商店那块牌。
+       🔴 不写「防走失 / 定位 / 找回」；联系那句照官网口径「捡到 TA 的人扫一下，就能联系到你」。 -->
+  <view wx:if="{{showTagBuy}}" class="sheet-mask" bindtap="closeTagBuy">
+    <view class="sheet sheet-teach tb-sheet" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">挂上身份牌，{{pet.name}}就会动</text>
+      <text class="sheet-sub">照 TA 现在的样子做，挂上牌就送</text>
+      <view class="tb-gifts">
+        <view wx:if="{{!pet.idleAnim}}" class="tb-gift">
+          <view class="tb-gift-i"><image class="tb-gift-pic" src="{{pet.avatar || pet.poster}}" mode="aspectFill" /></view>
+          <text class="tb-gift-t">呼吸</text><text class="tb-gift-s">1 段</text>
+        </view>
+        <view wx:for="{{tagBuySkills}}" wx:key="label" class="tb-gift">
+          <view class="tb-gift-i"><image class="tb-gift-ic" src="{{item.icon}}" mode="aspectFit" /></view>
+          <text class="tb-gift-t">{{item.label}}</text><text class="tb-gift-s">动作</text>
+        </view>
+      </view>
+      <text class="tb-p">牌挂在 TA 身上，捡到 TA 的人扫一下，就能联系到你。</text>
+      <view class="tb-btn" catchtap="onTagBuyScan"><image class="tb-btn-ic" src="/assets/icons/scan-white.svg" mode="aspectFit" /><text>我有牌，扫一扫</text></view>
+      <view class="tb-ghost" catchtap="onTagBuyShop"><image class="tb-btn-ic" src="/assets/icons/shopping-bag.svg" mode="aspectFit" /><text>还没有牌，去看看</text></view>
+    </view>
+  </view>
+
+  <!-- 「添加一个块」选择器：自绘分类图标网格(替代原生 action sheet 纯文字菜单)。主页内容 + 主页链接两组，点格子加块。 -->
+  <view wx:if="{{showAddBlock}}" class="sheet-mask" bindtap="closeAddBlock">
+    <view class="sheet sheet-addblock" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">想给 TA 加点什么？</text>
+      <text class="sheet-sub">挑一个摆上主页，朋友打开就看得到</text>
+
+      <block wx:if="{{addContentTiles.length}}">
+        <text class="ab-group">主页内容</text>
+        <view class="ab-grid">
+          <view wx:for="{{addContentTiles}}" wx:key="type" class="ab-tile" data-type="{{item.type}}" catchtap="onAddBlockPick">
+            <view class="ab-ic-wrap"><image class="ab-ic" src="{{item.icon}}" mode="aspectFit" /></view>
+            <text class="ab-lb">{{item.label}}</text>
+          </view>
+        </view>
+      </block>
+
+      <text class="ab-group">主页链接</text>
+      <view class="ab-grid">
+        <view wx:for="{{addLinkTiles}}" wx:key="key" class="ab-tile" data-key="{{item.key}}" catchtap="onAddBlockLink">
+          <view class="ab-badge" style="background:{{item.color}}"><text>{{item.badge}}</text></view>
+          <text class="ab-lb">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 换背景面板：3 列缩略图，一眼看到每个场景长什么样（原来是系统弹的一列纯文字，看不见图，
+       格子顺序＝内置场景 → 我传过的背景（新的在前）→ ＋传一张。现在用的那张打勾高亮。
+       ⚠️ 选中态用每格自带的 item.on，别写 {{sceneKey === item.key}} 之外的外部数组判断（wx:for 里不重渲染的老坑）。
+       ⚠️ 角标必须 catchtap（不是 bindtap）：点角标不能连带触发外层 sp-cell 的 onPickScene，
+       不然一点删除同时把这张背景应用上了，体验很怪。 -->
+  <view wx:if="{{showScene}}" class="sheet-mask" bindtap="closeScene">
+    <view class="sheet sheet-scene" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <!-- 〔2026-08-08 合并〕这张面板从「换个背景」扩成「装修」：背景 + 朋友会看到的内容都在这儿。
+           为什么合并：「换场景」和「改资料」在用户脑子里是同一件事——我要打理一下我家这一页。
+           拆成两颗带字胶囊挂在舞台右侧，既挤（两胶囊压着两颗互动圆钮、材质还不一样），
+           ⚠️ 背景必须留在最上面：换背景是高频又好玩的动作，现在点开就能选。
+              内容接在它下面，换背景一步都没多。 -->
+      <text class="sheet-title">装修{{pet.name}}的主页</text>
+      <!--
+           ⚠️ 它只是**一句描述**，不是开关：填一样就 +1，用户不需要理解「点亮」是个要按的东西。
+              口径见 pet.js _litCount。 -->
+      <text class="sheet-sub sheet-sub--lit">已点亮 {{litCount}} 个小小侧面</text>
+      <text class="sheet-sec">背景</text>
+      <!-- 不套 scroll-view：格子最多 1 内置 + 6 我的 + 1 传一张 = 8 格、3 列排下来最多 3 行，
+           本来就一屏放得下；而 <scroll-view> 不给固定高度在微信里会塌成 0（整块看不见），能不用就不用。 -->
+      <view class="sp-grid">
+        <view wx:for="{{sceneTiles}}" wx:key="key" class="sp-cell {{item.on ? 'on' : ''}}" data-key="{{item.key}}" catchtap="onPickScene">
+          <view class="sp-thumb">
+            <!-- 简约=纯色渐变，没有图片素材，用同一条 CSS 渐变画出来（和真正铺满屏时一模一样） -->
+            <view wx:if="{{item.grad}}" class="sp-img sp-grad"></view>
+            <image wx:else class="sp-img" src="{{item.bg}}" mode="aspectFill" />
+            <view wx:if="{{item.on}}" class="sp-check">✓</view>
+            <view wx:if="{{item.mine}}" class="sp-del" data-key="{{item.key}}" catchtap="onDeleteMyBg" aria-role="button" aria-label="移除这张背景">✕</view>
+          </view>
+          <text class="sp-name">{{item.name}}</text>
+        </view>
+        <view wx:if="{{!isDemo}}" class="sp-cell" data-key="upload" catchtap="onPickScene">
+          <view class="sp-thumb sp-add">
+            <image class="sp-add-ic" src="/assets/icons/plus.svg" mode="aspectFit" />
+          </view>
+          <text class="sp-name">传一张</text>
+        </view>
+      </view>
+
+      <!-- 第二段：朋友会看到的内容。心情是每天都会点的，直接摆 chips 在这儿点完就存；
+           其余四项低频且各有各的填法（写字页/性格测试/位置），做成行、点一行进 pages/card-edit。
+           ⚠️ chips 的选中态挂在项自己身上(item.on)，不在这儿对外部数组做 indexOf——
+              微信里那样写 setData 后不重渲染、点了不高亮（本项目踩过）。 -->
+      <block wx:if="{{!isDemo && pet.id}}">
+        <!-- 心情单独一段：主页上已经不摆心情 chip 了，它管的是**宠物头顶那句气泡**
+             （选完 bubble 跟着换，朋友打开也读到这句）。不写清楚的话，用户选完看不到任何变化，
+             会以为没生效——所以这里必须有那行副标。 -->
+        <text class="sheet-sec sheet-sec--gap">TA 今天怎么样</text>
+        <text class="sheet-tip">选完，TA 头顶那句话会跟着变 —— 朋友打开也看到这句</text>
+        <view class="deco-chips">
+          <view wx:for="{{moodPick}}" wx:key="mood" class="deco-cp {{item.on ? 'on' : ''}}" data-i="{{index}}" catchtap="onPickMood">{{item.word}}</view>
+        </view>
+        <text class="sheet-sec sheet-sec--gap">朋友会看到的</text>
+        <view class="deco-row" catchtap="onEditCard" data-go="tags">
+          <text class="dr-l">TA 的小标签</text>
+          <text class="dr-v {{decoTags ? '' : 'ph'}}">{{decoTags ? decoTags : '挑几个'}}</text>
+          <text class="dr-a">›</text>
+        </view>
+        <view class="deco-row" catchtap="onEditCard" data-go="declaration">
+          <text class="dr-l">替 TA 说句心里话</text>
+          <!-- 只摆主人真写过的那句（decoDecl，petroom-12 2026-09-19）；舞台第三行那句可能是拼出来的，不能在这冒充「心里话」 -->
+          <text class="dr-v {{decoDecl ? '' : 'ph'}}">{{decoDecl ? decoDecl : '写一句'}}</text>
+          <text class="dr-a">›</text>
+        </view>
+        <!-- 🔴 灵魂小传必须有入口（2026-08-09 补）：它原来的唯一编辑入口是主页积木块的
+             onBlockEdit，而积木块同批撤下了——不补这一行，主人写过的那段话就再也改不了，
+             新用户更是永远填不上（评委称之为"孤儿字段"，本轮四个候选里只有它真的会变孤儿）。 -->
+        <view class="deco-row" catchtap="onEditCard" data-go="bio">
+          <text class="dr-l">灵魂小传</text>
+          <text class="dr-v {{decoBio ? '' : 'ph'}}">{{decoBio ? decoBio : '写两句 TA 的故事'}}</text>
+          <text class="dr-a">›</text>
+        </view>
+        <view class="deco-row" catchtap="onEditCard" data-go="persona">
+          <text class="dr-l">性格名片</text>
+          <text class="dr-v {{personaName ? '' : 'ph'}}">{{personaName ? personaName : '去测一测'}}</text>
+          <text class="dr-a">›</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 选照片网格：从「日常」里挑一张摆主页(加新照片块 / 给照片块换一张 共用)。3 列方形缩略图，点一张即选。 -->
+  <view wx:if="{{showPhotoPick}}" class="sheet-mask" bindtap="closePhotoPick">
+    <view class="sheet sheet-photopick" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">挑一张日常照片</text>
+      <text class="sheet-sub">点一张摆上主页，随时能换</text>
+      <scroll-view scroll-y class="pp-scroll">
+        <view class="pp-grid">
+          <view class="pp-cell pp-add" catchtap="onPhotoPickAddNew">
+            <view class="pp-add-in"><image class="pp-add-ic" src="/assets/icons/camera.svg" mode="aspectFit" /><text class="pp-add-t">从相册选</text></view>
+          </view>
+          <view wx:for="{{photoPickList}}" wx:key="id" class="pp-cell" data-id="{{item.id}}" catchtap="onPhotoPick">
+            <image class="pp-img" src="{{item.img}}" mode="aspectFill" />
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 主页照直传确认卡：从相册选完就地确认(大图预览 + 一句「主页是公开的、会先过一遍审」+ 同意公约)，
+          结果是「公开永远发不出去」）。合规红线＝显式同意仍在，只是换了个更顺手的位置。 -->
+  <view wx:if="{{showCardPhoto}}" class="sheet-mask" bindtap="closeCardPhoto">
+    <view class="sheet sheet-cardphoto" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">这张摆上主页？</text>
+      <text class="sheet-sub">主页是公开的，照片会先过一遍审核，通过后朋友就能看到</text>
+      <image class="cp-prev" src="{{cardPhotoSrc}}" mode="aspectFill" />
+      <view class="cp-agree" catchtap="onCardPhotoAgree">
+        <view class="cp-check {{cardPhotoAgreed ? 'on' : ''}}">{{cardPhotoAgreed ? '✓' : ''}}</view>
+        <view class="cp-agree-tx">已阅读并同意<text class="cp-link" catchtap="onOpenPolicy">《社区公约》</text>，这张照片不含他人 / 未成年人隐私</view>
+      </view>
+      <view class="cp-btn {{cardPhotoBusy ? 'off' : ''}}" catchtap="onCardPhotoConfirm">{{cardPhotoBusy ? '上传中…' : '摆上主页'}}</view>
+      <view class="cp-again" catchtap="onCardPhotoAgain">换一张</view>
+    </view>
+  </view>
+
+  <!-- 回赠朋友（2026-09-28）：他是看了朋友发来的名片才建的（visitor.js onCreate 记下了是谁的），
+       建完第一次回到自己主页时弹一次。这里是「看一张 → 发一张」最容易闭环的时刻。
+       主按钮用原生 <button open-type="share">，一跳拉起会话选择器；分享卡和朋友页「回赠我的主页」那张完全同一个格式
+       （gift=1 + 我的宠物名 → 对方打开会看到「回赠给你」横幅，见 visitor.js）。只弹一次，点哪个都不再弹。 -->
+  <view wx:if="{{showGiftBack}}" class="sheet-mask" bindtap="closeGiftBack">
+    <view class="sheet sheet-gift" catchtap="noop">
+      <view class="sheet-grip"></view>
+      <text class="sheet-title">回赠一张给朋友</text>
+      <text class="sheet-sub">{{giftBackName ? ('刚才是 ' + giftBackName + '的主页带你来的，') : ''}}把 {{pet.name || '你家宝贝'}}的主页也发过去吧</text>
+      <button class="cp-btn gift-btn" open-type="share" hover-class="none" data-share="giftback">回赠我的主页</button>
+      <view class="cp-again" catchtap="closeGiftBack">以后再说</view>
+    </view>
+  </view>
+
+  <!-- 判定期遮罩：从底栏「首页」进来时，还不知道这个账号有没有宠物——要等 /api/me 回包才知道
+       (弱网下就是一整个网络往返)。判定期先盖一层与舞台同色的柔光，别让人先看见一间空房、再被送去首页
+       ⚠️ 层级压在底栏之下：等的时候底栏照样点得动，不把人困在这一屏。 -->
+  <!-- 这句话会在"切了宠物却没连上网"时变成一句可以点的重试邀请（P2-12）：
+       那种情况下绝不能拿本地缓存里的上一只顶上（mm_mypet 是单槽的），顶上去=停在错的那只、
+       接下来的编辑还会写进旧宠物。点遮罩=再拉一次。 -->
+  <view wx:if="{{!pet && !isDemo}}" class="boot-mask" bindtap="onRetryLoad">
+    <view class="boot-orb"><image class="boot-orb-ic" src="/assets/icons/paw.svg" mode="aspectFit" /></view>
+    <text class="boot-tip">{{bootTip}}</text>
+  </view>
+
+  <!-- 底部导航（复用组件，2026-10-11 改成浮着的一条：首页 / 商店 / 我的 + 右边紫钮「和 TA 说」）。
+       talk-url：家人视角进家人版「问问 TA」、示例房进咪咪的演示对话；空＝主人自己的聊天页（见 pet.js _talkUrl）。 -->
+  <!-- 底栏：首页这个标签页用微信原生那条（custom-tab-bar，样子同一个组件）；家人视角 / 示例房（pkg-social/pet-view，非标签页）才摆这一条 -->
+  <tabbar wx:if="{{!inTab}}" active="home" talk-url="{{talkUrl}}" bindtalk="onTalkTap"></tabbar>
+
+  <!-- 原「隐藏离屏画布」(canvas 重编码压图)已撤：压图统一收口到 utils/img-upload.js 的 compressForUpload
+       （逐档压 + 每档实测 base64 长度），本页不再自己压图，这个节点也就没人用了。 -->
+</view>

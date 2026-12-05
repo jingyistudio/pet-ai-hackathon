@@ -1,0 +1,22 @@
+@import "../../styles/tokens.wxss";
+
+.psw {
+  display: flex;
+  align-items: center;
+  background: var(--cream);
+  border-radius: var(--r-md);
+  padding: 12px;
+  box-shadow: var(--sh-1);
+}
+.psw-av {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background: var(--paper);
+  flex: none;
+}
+.psw-meta { margin-left: 12px; display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.psw-lb { font-size: var(--fs-cap); color: var(--ink-soft); }
+.psw-nm { font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--ink-deep); margin-top: 2rpx; }
+.psw-caret { margin-left: 8rpx; font-size: var(--fs-sub); color: var(--primary-dark); }
+.psw-hint { font-size: var(--fs-cap); color: var(--ink-faint); flex: none; }

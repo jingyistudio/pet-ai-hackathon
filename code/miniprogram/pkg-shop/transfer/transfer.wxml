@@ -1,0 +1,270 @@
+<!--
+     原主人不再做第三下；老邀请（09-28 之前发出的）才还有「长按确认交接」那一档（stage final）。
+     下面 07-28 那段注释里「机制一个字不动」「所有确认走半屏」是当时的话，以 transfer.js 文件头为准。 -->
+<!-- 主页交接：机制一个字不动（transfer.js 状态机 / lib/pet-transfer.js 全部原样），
+     这一屏只负责「让人看懂自己在第几步、还要等什么、交出去的是哪些」。
+     ⚠️ 页面内零原生输入控件、零 backdrop-filter；所有确认（发出 / 收回 / 完成 / 接下）
+        一律走页面内半屏纯 view，不用 wx.showModal（部分 iOS 真机不回调，post-new 已实锤）。
+     ⚠️ 这一屏的每一句承诺都对着 lib/pet-transfer.js completeTransfer + transferProfile 的真实行为写。
+        跟着走＝主页字段(pets 行) + 生日/性别/绝育/芯片号 +（勾了才有的）健康/声音/记忆 + NFC 卡；
+          「健康资料」真实范围＝疫苗·驱虫·用药·过敏·病史·**体重记录**·常去兽医的姓名和**电话**；
+        被清空＝pets.profile 里其余的养宠数据(账本/遛弯/饮食，没勾健康时连体重一起)、home_layout 装修、
+          ai_recap 近况；没勾「声音与人设」时 pet_voice_profiles 直接删除；
+        被作废＝寄养卡(boarding_tokens → revoked)；
+        留不住＝已【公开】发过的动态照片：listPetPosts 不按 owner 过滤，新家人打开 TA 主页照样看得到；
+          「只给自己看」的不会——私密门只放作者本人（lib/social.js isPostVisible，09-28 核实，旧注释写反了）。
+        ⚠️ 改这一段任何一个字之前，先回 lib/pet-transfer.js 核对一遍再改。 -->
+<view class="tr-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位，右侧 moodmold 标不会被压住。值由 utils/capsule.js 全局注入 -->
+  <view class="tr-top" style="padding-right:{{capsuleReserve}}px;"><view class="tr-back" bindtap="onBack">‹</view><text class="tr-brand">moodmold</text></view>
+
+  <view wx:if="{{loading}}" class="tr-loading"><view></view><view></view><view></view></view>
+  <!-- 空态按真实原因分开说（过期/被收回/已被接走 后端合成一种回复，就只说这几种可能）；
+       不解释内部机制，也不用一句「入口没打开」盖掉所有情况。 -->
+  <view wx:elif="{{unavailable}}" class="tr-empty">
+    <image src="/assets/icons/lock.svg" mode="aspectFit" />
+    <text class="tr-empty-t">{{empty.title}}</text>
+    <text wx:if="{{empty.body}}" class="tr-empty-b">{{empty.body}}</text>
+    <view wx:if="{{empty.retry}}" class="tr-empty-go" bindtap="onRetry">再试一次</view>
+  </view>
+
+  <scroll-view wx:else scroll-y class="tr-body">
+    <block wx:if="{{mode === 'owner'}}">
+      <view class="tr-hero">
+        <image src="{{pet.avatar}}" mode="aspectFill" />
+        <view><text>{{pet.name}} {{merchantSale ? "要交给新主人了" : "要去新家了"}}</text><text>{{heroSub}}</text></view>
+      </view>
+
+      <!-- ① 逐项授权（不是装饰、不是固定说明）：默认全不勾，勾了才跟着走。
+           邀请一发出，服务端就把范围定死了 → 这一段换成只读展示，不给点了不算数的控件。 -->
+      <view class="tr-section">
+        <block wx:if="{{!hasActive}}">
+          <!-- 卖宠交接：健康资料【一定跟着走】，不给勾。
+               商家忘勾一下，买家就拿不到疫苗史——而那正是他办犬证、续针要用的东西。
+               后端也是强制的（lib/pet-transfer.js merchantSale），这里只是把话说一致。 -->
+          <text class="tr-label">{{merchantSale ? '这些都会跟着 TA 走' : '你打算把哪些一起交出去'}}</text>
+          <view wx:if="{{merchantSale}}" class="tr-pick on">
+            <view class="tr-box">✓</view>
+            <view class="tr-pick-tx"><text>健康资料</text><text>疫苗 · 驱虫 · 用药 · 过敏 · 病史 · 体重记录。新主人办犬证、续针都要用，一定跟着走</text></view>
+          </view>
+          <view wx:else class="tr-pick {{scope.health ? 'on' : ''}}" data-key="health" bindtap="onScope">
+            <view class="tr-box">{{scope.health ? '✓' : ''}}</view>
+            <view class="tr-pick-tx"><text>健康资料</text><text>疫苗 · 驱虫 · 用药 · 过敏 · 病史 · 体重记录，还有常去的兽医叫什么、电话多少</text></view>
+          </view>
+          <view class="tr-pick {{scope.voiceProfile ? 'on' : ''}}" data-key="voiceProfile" bindtap="onScope">
+            <view class="tr-box">{{scope.voiceProfile ? '✓' : ''}}</view>
+            <view class="tr-pick-tx"><text>声音与人设</text><text>TA 说话的样子，新家人可以自己再开启</text></view>
+          </view>
+          <view wx:if="{{memories.length}}" class="tr-pick {{memoryCount ? 'on' : ''}}" bindtap="onToggleMemories">
+            <view class="tr-box">{{memoryCount ? '✓' : ''}}</view>
+            <view class="tr-pick-tx">
+              <text>挑几条记忆</text>
+              <text wx:if="{{memoryCount}}">已挑 {{memoryCount}} 条，没挑的不会跟着走</text>
+              <text wx:else>一条一条挑，没挑的不会跟着走</text>
+            </view>
+            <text class="tr-pick-more">{{memoryOpen ? '收起' : '去挑'}}</text>
+          </view>
+          <view wx:if="{{memoryOpen}}" class="tr-mems">
+            <view wx:for="{{memories}}" wx:key="id" class="tr-memory {{item.selected ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onMemory">
+              <view class="tr-box tr-box-sm">{{item.selected ? '✓' : ''}}</view><text>{{item.text}}</text>
+            </view>
+          </view>
+          <view class="tr-hint">{{merchantSale ? "卖宠交接不用挑，全部带走。主页、形象、性格、生日、性别、毛色也一起过去。" : "默认都不带。主页、形象、性格，还有生日、性别、绝育和芯片号，一定会跟着走。"}}</view>
+        </block>
+        <block wx:else>
+          <text class="tr-label">这次带走的是</text>
+          <view class="tr-readonly">{{activeScopeText}}</view>
+          <view class="tr-hint">生日、性别、绝育和芯片号也会一起过去。健康资料、声音、记忆这几项在发出邀请那一刻就定下来了——想换，先收回这次交接，再重新发一张。</view>
+        </block>
+      </view>
+
+      <!-- ② 把「失去」讲成「角色改变」。每一句都必须和 completeTransfer 的真实行为对得上。 -->
+      <view class="tr-section">
+        <text class="tr-label">交接之后</text>
+        <view class="tr-after">
+          <text>{{pet.name}} 的主页、形象和性格，会原样交给新家人；生日、性别、绝育和芯片号也一起过去，贴在 TA 身上的卡片会转到新家人名下。</text>
+          <text>你在自己的账号里就找不到 TA 了，也不能再改 TA 的资料；你发出的寄养卡会同时失效。</text>
+          <!-- 体重存在 profile.health.weights：勾了健康资料就跟着走，没勾才被 profile 整块覆盖掉。
+               takesHealth / takesVoice 由 js 算好（没发邀请看勾选、发了看服务端冻结的范围）。 -->
+          <text wx:if="{{takesHealth}}">你记的开销、遛弯、饮食，还有 TA 主页上摆的样子和近况，会在那一刻清空，谁都拿不回来；体重记录跟着健康资料交给新家人。想留着，先自己存一份。</text>
+          <text wx:else>你记的体重、开销、遛弯、饮食，还有 TA 主页上摆的样子和近况，会在那一刻清空，谁都拿不回来。想留着，先自己存一份。</text>
+          <text wx:if="{{!takesVoice}}">没挑上「声音与人设」，TA 说话的样子也会一起清掉。</text>
+        </view>
+        <!-- 2026-09-28 提审前逐句核对时改：原来写「连只给自己看的那些一起，新家人……看得到」——不对。
+             lib/social.js isPostVisible 的私密门：用户自己设的私密帖只有【作者本人】看得到（isSelf 比的是帖子作者 p.owner_id，
+             不是宠物现在的主人），交接后新家人看不到。旧说法会把人吓得去删自己的私密日记。 -->
+        <view class="tr-stay">
+          <text>你公开发过的照片和动态还留在 TA 的主页上，新家人打开照样看得到；只给自己看的那些，新家人看不到</text>
+          <text>公开的那几条不想留给新家人，交接前先删掉，或者改成只给自己看。</text>
+          <text wx:if="{{memories.length}}">没挑上的记忆不会交给新家人；不过 TA 换了家人以后，这些你自己也打不开了。</text>
+        </view>
+      </view>
+
+      <!-- ③ 五步竖线时间轴：当前步实心点、其余空心。不是进度条、不是打勾清单 -->
+      <view class="tr-section">
+        <text class="tr-label">接下来会怎么走</text>
+        <view class="tr-steps">
+          <view wx:for="{{steps}}" wx:key="k" class="tr-step {{item.on ? 'on' : ''}} {{item.done ? 'done' : ''}}">
+            <view class="tr-rail"><view class="tr-dot"></view><view wx:if="{{!item.last}}" class="tr-line"></view></view>
+            <view class="tr-step-tx"><text>{{item.t}}</text><text wx:if="{{item.s}}">{{item.s}}</text></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 一屏一个主行动：主按钮＝时间轴上「当前这一步」该做的事，绝不让破坏性动作占最显眼的位置。
+           「收回这次交接」在有交接在走的每一步都留一个文字入口（冷静期里它是唯一的退路）。 -->
+      <!-- 2026-09-28：对方长按接下就当场交完（没有原主人的第三下了），所以这里要把「只发给那一个人」说在前头。
+           「复制一份留底」拿掉：那串地址现在就是一把能直接把 TA 领走的钥匙，副本越少越好。
+           微信规定打开转发名单只能靠「点」，长按调不出来——所以长按发出之后，还要点这一下发给对方。 -->
+      <block wx:if="{{stage === 'invited'}}">
+        <view class="tr-now"><text>还差一步：发给对方</text><text>只发给要接手的那一个人，别发到群里——对方长按接下，{{pet.name}} 就过去了。</text></view>
+        <button class="tr-primary tr-btn" open-type="share" hover-class="none">{{merchantSale ? '发给新主人' : '发给 TA 的新家人'}}</button>
+        <view class="tr-links">
+          <text class="tr-link" bindtap="onCreate">重新发一张</text>
+          <text class="tr-link tr-link-quiet" data-id="{{activeId}}" bindtap="onCancel">收回这次交接</text>
+        </view>
+        <view class="tr-under">对方接下之前你随时能收回；重新发一张，之前那张就作废了。</view>
+      </block>
+
+      <block wx:elif="{{stage === 'waiting'}}">
+        <view class="tr-now"><text>现在只需要等一等</text><text>{{waitText}}</text></view>
+        <view class="tr-second" data-id="{{activeId}}" bindtap="onCancel">收回这次交接</view>
+      </block>
+
+      <!-- 越到不可逆的那一步，退路越要看得见（方案 §7.3：摩擦放在「发起方随时能撤回」这一侧）：
+           最后一步的「收回」用次级按钮，不再是压在底下的灰色小字。
+           2026-09-23：这一步不再弹半屏+勾选，改长按 700ms——按住不放就是确认本身。 -->
+      <block wx:elif="{{stage === 'final'}}">
+        <view class="tr-hold {{hold.active && hold.kind === 'complete' ? 'go' : ''}} {{busy ? 'off' : ''}}"
+              data-kind="complete" data-id="{{finalId}}"
+              bindtouchstart="onHoldStart" bindtouchend="onHoldEnd" bindtouchcancel="onHoldEnd">
+          <view class="tr-hold-fill"></view>
+          <text class="tr-hold-tx">{{busy ? '正在确认…' : '长按确认交接'}}</text>
+        </view>
+        <view class="tr-under">长按住 1 秒不放，{{pet.name}} 就交给新家人了，这一下不能回头</view>
+        <view class="tr-second" data-id="{{activeId}}" bindtap="onCancel">收回这次交接</view>
+      </block>
+
+      <block wx:else>
+        <view class="tr-hold {{hold.active && hold.kind === 'create' ? 'go' : ''}} {{busy ? 'off' : ''}}"
+              data-kind="create"
+              bindtouchstart="onHoldStart" bindtouchend="onHoldEnd" bindtouchcancel="onHoldEnd">
+          <view class="tr-hold-fill"></view>
+          <text class="tr-hold-tx">{{busy ? '正在准备…' : '长按发出交接'}}</text>
+        </view>
+        <view class="tr-under">长按住 1 秒不放。发给对方之后，对方长按接下，{{pet.name}} 就交过去了</view>
+      </block>
+
+      <!-- 交接记录＝只读流水（能点的动作都在上面的主行动区，不在这里再放一份） -->
+      <view wx:if="{{transfers.length}}" class="tr-section tr-history">
+        <text class="tr-label">交接记录</text>
+        <view wx:for="{{transfers}}" wx:key="id" class="tr-transfer">
+          <text>{{item.statusText}}</text><text>{{item.scopeText}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 接收方：升级现有 mode==='recipient'（主页全貌 + 会发生什么 + 双击确认），原有确认一次不减 -->
+    <block wx:else>
+      <view class="tr-card">
+        <image class="tr-card-av" src="{{invitePet.avatar}}" mode="aspectFill" />
+        <text class="tr-card-nm">{{invitePet.name}}</text>
+        <text wx:if="{{invitePet.breed || invitePet.species}}" class="tr-card-sp">{{invitePet.breed || invitePet.species}}</text>
+        <text class="tr-card-tip">有人想把 TA 交给你照顾</text>
+      </view>
+
+      <view class="tr-section">
+        <text class="tr-label">你会收到</text>
+        <view class="tr-preview">{{invite.scopeText}}</view>
+        <view wx:if="{{invite.scope.instant}}" class="tr-hint">TA 的生日、性别、绝育和芯片号会一起过来，TA 以前的动态和照片也留在主页上。</view>
+        <view wx:else class="tr-hint">TA 的生日、性别、绝育和芯片号会一起过来。健康资料和记忆要等交接真正完成，才进到你的档案里；TA 以前的动态和照片也会留在主页上。</view>
+        <view wx:if="{{invite.scope.voiceProfile}}" class="tr-hint">TA 说话的样子需要你自己再开启一次。</view>
+      </view>
+
+      <!-- 2026-09-28 起新发的邀请只有「长按接下」这一步，用不着时间轴；老邀请（还要原来的家人最后确认）才留着 -->
+      <view wx:if="{{!invite.scope.instant}}" class="tr-section">
+        <text class="tr-label">接下来会怎么走</text>
+        <view class="tr-steps">
+          <view wx:for="{{rsteps}}" wx:key="k" class="tr-step {{item.on ? 'on' : ''}} {{item.done ? 'done' : ''}}">
+            <view class="tr-rail"><view class="tr-dot"></view><view wx:if="{{!item.last}}" class="tr-line"></view></view>
+            <view class="tr-step-tx"><text>{{item.t}}</text><text wx:if="{{item.s}}">{{item.s}}</text></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- ⚠️ 这里不许写「接受以后就归你照顾了 / 不能撤回」：acceptTransfer 只把状态写成 cooling_off，
+           归属这时一点没变，原来的家人随时能收回，还差 TA 那边最后一次确认。
+           2026-09-23：改长按 700ms，不再弹半屏+勾选。 -->
+      <block wx:if="{{invite.status === 'invited'}}">
+        <view wx:if="{{invite.scope.instant}}" class="tr-after tr-after-solo">
+          <text>长按接下，{{invitePet.name}} 就到你这里了，这一下不能回头。</text>
+        </view>
+        <view wx:else class="tr-after tr-after-solo">
+          <text>长按接下之后，{{invitePet.name}} 还不会马上到你这里，要等原来的家人做完最后一次确认，TA 才正式归你照顾。</text>
+          <text>这期间原来的家人还能收回；你要是改主意了，跟 TA 说一声就行。</text>
+        </view>
+        <view class="tr-hold {{hold.active && hold.kind === 'accept' ? 'go' : ''}} {{busy ? 'off' : ''}}"
+              data-kind="accept"
+              bindtouchstart="onHoldStart" bindtouchend="onHoldEnd" bindtouchcancel="onHoldEnd">
+          <view class="tr-hold-fill"></view>
+          <text class="tr-hold-tx">{{busy ? '正在确认…' : '长按接下 TA'}}</text>
+        </view>
+      </block>
+      <view wx:else class="tr-now"><text>{{invite.statusText}}</text><text>{{rwaitText}}</text></view>
+    </block>
+    <view class="tr-pad"></view>
+  </scroll-view>
+
+  <!--
+       完成交接 / 接下 TA 这两个不可逆动作 2026-09-23 起改长按（见上面 tr-hold），不再走这里。 -->
+  <view wx:if="{{confirm.show}}" class="tr-mask" catchtap="onConfirmClose">
+    <view class="tr-sheet" catchtap="noop">
+      <view class="tr-grip"></view>
+      <text class="tr-sheet-t">{{confirm.title}}</text>
+      <text class="tr-sheet-b">{{confirm.body}}</text>
+      <text wx:if="{{confirm.note}}" class="tr-sheet-n">{{confirm.note}}</text>
+      <view class="tr-go {{(confirm.needAck ? confirm.ack : true) && !busy ? '' : 'off'}}" bindtap="onConfirmGo">{{busy ? '正在确认…' : confirm.cta}}</view>
+      <view wx:if="{{confirm.kind !== 'info'}}" class="tr-later" bindtap="onConfirmClose">再想想</view>
+      <view class="tr-safe"></view>
+    </view>
+  </view>
+
+  <!-- 交接完成回执（2026-08-09 新增，替掉原来的 toast + reLaunch）。
+       🔴 为什么值得一整屏：这是一生可能只做一次的事，做完只闪一句「交接完成了」就把人踢回「我的」，
+          太轻了；而且"到底交过去了什么、我从此失去了什么"这两件事，恰恰是此刻用户最想确认的。
+       ⚠️ 没有关闭叉、点蒙版也不关：这一屏必须被读完再走，唯一出口是那颗「好」。
+          它不是弹窗，是这条路的终点。 -->
+  <view wx:if="{{receipt.show}}" class="rc-mask">
+    <view class="rc-card">
+      <view class="rc-ic"><image src="/assets/icons/check.svg" mode="aspectFit" /></view>
+      <view class="rc-t">{{receipt.name}} 到新家了</view>
+      <view class="rc-s">TA 的主页、形象和性格都跟着过去了</view>
+      <view class="rc-list">
+        <text class="rc-list-t">这次一起交过去的</text>
+        <text class="rc-list-i">{{receipt.scopeText}}</text>
+        <text class="rc-list-i">贴在 TA 身上的身份牌</text>
+      </view>
+      <view class="rc-warn">{{receipt.name}} 的日记和你写给 TA 的话，从这一刻起打不开了。</view>
+      <view class="rc-tip">别忘了把身份牌当面交给 TA 的新家人 —— 牌已经记在 TA 名下了。</view>
+      <view class="rc-btn" bindtap="onReceiptDone">好</view>
+    </view>
+  </view>
+
+  <!-- 新主人这边的回执（2026-09-28）：长按接下就交完了，这一屏就是终点。
+       和原主人那张一样没有关闭叉、点蒙版不关，唯一出口是「去看看 TA」。 -->
+  <view wx:if="{{rreceipt.show}}" class="rc-mask">
+    <view class="rc-card">
+      <view class="rc-ic"><image src="/assets/icons/check.svg" mode="aspectFit" /></view>
+      <view class="rc-t">{{rreceipt.name}} 到你这里了</view>
+      <view class="rc-s">从今天起，TA 的主页由你来照顾</view>
+      <view class="rc-list">
+        <text class="rc-list-t">跟着 TA 一起过来的</text>
+        <text class="rc-list-i">{{rreceipt.scopeText}}</text>
+        <text class="rc-list-i">生日、性别、绝育和芯片号</text>
+      </view>
+      <view wx:if="{{rreceipt.voice}}" class="rc-tip">TA 说话的样子要你自己再开启一次。</view>
+      <view class="rc-tip">TA 身上要是挂着身份牌，记得跟原来的家人当面拿过来——牌已经记在你名下了。</view>
+      <view class="rc-btn" bindtap="onSeeNewPet">去看看 TA</view>
+    </view>
+  </view>
+</view>

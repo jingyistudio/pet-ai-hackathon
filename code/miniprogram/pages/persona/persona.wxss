@@ -1,0 +1,112 @@
+@import "../../styles/tokens.wxss";
+
+/*
+   性格图的浅紫圆底 #F4EEFB 是按这个底色调的（组件注释：半透明紫压在奶白底上会发灰），换回渐变底就又脏了。 */
+.persona-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFCF8; }
+
+/* 顶栏＝朋友主页浮出来那条（visitor .v-navbar）：‹ + 小头像 + 名字，左对齐 */
+.form-top { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 8px; }
+.pet-back { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; color: var(--ink); transition: opacity var(--dur-press) var(--ease-out); }
+.pet-back:active { opacity: .6; }
+.pr-top-av { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #F4EEFB; }
+.pr-top-name { flex: 1; min-width: 0; font-size: 16px; font-weight: var(--fw-medium); color: var(--ink-deep); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.persona-body { flex: 1; min-height: 0; padding: 20px 24px 44px; box-sizing: border-box; }
+.pr-done { margin: 0 0 20px; text-align: center; font-size: var(--fs-sub); font-weight: var(--fw-medium); color: var(--primary-dark); }
+
+/* 不在 8 型里的宠物：只有名字 + 一句话，居中 */
+.pr-plain { padding: 24px 0 8px; text-align: center; }
+.pr-plain-name { font-size: 20px; line-height: 28px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.pr-plain-line { margin-top: var(--sp-2); font-size: 13px; line-height: 20px; color: var(--ink-soft); }
+
+/* 主人自己的入口：缩在「怎么跟 TA 相处」正文那条竖线上（32 图标 + 12 间距），读着是这一段的尾巴，不是新的一段 */
+.pr-own { margin: var(--sp-4) 0 0 44px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; transition: opacity var(--dur-press) var(--ease-out); }
+.pr-own:active { opacity: .6; }
+.pr-own-ic { width: 14px; height: 14px; }
+.pr-own-t { font-size: 13px; line-height: 20px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.pr-own-ch { font-size: 15px; line-height: 20px; color: var(--primary); }
+
+/* 谁和 TA 最来电：段标题 / 小圆图标 / 小标题 / 正文 四样和组件「怎么跟 TA 相处」逐项同值（persona-card.wxss .pca-*） */
+.pr-sec { margin-top: 48px; }
+.pr-sec-hd { font-size: 16px; line-height: 22px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.pr-row { margin-top: var(--sp-5); display: flex; align-items: flex-start; }
+.pr-row-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: #F4EEFB; display: flex; align-items: center; justify-content: center; }
+.pr-row-img { width: 16px; height: 16px; }
+.pr-row-body { flex: 1; min-width: 0; margin-left: var(--sp-3); padding-top: 5px; }
+.pr-row-k { font-size: 14px; line-height: 22px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.pr-row-t { margin-top: 2px; font-size: 14px; line-height: 24px; color: #73679D; }
+.pr-also { margin: var(--sp-4) 0 0 44px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.pr-also-lb { margin-right: 2px; font-size: 12px; color: var(--ink-faint); }
+.pr-also-chip { height: 24px; line-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: var(--primary-dark); background: #F3EDFB; }
+
+/* 行动区 */
+.pr-actions { margin-top: 48px; }
+/* 原生 <button open-type="share">：微信自带 `button:not([size=mini]) { width:184px; margin:0 auto }`，它比一个类名「更硬」
+   （多算一个标签名），只写 .pr-share{width:100%} 盖不住——09-22 模拟器量出来还是 184 宽。前面多挂一层 .pr-actions 才压得过。 */
+.pr-actions .pr-share {
+  width: 100%; box-sizing: border-box; margin: 0; border: none; line-height: normal; height: 50px; padding: 0; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 15px; font-weight: var(--fw-medium); color: #fff;
+  background: linear-gradient(120deg, var(--primary), var(--primary2));
+  box-shadow: 0 8px 20px rgba(172,143,218,.28);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pr-share::after { border: none; }
+.pr-share:active { transform: scale(var(--press-btn)); }
+.pr-share-ic { width: 18px; height: 18px; }
+
+.pr-invite {
+  margin-top: 12px; padding: 13px 16px; border-radius: 14px;
+  display: flex; align-items: center; gap: 10px;
+  background: #F4EEFB;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pr-invite:active { transform: scale(var(--press-card)); }
+.pr-invite-ic { flex: none; width: 18px; height: 18px; }
+.pr-invite-t { flex: 1; min-width: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.pr-invite-ch { flex: none; font-size: 18px; color: var(--primary); }
+
+.pr-links { margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 32px; }
+.pr-link { font-size: 13px; font-weight: var(--fw-regular); color: var(--ink-soft); transition: opacity var(--dur-press) var(--ease-out); }
+.pr-link:active { opacity: .6; }
+
+/* ── 「怎么跟 TA 相处」改一行的半屏（2026-09-23 第三刀）──────────────────────
+   干净白底、单一主色：选中的 chip / 开关 / 主按钮只用丁香紫；其余靠深浅和留白。遮罩不透明度照舞台铁律不压太深。 */
+.as-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 90; background: rgba(46, 33, 80, .32); }
+.as-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 91; max-height: 86vh; overflow-y: auto;
+  background: #fff; border-radius: 20px 20px 0 0; box-sizing: border-box;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+}
+.as-grab { width: 36px; height: 4px; border-radius: 2px; background: #E6E0F0; margin: 0 auto 14px; }
+.as-title { font-size: 16px; line-height: 22px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.as-sub { margin-top: var(--sp-1); font-size: 12px; line-height: 18px; color: var(--ink-faint); }
+.as-chips { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: 8px; }
+.as-chip {
+  height: 34px; line-height: 32px; padding: 0 14px; box-sizing: border-box; border-radius: 999px;
+  border: 1px solid #DCD2EE; background: #fff; color: #6F6494; font-size: 13px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.as-chip:active { transform: scale(var(--press-btn)); }
+.as-chip.on { background: linear-gradient(135deg, var(--primary), var(--primary2)); border-color: transparent; color: #fff; }
+.as-chip.add { border-style: dashed; color: var(--primary-dark); }
+.as-pv { margin-top: var(--sp-4); padding: 10px 12px; border-radius: 12px; background: #FBF9FE; font-size: 13px; line-height: 20px; }
+.as-pv-k { color: var(--ink-faint); }
+.as-pv-v { color: #4A3D7A; }
+.as-share { margin-top: var(--sp-4); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.as-share-k { font-size: 14px; line-height: 20px; color: var(--ink-deep); }
+.as-share-s { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--ink-faint); }
+.as-sw { position: relative; flex: 0 0 44px; width: 44px; height: 26px; border-radius: 13px; background: #E6E0F0; transition: background var(--dur-press) var(--ease-out); }
+.as-sw.on { background: var(--primary); }
+.as-sw-dot { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(46, 33, 80, .18); transition: transform var(--dur-press) var(--ease-out); }
+.as-sw.on .as-sw-dot { transform: translateX(18px); }
+.as-save {
+  margin-top: var(--sp-5); height: 50px; line-height: 50px; border-radius: 16px; text-align: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; font-size: 15px; font-weight: var(--fw-medium);
+  box-shadow: 0 8px 18px rgba(172, 143, 218, .28); transition: transform var(--dur-press) var(--ease-out);
+}
+.as-save:active { transform: scale(var(--press-btn)); }
+.as-save.off { opacity: .6; }
+.as-reset { margin-top: var(--sp-3); text-align: center; font-size: 13px; line-height: 20px; color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.as-reset:active { opacity: .6; }
+.as-note { margin-top: var(--sp-2); text-align: center; font-size: 12px; line-height: 18px; color: var(--ink-faint); }

@@ -1,0 +1,107 @@
+<!-- 「身份牌」· 主人侧管理（2026-10-14：「我的」那几张权益卡收进这一页）
+     挂了牌的每只一张卡（权益 + 能点的照旧能点）→「还没挂牌」一组（每只一行扫牌绑上）→ 其他的牌（手里没绑的 / 已删主页的 / 挂失过的）→
+     底部唯一的主按钮「还没有牌，去看看」。 -->
+<view class="screen tags-screen" style="padding-top:{{safeTop}}px;">
+  <view class="tg-top">
+    <view class="tg-back" bindtap="onBack">‹</view>
+    <text class="tg-title">身份牌</text>
+    <view class="tg-back tg-back--ph"></view>
+  </view>
+
+  <scroll-view scroll-y class="tg-body">
+    <!-- 骨架（2026-10-14）：第一次进来、本机没有上一次的，摆一张灰卡 + 一组灰行（以前是一行「正在找你的身份牌…」、然后整页跳出来） -->
+    <view wx:if="{{loading}}" class="tg-skel">
+      <view class="pk-card"><view class="pk-hd"><view class="pk-av tg-skel-b"></view><view class="tg-skel-line w30"></view></view><view class="tg-skel-line w50"></view><view class="tg-skel-line w80"></view><view class="tg-skel-line w80"></view><view class="tg-skel-line w60"></view></view>
+      <view class="tg-group"><view class="tg-row"><view class="tg-row-av tg-skel-b"></view><view class="tg-skel-line w40"></view></view><view class="tg-row"><view class="tg-row-av tg-skel-b"></view><view class="tg-skel-line w40"></view></view></view>
+    </view>
+
+    <view wx:elif="{{errMsg}}" class="tg-center">
+      <view class="tg-empty-t">{{errMsg}}</view>
+      <view class="tg-ghost" bindtap="load">再试一下</view>
+    </view>
+
+    <!-- 一只宝贝、一块牌都没有：同时回答「这是什么」和「上哪弄一块」 -->
+    <view wx:elif="{{!hasAny}}" class="tg-center">
+      <view class="tg-seal"><image class="tg-seal-ic" src="/assets/icons/id.svg" mode="aspectFit" /></view>
+      <view class="tg-empty-t">还没有身份牌</view>
+      <view class="tg-empty-s">一块挂在项圈上的小牌子。别人捡到宝贝，扫一下就能联系到你——不用在牌上印你的电话。</view>
+      <view class="tg-cta" bindtap="onShop">还没有牌，去看看</view>
+      <view class="tg-ghost" bindtap="onHowToBind">已经有牌了？看怎么绑上</view>
+    </view>
+
+    <block wx:else>
+      <!-- ① 挂了牌的：每只一张，内容和原来「我的」里那张权益卡一样 -->
+      <view wx:for="{{bound}}" wx:key="id" class="pk-card">
+        <view class="pk-hd">
+          <image wx:if="{{item.avatar}}" class="pk-av" src="{{item.avatar}}" mode="aspectFit" />
+          <text class="pk-name">{{item.name}}</text>
+          <view class="pk-chip"><image class="pk-chip-ic" src="/assets/icons/check.svg" mode="aspectFit" /><text>已挂牌</text></view>
+        </view>
+        <text wx:if="{{item.line}}" class="pk-line">{{item.line}}</text>
+        <view wx:for="{{item.rows}}" wx:for-item="r" wx:key="k" class="pk-row" data-go="{{r.go}}" data-id="{{item.id}}" data-name="{{item.name}}" data-tag="{{item.tagId}}" bindtap="onPerkRow">
+          <text class="pk-t">{{r.t}}</text>
+          <text class="pk-v {{r.go ? 'go' : ''}}">{{r.v}}</text>
+        </view>
+      </view>
+
+      <!-- ② 还没挂牌：好处只说一遍，每只一行「扫牌绑上」——点了开相机，扫到的牌绑给这一只（绑定页那边还会再问一句） -->
+      <block wx:if="{{unbound.length}}">
+        <view class="tg-sec">还没挂牌</view>
+        <view class="tg-gift">{{giftLine}}</view>
+        <view class="tg-group">
+          <view wx:for="{{unbound}}" wx:key="id" class="tg-row" data-id="{{item.id}}" bindtap="onScanFor">
+            <image wx:if="{{item.avatar}}" class="tg-row-av" src="{{item.avatar}}" mode="aspectFit" />
+            <view wx:else class="tg-row-av tg-pet--ph"></view>
+            <text class="tg-row-name">{{item.name}}</text>
+            <text class="tg-row-go">扫牌绑上 ›</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- ③ 其他的牌：没挂在上面哪一只身上的。三种状态一眼可分：未绑（牌在手里没绑谁）／主页已删／已挂失（灰掉，终态） -->
+      <block wx:if="{{others.length}}">
+        <view class="tg-sec">其他的牌</view>
+        <view class="tg-list">
+          <view wx:for="{{others}}" wx:key="tagId" class="tg-card {{item.isLost ? 'lost' : ''}}">
+            <view wx:if="{{item.isBound}}" class="tg-main">
+              <image wx:if="{{item.petAvatar}}" class="tg-pet" src="{{item.petAvatar}}" mode="aspectFill" />
+              <view wx:else class="tg-pet tg-pet--ph"></view>
+              <view class="tg-tx">
+                <view class="tg-name">{{item.petName}}</view>
+                <view class="tg-meta">牌号 {{item.shortId}} · {{item.dateText}}</view>
+              </view>
+            </view>
+            <view wx:else class="tg-main">
+              <view class="tg-chip {{item.isLost ? 'lost' : ''}}"><image class="tg-chip-ic" src="/assets/icons/id.svg" mode="aspectFit" /></view>
+              <view class="tg-tx">
+                <view class="tg-name">{{item.isLost ? '已停用' : (item.isOrphan ? '之前绑的主页已删掉' : '还没绑给谁')}}</view>
+                <view class="tg-meta">牌号 {{item.shortId}} · {{item.dateText}}</view>
+              </view>
+            </view>
+
+            <!-- 动作：解绑（可逆，安静）／挂失（不可逆，暖红但不做成实心大按钮） -->
+            <view wx:if="{{!item.isLost}}" class="tg-acts">
+              <!-- 废牌（isOrphan：之前绑的那只已经删掉了）也要能解绑，否则这块牌就卡死了（2026-09-19 visitor-1） -->
+              <view wx:if="{{item.isBound || item.isOrphan}}" class="tg-act {{busyTag === item.tagId ? 'disabled' : ''}}"
+                    data-id="{{item.tagId}}" data-name="{{item.petName}}" data-orphan="{{item.isOrphan ? '1' : ''}}" bindtap="onUnbind">解绑</view>
+              <view wx:else class="tg-act tg-act--hint" bindtap="onHowToBind">怎么绑上</view>
+              <!-- 还没绑给谁的牌（解绑过、只认他）：不是他的也要能还回去，不然这块牌就一直卡在他名下（2026-09-22） -->
+              <view wx:if="{{!item.isBound && !item.isOrphan}}" class="tg-act {{busyTag === item.tagId ? 'disabled' : ''}}"
+                    data-id="{{item.tagId}}" bindtap="onRelease">不是我的</view>
+              <view class="tg-act tg-act--danger {{busyTag === item.tagId ? 'disabled' : ''}}"
+                    data-id="{{item.tagId}}" bindtap="onLost">牌丢了</view>
+            </view>
+            <view wx:else class="tg-lostnote">这块牌已永久停用，别人扫到看不到任何信息</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 底部：还有没挂牌的宝贝时，唯一的实心主按钮去商店；都挂上了就退成一行安静的字 -->
+      <view wx:if="{{unbound.length}}" class="tg-cta tg-cta--foot" bindtap="onShop">还没有牌，去看看</view>
+      <view wx:else class="tg-morewant" bindtap="onShop">想再要一块，去看看</view>
+      <view class="tg-howto" bindtap="onHowToBind">已经有牌了？看怎么绑上</view>
+    </block>
+
+    <view class="tg-tailpad"></view>
+  </scroll-view>
+</view>

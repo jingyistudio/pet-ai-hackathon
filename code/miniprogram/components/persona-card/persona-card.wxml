@@ -1,0 +1,44 @@
+<block wx:if="{{visible}}">
+        <!--
+             不套卡框，直接排在页面底色上：圆润的性格图居中当主角 → ENFP 大字 → 名字 + 性格小图标 → 一句话 → 小标签。
+             「怎么跟 TA 相处」也不套卡：小标题在上、正文在下。段与段之间只靠留白分开。 -->
+        <view class="pc-sec">
+          <view class="pc-eyebrow">TA 的性格</view>
+          <view class="pc-hero">
+            <!-- 读屏念图上那一句「偏外向、偏直觉…」，四周的词读屏跳过（不重复念） -->
+            <view wx:if="{{chart}}" class="pc-chart" style="width:{{chart.size}}px;height:{{chart.size}}px;" aria-role="img" aria-label="{{chart.label}}">
+              <view class="pcc-ring" style="{{chart.ring}}"></view>
+              <view class="pcc-glow" style="{{chart.glow}}"></view>
+              <view class="pcc-area" style="{{chart.area}}"></view>
+              <view wx:for="{{chart.words}}" wx:key="key" class="pcc-w" style="{{item.style}}" aria-hidden="true">{{item.t}}</view>
+            </view>
+            <view class="pc-code">{{card.type}}</view>
+            <view class="pc-name">
+              <text class="pc-name-t">{{card.name}}</text>
+              <image wx:if="{{card.icon}}" class="pc-ic" src="{{card.icon}}" mode="aspectFit" />
+            </view>
+            <view wx:if="{{card.tagline}}" class="pc-line">{{card.tagline}}</view>
+            <view wx:if="{{card.tags.length}}" class="pc-tags">
+              <text class="pc-tag" wx:for="{{card.tags}}" wx:key="*this">{{item}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 怎么跟 TA 相处：三级分清——段标题（16px 深墨）＞ 每条小标题（14px 深墨 + 左边浅紫小圆图标）＞ 正文（14px 浅一档）。
+             条与条之间只靠留白，不画线。
+             没写过的浅色（性格给的那句）+「改成 TA 自己的 ›」，关掉不给朋友看的多一行小锁。朋友那边（friend）不出这些字样。 -->
+        <view wx:if="{{alongRows.length}}" class="pc-along">
+          <view class="pca-hd">怎么跟 TA 相处</view>
+          <view wx:if="{{owner}}" class="pca-sub">按 TA 的性格先写好了，哪句不像，点一下改</view>
+          <view wx:for="{{alongRows}}" wx:key="key" class="pca-row {{owner ? 'tap' : ''}}" data-key="{{item.key}}" bindtap="onRowTap">
+            <view class="pca-ic" aria-hidden="true"><image class="pca-ic-img" src="{{item.icon}}" mode="aspectFit" /></view>
+            <view class="pca-body">
+              <view class="pca-k">{{item.label}}</view>
+              <view class="pca-t {{owner ? (item.own ? 'mine' : 'dft') : ''}}">{{item.text}}</view>
+              <view wx:if="{{owner && !item.own}}" class="pca-go">{{item.cta || '改成 TA 自己的 ›'}}</view>
+              <view wx:if="{{owner && item.off}}" class="pca-lock"><image class="pca-lock-ic" src="/assets/icons/lock.svg" mode="aspectFit" /><text>只有你和帮你照看的人看得到</text></view>
+            </view>
+            <text wx:if="{{owner && item.own}}" class="pca-ch" aria-hidden="true">›</text>
+          </view>
+        </view>
+</block>

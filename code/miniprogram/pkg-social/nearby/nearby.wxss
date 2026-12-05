@@ -1,0 +1,17 @@
+@import "../../styles/tokens.wxss";
+
+.nb-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%); }
+
+/* 顶栏 */
+.nb-header { position: relative; padding: 8px 20px 20px; background: linear-gradient(135deg, #be93e2, #8A8FD4); overflow: hidden; }
+/* 装饰定位针：top 从 26 下移到 44，让开右上角微信胶囊(··· ⊙)——原来上缘钻到胶囊底下，
+   半透明图案透出来把胶囊衬得脏脏的。下移后仍在紫色头图内，不碰标题（标题 z-index 更高）。 */
+.nb-deco { position: absolute; right: 16px; top: 44px; width: 58px; height: 58px; opacity: .3; }
+.sub-back { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: var(--fw-medium); color: #fff; transition: transform var(--dur-press) var(--ease-out); }
+.sub-back:active { transform: scale(var(--press-btn)); }
+.sub-back .bk { font-size: 22px; font-weight: var(--fw-bold); line-height: 1; }
+.nb-title { margin-top: 10px; font-size: 20px; font-weight: var(--fw-bold); color: #fff; position: relative; z-index: 2; }
+.nb-sub { margin-top: 4px; font-size: 11px; font-weight: var(--fw-medium); color: rgba(255,255,255,.85); position: relative; z-index: 2; }
+
+/* 内容滚动区（发现面板 nearby-panel 内容在此流动，横向内边距由本页提供，组件不重复加） */
+.nb-body { flex: 1; min-height: 0; padding: 16px 20px 40px; box-sizing: border-box; }

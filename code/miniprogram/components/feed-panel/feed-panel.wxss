@@ -1,0 +1,76 @@
+@import "../../styles/tokens.wxss";
+
+.fp { display: block; }
+
+.fp-demo-banner {
+  font-size: var(--fs-cap);
+  color: var(--primary-dark);
+  background: var(--mist3);
+  border-radius: var(--r-md);
+  padding: 12rpx 18rpx;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.post-card {
+  background: var(--cream);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  padding: 14px 14px 6px;
+  margin-bottom: 14px;
+}
+.pc-head { display: flex; align-items: center; margin-bottom: 10px; }
+.pc-avatar { width: 72rpx; height: 72rpx; border-radius: 50%; background: var(--paper); flex: none; }
+.pc-meta { flex: 1; margin-left: 10px; min-width: 0; }
+.pc-name-row { display: flex; align-items: center; gap: 8rpx; }
+.pc-name { font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--ink-deep); }
+.pc-badge-official { font-size: 20rpx; color: #fff; background: var(--accent-warm); border-radius: 6rpx; padding: 1rpx 8rpx; font-weight: var(--fw-medium); }
+.pc-persona { display: block; font-size: var(--fs-cap); color: var(--ink-soft); margin-top: 2rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-more { flex: none; width: 56rpx; height: 56rpx; text-align: center; line-height: 44rpx; font-size: 40rpx; color: var(--ink-soft); }
+
+.pc-media { position: relative; width: 100%; border-radius: var(--r-md); overflow: hidden; background: var(--paper); max-height: 1000rpx; }
+.pc-swiper { width: 100%; height: 620rpx; }
+.pc-img { width: 100%; height: 620rpx; display: block; }
+.pc-img.single { height: auto; }
+/* 配图加载失败的一句话占位(别塌成 0 高度、别让人以为这条本来就没图) */
+.pc-imgfail { padding: 28rpx 0; text-align: center; font-size: var(--fs-cap); color: var(--ink-faint); }
+.pc-title { font-size: var(--fs-h); font-weight: var(--fw-bold); color: var(--ink-deep); line-height: 1.4; margin: 10px 2px 0; }
+.pc-title + .pc-text { margin-top: 4px; color: var(--ink-soft); }
+/* AIGC 角标·全社交面统一样式：深紫墨半透明胶囊+白字(在任何照片上都清晰、与主页一致) */
+.pc-ai-badge { position: absolute; right: 12rpx; bottom: 12rpx; font-size: 20rpx; font-weight: 500; color: #fff; background: rgba(46, 33, 80, 0.5); border-radius: 999px; padding: 3rpx 12rpx; }
+
+.pc-text { font-size: var(--fs-body); color: var(--text); line-height: 1.55; margin: 10px 2px 0; white-space: pre-wrap; word-break: break-word; }
+.pc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 2px 0; }
+.pc-tag { font-size: var(--fs-cap); color: var(--primary-dark); background: var(--mist3); border-radius: var(--r-pill); padding: 2rpx 14rpx; }
+
+.pc-status { display: inline-block; margin: 10px 2px 0; font-size: var(--fs-cap); padding: 3rpx 14rpx; border-radius: var(--r-pill); }
+.pc-status.reviewing { color: var(--accent-warm); background: #FDF1E3; }
+.pc-status.public { color: var(--green); background: #E6F8EE; }
+.pc-status.rejected,
+.pc-status.removed { color: var(--pink); background: #FCE8EE; }
+
+.pc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 8px 2px; border-top: 1rpx solid rgba(120, 90, 180, 0.06); }
+.pc-time { font-size: var(--fs-cap); color: var(--ink-faint); flex: none; white-space: nowrap; margin-right: 12rpx; }
+.pc-acts { display: flex; align-items: center; gap: 22rpx; flex: 1; }
+.pc-foot-sp { flex: 1; }
+.pc-act { display: flex; align-items: center; gap: 6rpx; font-size: var(--fs-sub); color: var(--ink-soft); background: transparent; line-height: 1.4; padding: 0; margin: 0; }
+.pc-act::after { border: none; }
+.pc-act.on { color: var(--pink); }
+.pc-ic-img { width: 34rpx; height: 34rpx; }
+.pc-cnt { font-size: var(--fs-cap); }
+.pc-share { color: var(--ink-soft); }
+
+.fp-empty { text-align: center; padding: 52rpx 40rpx; background: #fff; border: 1px solid rgba(150,120,200,.12); border-radius: var(--r-lg); }
+.fp-empty-ic { width: 88rpx; height: 88rpx; opacity: 0.55; }
+.fp-empty-tt { font-size: var(--fs-body); color: var(--ink); margin-top: 16rpx; font-weight: var(--fw-medium); }
+.fp-empty-sub { font-size: var(--fs-cap); color: var(--ink-soft); margin-top: 12rpx; line-height: 1.5; }
+.fp-empty-btn { display: inline-block; margin-top: 28rpx; background: var(--primary); color: #fff; font-size: var(--fs-sub); padding: 16rpx 40rpx; border-radius: var(--r-pill); box-shadow: var(--sh-1); }
+
+.fp-loading, .fp-end { text-align: center; font-size: var(--fs-cap); color: var(--ink-faint); padding: 20rpx 0; }
+.fp-account-link { text-align: center; font-size: var(--fs-sub); color: var(--ink-soft); padding: 24rpx 0 8rpx; }
+.fp-bottom-space { height: 160rpx; }
+
+.fp-fab { position: fixed; right: 24rpx; bottom: 60rpx; background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; border-radius: var(--r-pill); padding: 18rpx 30rpx; display: flex; align-items: center; gap: 8rpx; box-shadow: var(--sh-2); z-index: 20; }
+.fp-fab.raised { bottom: calc(120rpx + env(safe-area-inset-bottom)); }
+.fab-plus { font-size: 36rpx; line-height: 1; }
+.fab-tx { font-size: var(--fs-sub); font-weight: var(--fw-medium); }

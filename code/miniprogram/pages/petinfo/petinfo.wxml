@@ -1,0 +1,73 @@
+<view class="screen">
+  <view class="nav" style="padding-top:{{statusBarHeight}}px;padding-right:{{capsuleReserve}}px;">
+    <text class="nav-title">再认识 TA 一下</text>
+  </view>
+
+  <scroll-view class="body" scroll-y="{{true}}">
+    <view class="head">
+      <image class="ava" src="{{avatar}}" mode="aspectFill" wx:if="{{avatar}}" />
+      <view class="head-tx">
+        <view class="h1">还差{{leftCount}}件事</view>
+        <view class="sub">填好了就能看到 TA 的品种小档案</view>
+      </view>
+    </view>
+
+    <!--
+         为什么要有：原来物种拿不到时代码直接默认成 'cat'，柯基被问「是英短还是布偶」。
+         现在改成【知道就预选好、不多一步；不知道就先问】——与项目既有的「AI 预填、用户确认」
+         同一套做法（毛色就是这么干的）。
+         ⚠️ 即使已经知道，这一行也照常显示并预选中——万一存错了，用户一眼看得见、点一下就能改，
+            不用再去别的地方翻。这是把「安静地错」变成「看得见、改得动」。 -->
+    <view class="card">
+      <view class="q">{{petName}}是猫猫还是狗狗</view>
+      <view class="chips">
+        <view class="chip {{species === item.key ? 'on' : ''}}" wx:for="{{speciesChips}}" wx:key="key"
+              data-k="{{item.key}}" bindtap="onSpecies">{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{species}}">
+      <view class="q">{{petName}}是什么品种呀</view>
+      <view class="chips">
+        <view class="chip {{breed === item ? 'on' : ''}}" wx:for="{{breedList}}" wx:key="*this"
+              data-v="{{item}}" bindtap="onBreed">{{item}}</view>
+        <view class="chip more" wx:if="{{!breedAll}}" bindtap="onMoreBreeds">还有 {{moreCount}} 种 ›</view>
+      </view>
+      <view class="sub-line" bindtap="onUnsure">
+        <text class="sub-line-t {{breed === unsureBreed ? 'on' : ''}}">不太确定，或者是串串</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="q">TA 的生日是哪天</view>
+      <picker mode="date" value="{{birthday}}" start="2000-01-01" end="{{today}}" bindchange="onBirthday">
+        <view class="field">
+          <text class="field-v {{birthday ? 'has' : ''}}">{{birthday || '选一个日期'}}</text>
+          <image class="field-ic" src="/assets/icons/chevron-down.svg" />
+        </view>
+      </picker>
+      <view class="sub-line" wx:if="{{!ageMode}}" bindtap="onNoBirthday"><text class="sub-line-t">不知道生日 ›</text></view>
+      <block wx:if="{{ageMode}}">
+        <view class="q2">那 TA 大概多大啦</view>
+        <view class="q3">挑个最接近的就行，以后知道了随时能改</view>
+        <view class="chips">
+          <view class="chip {{age === item ? 'on' : ''}}" wx:for="{{ageChips}}" wx:key="*this"
+                data-v="{{item}}" bindtap="onAge">{{item}}</view>
+        </view>
+      </block>
+    </view>
+
+    <view class="card">
+      <view class="q">TA 是男孩子还是女孩子</view>
+      <view class="chips">
+        <view class="chip {{sex === item ? 'on' : ''}}" wx:for="{{sexChips}}" wx:key="*this"
+              data-v="{{item}}" bindtap="onSex">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="btn {{saving ? 'busy' : ''}}" bindtap="onSave">{{saving ? '存一下…' : '好了'}}</view>
+    <view class="skip" bindtap="onSkip">先跳过，以后再填</view>
+    <view class="why">知道品种和年纪，TA 才说得出对你有用的话</view>
+    <view class="tail"></view>
+  </scroll-view>
+</view>

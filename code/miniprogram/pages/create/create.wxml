@@ -1,0 +1,93 @@
+<!-- 生成宠物主页 sc-create · §6 重设计：聚焦一张 + 自动识别 + 留白层次 + 期待感 -->
+<view class="screen create-screen" style="padding-top:{{safeTop}}px;">
+  <view class="c-top">
+    <view class="c-back" bindtap="onBack">‹</view>
+    <view class="c-title">{{pageTitle}}</view>
+    <view class="c-top-pad"></view>
+  </view>
+
+  <scroll-view scroll-y class="c-body">
+    <!-- 期待感头（§6.4 + §6.5：步骤独立一行，不再压标题） -->
+    <view class="c-head">
+      <view class="c-step">{{stepText}}</view>
+      <view class="c-sub">{{subText}}</view>
+    </view>
+
+    <!-- 草稿找回提示（2026-09-07）：上次没做完、这次自动带回时显示。要让用户看见「上次那张还在」，不用一闪而过的 toast。
+         「重新来」= 不要上次那份，照片和名字一起清掉。换/删照片后这条也自动收起。 -->
+    <view wx:if="{{resumed}}" class="c-resume">
+      <text class="c-resume-t">{{resumedText}}</text>
+      <text class="c-resume-a" catchtap="onDiscardDraft">重新来</text>
+    </view>
+
+    <!-- 正面照 = 大 hero（§6.1） -->
+    <view class="c-hero {{photos.front ? 'filled' : ''}}" data-key="front" bindtap="onPick">
+      <block wx:if="{{photos.front}}">
+        <image class="c-hero-img" src="{{photos.front}}" mode="aspectFill" />
+        <view class="c-hero-del" catchtap="onClear" data-key="front">✕</view>
+        <view wx:if="{{recognizing}}" class="c-hero-status">正在认识 TA…</view>
+      </block>
+      <block wx:else>
+        <view class="c-hero-glow"></view>
+        <image class="c-hero-paw" src="/assets/social-ill-paw.png" mode="aspectFit" />
+        <view class="c-hero-empty">
+          <view class="c-hero-plus">+</view>
+          <view class="c-hero-t">{{heroTitle}}</view>
+          <view class="c-hero-h">{{heroHint}}</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 识别结果轻提示（§6.2 的「魔法感」） -->
+    <view wx:if="{{speciesAuto && !recognizing && !isRegen}}" class="c-detected">✓ 已认出 TA 是「{{detectedLabel}}」，可在下面改</view>
+
+    <!-- 折叠区「＋ 再加 2 张，让 TA 更像」已撤（2026-07-26）：出图请求从头到尾只发正面照
+         （见 create.js 的 _toGen 只取 photos.front），侧面/特写从不进生成，多传 = 用户白做 8 次操作。
+         想恢复得先让出图真的用上这两张，别再留空承诺。 -->
+
+    <!-- 隐私同意（M0 必需，弱化处理） -->
+    <!--
+         这个勾只在前端拦「没勾不让开始」，不传后台，所以不记版本（要记得动后台）。 -->
+    <view class="c-consent {{consentFlash ? 'flash' : ''}}">
+      <checkbox-group bindchange="onAgreePrivacy">
+        <label class="c-consent-label">
+          <checkbox value="1" checked="{{agreePrivacy}}" color="#6B5BBE" class="c-cb" />
+          <text class="c-consent-text">我同意把这张照片传给第三方火山引擎，用来画出 TA 的 AI 形象；TA 的资料和我写的内容会存在我们位于美国的服务器上</text>
+        </label>
+      </checkbox-group>
+      <!-- 提审必修#3：补正式协议链接（隐私政策走微信隐私保护指引、用户协议为 App 内正式页） -->
+      <view class="c-consent-links">已阅读并同意<text class="c-consent-link" catchtap="onOpenPrivacy">《隐私政策》</text>与<text class="c-consent-link" catchtap="onOpenTerms">《用户协议》</text></view>
+    </view>
+
+    <view wx:if="{{isRegen}}" class="c-regen-card">
+      <image wx:if="{{regenAvatar}}" class="c-regen-av" src="{{regenAvatar}}" mode="aspectFill" />
+      <view class="c-regen-main">
+        <view class="c-regen-k">会换掉 TA 现在的样子</view>
+        <view class="c-regen-name">{{regenName || name || 'TA'}}</view>
+        <view class="c-regen-meta">{{regenMeta}}</view>
+      </view>
+    </view>
+
+    <block wx:else>
+      <!-- 名字 -->
+      <view class="c-field">
+        <view class="c-label">名字<text class="c-label-opt">也可以看到 TA 以后再起</text></view>
+        <input class="c-input" placeholder="给 TA 起个名字，比如「团子」" placeholder-class="c-ph" maxlength="20" value="{{name}}" bindinput="onName" bindblur="onFieldBlur" />
+      </view>
+
+      <!-- 动物类型（去 emoji，自动识别会预选） -->
+      <view class="c-field">
+        <view class="c-label">TA 是什么动物<text wx:if="{{speciesAuto}}" class="c-label-auto">已自动识别 · 可改</text></view>
+        <view class="c-species">
+          <view class="c-chip {{species === item.sp ? 'on' : ''}}" wx:for="{{speciesList}}" wx:key="sp" data-sp="{{item.sp}}" bindtap="onSpecies">{{item.label}}</view>
+        </view>
+        <input wx:if="{{species === 'other'}}" class="c-input c-species-custom" placeholder="TA 是什么呀？打上来，我们会去补" placeholder-class="c-ph" maxlength="12" value="{{customSpecies}}" bindinput="onCustom" bindblur="onFieldBlur" />
+      </view>
+
+      <!-- 年龄输入已删（SPEC §5 渐进式·少打字）：此前收集了也从没上传=白填；生日/年龄归养宠数据「宠物档案」 -->
+    </block>
+
+    <view class="c-cta {{canGen ? '' : 'disabled'}}" bindtap="onGenerate">{{ctaText}}</view>
+    <view class="c-cta-hint">{{canGen ? ctaHint : ctaMiss}}</view>
+  </scroll-view>
+</view>

@@ -1,0 +1,55 @@
+<!-- 分享 sc-exchange · 让朋友打开 TA 的主页 -->
+<view class="screen share-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位：窄屏上标题最后一两个字会钻到胶囊底下。值由 utils/capsule.js 全局注入 -->
+  <view class="share-head" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onBack">‹</view>
+    <view class="share-head-main">
+      <!--
+           把全页最大的字指向一件他做不到的事。分享和扫码才是现在真正想让他做的。
+           「碰一下」只留给买了实物的人当卖点（商品详情页说），不在主界面推荐。 -->
+      <view class="share-title">把 TA 的主页发给朋友</view>
+      <view class="share-sub">发给朋友，或者让 TA 扫一下这个码。</view>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="share-body">
+    <view class="pet-mini">
+      <image src="{{pet.avatar}}" mode="aspectFill" />
+      <view class="pet-mini-main">
+        <view class="pet-mini-name">{{pet.name}}</view>
+        <view class="pet-mini-line">{{petLine}}</view>
+      </view>
+    </view>
+
+    <!--
+         样式 .nfc-hero/.nfc-pulse 和素材都保留着，等实体牌真发货、体验稳了再从 git 恢复即可。 -->
+
+    <view class="qr-wrap">
+      <image wx:if="{{qrReady}}" class="qr-img" src="{{qrImage}}" mode="aspectFit" show-menu-by-longpress />
+      <view wx:elif="{{qrLoading}}" class="qr-loading">
+        <view class="qr-spin"></view>
+        <view class="qr-loading-txt">二维码生成中…</view>
+      </view>
+      <view wx:else class="qr-mock">
+        <view class="qr-dot {{item ? 'on' : ''}}" wx:for="{{qr}}" wx:key="index"></view>
+      </view>
+      <view class="qr-info">
+        <view class="qr-info-title">让朋友扫一下</view>
+        <view class="qr-info-sub">扫开就是 TA 的主页，可以先摸摸 TA，再把 TA 收进好友。</view>
+        <view wx:if="{{qrDbg && !qrReady}}" class="qr-dbg">{{qrDbg}}</view>
+      </view>
+    </view>
+
+    <view class="share-actions">
+      <view class="cta-generate" bindtap="onPreview">查看朋友打开后的效果</view>
+      <!-- 「实体卡写入链接」整块收起（2026-08-07）：那是我们自己往 NFC 卡里写数据用的内部工具，
+           文案还写着「在 NFC Tools 里选择 URL / URI 记录写入卡片」——普通用户看到只会困惑。
+           制牌/写卡走 pages/tag-admin（那边能批量导出短链清单）。js 里的 nfcLink/onCopyNfcLink
+           保留未删，真要在这页写卡时从 git 恢复即可。 -->
+      <view class="share-secondary">
+        <view class="p5-btn-glass" bindtap="onCopy">复制分享文案</view>
+        <view class="p5-btn-glass" bindtap="onNfc">看看身份牌</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

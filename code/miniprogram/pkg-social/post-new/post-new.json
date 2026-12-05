@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "pet-switcher": "/components/pet-switcher/pet-switcher"
+  }
+}

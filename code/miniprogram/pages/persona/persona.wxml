@@ -1,0 +1,97 @@
+<!-- 性格报告页 sc-persona · 主页名字下面「测一测 ›」/ 性格名点进来，测完也落在这一页。
+     图 2＝朋友主页最下面那张性格卡（components/persona-card，09-17 第五版 B「平铺 · 性格海报」）。
+     所以这页不再自己画一套：四条长条（性格倾向）和四段小作文整块拿掉，换成同一个组件——
+     主页、朋友主页、照护卡、这一页，四处的性格长得一模一样，改样子只改组件。
+     这页比朋友主页多的：主人能一行一行改「怎么跟 TA 相处」、定每行朋友能不能看到（2026-09-23 第三刀）、谁和 TA 最来电、分享、测一测。 -->
+<view class="screen persona-screen" style="padding-top:{{safeTop}}px;">
+  <!-- 顶栏和朋友主页滑下去浮出来的那条同一个样子：‹ + 小头像 + 名字。
+       padding-right 给右上角微信胶囊(··· ⊙)让位；值由 utils/capsule.js 全局注入 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onBack">‹</view>
+    <image wx:if="{{petAvatar}}" class="pr-top-av" src="{{petAvatar}}" mode="aspectFill" />
+    <text class="pr-top-name">{{petName || 'TA 的性格'}}</text>
+  </view>
+
+  <scroll-view scroll-y class="persona-body">
+    <view wx:if="{{fromQuiz}}" class="pr-done">测好啦，这就是 TA 的专属性格</view>
+
+    <!-- ① 性格卡 + 怎么跟 TA 相处（和朋友主页同一个组件） -->
+    <!-- 「怎么跟 TA 相处」五行：主人态点一行 → bind:edit → 下面的半屏；访客态只摆主人没关的（公开接口已过滤）。
+         alongReady 之前不摆这一段：还不知道主人写过什么时先出默认句、再跳成主人的字＝闪（防闪铁律）。 -->
+    <persona-card wx:if="{{personaCode}}" type="{{personaCode}}" tags="{{tags}}" along="{{alongReady}}" mode="{{isViewer ? 'friend' : 'owner'}}" rows="{{rows}}" bind:edit="onEditRow" />
+    <!-- 不在 8 型里（官方定制的宠物）：组件不出，退回名字 + 一句话，绝不出半张卡 -->
+    <view wx:else class="pr-plain">
+      <view class="pr-plain-name">{{persona.name}}</view>
+      <view wx:if="{{persona.tagline}}" class="pr-plain-line">{{persona.tagline}}</view>
+    </view>
+
+    <!-- 主人核对朋友看到的是什么：就是朋友扫码打开的那一页（按每行的开关过滤过）。朋友看别人家的不出现。 -->
+    <view wx:if="{{!isViewer && personaCode && alongReady}}" class="pr-own" bindtap="onPreviewFriend">
+      <text class="pr-own-t">看看朋友看到的样子</text>
+      <text class="pr-own-ch">›</text>
+    </view>
+
+    <!-- ② 谁和 TA 最来电：和上面「怎么跟 TA 相处」同一种排法（段标题 → 左边浅紫小圆图标 + 小标题 + 正文），不再套白卡 -->
+    <view wx:if="{{compat}}" class="pr-sec">
+      <view class="pr-sec-hd">谁和 TA 最来电</view>
+      <view class="pr-row">
+        <view class="pr-row-ic"><image class="pr-row-img" src="/assets/icons/heart-fill.svg" mode="aspectFit" /></view>
+        <view class="pr-row-body">
+          <view class="pr-row-k">{{compat.best}}</view>
+          <view class="pr-row-t">{{compat.note}}</view>
+        </view>
+      </view>
+      <view class="pr-also">
+        <text class="pr-also-lb">也聊得来</text>
+        <text class="pr-also-chip" wx:for="{{compat.alsoGreat}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- ③ 行动区：唯一主按钮 + 柔和测试邀请 + 两个文字链 -->
+    <view class="pr-actions">
+      <button class="pr-share" open-type="share" hover-class="none">
+        <image class="pr-share-ic" src="/assets/icons/share-white.svg" />
+        <text>分享给朋友</text>
+      </button>
+
+      <!-- 访客态不出现：不能邀请朋友去测「别人家」的宠物（测完还会覆盖他自己那只的结果）。 -->
+      <view wx:if="{{!isViewer}}" class="pr-invite" bindtap="onTest">
+        <image class="pr-invite-ic" src="/assets/icons/sparkle.svg" />
+        <text class="pr-invite-t">{{isGuess ? '想更懂 TA？做个小测试，会更准' : '重新测一测，会更准'}}</text>
+        <text class="pr-invite-ch">›</text>
+      </view>
+
+      <view class="pr-links">
+        <text class="pr-link" bindtap="onShop">用 TA 定制周边</text>
+        <text class="pr-link" bindtap="onBack">回主页</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!--
+       一屏一个主按钮「就是这样」；「用回性格里的说法」只在写过时出现。页面零原生输入框（自己写一个 → 写字页）。 -->
+  <view wx:if="{{sheetShow}}" class="as-mask" bindtap="onSheetClose" catchtouchmove="noop"></view>
+  <view wx:if="{{sheetShow}}" class="as-sheet" catchtouchmove="noop">
+    <view class="as-grab"></view>
+    <view class="as-title">{{sheet.title}}</view>
+    <view class="as-sub">{{sheet.multi ? '按 TA 的性格排了几个，点最像的，可以多选' : '按 TA 的性格排了几个，挑最像的一个'}}</view>
+    <view class="as-chips">
+      <view wx:for="{{sheet.chips}}" wx:key="t" class="as-chip {{item.on ? 'on' : ''}}" data-i="{{index}}" bindtap="onSheetChip">{{item.t}}</view>
+      <view class="as-chip add" bindtap="onSheetWrite">＋ 自己写一个</view>
+    </view>
+    <view class="as-pv">
+      <text wx:if="{{sheet.share}}" class="as-pv-k">朋友看到的会是：</text><text wx:if="{{sheet.share}}" class="as-pv-v">{{sheet.preview}}</text>
+      <text wx:else class="as-pv-k">朋友看不到这一行</text>
+    </view>
+    <view class="as-share" bindtap="onSheetShare">
+      <view class="as-share-tx">
+        <view class="as-share-k">朋友也能看到</view>
+        <view class="as-share-s">关掉后，只有你和帮你照看的人看得到</view>
+      </view>
+      <view class="as-sw {{sheet.share ? 'on' : ''}}"><view class="as-sw-dot"></view></view>
+    </view>
+    <view class="as-save {{sheet.saving ? 'off' : ''}}" bindtap="onSheetSave">{{sheet.saving ? '正在存…' : '就是这样'}}</view>
+    <view wx:if="{{sheet.hasOwn}}" class="as-reset" bindtap="onSheetReset">用回性格里的说法</view>
+    <view wx:if="{{sheet.care}}" class="as-note">照护卡上会跟着一起变</view>
+  </view>
+</view>

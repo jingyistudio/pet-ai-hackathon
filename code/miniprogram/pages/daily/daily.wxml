@@ -1,0 +1,77 @@
+<!-- 底部「日常」（首页 F1 · 2026-10-12）：全家几只的日常放一条里，一列大图，按今天 / 昨天往下排。逻辑见 daily.js 抬头。 -->
+<view class="dl-screen" style="padding-top:{{safeTop}}px;">
+  <!-- 标题行：右上角是微信胶囊的地盘（capsuleReserve 由 utils/capsule.js 注入）。「＋ 写一条」不管几只一律在这里、胶囊左边。
+       -->
+  <view class="dl-top" style="padding-right:{{capsuleReserve}}px;">
+    <text class="dl-title">日常</text>
+    <!-- 宠物名单还没回来时按钮先浅一点（点了会说「稍等」、回来自动接着走，不会带去建档 · 2026-10-14） -->
+    <view wx:if="{{!noPet}}" class="dl-write {{petsReady ? '' : 'is-wait'}}" catchtap="onWrite"><text>＋ 写一条</text></view>
+  </view>
+  <!-- 头像那一排能横着滑：宠物再多也都摸得到（不硬裁） -->
+  <scroll-view wx:if="{{multi}}" scroll-x class="dl-chips-sv" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="dl-chips">
+      <view class="dl-chip dl-all {{filter ? '' : 'on'}}" data-id="" catchtap="onPickFilter">全部</view>
+      <view wx:for="{{pets}}" wx:key="id" class="dl-chip {{filter === item.id ? 'on' : ''}}" data-id="{{item.id}}" catchtap="onPickFilter">
+        <image class="dl-chip-av" src="{{item.avatar}}" mode="aspectFill" /><text>{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="dl-feed">
+    <block wx:for="{{rows}}" wx:key="key">
+      <text wx:if="{{item.kind === 'day'}}" class="dl-day">{{item.label}}</text>
+      <view wx:else class="dl-card" data-key="{{item.key}}" catchtap="onOpen">
+        <view class="dl-hd">
+          <view class="dl-who">{{item.whoInit}}</view>
+          <view class="dl-meta">
+            <view class="dl-name"><text class="dl-name-t">{{item.who}}</text><text class="dl-vis dl-vis-{{item.vis}}">{{item.visText}}</text></view>
+            <text wx:if="{{item.time}}" class="dl-time">{{item.time}}</text>
+          </view>
+          <view wx:if="{{item.tags.length}}" class="dl-pets">
+            <view wx:for="{{item.tags}}" wx:for-item="t" wx:key="id" class="dl-pet"><image class="dl-pet-av" src="{{t.avatar}}" mode="aspectFill" /><text class="dl-pet-n">{{t.name}}</text></view>
+            <view wx:if="{{item.tagMore}}" class="dl-pet dl-pet-more">+{{item.tagMore}}</view>
+          </view>
+        </view>
+        <image wx:if="{{item.img}}" class="dl-img" src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
+        <text wx:if="{{item.text}}" class="dl-text">{{item.text}}</text>
+        <!-- 「TA 回的一句」（后台开关 PET_REPLY_ENABLED 开了才有）：只给主人和家人看，后台已经按身份筛过 -->
+        <view wx:if="{{item.reply}}" class="dl-reply"><text wx:if="{{item.replyBy}}" class="dl-reply-n">{{item.replyBy}}：</text>{{item.reply}}</view>
+        <view wx:if="{{item.kind === 'post' && item.canInteract}}" class="dl-act">
+          <view class="dl-like {{item.liked ? 'on' : ''}}" data-key="{{item.key}}" catchtap="onLike">
+            <image class="dl-act-ic" src="{{item.liked ? '/assets/icons/heart-fill.svg' : '/assets/icons/heart.svg'}}" mode="aspectFit" />
+            <text wx:if="{{item.likes}}">{{item.likes}}</text>
+          </view>
+          <view class="dl-say" data-key="{{item.key}}" catchtap="onOpen">
+            <image class="dl-act-ic" src="/assets/icons/message.svg" mode="aspectFit" />
+            <text>{{item.comments ? item.comments + ' 句' : '说一句'}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{netErr && !loading}}" class="dl-empty" catchtap="onRetry">
+      <text class="dl-empty-t">刚才没连上</text>
+      <text class="dl-empty-s">点一下再试试 ›</text>
+    </view>
+    <view wx:elif="{{noPet && !loading}}" class="dl-empty" catchtap="onCreate">
+      <text class="dl-empty-t">先有一只宝贝，才有 TA 的日常</text>
+      <text class="dl-empty-s">去做一只 ›</text>
+    </view>
+    <view wx:elif="{{!rows.length && !loading}}" class="dl-empty" catchtap="onWrite">
+      <text class="dl-empty-t">还没有日常</text>
+      <text class="dl-empty-s">写第一条，一起养 TA 的人都能看到 ›</text>
+    </view>
+    <!-- 第一次进来、还没有任何一条：摆两张骨架占位，不是一片空白（2026-10-14） -->
+    <block wx:if="{{loading && !rows.length && !netErr}}">
+      <view wx:for="{{[1, 2]}}" wx:key="*this" class="dl-card dl-skel">
+        <view class="dl-hd"><view class="dl-who dl-skel-b"></view><view class="dl-meta"><view class="dl-skel-line w40"></view><view class="dl-skel-line w20"></view></view></view>
+        <view class="dl-skel-img"></view>
+        <view class="dl-skel-line w70"></view>
+      </view>
+    </block>
+    <view wx:if="{{loading && rows.length}}" class="dl-more">正在更新…</view>
+    <view wx:elif="{{rows.length && !hasMore}}" class="dl-more">就这些啦</view>
+  </view>
+
+  <!-- 底栏：微信原生标签那条（custom-tab-bar），页面里不再自己摆（2026-10-19） -->
+</view>

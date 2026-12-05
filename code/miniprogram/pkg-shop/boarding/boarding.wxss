@@ -1,0 +1,125 @@
+@import "../../styles/tokens.wxss";
+
+/* 高级克制：near-white 底 + 单一丁香紫主色 + 大留白 + 细线。整页固定、body 内滚。 */
+.boarding-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: #FBFAFE; }
+
+/* 干净浅色头（不再是浓紫大色块） */
+.bd-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 2px; }
+.bd-back { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: #8A7DB8; transition: transform var(--dur-press) var(--ease-out); }
+.bd-back:active { transform: scale(var(--press-btn)); }
+.bd-back .bk { font-size: 20px; font-weight: 700; }
+.bd-brand { font-size: 11px; font-weight: 700; color: #C3B9DE; letter-spacing: .02em; }
+.bd-head { padding: 6px 20px 10px; }
+.bd-title { font-size: 21px; font-weight: 700; color: #3B2E63; }
+.bd-sub { margin-top: 3px; font-size: 12px; color: #9990B5; }
+
+.boarding-body { flex: 1; min-height: 0; padding: 6px 18px 40px; box-sizing: border-box; }
+.bd-tailpad { height: 24px; }
+
+/* 宝贝头卡：身份 + 「健康资料已带·去改」 */
+.preview-card { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 18px; background: #fff; border: 0.5px solid rgba(150,120,200,.14); box-shadow: 0 8px 22px rgba(117,86,170,.06); }
+.pc-av { width: 46px; height: 46px; border-radius: 14px; flex: 0 0 46px; overflow: hidden; background: #EEEBF6; }
+.pc-av image { width: 100%; height: 100%; }
+.pc-main { flex: 1; min-width: 0; }
+.pc-name { font-size: 15px; font-weight: 700; color: #2E2150; }
+.pc-sub { margin-top: 2px; font-size: 11.5px; color: #9990B5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-auto { flex: 0 0 auto; font-size: 11px; color: #8A7DB8; transition: transform var(--dur-press) var(--ease-out); }
+.pc-auto:active { transform: scale(var(--press-btn)); }
+.pc-auto-go { color: #7C6BB0; font-weight: 700; }
+
+/* AI 近况 */
+.recap-card { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #F5F2FB; border: 0.5px solid rgba(172,143,218,.2); }
+.recap-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.recap-badge { font-size: 12.5px; font-weight: 700; color: #7C6BB0; }
+.recap-sub { font-size: 11px; color: #B3A7D6; }
+.recap-body { font-size: 13px; line-height: 1.7; color: #4A3D7A; }
+
+.grp { margin-top: 22px; }
+.grp-lbl { font-size: 12.5px; font-weight: 500; color: #6B6480; margin: 0 2px 10px; }
+.grp-hint { color: #B3A7D6; font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 12.5px; color: #6B6480; background: #fff; border: 0.5px solid #E4E0EE; padding: 8px 14px; border-radius: 999px; transition: transform var(--dur-press) var(--ease-out); }
+.chip.on { color: #fff; background: #7C6BB0; border-color: #7C6BB0; }
+.chip.add { color: #9990B5; border-style: dashed; border-color: #C9C2DD; }
+.chip:active { transform: scale(var(--press-btn)); }
+
+/* 电话 / 叮嘱：浅底细边，单行 input 固定高防裁字 */
+.bd-input { width: 100%; box-sizing: border-box; height: 46px; padding: 0 14px; border-radius: 13px; font-size: 14px; color: #2E2150; background: #F7F4FC; border: 0.5px solid #E4E0EE; }
+.bd-area { width: 100%; box-sizing: border-box; min-height: 66px; line-height: 1.55; padding: 12px 14px; border-radius: 13px; font-size: 14px; color: #2E2150; background: #F7F4FC; border: 0.5px solid #E4E0EE; }
+.bd-ph { color: #B3A7D6; }
+.feed-what { margin-top: 8px; height: 42px; font-size: 13px; }
+
+/* 紧急联系：主人信息自动带出(只读) + 回来日期 */
+.owner-box { padding: 12px 14px; border-radius: 14px; background: #fff; border: 0.5px solid rgba(150,120,200,.14); }
+.owner-box:active { background: #FAF8FE; }
+.ob-row { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; }
+.ob-k { flex: 0 0 32px; font-size: 11.5px; color: #B3A7D6; }
+.ob-v { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 500; color: #2E2150; }
+.ob-ok { margin-top: 4px; font-size: 11.5px; font-weight: 500; color: #1D9E75; }
+.ob-go { margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #7C6BB0; }
+.ob-empty { font-size: 12.5px; font-weight: 500; color: #7C6BB0; line-height: 1.5; }
+.ret-row { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px; }
+.ret-lbl { font-size: 12.5px; color: #6B6480; }
+.ret-pick { min-width: 120px; height: 40px; line-height: 40px; text-align: center; font-size: 13px; color: #2E2150; background: #F7F4FC; border: 0.5px solid #E4E0EE; border-radius: 12px; padding: 0 14px; }
+.ret-pick.ph { color: #B3A7D6; }
+.note-add { margin-top: 20px; display: inline-flex; align-items: center; font-size: 12.5px; color: #9990B5; }
+.note-add:active { opacity: .6; }
+
+/* 一个主行动 + 复制(次要文字链接) */
+.bd-primary { width: 100%; box-sizing: border-box; margin-top: 24px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; background: #7C6BB0; border: none; padding: 0; box-shadow: 0 12px 26px rgba(124,107,176,.28); line-height: 1.2; transition: transform var(--dur-press) var(--ease-out); }
+.bd-primary::after { border: none; }
+.bd-primary:active { transform: scale(var(--press-btn)); }
+.bd-ghost { margin-top: 10px; text-align: center; font-size: 13.5px; font-weight: 500; color: #8A7DB8; padding: 12px 0; }
+.bd-ghost:active { opacity: .6; }
+.bd-foot { margin-top: 12px; font-size: 11px; line-height: 1.6; color: #B3A7D6; text-align: center; padding: 0 10px; }
+
+/* 交接卡·限时二维码 sheet（冷启动§C） */
+.ho-mask { position: fixed; inset: 0; z-index: 50; background: rgba(46,33,80,.38); display: flex; align-items: flex-end; }
+.ho-sheet { width: 100%; box-sizing: border-box; background: #FBFAFE; border-radius: 22px 22px 0 0; padding: 10px 22px calc(24px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; }
+.ho-grip { width: 36px; height: 4px; border-radius: 2px; background: rgba(150,120,200,.28); margin: 4px auto 12px; }
+.ho-title { font-size: 18px; font-weight: 700; color: #2E2150; text-align: center; }
+.ho-sub { margin-top: 6px; font-size: 12px; line-height: 1.6; color: #9990B5; text-align: center; padding: 0 4px; }
+.ho-loading { padding: 40px 0; text-align: center; font-size: 13px; color: #9990B5; }
+
+.ho-qr-wrap { margin: 16px auto 8px; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 18px; border: 0.5px solid rgba(150,120,200,.16); box-shadow: 0 8px 22px rgba(117,86,170,.08); overflow: hidden; }
+.ho-qr { width: 180px; height: 180px; }
+.ho-qr-fallback { font-size: 12px; color: #9990B5; text-align: center; padding: 0 16px; line-height: 1.6; }
+.ho-expiry { text-align: center; font-size: 12px; color: #8A7DB8; margin-bottom: 14px; }
+
+.ho-btn { width: 100%; box-sizing: border-box; margin-top: 10px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 700; color: #6B5AA0; background: #fff; border: 0.5px solid rgba(124,107,176,.28); padding: 0; line-height: 1.2; transition: transform var(--dur-press) var(--ease-out); }
+.ho-btn::after { border: none; }
+.ho-btn:active { transform: scale(var(--press-btn)); }
+.ho-btn.primary { color: #fff; background: #7C6BB0; border: none; box-shadow: 0 12px 26px rgba(124,107,176,.26); }
+.ho-btn.danger { color: #d65b5b; border-color: rgba(214,91,91,.3); }
+
+.ho-lbl { font-size: 12.5px; font-weight: 500; color: #6B6480; margin: 18px 2px 8px; text-align: center; }
+.ho-sheet .chips { justify-content: center; }
+.ho-gen { width: 100%; box-sizing: border-box; margin-top: 18px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; background: #7C6BB0; box-shadow: 0 12px 26px rgba(124,107,176,.28); transition: transform var(--dur-press) var(--ease-out); }
+.ho-gen:active { transform: scale(var(--press-btn)); }
+.ho-gen-hint { margin-top: 10px; font-size: 11px; color: #B3A7D6; text-align: center; }
+.ho-close { margin-top: 16px; text-align: center; font-size: 13.5px; font-weight: 500; color: #9990B5; padding: 10px 0; }
+.ho-close:active { opacity: .6; }
+
+.nt-card { margin-top: 12px; padding: 12px 14px 6px; border-radius: 16px; background: #fff; border: 0.5px solid rgba(150,120,200,.14); }
+.nt-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.nt-t { font-size: 13.5px; font-weight: 700; color: #2E2150; }
+.nt-s { font-size: 11px; color: #B3A7D6; }
+.nt-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; }
+.nt-row + .nt-row { border-top: 0.5px solid rgba(150,120,200,.12); }
+.nt-main { flex: 1; min-width: 0; }
+.nt-meta { font-size: 11px; color: #B3A7D6; }
+.nt-body { margin-top: 2px; font-size: 13.5px; line-height: 1.6; color: #2E2150; }
+.nt-row.is-hidden .nt-body { color: #B3A7D6; }
+.nt-act { flex: 0 0 auto; font-size: 12px; color: #8A7DB8; padding: 2px 0 2px 8px; }
+.nt-act:active { opacity: .6; }
+.nt-more { text-align: center; font-size: 12.5px; color: #8A7DB8; padding: 10px 0 6px; }
+
+/* AI 近况放不放进照护卡（1f）：开关靠右、缩小；关掉时正文变淡 */
+.recap-card .recap-h { align-items: center; }
+.recap-sw { margin-left: auto; transform: scale(.72); transform-origin: right center; }
+.recap-note { margin-top: 6px; font-size: 11px; color: #9990B5; }
+.recap-card.is-off .recap-body { color: #B3A7D6; }
+
+/* 怕什么 / 作息 · 习惯 朋友能不能在主页上看到（2026-09-23）：一行小字 + 靠右的小开关，和 AI 近况那颗同款 */
+.grp-share { display: flex; align-items: center; margin: 8px 2px 0; }
+.grp-share-t { font-size: 11.5px; color: #9990B5; }

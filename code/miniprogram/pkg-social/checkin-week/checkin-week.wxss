@@ -1,0 +1,18 @@
+@import "../../styles/tokens.wxss";
+
+/* 最近 7 天（G1）：暖白底、每天一张干净白卡、行间发丝线；单一丁香紫强调，没记的那件淡下去。 */
+page { background: #FFFCF8; }
+.cw-screen { min-height: 100vh; box-sizing: border-box; padding-bottom: calc(28px + env(safe-area-inset-bottom)); background: #FFFCF8; }
+.cw-top { height: 48px; display: flex; align-items: center; gap: 6px; padding-left: 12px; box-sizing: border-box; }
+.cw-back { width: 34px; height: 34px; line-height: 31px; font-size: 26px; color: var(--ink-soft); text-align: center; transition: opacity var(--dur-press) var(--ease-out); }
+.cw-back:active { opacity: .6; }
+.cw-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.cw-body { padding: 0 16px; }
+.cw-day { display: block; margin: 16px 4px 8px; font-size: 12.5px; color: var(--ink-soft); }
+.cw-card { padding: 2px 16px; border-radius: 18px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.06); }
+.cw-row { display: flex; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(150,120,200,.10); }
+.cw-row:last-child { border-bottom: 0; }
+.cw-l { flex: none; font-size: 15px; color: var(--ink-deep); }
+.cw-r { flex: 1; min-width: 0; text-align: right; font-size: 13px; line-height: 1.5; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.cw-l.is-none, .cw-r.is-none { color: var(--ink-faint); }
+.cw-tip { display: block; margin: 40px 8px; text-align: center; font-size: 13px; color: var(--ink-faint); }

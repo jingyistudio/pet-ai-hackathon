@@ -1,0 +1,30 @@
+<!-- 衣橱（演示版）：放进来的按宠物分组，一只一排；点一张看大的；「拿出来」从衣橱里拿掉。只存在这台手机里。 -->
+<view class="cd-screen" style="padding-top:{{safeTop}}px;">
+  <view class="cd-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="cd-back" bindtap="onBack">‹</view>
+    <text class="cd-title">衣橱</text>
+    <text class="cd-demo">演示</text>
+  </view>
+  <view class="cd-body">
+    <block wx:for="{{groups}}" wx:key="name" wx:for-item="grp">
+      <text class="co-lbl">{{grp.name}}的衣橱 · {{grp.items.length}} 件</text>
+      <view class="co-grid">
+        <view wx:for="{{grp.items}}" wx:key="id" class="co-card" data-id="{{item.id}}" bindtap="onView">
+          <image class="co-img" src="{{item.img}}" mode="aspectFit" />
+          <view class="co-ft"><text class="co-name">{{item.gName}}</text><text class="co-out" data-id="{{item.id}}" catchtap="onRemove">拿出来</text></view>
+        </view>
+      </view>
+    </block>
+    <view wx:if="{{!groups.length}}" class="co-empty" bindtap="onShop">
+      <text class="co-empty-t">衣橱还是空的</text>
+      <text class="co-empty-s">去挑一件，给 TA 穿上看看 ›</text>
+    </view>
+    <text wx:if="{{groups.length}}" class="cd-link" bindtap="onShop">再挑一件 ›</text>
+    <text class="cd-foot">演示版：衣橱只存在这台手机里。</text>
+  </view>
+
+  <view wx:if="{{big}}" class="co-mask" bindtap="onClose">
+    <image class="co-big" src="{{big}}" mode="aspectFit" />
+    <text class="co-close">点一下关掉</text>
+  </view>
+</view>

@@ -1,0 +1,42 @@
+<!-- 「邀请制小圈子」引导（社交已上线·圈外用户看到的门）· 无 emoji · 无奖励/利诱词。
+     默认整页形态；sheet=true 半屏弹层（visitor 点关注撞门）。内容同一份 template，别写两份文案。 -->
+<template name="cg-body">
+  <!-- 主视觉：中间皇冠圆底 + 两侧虚线空位（呼应邀请面板的"脸谱墙空位"） -->
+  <view class="cg-hero">
+    <view class="cg-circles">
+      <view class="cg-seat"></view>
+      <view class="cg-crown"><image class="cg-crown-ic" src="/assets/icons/crown.svg" mode="aspectFit" /></view>
+      <view class="cg-seat"></view>
+    </view>
+    <view class="cg-pill">邀请制</view>
+  </view>
+
+  <view class="cg-h1">这是一个被邀请才进得来的小圈子</view>
+  <view class="cg-sub">广场、附近、关注这些，只对熟人和真正养宠的朋友开放——为的是让进来的每个人，都值得你认识。</view>
+
+  <!-- 方案A：进来只有"被邀请"这一条路（🔴 别加回"输入内测码"，码不开门） -->
+  <view class="cg-card">
+    <view class="cg-way">
+      <view class="cg-way-ic"><image src="/assets/icons/send.svg" mode="aspectFit" /></view>
+      <text class="cg-way-tx">请朋友把自己家宝贝的主页分享给你，打开就自动进来了</text>
+    </view>
+  </view>
+
+  <view class="cg-btn" bindtap="onAskFriend">我有朋友在里面，让他们带我进来</view>
+  <view class="cg-link" bindtap="onGoCard">先去逛逛我的主页</view>
+</template>
+
+<!-- 整页形态（social / feed / nearby 圈外态） -->
+<view wx:if="{{!sheet}}" class="cg-wrap">
+  <view class="cg-titlebar">小圈子</view>
+  <template is="cg-body" />
+</view>
+
+<!-- 半屏形态（visitor 点关注撞门）：遮罩可关 -->
+<view wx:else class="cg-mask" catchtap="onMask">
+  <view class="cg-sheet" catchtap="noop">
+    <view class="cg-grip"></view>
+    <template is="cg-body" />
+    <view class="cg-safe"></view>
+  </view>
+</view>

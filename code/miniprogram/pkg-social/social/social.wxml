@@ -1,0 +1,175 @@
+<view class="screen social-screen" style="padding-top:{{safeTop}}px;">
+  <!-- 本次提审不申报「社交」类目：广场/名片夹/附近 三个入口暂时都换成「即将开放」占位，
+       不拉任何关系/公开动态数据。恢复见 utils/build-flags.js。 -->
+  <block wx:if="{{!socialUiEnabled}}">
+    <scroll-view scroll-y class="social-scroll"><social-soon /><view class="soc-tail"></view></scroll-view>
+    <tabbar active="social"></tabbar>
+  </block>
+  <block wx:else>
+  <view class="soc-top">
+    <!--
+         说明「这里是哪儿」，再挂一个自称的品牌标是同一件事说了两遍，还把三个 tab 挤得偏右。
+         ⚠️ .soc-top 是 1fr auto 1fr 三列网格，左格必须留着（空占位）——删掉整格会让中间的 tab
+            跑到左边、和右上角微信胶囊撞上。 -->
+    <view class="soc-top-l"></view>
+    <!-- 一级只保留「看动态 / 看主页 / 看附近」三件事。 -->
+    <view class="soc-tabs">
+      <view class="soc-tab {{activeTab==='plaza' ? 'on' : ''}}" data-tab="plaza" bindtap="onSwitchTab">广场</view>
+      <!--
+           而这一栏装的就是 TA 认识的毛孩子。data-tab 的内部标识仍是 cards，深链/历史链接不受影响。 -->
+      <view class="soc-tab {{activeTab==='cards' ? 'on' : ''}}" data-tab="cards" bindtap="onSwitchTab">好友</view>
+      <view class="soc-tab {{activeTab==='nearby' ? 'on' : ''}}" data-tab="nearby" bindtap="onSwitchTab">附近</view>
+    </view>
+  </view>
+
+  <!-- 「最近的问候」常驻入口：位置永远固定在这里，用户不用找（首页没有底栏，冷启动用户只能靠这条）。
+       有新的＝白卡 + 淡紫小圆点 + 最多三个头像 + 后端拼好的那句话；没有＝同一位置一行更淡的入口。
+       🔴 必须待在 <scroll-view> 外面、当 .soc-top 的兄弟：.soc-top 是 1fr auto 1fr 三列网格，
+          塞进去会把居中的三个 tab 挤歪。 -->
+  <view class="echo-bar {{echo.n ? 'has' : 'quiet'}}" bindtap="onOpenEcho">
+    <block wx:if="{{echo.n}}">
+      <view class="echo-dot"></view>
+      <view wx:if="{{echo.faces.length}}" class="echo-faces">
+        <image wx:for="{{echo.faces}}" wx:key="k" class="echo-face" src="{{item.u}}" mode="aspectFill" />
+      </view>
+      <text class="echo-tx">{{echo.text}}</text>
+    </block>
+    <text wx:else class="echo-quiet-tx">最近的问候</text>
+    <text class="echo-go">›</text>
+  </view>
+
+  <scroll-view scroll-y class="social-scroll" bindscrolltolower="onReachBottom">
+    <!-- 广场始终是所有人可见的公开动态，不再在页内增加第二层筛选。 -->
+    <view wx:if="{{activeTab==='plaza'}}" class="feed-view">
+      <!--
+           统一的发布入口，右下角再放一颗＝同一屏两个发布口，而且两颗的默认可见性还不一样
+           （底部＋默认「仅自己」，这颗默认「公开」），点哪颗发出去的东西不一样，用户无从分辨。
+           ⚠️ 别因为「审核员要能发帖」再把它加回来：底部那颗「＋」本身就是可达的公开发帖入口
+           （进 post-new 后可切「公开·发到广场」），8/06 放出这颗 FAB 时的前提（全站没有可达入口）
+           已经不成立了。
+           ⚠️ pages/feed 那份要保留：它是独立页、没有底部导航，那颗 FAB 是它唯一的发布入口。 -->
+      <feed-panel id="plaza-feed" />
+    </view>
+
+    <!-- 名片夹＝今日主推 TA（舞台）+ 送出自己的主页 + 三层关系（已关注 / 最近遇见 / 官方伙伴）。 -->
+    <view wx:elif="{{activeTab==='cards'}}" class="cardcase-content">
+      <block wx:if="{{cardFeature.id}}">
+        <!-- 标题：顶部是「今日想认识 TA」的主推，不是最近遇见 -->
+        <view class="cc-head">
+          <text class="cc-title">今日想认识 TA</text>
+        </view>
+
+        <!-- 主推卡：软光舞台 + 透明宠物动画 + 互动切片；整卡进访客主页，右侧互动按钮 catchtap 不触发整卡跳转。 -->
+        <view class="circle-stage" data-id="{{cardFeature.id}}" bindtap="onOpenFeature">
+          <!-- 背景首帧淡入：切 tab 会把整棵舞台销毁重建、图要重解码，硬切会先闪一下卡底色。
+               binderror 与超时兜底都必须挂上，否则一次软失败就变成永久白屏。 -->
+          <image class="circle-stage-bg {{stageBgReady ? 'is-ready' : ''}}" src="{{cardFeature.bg}}" mode="aspectFill" bindload="onStageBgReady" binderror="onStageBgReady" />
+          <view class="circle-stage-veil"></view>
+          <view class="circle-stage-shadow"></view>
+          <!--
+               现在和朋友主页同一套双层：底层先摆包内那张和会动图同构图的首帧（official.mini），会动图下好淡入盖上、底层淡出。 -->
+          <image wx:if="{{cardFeature.stageStill}}" class="circle-stage-pet circle-stage-pet-base {{stageIdleReady ? 'is-hidden' : ''}}" src="{{cardFeature.stageStill}}" mode="aspectFit" />
+          <image class="circle-stage-pet {{cardFeature.stageStill ? 'circle-stage-pet-top' : ''}} {{cardFeature.stageStill && stageIdleReady ? 'is-ready' : ''}}" webp="{{true}}" src="{{cardFeature.stageImg}}" mode="aspectFit" bindload="onStageIdleLoad" binderror="onStagePetError" />
+          <!-- 隐藏预加载：待机图先加载好，再悄悄把互动切片下进缓存 → 点摸摸换 src 时瞬间命中，不空一帧。 -->
+          <image wx:for="{{stagePreload}}" wx:key="*this" class="stage-preload" src="{{item}}" webp="{{true}}" mode="aspectFit" />
+          <view wx:if="{{stageBubble}}" class="circle-stage-bubble {{stageBubbleTick ? 'pop-a' : 'pop-b'}}"><text class="circle-stage-bubble-text">{{stageBubble}}</text></view>
+          <view class="circle-stage-particles"><image wx:for="{{stageParticles}}" wx:key="id" class="circle-stage-particle" src="{{item.icon}}" mode="aspectFit" style="left:{{item.left}}%; --dx:{{item.dx}}px; width:{{item.size}}px; height:{{item.size}}px; animation-delay:{{item.delay}}ms;" /></view>
+
+          <!-- 左上「官方伙伴」胶囊 -->
+          <view wx:if="{{cardFeature.official}}" class="stage-badge">官方伙伴</view>
+          <!-- 右上描边「关注」（幽灵钮，不抢下方唯一实心主按钮的位） -->
+          <view wx:if="{{cardFeature.official}}" class="stage-follow {{cardFeature.isFollowing ? 'on' : ''}} {{cardFeature.busy ? 'busy' : ''}}" data-id="{{cardFeature.id}}" catchtap="onFeatureFollow">{{cardFeature.isFollowing ? '已关注' : '关注'}}</view>
+
+          <!-- 右侧互动竖排：摸摸 / 打招呼 / 送心心（软光舞台上用墨紫文字标签，不垫深色底） -->
+          <view class="circle-stage-rail">
+            <view class="circle-stage-ract" data-action="paw" catchtap="onStageAction"><view class="circle-stage-ract-btn"><image class="circle-stage-ract-icon" src="/assets/icons/paw.svg" mode="aspectFit" /></view><text class="circle-stage-ract-lb">摸摸</text></view>
+            <view class="circle-stage-ract" data-action="hi" catchtap="onStageAction"><view class="circle-stage-ract-btn"><image class="circle-stage-ract-icon" src="/assets/icons/message.svg" mode="aspectFit" /></view><text class="circle-stage-ract-lb">打招呼</text></view>
+            <view class="circle-stage-ract" data-action="heart" catchtap="onStageAction"><view class="circle-stage-ract-btn"><image class="circle-stage-ract-icon" src="/assets/icons/heart.svg" mode="aspectFit" /></view><text class="circle-stage-ract-lb">送心心</text></view>
+          </view>
+
+          <!-- 左下：名字 / 人格 / 今日一句（软光上用墨字，不再压深色渐变） -->
+          <view class="circle-stage-info">
+            <text class="circle-stage-name">{{cardFeature.name}}</text>
+            <text class="circle-stage-persona">{{cardFeature.persona}}</text>
+            <text class="circle-stage-today">{{cardFeature.todayLine}}</text>
+          </view>
+        </view>
+
+        <!--
+             左＝送出我的主页(实心，病毒主行动；有宠 open-type=share 送自己的，无宠去做一张)；右＝认识 TA(描边，点开主推的主页)。 -->
+        <view class="cardcase-actions">
+          <button wx:if="{{hasPet}}" class="cc-act cc-act-fill" open-type="share" hover-class="none" data-share="mycard">{{ctaText}}</button>
+          <button wx:else class="cc-act cc-act-fill" hover-class="none" bindtap="onCreatePet">{{ctaText}}</button>
+          <view class="cc-act cc-act-ghost" bindtap="onOpenFeature">认识{{cardFeature.name}}</view>
+        </view>
+
+        <!--
+             收起态固定只露 2 只【真人】朋友，官方三只收在最末、点「查看全部」才出现。
+             都压在宠物脸上。「已关注」本身还是废话——这一段就叫「我关注的」，等于把分组名在每张卡上
+             又写一遍。改成：**卡面零浮层**，宠物干干净净；只有真正有信息量的那条（互相关注 / 官方伙伴）
+             挪到名字右边当小标。取关改走长按（带二次确认），或进 TA 的主页取消。 -->
+        <view wx:if="{{following.length}}" class="cc-sec">
+          <view class="cc-sec-head">
+            <text class="cc-sec-title">我关注的</text>
+            <text wx:if="{{followingMore}}" class="cc-sec-act" catchtap="onToggleFollowing">{{followingExpanded ? '收起' : '查看全部 ' + followingTotal + ' 位'}}</text>
+          </view>
+          <!-- 取关从卡面的常驻 pill 改成长按之后，这条能力就零可发现性了 → 补一句最轻的说明。
+               只说"能做什么"、不催不劝；一行 11px 淡字，不占视觉。 -->
+          <text class="cc-sec-tip">长按一只可以不再关注</text>
+          <view class="cc-sqgrid">
+            <view wx:for="{{following}}" wx:key="id" class="cc-sq {{item.busy ? 'busy' : ''}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="onView" bindlongpress="onCardUnfollow">
+              <view class="cc-sq-in">
+                <image class="cc-sq-img" src="{{item.avatar}}" mode="aspectFit" />
+                <view wx:if="{{item.fresh}}" class="cc-sq-new"></view>
+                <view class="cc-sq-tx">
+                  <view class="cc-sq-nl">
+                    <text class="cc-sq-name">{{item.name}}</text>
+                    <text wx:if="{{item.mark}}" class="cc-sq-mark">{{item.mark}}</text>
+                  </view>
+                  <text class="cc-sq-sub">{{item.sub}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- ② 认识新朋友＝推荐位：还没关注的官方伙伴 + 最近遇见过的。比上面轻一档，保持横向长条卡。
+             点行进主页；右侧「关注」catchtap 不触发整行跳转；这一批进页面就定下来，点了关注只翻按钮态、
+             -->
+        <view class="cc-sec">
+          <view class="cc-sec-head">
+            <text class="cc-sec-title">认识新朋友</text>
+            <text wx:if="{{discoverMore}}" class="cc-sec-act" catchtap="onShuffleDiscover">换一批</text>
+          </view>
+          <view wx:if="{{discover.length}}" class="circle-list">
+            <block wx:for="{{discover}}" wx:for-index="di" wx:key="id">
+              <view wx:if="{{di > 0}}" class="circle-div"></view>
+              <view class="circle-row" data-id="{{item.id}}" bindtap="onView"><view class="circle-avatar"><image class="circle-avatar-img" src="{{item.avatar}}" mode="aspectFill" /></view><view class="circle-main"><text class="circle-name">{{item.name}}</text><text class="circle-sub">{{item.sub}}</text></view><view class="cc-follow {{item.isFollowing ? 'on' : ''}} {{item.busy ? 'busy' : ''}}" data-id="{{item.id}}" catchtap="onDiscoverFollow">{{item.isFollowing ? '已关注' : '关注'}}</view></view>
+            </block>
+          </view>
+          <view wx:else class="cc-empty">
+            <image class="cc-empty-ic" src="/assets/icons/qrcode.svg" mode="aspectFit" />
+            <view class="cc-empty-tx">
+              <text class="cc-empty-t">新朋友还在路上</text>
+              <text class="cc-empty-s">打开朋友分享的主页，TA 就会出现在这里</text>
+            </view>
+          </view>
+        </view>
+
+      </block>
+    </view>
+
+    <!-- 附近仍复用原有的模糊位置与圈子保护，只把入口收回同一组导航。 -->
+    <nearby-panel wx:else />
+    <!-- 底部垫高：代替 scroll-view 的 padding-bottom，见 social.wxss .soc-tail。 -->
+    <view class="soc-tail"></view>
+  </scroll-view>
+
+  <!--
+       「弧形上方有个色块」就是它，再加上 scroll-view 的 padding-bottom 在离底 76px + 安全区那条线把内容一刀切平。
+       跟首页一样，用不着柔化带了。别再加回来。 -->
+
+  <!-- id 给页面拿得到这个组件：顶部问候条刷新完，顺手把底栏那颗小圆点同步成同一个状态。 -->
+  <tabbar id="tabbar" active="social"></tabbar>
+  </block>
+</view>

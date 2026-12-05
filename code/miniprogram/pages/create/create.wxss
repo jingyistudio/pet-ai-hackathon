@@ -1,0 +1,174 @@
+@import "../../styles/tokens.wxss";
+
+/* 生成宠物主页 sc-create · §6 重设计（按 §1 token：留白 / 层次 / 去 emoji / 实色 CTA） */
+.create-screen {
+  height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column;
+  /* §6.3：大面积米白底，破掉「一片紫」的廉价感 */
+  background: linear-gradient(180deg, var(--cream) 0%, var(--paper) 100%);
+}
+
+/* 顶栏（§6.5：标题独占中间，步骤不再压标题） */
+.c-top { display: flex; align-items: center; padding: var(--sp-3) var(--sp-4) var(--sp-1); }
+.c-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); }
+.c-title { flex: 1; text-align: center; font-size: var(--fs-h); font-weight: var(--fw-bold); color: var(--ink-deep); }
+.c-top-pad { width: 40px; flex: 0 0 40px; }
+
+.c-body { flex: 1; min-height: 0; padding: var(--sp-2) var(--sp-5) var(--sp-8); box-sizing: border-box; }
+
+/* 期待感头 */
+.c-head { margin-bottom: var(--sp-4); }
+.c-step { font-size: var(--fs-cap); font-weight: var(--fw-medium); color: var(--ink-faint); }
+.c-sub { margin-top: var(--sp-2); font-size: var(--fs-h); line-height: 1.4; font-weight: var(--fw-bold); color: var(--ink-deep); }
+
+/* 草稿找回提示条：只用主色淡底（单强调色铁律），一行字 + 一个文字动作，不做成卡片 */
+.c-resume {
+  margin-bottom: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
+  display: flex; align-items: center; gap: var(--sp-3);
+  background: rgba(107,91,190,.08); border: 1px solid rgba(107,91,190,.18);
+}
+.c-resume-t { flex: 1; min-width: 0; font-size: var(--fs-sub); line-height: 1.5; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.c-resume-a { flex: 0 0 auto; padding: 4px 0 4px var(--sp-2); font-size: var(--fs-sub); font-weight: var(--fw-medium); color: var(--ink-soft); text-decoration: underline; transition: opacity var(--dur-fast) var(--ease-out); }
+.c-resume-a:active { opacity: .6; }
+
+/* 正面照 大 hero */
+.c-hero {
+  position: relative; width: 100%; height: 240px; border-radius: var(--r-lg); overflow: hidden;
+  background: #fff; border: 1.5px dashed rgba(107,91,190,.42);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.c-hero:active { transform: scale(var(--press-card)); }
+.c-hero.filled { border-style: solid; border-color: transparent; box-shadow: var(--sh-2); }
+.c-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c-hero-del {
+  position: absolute; top: var(--sp-3); right: var(--sp-3); width: 28px; height: 28px; border-radius: var(--r-pill);
+  background: rgba(46,33,80,.62); color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; z-index: 3;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.c-hero-del:active { transform: scale(var(--press-btn)); }
+.c-hero-status {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-3) var(--sp-4);
+  background: linear-gradient(0deg, rgba(46,33,80,.66), transparent);
+  color: #fff; font-size: var(--fs-sub); font-weight: var(--fw-medium); z-index: 2;
+}
+/* 空态：柔光 + 半透明爪印剪影（§6.4 氛围，不用 emoji） */
+.c-hero-glow {
+  position: absolute; width: 300px; height: 300px; border-radius: var(--r-pill);
+  background: radial-gradient(circle, rgba(172,143,218,.20), transparent 68%);
+}
+.c-hero-paw { position: absolute; width: 150px; height: 150px; opacity: .07; }
+.c-hero-empty { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 0 var(--sp-6); text-align: center; }
+.c-hero-plus {
+  width: 56px; height: 56px; border-radius: var(--r-pill); background: rgba(107,91,190,.10);
+  display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--primary-dark); font-weight: 300;
+}
+.c-hero-t { margin-top: var(--sp-3); font-size: var(--fs-h); font-weight: var(--fw-bold); color: var(--ink-deep); }
+.c-hero-h { margin-top: var(--sp-2); font-size: var(--fs-sub); line-height: 1.5; font-weight: var(--fw-regular); color: var(--ink-soft); }
+
+/* 识别结果轻提示 */
+.c-detected {
+  margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm);
+  font-size: var(--fs-sub); font-weight: var(--fw-medium); color: #2f8a5e;
+  background: rgba(91,208,140,.14); align-self: flex-start; display: inline-block;
+}
+
+/* 折叠：再加 2 张 */
+.c-more-entry {
+  margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--primary-dark);
+  background: rgba(107,91,190,.06); border: 1px solid rgba(107,91,190,.22);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.c-more-entry:active { transform: scale(var(--press-card)); }
+.c-more-opt { font-size: var(--fs-sub); color: var(--ink-faint); font-weight: var(--fw-regular); }
+.c-more { margin-top: var(--sp-4); }
+.c-more-slots { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.c-slot { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.c-slot-box {
+  position: relative; width: 100%; height: 130px; border-radius: var(--r-md); overflow: hidden;
+  border: 1.5px dashed rgba(107,91,190,.42); background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.c-slot-box:active { transform: scale(var(--press-card)); }
+.c-slot-box.filled { border-style: solid; border-color: transparent; box-shadow: var(--sh-1); }
+.c-slot-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c-slot-del {
+  position: absolute; top: var(--sp-1); right: var(--sp-1); width: 24px; height: 24px; border-radius: var(--r-pill);
+  background: rgba(46,33,80,.62); color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.c-slot-del:active { transform: scale(var(--press-btn)); }
+.c-slot-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.c-slot-plus { font-size: 26px; color: var(--primary-dark); font-weight: 300; }
+.c-slot-h { font-size: var(--fs-cap); font-weight: var(--fw-regular); color: var(--ink-soft); }
+.c-slot-cap { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: var(--fs-sub); font-weight: var(--fw-medium); color: var(--ink); }
+.c-slot-opt { font-size: var(--fs-cap); font-weight: var(--fw-regular); color: var(--ink-faint); }
+.c-more-collapse { margin-top: var(--sp-3); text-align: center; font-size: var(--fs-sub); color: var(--ink-faint); transition: opacity var(--dur-fast) var(--ease-out); }
+.c-more-collapse:active { opacity: .6; }
+
+/* 隐私同意（弱化） */
+.c-consent { margin-top: var(--sp-5); border-radius: 12px; padding: 8px 10px; margin-left: -10px; margin-right: -10px;
+  transition: background var(--dur-mid, .24s) var(--ease-out), box-shadow var(--dur-mid, .24s) var(--ease-out); }
+/* 被拦时闪一下：用户点了最大的那颗按钮却没反应，得让他一眼看到该点哪。
+   只用主色（单强调色铁律），1.6s 后由 JS 撤掉 class。 */
+.c-consent.flash { background: rgba(172,143,218,.12); box-shadow: 0 0 0 1.5px rgba(172,143,218,.55); }
+.c-consent-label { display: flex; align-items: flex-start; gap: var(--sp-2); }
+.c-cb { transform: scale(.78); margin-top: -2px; }
+.c-consent-text { flex: 1; font-size: var(--fs-cap); line-height: 1.5; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.c-consent-links { margin-top: 6px; font-size: var(--fs-cap); line-height: 1.6; color: var(--ink-soft); }
+.c-consent-link { color: var(--primary-dark); font-weight: var(--fw-medium); transition: opacity var(--dur-fast) var(--ease-out); }
+.c-consent-link:active { opacity: .6; }
+
+/* 重画模式：只确认替换对象，不再要求重新填写宠物资料 */
+.c-regen-card {
+  margin-top: var(--sp-5); padding: var(--sp-4); border-radius: var(--r-md);
+  display: flex; align-items: center; gap: var(--sp-3);
+  background: #fff; border: 1px solid rgba(107,91,190,.16); box-shadow: var(--sh-1);
+}
+.c-regen-av { width: 54px; height: 54px; border-radius: var(--r-md); background: var(--paper); flex: 0 0 54px; }
+.c-regen-main { flex: 1; min-width: 0; }
+.c-regen-k { font-size: var(--fs-cap); color: var(--ink-faint); font-weight: var(--fw-medium); }
+.c-regen-name { margin-top: 4px; font-size: var(--fs-h); line-height: 1.25; font-weight: var(--fw-bold); color: var(--ink-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-regen-meta { margin-top: 3px; font-size: var(--fs-sub); line-height: 1.4; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 表单字段 */
+.c-field { margin-top: var(--sp-5); }
+.c-label { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--ink); margin-bottom: var(--sp-3); display: flex; align-items: baseline; gap: var(--sp-2); }
+.c-label-soft { color: var(--ink-soft); font-weight: var(--fw-regular); }
+.c-label-auto { font-size: var(--fs-cap); font-weight: var(--fw-regular); color: #2f8a5e; }
+/* 名字那一栏的「可以晚点起」小注（2026-09-13）：说明不是必填，语气放轻、颜色放淡，别抢「名字」两个字 */
+.c-label-opt { margin-left: 6px; font-size: var(--fs-cap); font-weight: var(--fw-regular); color: var(--ink-faint); }
+.c-input {
+  width: 100%; box-sizing: border-box; height: 50px; padding: 0 var(--sp-4); border-radius: var(--r-md);
+  font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--ink);
+  background: #fff; border: 1px solid rgba(107,91,190,.20);
+}
+.c-ph { color: var(--ink-faint); }
+.c-species-custom { margin-top: var(--sp-3); }
+
+/* 动物按钮：去 emoji，描边轻款（§6.3 次级按钮基准） */
+.c-species { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); }
+.c-chip {
+  height: 46px; display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--ink); border-radius: var(--r-md);
+  background: #fff; border: 1px solid rgba(107,91,190,.22);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.c-chip:active { transform: scale(var(--press-btn)); }
+.c-chip.on {
+  color: #fff; background: var(--primary-dark); border-color: transparent;
+}
+
+/* 主 CTA：实色品牌紫（§6.3：删三色渐变 / 删塑料高光），一页一个主按钮 */
+.c-cta {
+  margin-top: var(--sp-6); height: 58px; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-h); font-weight: var(--fw-bold); color: #fff;
+  background: var(--primary-dark); box-shadow: var(--sh-3);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.c-cta.disabled { opacity: .42; box-shadow: none; pointer-events: none; } /* §3-53 灰=真不可点，缺什么看下方 hint */
+.c-cta:active { transform: scale(var(--press-btn)); }
+.c-cta-hint { margin-top: var(--sp-3); text-align: center; font-size: var(--fs-sub); font-weight: var(--fw-regular); color: var(--ink-soft); }

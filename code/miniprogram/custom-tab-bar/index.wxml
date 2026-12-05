@@ -1,0 +1,2 @@
+<!-- 微信原生底部标签的样子：就是 components/tabbar 那一条（样子、动效、紫钮都在那边），这里只把哪一格亮、紫钮去哪传进去。见 index.js -->
+<tabbar active="{{selected}}" talk-url="{{talkUrl}}" bindtalk="onTalk"></tabbar>

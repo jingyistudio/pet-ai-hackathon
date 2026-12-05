@@ -1,0 +1,55 @@
+@import "../../styles/tokens.wxss";
+
+.result-screen {
+  min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column;
+  background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%);
+}
+.form-top { display: flex; align-items: center; padding: 8px 18px 10px; position: relative; }
+.pet-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.pet-back:active { transform: scale(var(--press-btn)); }
+.form-title { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+
+.result-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+.result-card {
+  width: 100%; padding: 32px 24px; border-radius: 24px; text-align: center;
+  background: rgba(255,255,255,.56); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 18px 40px rgba(117,86,170,.16);
+}
+.result-icon {
+  width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 40px; color: #fff;
+}
+.result-icon.ok { background: linear-gradient(135deg, #5BD08C, #3DC87A); box-shadow: 0 12px 26px rgba(61,200,122,.34); }
+.result-icon.fail { background: linear-gradient(135deg, #e8a0c4, #e0589b); }
+.result-title { margin-top: 18px; font-size: 21px; font-weight: var(--fw-bold); color: var(--ink); }
+.result-lead { margin-top: 8px; font-size: 13.5px; line-height: 1.6; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.result-order { margin-top: 12px; font-size: 12px; color: var(--muted); }
+/* 复制订单号：小字链接，不抢「复制微信号」这个主按钮 */
+.pr-copyno { display: inline-block; margin-top: 6px; padding: 4px 10px; font-size: 12px; font-weight: var(--fw-medium); color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.pr-copyno:active { opacity: .6; }
+.shop-cta {
+  margin-top: 24px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 100%); box-shadow: 0 16px 34px rgba(95,61,177,.30);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.shop-cta:active { transform: scale(var(--press-btn)); }
+.result-sec { margin-top: 12px; font-size: 14px; font-weight: var(--fw-medium); color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.result-sec:active { opacity: .6; }
+
+/* ───── 预约金单：客服微信号卡（这一屏的主角）───── */
+.pr-wx {
+  margin: 18px 0 0; padding: 14px 16px; border-radius: 16px;
+  background: #F7F4FC; border: 1px solid rgba(150,120,200,.12); text-align: center;
+}
+.pr-wx-lb { font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-faint); }
+.pr-wx-v { margin-top: 4px; font-size: 24px; font-weight: var(--fw-bold); color: var(--primary-dark); letter-spacing: .5px; }
+.pr-tip { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--ink-faint); text-align: center; }
+
+/* 原生客服按钮（2026-10-18）：<button> 宽度要写死三件套（width + box-sizing + 左右 margin 归零），否则缩成文字大小 */
+.pr-contact {
+  width: 100%; max-width: 100%; box-sizing: border-box; margin: 12px 0 0; padding: 0 22px;
+  min-height: 48px; line-height: 1.3; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px solid rgba(150,120,200,.32); color: var(--primary-dark, #6E5AAE); font-size: 15px; font-weight: 500;
+}
+.pr-contact::after { border: none; }
+.pr-contact:active { opacity: .7; }

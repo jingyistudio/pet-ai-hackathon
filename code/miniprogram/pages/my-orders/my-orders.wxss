@@ -1,0 +1,63 @@
+@import "../../styles/tokens.wxss";
+
+.form-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%); }
+.form-top { display: flex; align-items: center; padding: 8px 18px 10px; position: relative; }
+.pet-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.pet-back:active { transform: scale(var(--press-btn)); }
+.form-title { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.form-body { flex: 1; min-height: 0; padding: 8px 20px 24px; box-sizing: border-box; }
+
+/* 状态筛选：白底 chips，选中=单强调色实心（别每个 tab 一个颜色） */
+/* 2026-09-14 多了「售后」一格（五格）：左右内距 14→12，360 宽的安卓也放得下一行 */
+.oc-filters { display: flex; gap: 8px; padding: 2px 20px 10px; }
+.oc-fp { font-size: 12.5px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid rgba(150,120,200,.24); color: var(--ink-soft); font-weight: var(--fw-medium); transition: transform var(--dur-press) var(--ease-out); }
+.oc-fp:active { transform: scale(var(--press-btn)); }
+.oc-fp.on { background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 100%); color: #fff; border-color: transparent; }
+
+.order-card { padding: 14px; margin-bottom: 12px; border-radius: 18px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.07); transition: transform var(--dur-press) var(--ease-out); }
+.order-card:active { transform: scale(var(--press-card)); }
+.oc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(150,120,200,.16); }
+/* 顶部改用短日期(M月D日)引导，别再顶一串长订单号——订单号挪进详情页。日期占主、可省略，状态徽章不缩 */
+.oc-date { flex: 1; min-width: 0; font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-status { flex: none; font-size: 11px; font-weight: var(--fw-medium); padding: 2px 9px; border-radius: 999px; color: var(--ink-soft); background: rgba(150,120,200,.10); }
+.oc-status.pending,
+.oc-status.refunding { color: var(--accent-warm); background: rgba(243,164,92,.16); }
+.oc-body { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+.oc-img { width: 56px; height: 56px; border-radius: 12px; flex: 0 0 56px; background: var(--mist1); }
+.oc-main { flex: 1; min-width: 0; }
+.oc-name { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-sub { margin-top: 5px; font-size: 11px; color: var(--ink-soft); }
+.oc-amt { flex: none; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+
+.oc-hint { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(150,120,200,.14); text-align: right; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.oc-actrow { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(150,120,200,.14); display: flex; align-items: center; justify-content: space-between; }
+.oc-cancel { font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); transition: opacity var(--dur-press) var(--ease-out); }
+.oc-cancel:active { opacity: .6; }
+.oc-hint-inline { font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.oc-hint-inline.pay { color: var(--accent-warm); }
+
+.order-empty { padding-top: 80px; text-align: center; }
+.oe-ic { width: 44px; height: 44px; display: inline-block; }
+.oe-tx { margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+/* 说明句可能是一整句话（「周边定制由客服…不会在这里生成订单」）→ 收窄 + 放行距，别拉成通栏一长条 */
+.oe-sub { margin: 6px auto 0; max-width: 250px; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); opacity: .85; }
+.oe-btn { max-width: 240px; margin: 18px auto 0; height: 52px; }
+
+/* 加载骨架：淡紫呼吸块，避免加载时白屏 */
+.oc-skel { padding-top: 4px; }
+.skel-card { padding: 14px; margin-bottom: 12px; border-radius: 18px; background: #fff; border: 1px solid rgba(150,120,200,.12); }
+.skel-row { margin-top: 14px; display: flex; align-items: center; gap: 12px; }
+.skel-thumb { width: 56px; height: 56px; border-radius: 12px; flex: 0 0 56px; }
+.skel-col { flex: 1; }
+.skel-line { height: 12px; border-radius: 7px; }
+.skel-line + .skel-line { margin-top: 8px; }
+.skel-thumb, .skel-line { background: linear-gradient(90deg, rgba(150,120,200,.10), rgba(150,120,200,.18), rgba(150,120,200,.10)); animation: skelBreath var(--dur-breath) var(--ease-out) infinite; }
+.w40 { width: 40%; } .w70 { width: 70%; } .w30 { width: 30%; }
+@keyframes skelBreath { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+.cta-generate { border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 14px 32px rgba(95,61,177,.30); transition: transform var(--dur-press) var(--ease-out); }
+.cta-generate:active { transform: scale(var(--press-btn)); }
+
+/* 预约金单：金额下方的小字（"预约金 · 总价 ¥399"），避免列表里一排 ¥9.9 被误读成售价。
+   .oc-body 是横向 flex → 金额与小字要包在 .oc-amt-col 里竖排，否则小字并排挤到金额右边。 */
+.oc-amt-col { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.oc-amt-sub { margin-top: 2px; font-size: 11px; color: var(--ink-faint); white-space: nowrap; }

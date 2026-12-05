@@ -1,0 +1,61 @@
+<!-- 记一次便便：照片是主角，性状从硬到稀，异常没有就不点。全程可以一个字不打。 -->
+<view wx:if="{{show}}" class="ps-mask" bindtap="onMask">
+  <view class="ps-sheet" catchtap="noop">
+    <view class="ps-grip"></view>
+    <view class="ps-head">
+      <text class="ps-t">记一次便便</text>
+      <text wx:if="{{todayCount > 0}}" class="ps-nth">今天第 {{todayCount + 1}} 次</text>
+      <text class="ps-x" bindtap="onMask">×</text>
+    </view>
+
+    <scroll-view scroll-y class="ps-body">
+      <!-- 照片：医生真正要看的东西，所以放最上面、给最大的面积 -->
+      <block wx:if="{{!none}}">
+        <view class="ps-photos">
+          <view class="ps-ph" wx:for="{{photos}}" wx:key="index">
+            <image class="ps-ph-img" src="{{item.path}}" mode="aspectFill" data-i="{{index}}" bindtap="onPreview" />
+            <view wx:if="{{item.up}}" class="ps-ph-up">传送中</view>
+            <text class="ps-ph-x" data-i="{{index}}" catchtap="onDropPhoto">×</text>
+          </view>
+          <view wx:if="{{photos.length < 3}}" class="ps-add" data-src="camera" bindtap="onAddPhoto">
+            <image class="ps-add-ic" src="/assets/icons/camera.svg" mode="aspectFit" />
+            <text>拍一张</text>
+          </view>
+          <view wx:if="{{photos.length < 3}}" class="ps-add ghost" data-src="album" bindtap="onAddPhoto">
+            <image class="ps-add-ic" src="/assets/icons/photo.svg" mode="aspectFit" />
+            <text>从相册选</text>
+          </view>
+        </view>
+        <view class="ps-priv">医生最想看的就是这张照片 · 只存在 TA 的档案里，不会出现在主页和广场</view>
+
+        <view class="ps-lbl">什么样<text class="ps-lbs">从硬到稀</text></view>
+        <view class="ps-chips">
+          <view class="ps-chip {{item.on ? 'on' : ''}}" wx:for="{{shapes}}" wx:key="t" data-t="{{item.t}}" bindtap="onShape">{{item.t}}</view>
+        </view>
+      </block>
+
+      <view class="ps-lbl">有没有这些<text class="ps-lbs">没有就不点</text></view>
+      <view class="ps-chips">
+        <view class="ps-chip {{item.on ? (item.bad ? 'bad' : 'on') : ''}}" wx:for="{{flags}}" wx:key="t" data-t="{{item.t}}" bindtap="onFlag">{{item.t}}</view>
+      </view>
+
+      <!-- 取样提示：勾了带血/有虫才出现。这是"怎么准备"，不是"TA 得了什么"——判断留给兽医。 -->
+      <view wx:if="{{sampleTip}}" class="ps-note">
+        <image class="ps-note-ic" src="/assets/icons/alert.svg" mode="aspectFit" />
+        <text>去医院前装一小袋新鲜的带上，12 小时内送到能做便检。</text>
+      </view>
+
+      <picker mode="date" value="{{date}}" bindchange="onDate">
+        <view class="ps-line"><text class="ps-l">哪天</text><text class="ps-v">{{dateText}} ›</text></view>
+      </picker>
+      <input class="ps-in" value="{{note}}" bindinput="onNote" placeholder="想补一句（选填）" placeholder-class="ps-ph-tx" maxlength="200" />
+
+      <view class="ps-none {{none ? 'on' : ''}}" bindtap="onNone">
+        <text>{{none ? '已记：TA 今天没拉' : 'TA 今天没拉，也记一笔'}}</text>
+      </view>
+      <view class="ps-tail"></view>
+    </scroll-view>
+
+    <view class="ps-foot"><view class="ps-cta" bindtap="onSave">记下来</view></view>
+  </view>
+</view>

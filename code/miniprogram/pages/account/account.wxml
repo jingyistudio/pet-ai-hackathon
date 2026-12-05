@@ -1,0 +1,50 @@
+<!-- 账号与隐私 · 删除内容/撤回/账号注销通道（合规 · PIPL 删除权/撤回同意；SOCIAL_LEGAL_RISK_MEMO §B4/§四） -->
+<view class="screen ac-screen">
+  <view class="ac-topbar" style="padding-top:{{safeTop}}px;">
+    <view class="ac-row" style="height:44px;">
+      <view class="ac-back" bindtap="onBack">‹</view>
+      <view class="ac-title">账号与隐私</view>
+      <view class="ac-pad"></view>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="ac-body">
+    <!-- 我的内容与权利 -->
+    <view class="ac-group">
+      <view class="ac-group-t">我的内容与权利</view>
+      <view class="ac-item" bindtap="onMyPosts">
+        <text class="ac-item-t">我发布的动态</text>
+        <text class="ac-item-s">可删除 / 撤回不公开 ›</text>
+      </view>
+      <view class="ac-item" bindtap="onOpenPolicy">
+        <text class="ac-item-t">《社区规范 · 用户公约》</text>
+        <text class="ac-item-s">›</text>
+      </view>
+      <view class="ac-item" bindtap="onOpenPrivacy">
+        <text class="ac-item-t">隐私政策</text>
+        <text class="ac-item-s">›</text>
+      </view>
+    </view>
+
+    <!-- 内容安全与举报说明（对外《处置说明》） -->
+    <view class="ac-group">
+      <view class="ac-group-t">内容安全与举报</view>
+      <view class="ac-note">
+        我们对公开内容采取「机器先审、举报补人工」双重把关：图文经内容安全检测，通过才公开；未通过 / 检测中一律不公开。你可在任意动态右上「···」举报，我们在收到有效举报后 24 小时内处置，保护举报人。侵权通知 / 申诉邮箱：contact@example.com。
+      </view>
+    </view>
+
+    <!-- 账号 -->
+    <view class="ac-group">
+      <view class="ac-group-t">账号</view>
+      <view class="ac-item danger" bindtap="onDeleteAccount">
+        <text class="ac-item-t">注销账号</text>
+        <text class="ac-item-s">彻底删除我的宠物与全部数据 ›</text>
+      </view>
+      <view class="ac-note small">注销后，你的宠物、公开动态、关注 / 收藏等数据将被永久删除，不可恢复。</view>
+    </view>
+
+    <view class="ac-foot">运营方：（运营主体名称） · contact@example.com</view>
+    <view class="ac-bottom-space"></view>
+  </scroll-view>
+</view>

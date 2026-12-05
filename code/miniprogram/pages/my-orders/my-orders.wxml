@@ -1,0 +1,99 @@
+<!-- 我的订单 sc-my-orders -->
+<view class="screen form-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位；值由 utils/capsule.js 全局注入 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onBack">‹</view>
+    <view class="form-title">我的订单</view>
+  </view>
+
+  <!-- 状态筛选（有订单才显示，固定在列表上方不随内容滚动） -->
+  <view wx:if="{{orders.length}}" class="oc-filters">
+    <view class="oc-fp {{filter === item.key ? 'on' : ''}}" wx:for="{{filters}}" wx:key="key" data-key="{{item.key}}" bindtap="onFilter">{{item.label}}</view>
+  </view>
+
+  <scroll-view scroll-y class="form-body">
+    <!-- 加载中（无本地兜底可秒显时）：骨架占位，不闪白屏 -->
+    <view wx:if="{{loading && !orders.length && !loadError}}" class="oc-skel">
+      <view class="skel-card" wx:for="{{[1,2,3]}}" wx:key="*this">
+        <view class="skel-line w40"></view>
+        <view class="skel-row">
+          <view class="skel-thumb"></view>
+          <view class="skel-col"><view class="skel-line w70"></view><view class="skel-line w30"></view></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载失败：可重试，别让用户对着空白 -->
+    <view wx:elif="{{loadError}}" class="order-empty">
+      <image class="oe-ic" src="/assets/icons/receipt.svg" />
+      <view class="oe-tx">没能加载订单</view>
+      <view class="oe-sub">网络不太顺，点下方重试一下</view>
+      <view class="cta-generate oe-btn" bindtap="onRetry">重试 ›</view>
+    </view>
+
+    <!-- 订单列表（当前筛选） -->
+    <block wx:elif="{{viewOrders.length}}">
+      <view class="order-card" wx:for="{{viewOrders}}" wx:key="no" data-no="{{item.no}}" bindtap="onDetail">
+        <view class="oc-top">
+          <text class="oc-date">{{item.dateShort}}</text>
+          <text class="oc-status {{item.statusType}}">{{item.status}}</text>
+        </view>
+        <view class="oc-body">
+          <image class="oc-img" src="{{item.img}}" mode="aspectFill" />
+          <view class="oc-main">
+            <view class="oc-name">{{item.product}}</view>
+            <view class="oc-sub">{{item.virtual ? '数字商品 · 无需邮寄' : '实物商品'}}</view>
+          </view>
+          <!-- 列表卡：预约金单在金额下补一行小字，免得列表里一排 ¥9.9 让人以为东西只卖 9 块。
+               ⚠️ .oc-body 是横向 flex，金额与小字必须包一层竖排容器，否则小字会被挤到金额右边。 -->
+          <view class="oc-amt-col">
+            <view class="oc-amt">¥{{item.amount}}</view>
+            <!-- ⚠️ 必须同时判 totalYuan：预约金模式之前的老订单快照里没有总价，只判 isDeposit 会渲染成「总价 ¥」后面空一截 -->
+            <view wx:if="{{item.isDeposit && item.totalYuan}}" class="oc-amt-sub">预约金 · 总价 ¥{{item.totalYuan}}</view>
+          </view>
+        </view>
+        <!-- 快捷操作：待付款可直接取消(不用进详情)+点卡进详情去支付；已发货点卡查物流；终态(含已付虚拟商品)直接删除 -->
+        <view wx:if="{{item.canPay}}" class="oc-actrow">
+          <view class="oc-cancel" catchtap="onCancelOrder" data-id="{{item.id}}">取消订单</view>
+          <view class="oc-hint-inline pay">待付款 · 去支付 ›</view>
+        </view>
+        <!-- 在申请取消 / 退款：告诉他「商家在看」，点卡进详情看进度或撤回 -->
+        <view wx:elif="{{item.asPending}}" class="oc-hint pay">{{item.asKindLabel}}的申请，商家处理中 ›</view>
+        <!-- 无理由退货进行中：商家同意了 → 提醒去寄；已寄回 → 等商家收到 -->
+        <view wx:elif="{{item.asReturning}}" class="oc-hint pay">{{item.returnStage === 'shipped' ? '已寄回，商家收到后退款 ›' : '商家同意退货了，去填寄回单号 ›'}}</view>
+        <!-- 退款中 / 已退款排在「待付尾款」前面（2026-09-19 · shop-1）：退了款的单绝不能再写「待付尾款」 -->
+        <view wx:elif="{{item.statusType === 'refunding'}}" class="oc-hint pay">商家已同意，钱正原路退回 ›</view>
+        <view wx:elif="{{item.statusType === 'refunded'}}" class="oc-actrow">
+          <view class="oc-hint-inline">¥{{item.refundYuan}} 已原路退回</view>
+          <view class="oc-cancel" catchtap="onDeleteOrder" data-id="{{item.id}}">删除订单</view>
+        </view>
+        <!-- 待付尾款：列表上直接告诉他要付多少，点卡进详情去付 -->
+        <view wx:elif="{{item.balanceDue}}" class="oc-actrow">
+          <view class="oc-hint-inline">客服已确认款式</view>
+          <view class="oc-hint-inline pay">待付尾款 ¥{{item.balanceDueYuan}} ›</view>
+        </view>
+        <!-- 全款实物单还没有收货地址（老单）：点卡进详情选地址 -->
+        <view wx:elif="{{item.needAddress}}" class="oc-hint pay">选择收货地址 ›</view>
+        <view wx:elif="{{item.statusType === 'shipped' && item.trackingNo}}" class="oc-hint">已发货 · 查看物流 ›</view>
+        <view wx:elif="{{item.canDelete}}" class="oc-hint" catchtap="onDeleteOrder" data-id="{{item.id}}">删除订单</view>
+      </view>
+    </block>
+
+    <!-- 有订单但当前筛选为空 -->
+    <view wx:elif="{{orders.length}}" class="order-empty">
+      <image class="oe-ic" src="/assets/icons/package.svg" />
+      <view class="oe-tx">这里还没有订单</view>
+      <view class="oe-sub">换个筛选看看～</view>
+    </view>
+
+    <!-- 完全没有订单。
+         ⚠️ 2026-08-18 预约金模式上线后这句改回来了：现在**真的会生成订单**（付预约金即建单），
+         再写「不会在这里生成订单」就是假话。空态回到最朴素的引导。 -->
+    <view wx:else class="order-empty">
+      <image class="oe-ic" src="/assets/icons/package.svg" />
+      <view class="oe-tx">这里还没有订单</view>
+      <view class="oe-sub">挑一件想做的，付了预约金就能在这里看到进度</view>
+      <view class="cta-generate oe-btn" bindtap="onShop">去逛逛周边 ›</view>
+    </view>
+  </scroll-view>
+</view>

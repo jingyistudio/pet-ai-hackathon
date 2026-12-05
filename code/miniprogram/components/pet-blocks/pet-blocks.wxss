@@ -1,0 +1,348 @@
+/* 主页装修「积木块」组件样式。styleIsolation:apply-shared → 读页面 tokens.wxss 变量；类名全 pb- 前缀避冲突。
+   栅格用 px（与 boundingClientRect 同坐标系，手势换算才对得上）：2 列 1fr，行高 96px，间距 10px。
+
+   ══ 软光卡片：一种材料，六种排版（2026-07-19）══
+   照片 / 性格 / 心情 / 悄悄话 / 小标签 / 链接 全部共用同一张「暖白纸」：
+     暖白底 #FFFCF8 · 极细暖边 · 淡紫角光(::before) · 极淡光轨(::after) · 20px 圆角 · 柔影。
+   排版可以各不相同，材料绝不换——不混胶带、撕纸、护照、手帐、卡通贴纸。
+   品牌识别来自「柔光圆晕 + 细光轨」，不是满屏紫色：紫只出现在选中态与页面唯一主按钮。 */
+.pb-wrap { position: relative; }
+
+.pb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 96px;
+  gap: 10px;
+  grid-auto-flow: row dense;
+}
+.pb-cell { position: relative; border-radius: 20px; }
+.pb-s21 { grid-column: span 2; }
+.pb-s12 { grid-row: span 2; }
+.pb-s22 { grid-column: span 2; grid-row: span 2; }
+
+/* ── 卡片本体（共用骨架：暖白 + 细暖边 + 圆角 + 柔影；「光和轨道」交给各自的 pb-skin 底纹）──
+   position:relative + overflow:hidden：底纹 pb-skin 铺在最底层(z0)，内容永远压在上层(z1)。 */
+.pb-in {
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: 20px;
+  border: 1px solid rgba(219, 189, 154, .26);
+  background: #FFFDFC;
+  box-shadow: 0 8px 20px rgba(122, 96, 168, .07);
+  display: flex; flex-direction: column;
+  padding: 11px 13px;
+  overflow: hidden; box-sizing: border-box;
+}
+/* 模块专属底纹（性格/心情/悄悄话各一张）：cover+center 铺满卡片、垫在最底层、不吃点击。 */
+.pb-skin {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+/* 心情底纹奶杏味偏浓 → 压淡，守「只在中央有很淡的光晕、不能成为黄色大色块」。性格/悄悄话本就极淡，全量即可。 */
+.pb-m-mood .pb-skin { opacity: .55; }
+
+/* 内容一律压在底纹之上 */
+.pb-lb, .pb-body, .pb-tags, .pb-link { position: relative; z-index: 1; }
+
+/* 块标签（照片故事 / 性格 / 今天的心情 / 一句悄悄话 / TA 的小标签）：安静的小字，不抢内容 */
+.pb-lb {
+  flex: 0 0 auto;
+  font-size: var(--fs-cap, 11px); font-weight: var(--fw-regular, 400);
+  color: #A99BC8; line-height: 1.3; letter-spacing: .2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 内容区：撑满标签以下，内容居中 */
+.pb-body {
+  position: relative; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+}
+
+/* ── ③ 性格：代号大字（同心轨道由 persona-orbit 底纹提供）── */
+.pb-persona { padding-bottom: 2px; }
+.pb-code {
+  font-size: 22px; font-weight: var(--fw-regular, 400); color: var(--ink-deep, #2E2150);
+  letter-spacing: 2px; line-height: 1.2;
+}
+.pb-code-name { font-size: 12px; font-weight: var(--fw-regular, 400); color: #8A7DB8; letter-spacing: .5px; }
+.pb-s12 .pb-code, .pb-s21 .pb-code { font-size: 28px; letter-spacing: 3px; }
+.pb-s22 .pb-code { font-size: 38px; letter-spacing: 4px; }
+.pb-s22 .pb-code-name { font-size: 14px; margin-top: 2px; }
+
+/* ── ④ 今天的心情：一个词落在 mood-halo 底纹的中央光晕上 ── */
+.pb-mood { padding: 0 2px; }
+.pb-word {
+  font-size: 17px; font-weight: var(--fw-medium, 500); color: var(--ink, #4A3D7A);
+  line-height: 1.45; text-align: center; padding: 0 4px;
+}
+.pb-word-sm { font-size: 14px; font-weight: var(--fw-regular, 400); }
+.pb-s21 .pb-word, .pb-s12 .pb-word { font-size: 19px; }
+.pb-s22 .pb-word { font-size: 23px; }
+
+/* ── ⑤ 一句悄悄话：成对引号夹住一句话 ── */
+.pb-say { justify-content: center; padding: 0 2px; }
+.pb-saytx {
+  font-size: 15px; font-weight: var(--fw-regular, 400); color: var(--ink, #4A3D7A);
+  line-height: 1.62; text-align: center;
+}
+.pb-s21 .pb-saytx, .pb-s12 .pb-saytx { font-size: 16px; }
+.pb-s22 .pb-saytx { font-size: 19px; }
+.pb-quote {
+  position: absolute; font-size: 26px; line-height: 1;
+  color: rgba(226, 176, 128, .58); font-weight: var(--fw-regular, 400); pointer-events: none;
+}
+.pb-quote-l { left: -2px; top: -2px; }
+.pb-quote-r { right: -2px; bottom: -6px; }
+
+/* ── ⑥ 小标签：一排素净胶囊 ── */
+.pb-tags { flex: 1; min-height: 0; display: flex; align-items: center; gap: 10px; }
+.pb-lb-inline { flex: 0 0 auto; }
+.pb-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pb-chip {
+  padding: 4px 10px; border-radius: var(--r-pill, 999px);
+  background: #FFFDFA; border: 1px solid rgba(219, 189, 154, .34);
+  font-size: 11.5px; font-weight: var(--fw-regular, 400); color: var(--ink, #4A3D7A);
+  white-space: nowrap;
+}
+
+/* ── ① 照片故事：真实照片铺满整卡（cover）+ 底部「透明→暖白」CSS 渐变承接标题 ──
+   照片块内边距归零，让照片真正贴边；不铺任何底纹图，照片就是主角。 */
+.pb-m-photo { padding: 0; }
+.pb-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+/* 底部字幕区：一层透明→暖白渐变，让「照片故事」小标 + 标题落在柔光收边上而不糊在画面里 */
+.pb-photo-foot {
+  position: relative; z-index: 1; margin-top: auto;
+  padding: 26px 13px 11px; box-sizing: border-box;
+  background: linear-gradient(to top, #FFFDFC 8%, rgba(255, 253, 252, .82) 42%, rgba(255, 253, 252, 0) 100%);
+}
+.pb-photo-lb {
+  display: block; font-size: var(--fs-cap, 11px); font-weight: var(--fw-regular, 400);
+  color: #A99BC8; line-height: 1.3; margin-bottom: 2px;
+}
+.pb-photo-cap {
+  display: block; font-size: 13px; font-weight: var(--fw-medium, 500); color: var(--ink-deep, #2E2150);
+  line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── ② 主页链接：色块徽标 + 标题 ── */
+.pb-link { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.pb-badge {
+  width: 28px; height: 28px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 11px; font-weight: var(--fw-medium, 500);
+}
+.pb-title { font-size: 13px; font-weight: var(--fw-medium, 500); color: var(--ink, #4A3D7A); text-align: center; line-height: 1.35; }
+.pb-sub { font-size: 10px; font-weight: var(--fw-regular, 400); color: var(--ink-faint, #B3A7D6); }
+
+/* ── ⑦ 兜底块 ── */
+.pb-plain { gap: 6px; }
+.pb-ic { width: 22px; height: 22px; opacity: .5; }
+
+/* ── ⑦b 工具块（首页工作台）：三层排版 图标 / 数值 / 底行。组件给结构与字号，
+   材质（凹槽）由页面侧用 apply-shared 覆写——见 pet.wxss 工作台那段。
+   卡片内容纵向铺开（.pb-in 是 flex column），所以这里只管每层自己的样子。 */
+/* 图标块：浅紫底圆角小方，给卡片一个"物件"的锚点。线性 svg，不用 emoji（图标手册铁律）。 */
+.pb-tic {
+  flex: none; width: 28px; height: 28px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(172, 143, 218, .13);
+}
+.pb-tic-i { width: 16px; height: 16px; opacity: .82; }
+/* 数值：卡片的视觉锚点。刻意停在 19px——白卡版式契约④「全屏 ≥20px 的字只准 1 个」
+   （那个名额给舞台名字 25px），靠深墨色与下面浅灰标签的明度差拉层级，而不是靠继续放大。 */
+.pb-tn { margin-top: auto; font-size: 19px; font-weight: var(--fw-regular, 400); color: var(--ink-deep, #2E2150); line-height: 1.1; }
+.pb-tu { font-size: 11px; font-weight: var(--fw-regular, 400); color: #8A7DB8; margin-left: 2px; }
+/* 没有数值的入口卡（接下来/在吃的药/医院）：标题当锚点，比数值小一档，靠墨深色顶住。
+   全都"半粗"＝没有层级、只剩笨重。层级交给字号 + 墨色深浅，字重只留给真正的行动点。 */
+.pb-tt { margin-top: auto; font-size: 14px; font-weight: var(--fw-regular, 400); color: var(--ink-deep, #2E2150); line-height: 1.35; }
+/* 底行：左说明、右动作（± / 滚轮按钮 / ›）。没有动作时就是一行普通说明。 */
+.pb-trow { margin-top: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pb-tl { font-size: 11.5px; font-weight: var(--fw-regular, 400); color: #8A7DB8; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pb-tarw { flex: none; font-size: 13px; color: var(--ink-faint, #B3A7D6); }
+/* ± 步进：一对素净小圆钮。26px 是小卡里能给的最大热区，再大就挤掉说明文字了。 */
+.pb-step { flex: none; display: flex; align-items: center; gap: 6px; }
+.pb-stepbtn {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 253, 252, .96); border: 1px solid rgba(172, 143, 218, .34);
+  color: var(--primary-dark, #6E5AAE); font-size: 15px; line-height: 1;
+  transition: transform var(--dur-press, 140ms) var(--ease-out, ease);
+}
+.pb-stepbtn:active { transform: scale(.9); }
+/* 就地滚轮的触发按钮（体重的「更新 / 称一次」）：胶囊小按钮，比 ± 宽、比主按钮轻。
+   ⚠️ 必须 inline-flex：微信里 <view> 虽是块级，但这颗在 picker 里要跟文字并排收紧，
+   给固定高度免得被内容撑歪。 */
+.pb-tact {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; padding: 0 12px; border-radius: var(--r-pill, 999px);
+  background: rgba(172, 143, 218, .14); color: var(--primary-dark, #6E5AAE);
+  font-size: 11.5px; font-weight: var(--fw-medium, 500); line-height: 1;
+  transition: transform var(--dur-press, 140ms) var(--ease-out, ease);
+}
+.pb-tact:active { transform: scale(.94); }
+.pb-tt { font-size: 13.5px; font-weight: var(--fw-regular, 400); color: var(--ink-deep, #2E2150); line-height: 1.4; }
+.pb-th { display: block; margin-top: 3px; font-size: 11px; font-weight: var(--fw-regular, 400); color: #A99BC8; }
+
+/* ── 宽格工具卡：跟小方格同一套竖排（2026-08-09 · 一天里改了两轮，这是定稿）─────────────
+   ⏪ 中间那版把宽格改成了「图标居中在左 | 文字在右」的横排，为的是用掉右半边的空白。
+      同一片网格里，别的格子图标都在左上角，只有它一个浮在竖向正中，眼睛先看到的是"这个不一样"，
+      而不是"这条更要紧"。**同一片区域里位置的一致性，优先于单张卡内部的空间利用率。**
+   所以宽格恢复默认竖排（图标左上 → 标题 → 底行），只保留一处差别：标题 15px。
+   那一处差别是"这张卡更大更要紧"的正当表达，且不动位置、不破一致性。 */
+.pb-s21 .pb-in.pb-tool .pb-tt { font-size: 15px; }
+
+/* 小方格（s11）的松绑（同一次真机反馈）：104px 高、去掉上下内距只剩 80px，而三层加起来
+   28+21+5+26 = 80 —— **一丝富余都没有**，所以看着就是挤。这里各让一点点，凑出 6px 呼吸：
+   图标块 28→26、± 钮 26→24、底行间距 5→6。都不动字号（字号是版式契约，不能为了塞下而缩字）。 */
+.pb-in.pb-tool .pb-tic { width: 26px; height: 26px; border-radius: 8px; }
+.pb-in.pb-tool .pb-tic-i { width: 15px; height: 15px; }
+.pb-in.pb-tool .pb-trow { margin-top: 6px; }
+/*
+   用的就是档案页那两支已有的颜色，同一件事在两处长得一样：
+     soon    = 暖橙 #E08A3C —— 该做了，提醒你一声
+     overdue = 玫红 #E8547A —— 欠着了，比"该做了"重一档
+   ⚠️ 只染副标那一行（日期在那儿），标题保持墨色。整块变色＝在喊，不是我们的说话方式；
+   而且线性图标是 <image> 引的 svg，颜色烧在文件里、CSS 改不动（本仓踩过），别指望靠图标变色。 */
+.pb-lv-soon .pb-tl { color: #E08A3C; }
+.pb-lv-overdue .pb-tl { color: #E8547A; }
+
+/* ± 钮：淡底浅边在浅紫凹槽上几乎看不见（真机截图里像两个灰圈）。边和字各加一点点，
+   让它读起来是"可以按的"，但仍比主按钮轻——它是就地小动作，不该抢卡片的锚点位。 */
+.pb-in.pb-tool .pb-stepbtn { width: 24px; height: 24px; font-size: 14px; border-color: rgba(172, 143, 218, .5); color: #5F4B9E; }
+
+/* 静态尾格（全部 ›／＋加个常用的）：默认跟普通格子同尺寸，页面侧按需覆写成一整行。 */
+.pb-tail {
+  position: relative; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  transition: transform var(--dur-press, 140ms) var(--ease-out, ease);
+}
+.pb-tail:active { transform: scale(var(--press-card, .985)); }
+.pb-tail-lb { font-size: 12.5px; font-weight: var(--fw-regular, 400); color: #8A7DB8; }
+.pb-tail-arw { font-size: 13px; color: var(--ink-faint, #B3A7D6); }
+/* 建议格（双身份：建议或通用「加个常用的」，T-HOME 刀4）：虚线边框跟实心的普通尾格区分开，
+   一眼看出"这个是邀请，不是既定项"。页面侧可按自己的色卡再覆写颜色。 */
+.pb-tail-sug { border: 1px dashed rgba(172, 143, 218, .45); }
+.pb-tail-sug .pb-tail-lb { color: var(--primary-dark, #6E5AAE); }
+
+/* 空块占位文案（只在编辑态出现，见 pet-blocks.js 的 ph）：弱化成提示色，别冒充真内容 */
+.pb-ph .pb-word, .pb-ph .pb-saytx, .pb-ph .pb-title { color: var(--ink-faint, #B3A7D6); font-weight: var(--fw-regular, 400); }
+
+/* 主页照未过审角标（仅主人装修态）：暖白小胶囊压在图左上角；不吃点击 */
+.pb-pending {
+  position: absolute; top: 6px; left: 6px; z-index: 4; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 3px 8px; border-radius: var(--r-pill, 999px);
+  background: rgba(255, 252, 248, .92); box-shadow: 0 2px 8px rgba(74, 45, 130, .14);
+}
+.pb-pending-t { font-size: 10px; font-weight: var(--fw-medium, 500); color: #B07C3A; line-height: 1.3; }
+.pb-pending-s { font-size: 9px; font-weight: var(--fw-regular, 400); color: #A99BC8; line-height: 1.3; }
+
+/* ── 编辑态（学 iOS 小组件 jiggle）── */
+.pb-editing .pb-cell .pb-in { animation: pbjig .2s infinite alternate ease-in-out; }
+@keyframes pbjig { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
+/* 被拖起的原格：半透明留个坑，等它回来。
+   减号/铅笔/改大小手柄是 .pb-in 的兄弟节点，不跟着淡 → 必须一起藏，
+   否则拖动时会看到"一张淡掉的卡上浮着三个精神的小按钮"。 */
+.pb-ghost .pb-in { opacity: .28; animation: none; border: 1px dashed rgba(172, 143, 218, .6); box-shadow: none; }
+.pb-ghost .pb-del, .pb-ghost .pb-edit, .pb-ghost .pb-rs { opacity: 0; }
+
+/* 落点格「淡紫吸附」：一条竖着的吸附线钉在落点左沿 + 一圈很淡的紫光晕。
+   线是实的(告诉你会插在这儿)，光晕是虚的(告诉你这一格被吸住了)——只在真的拖着东西时出现。 */
+.pb-over .pb-in {
+  border: 1px solid rgba(172, 143, 218, .5);
+  box-shadow: 0 0 0 3px rgba(172, 143, 218, .14), 0 10px 24px rgba(122, 96, 168, .12);
+  transform: scale(1.015);
+}
+.pb-over .pb-in::before { background: radial-gradient(circle, rgba(172, 143, 218, .26) 0%, rgba(172, 143, 218, 0) 70%); }
+.pb-over::after {
+  content: ''; position: absolute; left: -5px; top: 8%; bottom: 8%; width: 3px; z-index: 7;
+  border-radius: 3px; background: var(--primary, #AC8FDA);
+  box-shadow: 0 0 8px rgba(172, 143, 218, .85);
+  animation: pbSnapIn .18s var(--ease-out, ease) both;
+}
+@keyframes pbSnapIn { from { opacity: 0; transform: scaleY(.4); } to { opacity: 1; transform: scaleY(1); } }
+
+/* 新模块「柔光生长」入场：从一小团光里长出来，不是硬生生蹦出来 */
+.pb-grow .pb-in { animation: pbGrow .58s var(--ease-out, ease) both; }
+@keyframes pbGrow {
+  0%   { opacity: 0; transform: scale(.88); box-shadow: 0 0 0 0 rgba(172, 143, 218, .5), 0 8px 20px rgba(122, 96, 168, 0); }
+  55%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 26px 6px rgba(172, 143, 218, .22), 0 8px 20px rgba(122, 96, 168, .07); }
+  100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(172, 143, 218, 0), 0 8px 20px rgba(122, 96, 168, .07); }
+}
+/* 落位轻回弹：松手那一下轻轻收住 */
+.pb-settle .pb-in { animation: pbSettle .44s var(--ease-spring, cubic-bezier(.34,1.56,.64,1)) both; }
+
+/* ⚠️ 编辑态的 jiggle(.pb-editing .pb-cell .pb-in) 权重比上面两条高，会把生长/回弹压掉 →
+   这里用同等权重的选择器把动画抢回来（jiggle 抖的和生长/回弹是同一个 transform，只能二选一，放完再抖）。 */
+.pb-editing .pb-cell.pb-grow .pb-in { animation: pbGrow .58s var(--ease-out, ease) both; }
+.pb-editing .pb-cell.pb-settle .pb-in { animation: pbSettle .44s var(--ease-spring, cubic-bezier(.34,1.56,.64,1)) both; }
+@keyframes pbSettle {
+  0%   { transform: scale(1.05); }
+  60%  { transform: scale(.985); }
+  100% { transform: scale(1); }
+}
+
+/* 左上角减号删除（每个块都有）：软光里也要看得清，用墨紫实心而非纯黑 */
+.pb-del {
+  position: absolute; top: -6px; left: -6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(74, 61, 122, .88);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 6; box-shadow: 0 2px 6px rgba(74, 45, 130, .28);
+}
+.pb-del-x { color: #fff; font-size: 20px; line-height: 1; margin-top: -3px; }
+
+/* 右上角铅笔把手（装饰·点整格即就地编辑；不吃点击，tap 冒泡到格子）：
+   设计稿是很轻的描边小圆，不再用紫渐变实心（那会让整页看起来全是紫点）。 */
+.pb-edit {
+  position: absolute; top: 7px; right: 7px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(255, 252, 248, .94); border: 1px solid rgba(219, 189, 154, .5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5; box-shadow: 0 2px 6px rgba(74, 45, 130, .08); pointer-events: none;
+}
+.pb-edit-ic { width: 11px; height: 11px; opacity: .62; }
+
+/* 右下角改大小手柄（只在编辑态出现）：软光版=暖白小圆 + 细箭头角，比原来的灰直角柔和 */
+.pb-rs {
+  position: absolute; right: 0; bottom: 0;
+  width: 30px; height: 30px; z-index: 6;
+  display: flex; align-items: flex-end; justify-content: flex-end;
+  padding: 0 6px 6px 0; box-sizing: border-box;
+}
+.pb-rs::after {
+  content: ''; width: 13px; height: 13px;
+  border-right: 3px solid rgba(163, 148, 196, .8); border-bottom: 3px solid rgba(163, 148, 196, .8);
+  border-radius: 0 0 10px 0; box-sizing: border-box;
+}
+
+/* 加块按钮 */
+.pb-add {
+  margin-top: 12px;
+  border: 1px dashed rgba(219, 189, 154, .55); border-radius: var(--r-md, 16px);
+  padding: 13px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: rgba(255, 252, 248, .7);
+  font-size: 13px; font-weight: var(--fw-medium, 500); color: var(--primary-dark, #6E5AAE);
+  transition: transform var(--dur-press, 140ms) var(--ease-out, ease);
+}
+.pb-add:active { transform: scale(var(--press-card, .985)); }
+.pb-add-plus { font-size: 15px; }
+
+/* 拖拽跟手悬浮克隆：拿在手里的那一块自己会发光，像被托着 */
+.pb-float {
+  position: fixed; z-index: 999; pointer-events: none;
+  border-radius: 20px; opacity: .97; transform: scale(1.06);
+}
+.pb-float .pb-in {
+  animation: none;
+  border-color: rgba(172, 143, 218, .42);
+  box-shadow: 0 0 30px 6px rgba(172, 143, 218, .26), 0 18px 34px rgba(90, 60, 150, .24);
+}
+/* 拖出网格外：「拿不过去」的信号——缩小 + 半透明，覆盖基础态的 scale(1.06)（T-HOME 刀3） */
+.pb-float-out { opacity: .5; transform: scale(.94); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-editing .pb-cell .pb-in,
+  .pb-grow .pb-in, .pb-settle .pb-in,
+  .pb-editing .pb-cell.pb-grow .pb-in, .pb-editing .pb-cell.pb-settle .pb-in { animation: none; }
+  .pb-over::after { animation: none; }
+}

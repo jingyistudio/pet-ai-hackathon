@@ -1,0 +1,58 @@
+# 关键：把宿主（mac arm64）的 node_modules 挡在构建上下文外 —— 镜像内用 npm ci 重装 linux 版。
+node_modules
+**/node_modules
+
+# 版本控制 / 部署残留
+.git
+.github
+.vercel
+.vercelignore
+.claude
+.storage
+
+# 密钥与环境
+.env
+.env.*
+secrets
+
+# 前端 / 工具 / 生成产物（容器只需 server.js + api/ + lib/ + sql/）
+miniprogram
+# tools 整体排除(合规:海外工具/Gemini 不入镜像)；仅放行 petvideo worker 用的视频管线(并排除其 providers(含kling)/qa)
+tools/*
+!tools/pet-video-pipeline
+tools/pet-video-pipeline/providers
+tools/pet-video-pipeline/qa
+scripts
+generation-runs
+src
+docs
+assets
+*.html
+*.png
+*.jpg
+*.jpeg
+*.mov
+*.webm
+*.mp4
+
+# 大媒体 / 中文素材目录
+咪咪
+参考
+宠物正侧图
+我的待办清单.html
+
+# 文档
+*.md
+!package.json
+
+# 放行运行时按文件读取的产物（被上面 *.md / *.jpg 通配误伤）：
+#   lib/prompts/*.md  —— loadPrompt/loadMockupPrompt 运行时读（video idle 口令、周边 mockup 口令）
+#   lib/genai/product-refs/*.jpg —— 周边 mockup 第二张「产品底图」运行时读
+# 缺了它们 mockup/视频口令会 ENOENT。lib 目录本身未排除，故此处按路径放行即可生效。
+!lib/prompts/*.md
+!lib/genai/product-refs/*.jpg
+#   tools/pet-video-pipeline/prompts/*.md —— petvideo worker 跑 gen-fullchain 读视频动作口令
+#   (idle/nuzzle/bounce/tilt)。缺了 worker 出视频会 ENOENT「Command failed」(2026-06-25 根因)。
+!tools/pet-video-pipeline/prompts/*.md
+#   test-blue.mp4 —— worker /idle-test 用的小蓝幕视频(跑后期处理验证管线,零 Seedance 成本)
+!tools/pet-video-pipeline/test-blue.mp4

@@ -1,0 +1,35 @@
+@import "../../styles/tokens.wxss";
+
+.quiz-screen { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%); }
+.form-top { display: flex; align-items: center; padding: 8px 18px 10px; position: relative; }
+.pet-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.pet-back:active { transform: scale(var(--press-btn)); }
+.form-title { flex: 1; text-align: center; font-size: var(--fs-h); font-weight: var(--fw-bold); color: var(--ink); }
+/* 题号「3 / 7」：跟着 flex 排在标题右边（不再绝对定位，避免压住居中标题 / 钻到胶囊底下） */
+.form-step { flex: none; margin-left: 8px; font-size: var(--fs-cap); font-weight: var(--fw-medium); color: var(--ink-soft); }
+
+.quiz-progress { margin: 4px 20px 0; height: 4px; border-radius: 999px; background: rgba(150,120,200,.16); overflow: hidden; }
+.quiz-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--primary2)); transition: width .3s var(--ease-out); }
+
+/* 给谁测：头像 + 一句话。有真头像才出头像位，别拿空图占位。 */
+.quiz-who { display: flex; align-items: center; gap: 8px; margin: 18px 22px 0; }
+.quiz-who-av { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(150,120,200,.22); background: #fff; }
+.quiz-who-tx { font-size: var(--fs-sub); color: var(--ink-soft); }
+
+.quiz-body { flex: 1; padding: 20px 22px 40px; box-sizing: border-box; }
+/* 一个真主角＝题目本身：左上角超大淡紫题号当视觉锚点（去 AI 味 #1/#5），题目接在其下。 */
+.quiz-num { display: block; font-size: 52px; line-height: 1; font-weight: var(--fw-bold); color: rgba(110,90,174,.14); }
+.quiz-q { font-size: var(--fs-title); font-weight: var(--fw-bold); color: var(--ink-deep); line-height: 1.45; margin: 6px 0 26px; }
+
+.quiz-opts { display: flex; flex-direction: column; gap: 12px; }
+/* 干净白卡（半透明玻璃叠渐变＝发糊，弃）：细边 + 柔投影，层次靠深浅不靠花色 */
+.quiz-opt {
+  padding: 16px 18px; border-radius: 16px; font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--ink);
+  background: #fff; border: 1px solid rgba(150,120,200,.14); box-shadow: 0 6px 18px rgba(117,86,170,.06);
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  animation: q-in var(--dur-base) var(--ease-out) both;
+}
+.quiz-opt:active { transform: scale(var(--press-card)); }
+/* 选中：只动那一个主色（实心渐变白字），170ms 后翻题——每次点按都有回音 */
+.quiz-opt.on { background: linear-gradient(135deg, var(--primary), var(--primary2)); border-color: transparent; color: #fff; box-shadow: 0 8px 20px rgba(172,143,218,.32); }
+@keyframes q-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

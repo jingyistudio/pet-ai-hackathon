@@ -1,0 +1,32 @@
+{
+  "_说明": "每只宠物列出管线各环节的产物路径(相对仓库根)。中间产物(blue/keyed/defringed)跑管线时把输出指到这里即可在 QA 页亮起;留空=该环节未产出(状态条显示『缺』)。",
+  "pets": [
+    {
+      "id": "yorkie", "name": "布丁",
+      "stages": {
+        "blue": "", "keyed": "", "defringed": "",
+        "webm": "assets/yorkie-idle.webm",
+        "mov": "assets/yorkie-idle.mov",
+        "poster": "assets/yorkie-idle-poster.png"
+      }
+    },
+    {
+      "id": "pomeranian", "name": "奶盖",
+      "stages": {
+        "blue": "", "keyed": "", "defringed": "",
+        "webm": "assets/pomeranian-idle.webm",
+        "mov": "assets/pomeranian-idle.mov",
+        "poster": "assets/pomeranian-idle-poster.png"
+      }
+    },
+    {
+      "id": "mimi", "name": "咪咪",
+      "stages": {
+        "blue": "", "keyed": "", "defringed": "",
+        "webm": "assets/mimi-idle.webm",
+        "mov": "assets/mimi-idle.mov",
+        "poster": "assets/mimi-idle-poster.png"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+<!-- 收货地址 sc-address -->
+<view class="addr-screen" style="padding-top:{{safeTop}}px;">
+  <view class="addr-top">
+    <view class="addr-back" bindtap="onBack">‹</view>
+    <view class="addr-title">收货地址</view>
+    <view class="addr-top-pad"></view>
+  </view>
+
+  <scroll-view scroll-y class="addr-body">
+    <view class="addr-form">
+      <view class="af-row">
+        <text class="af-lbl">收货人</text>
+        <input class="af-input" placeholder="谁收货" placeholder-class="af-ph" maxlength="20" value="{{name}}" bindinput="onName" />
+      </view>
+      <view class="af-row">
+        <text class="af-lbl">手机号</text>
+        <input class="af-input" type="number" placeholder="方便发货时联系你" placeholder-class="af-ph" maxlength="11" value="{{phone}}" bindinput="onPhone" />
+      </view>
+      <view class="af-row af-row-area">
+        <text class="af-lbl">详细地址</text>
+        <textarea class="af-input af-textarea" placeholder="省市区 + 街道门牌，例：上海市徐汇区 XX 路 XX 号 XX 室" placeholder-class="af-ph" maxlength="120" value="{{detail}}" bindinput="onDetail" auto-height />
+      </view>
+    </view>
+    <view class="addr-tip">地址只用于客服确认与发货，不会出现在 TA 的主页。填一次就记住，下次结算自动带出。</view>
+  </scroll-view>
+
+  <view class="addr-foot" style="padding-bottom:calc(12px + env(safe-area-inset-bottom));">
+    <view class="addr-save" bindtap="onSave">保存{{fromCheckout ? '并用于本单' : ''}}</view>
+  </view>
+</view>

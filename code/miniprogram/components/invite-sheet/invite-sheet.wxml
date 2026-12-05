@@ -1,0 +1,38 @@
+<!-- 邀请面板 half-sheet（profile / pet 共用）。CTA 用 open-type="share" → 触发所在页 onShareAppMessage（已带 &invite=）。
+     🔴 回报仅「稀缺名额 + 社交反馈」，绝不给生成次数/积分/红包/优惠券（微信利诱分享红线）。 -->
+<view wx:if="{{show}}" class="ivs-mask" catchtap="onMask">
+  <view class="ivs-sheet" catchtap="noop">
+    <view class="ivs-grip"></view>
+
+    <!-- 标题区 -->
+    <view class="ivs-head">
+      <view class="ivs-hicon"><image class="ivs-hic" src="/assets/icons/crown.svg" mode="aspectFit" /></view>
+      <view class="ivs-htx">
+        <view class="ivs-title">把你家 TA 介绍给朋友</view>
+        <view class="ivs-sub">这里给你在乎的人留了个位置</view>
+      </view>
+    </view>
+
+    <!-- 名额脸谱墙：我引荐进来的小圈子（已带=实心紫，剩余=虚线空圈），不是进度条/金额 -->
+    <view class="ivs-quota">{{quotaLine}}</view>
+    <view class="ivs-slots">
+      <view wx:for="{{slots}}" wx:key="i" class="ivs-slot {{item.filled ? 'on' : ''}}"></view>
+    </view>
+
+    <!-- 社交反馈胶囊（已带 ≥1 位才显） -->
+    <view wx:if="{{invitedCount > 0}}" class="ivs-pill">
+      <image class="ivs-pill-ic" src="/assets/icons/heart.svg" mode="aspectFit" />
+      <text>已经有 {{invitedCount}} 位朋友带着自己家的 TA 加入了</text>
+    </view>
+
+    <!-- CTA：有名额→分享按钮；名额满→置灰不可点 -->
+    <button wx:if="{{!full}}" class="ivs-cta" open-type="share" hover-class="none">
+      <image class="ivs-cta-ic" src="/assets/icons/send-white.svg" mode="aspectFit" />
+      <text class="ivs-cta-tx">生成邀请卡，分享给好友</text>
+    </button>
+    <view wx:else class="ivs-cta ivs-cta-off">名额已用完</view>
+
+    <view class="ivs-note">点一下，做一张带 TA 的邀请卡，发给微信好友或群</view>
+    <view class="ivs-safe"></view>
+  </view>
+</view>

@@ -1,0 +1,120 @@
+<!-- 防丢牌·扫码认领（一期·自己绑） -->
+<view class="claim-screen" style="padding-top:{{safeTop}}px;">
+  <view class="claim-top">
+    <view class="claim-back" bindtap="onBack">‹</view>
+    <!-- 领取卡场景不写「这张牌」（太冷、也不是牌）：输码/揭晓两屏留白，让主角说话 -->
+    <view class="claim-title">{{stage==='code' || stage==='reveal' ? '' : '这张牌'}}</view>
+    <view class="claim-back claim-back--ph"></view>
+  </view>
+
+  <scroll-view scroll-y class="claim-body">
+    <!-- 读取中 -->
+    <view wx:if="{{stage==='loading'}}" class="claim-center">
+      <view class="claim-dot"></view>
+      <view class="claim-loading-tx">正在认这张牌…</view>
+    </view>
+
+    <!-- 电子领取卡 · 输领取码
+         🔴 验证成功之前这一屏【什么都不露】：不显示宠物名字、照片，也不透露到底有没有这只。
+            服务端在验证通过前不回任何宠物资料，所以"领取前泄露"在结构上不可能发生。 -->
+    <block wx:elif="{{stage==='code'}}">
+      <view class="claim-center claim-center--mid">
+        <view class="claim-seal"><image class="claim-seal-ic" src="/assets/icons/paw.svg" /></view>
+        <!-- ⚠️ 原为「有一位小家伙在等你 / TA 就到你身边了」——在有商家上下文时没问题，
+             -->
+        <view class="claim-hd">有一只小家伙要交给你</view>
+        <view class="claim-sub">输入商家给你的领取码，就能把 TA 的资料领回家</view>
+
+        <block wx:if="{{!codeLocked}}">
+          <!-- maxlength 放宽到 200（2026-09-19 visitor-3）：主人常把商家那条整段消息粘进来，
+               码在第三行；截成 11 个字就只剩宝贝名字。码由 claim.js onCodeInput 从整段里找出来，框里只显示码。 -->
+          <view class="code-wrap">
+            <input class="code-input" type="text" maxlength="200" value="{{code}}"
+                   placeholder="MM-XXXX-XX" placeholder-class="code-ph"
+                   bindinput="onCodeInput" bindconfirm="onSubmitCode"
+                   confirm-type="done" focus="{{true}}" />
+          </view>
+          <view wx:if="{{codeHint}}" class="code-hint">{{codeHint}}</view>
+          <view wx:elif="{{submitting}}" class="code-hint">正在核对领取码…</view>
+          <view class="claim-cta {{(!code || submitting) ? 'disabled' : ''}}" bindtap="onSubmitCode">{{submitting ? '正在核对领取码…' : '领取'}}</view>
+        </block>
+        <view wx:else class="code-locked">{{lockedMsg}}</view>
+      </view>
+    </block>
+
+    <!-- 揭晓 -->
+    <block wx:elif="{{stage==='reveal'}}">
+      <view class="claim-center reveal">
+        <image wx:if="{{revealPet.avatar}}" class="reveal-pet" src="{{revealPet.avatar}}" mode="aspectFit" />
+        <view wx:else class="reveal-pet reveal-pet--ph"></view>
+        <!-- ⚠️ 原为「{{revealPet.name}} 来了」——降临语义，同 generating 页那句一起改（对外文案铁律） -->
+        <view class="reveal-name">认识一下 {{revealPet.name}}</view>
+        <view wx:if="{{revealPet.breed}}" class="reveal-sub">{{revealPet.breed}}</view>
+
+        <view class="reveal-rename">
+          <block wx:if="{{!renaming}}">
+            <text class="reveal-ask">TA 叫「{{revealPet.name}}」，对吗？</text>
+            <text class="reveal-link" bindtap="onStartRename">改个名字</text>
+          </block>
+          <block wx:else>
+            <input class="reveal-in" value="{{newName}}" bindinput="onNewName" maxlength="20" focus="{{true}}" placeholder="你想叫 TA 什么" placeholder-class="claim-ph" />
+            <view class="reveal-save" bindtap="onSaveName">好了</view>
+          </block>
+        </view>
+
+        <view class="claim-cta" bindtap="onEnterPet">带 TA 回家</view>
+      </view>
+    </block>
+
+    <!-- 空白牌 · 选一只绑 -->
+    <block wx:elif="{{stage==='pick'}}">
+      <view class="claim-hd">把这张牌，交给你的宝贝</view>
+      <view class="claim-sub">选一只，这张牌就归 TA 了。别人捡到扫一扫，就能帮 TA 找到你。</view>
+      <view class="claim-list">
+        <view wx:for="{{pets}}" wx:key="id" class="claim-pet" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="onPick">
+          <image wx:if="{{item.avatar}}" class="claim-pet-av" src="{{item.avatar}}" mode="aspectFill" />
+          <view wx:else class="claim-pet-av claim-pet-av--ph"></view>
+          <view class="claim-pet-name">{{item.name}}</view>
+          <view class="claim-pet-go">›</view>
+        </view>
+      </view>
+      <!-- 🔁 排 bug 2-1（2026-10-13）：这块牌是给新来的宝贝的——以前这里只能「选一只已有的」，入场券开着时新来的第二只建不了档。
+           点了和「还没有宝贝」那一屏同一条路（onCreate 记下牌号，建档时一起绑上）。 -->
+      <view class="claim-newpet" bindtap="onCreate">这块牌是给新来的宝贝的？给 TA 建一个档 ›</view>
+    </block>
+
+    <!-- 还没有宝贝 -->
+    <view wx:elif="{{stage==='empty'}}" class="claim-center">
+      <view class="claim-hd">先给宝贝做一张主页</view>
+      <!-- 🔁 排 bug 2-13（2026-10-13）：现在建档时这块牌会自动一起绑上（onCreate 记下牌号 → 候选页「就是 TA」带 entryTagId），不用再扫一次 -->
+      <view class="claim-sub">去给 TA 建档，这块牌会一起绑上。</view>
+      <view class="claim-cta" bindtap="onCreate">去做主页</view>
+    </view>
+
+    <!-- 绑定成功 -->
+    <view wx:elif="{{stage==='done'}}" class="claim-center">
+      <view class="claim-ok"><image class="claim-ok-ic" src="/assets/icons/check.svg" /></view>
+      <view class="claim-hd">绑好啦</view>
+      <!-- 〔2026-09-02〕这句一度写「扫一扫就能联系到你」，后来因为"联系方式只在走失模式开着时
+           才显示"、成了做不到的承诺而被改掉。两级联系能力上线后**它重新成立了**——但只在主人
+           真留了号码时成立，所以改成由 claim.js `_afterBound` 按实际情况写 doneSub，
+           留了号才敢说「联系上你」。⚠️ 别再改回写死的那一句：这句话成不成立取决于运行时数据。 -->
+      <view class="claim-sub">{{doneSub}}</view>
+      <view class="claim-cta" bindtap="onSeePet">看看 TA</view>
+    </view>
+
+    <!-- 废牌 · 主人扫到（2026-09-19 visitor-1）：之前绑的那只已经删掉了，牌还挂在它名下。
+         就地解开再选一只重绑，不再跳进一个打不开的主页。 -->
+    <view wx:elif="{{stage==='orphan'}}" class="claim-center">
+      <view class="claim-hd">之前绑的那张主页已经删掉了</view>
+      <view class="claim-sub">把这块牌解开，就能重新绑给一只宝贝。</view>
+      <view class="claim-cta {{releasing ? 'disabled' : ''}}" bindtap="onReleaseOrphan">{{releasing ? '正在解开…' : '解开这块牌'}}</view>
+    </view>
+
+    <!-- 出错 -->
+    <view wx:elif="{{stage==='error'}}" class="claim-center">
+      <view class="claim-hd">{{errMsg}}</view>
+      <view class="claim-retry" bindtap="onRetry">再试一下</view>
+    </view>
+  </scroll-view>
+</view>

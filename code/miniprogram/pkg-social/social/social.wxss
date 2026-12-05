@@ -1,0 +1,201 @@
+@import "../../styles/tokens.wxss";
+
+/*
+   自绘底栏 .mm-nav 的顶边是半透明淡紫 rgba(239,232,244,.72)，而本页底色是冷白 —— 
+   两个色温不同的白撞在底栏上沿，就露出一条明显的白边。
+   「我的」页没这问题是因为它用暖白 var(--cream)，跟底栏同色系；首页干脆没有底栏。
+   只动最后 15%：上面 85% 的观感一个像素不变，底部自然接进底栏。
+   ⚠️ 终点色必须正好是底栏那三档渐变的起点色 rgb(239,232,244)，改底栏配色时两处要一起动。 */
+.social-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(180deg, #FCF8F7 0%, #FAF5F4 85%, #EFE8F4 100%); }
+/* 顶栏收成【一行】：徽标靠左 + 三个 tab 居中 + 右侧留给微信胶囊（3 列网格：1fr auto 1fr，中列自动居中，不管徽标多宽都稳）。
+   */
+.soc-top { position: relative; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; padding: 4px 20px 6px; background: rgba(252,247,243,.92); }
+/* 徽标做紧凑(≈80px)+不换行：3 列网格里左列窄，太大会把"宠物社交"挤成两行(踩过)。 */
+.soc-top-l { min-width: 0; }
+
+/* 一级入口只留三件事：动态、主页、附近。居中在网格中列，不再有整条下边框（效果图只有当前项的短下划线）。 */
+.soc-tabs { grid-column: 2; display: flex; align-items: center; gap: 24px; }
+.soc-tab { position: relative; padding: 3px 1px; color: var(--ink-soft); font-size: 16px; font-weight: var(--fw-regular); white-space: nowrap; transition: transform var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out); }
+.soc-tab:active { transform: scale(var(--press-btn)); }
+.soc-tab.on { color: var(--ink-deep); font-weight: var(--fw-bold); }
+.soc-tab.on::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 22px; height: 3px; transform: translateX(-50%); border-radius: var(--r-pill); background: var(--primary); }
+.social-scroll { flex: 1; min-height: 0; width: 100%; align-self: stretch; display: block;
+  /*
+     微信的 scroll-view 把 padding 当成视口往里缩，内容滚到离底 76px + 安全区那条线就被一刀切平——
+     留白改成内容末尾的垫高块 .soc-tail：视口通到屏幕底，内容从拱形底座下面滑过去，跟首页一样。 */
+  padding: 6px 20px 0; box-sizing: border-box; }
+/* 垫高＝底栏行高 46 + 拱形探出 26 + 呼吸 4 + 安全区：滚到底时最后一块正好停在拱上面（2026-08-09 算的 76 不变）。
+   ⚠️ 底栏改高度 / 改拱形探出时，「我的」.prof-tail、「周边」.sh-foot-pad 一起改。 */
+.soc-tail { height: calc(76px + env(safe-area-inset-bottom)); }
+
+/* 〔2026-09-14 撤〕.soc-botfade 底栏柔化带——就是截图 07 的「色块」，原因见上面 .social-scroll 注释。 */
+
+/* ── 顶部问候条：「最近的问候」的常驻入口（T-ECHO 第一刀）────────────────────────
+   🔴 它是 .soc-top 的【兄弟】、待在 scroll-view 外面，所以必须 flex:none——
+      .social-screen 是竖向 flex，不写 flex:none 会被 scroll-view 挤扁。
+   两态：有新的＝一张干净白卡（淡紫小圆点 + 头像叠放 + 一句话）；没有＝同一位置一行更淡的入口、不套卡。 */
+.echo-bar { flex: none; display: flex; align-items: center; gap: 8px; margin: 2px 20px 2px; box-sizing: border-box; transition: transform var(--dur-press) var(--ease-out); }
+.echo-bar:active { transform: scale(var(--press-card)); }
+.echo-bar.has { padding: 8px 12px; border-radius: var(--r-md); background: #FDFAF8; border: 1px solid rgba(190,172,170,.24); box-shadow: 0 8px 20px rgba(122,96,168,.07); }
+.echo-bar.quiet { padding: 2px 2px 4px; }
+/* 提示用【品牌淡紫小圆点】，不用红色数字角标（EXECUTION_BOARD 2026-07-19：红点永久不做）。 */
+.echo-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--primary); }
+.echo-faces { display: flex; align-items: center; flex: none; }
+/* 头像叠放：后一个压在前一个上，每个留一圈白边把彼此分开。 */
+.echo-face { width: 24px; height: 24px; flex: none; margin-left: -8px; overflow: hidden; border-radius: 50%; border: 2rpx solid #FFFFFF; background: linear-gradient(180deg, #f5effb, #ece0f6); }
+.echo-face:first-child { margin-left: 0; }
+.echo-tx { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); font-size: 13px; font-weight: var(--fw-medium); }
+.echo-quiet-tx { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-soft); font-size: 12.5px; }
+.echo-go { flex: none; color: var(--ink-faint); font-size: 17px; line-height: 1; }
+
+/* 名片夹把主宠物与其它主页连成一条路径：舞台够大，关系由名单的组标题说明、不再逐行贴标签。 */
+/* scroll-view 在部分基础库里会把首层子节点按 flex 处理；明确纵向流，防止舞台、按钮和名单横向挤在一行。 */
+.cardcase-content { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
+/* 标题：顶部主推「今日想认识 TA」（编辑式左对齐，不是最近遇见） */
+.cc-head { padding: 2px 2px 6px; }
+.cc-title { display: block; font-size: 18px; font-weight: 500; color: var(--ink-deep); line-height: 1.2; }
+
+/* 主推卡：软光舞台（暖白→淡紫柔光），细暖边浮起、柔影。
+   ⚠️ 舞台整卡不做 :active 缩放——CSS :active 沿祖先链生效，点右侧 catchtap 的摸摸/打招呼会让整张卡跟着缩。 */
+/* 卡高 229：量自效果图（整页 ≈776pt 一屏，主卡 top126→bottom355）。收到这个高度，主卡+CTA+官方伙伴两卡+最近遇见 才一屏可见。 */
+.circle-stage { position: relative; display: block; width: 100%; min-width: 0; height: 236px; min-height: 236px; overflow: hidden; box-sizing: border-box; border-radius: var(--r-xl); background: linear-gradient(180deg, #F1EBF7 0%, #F8F1F3 52%, #EFE8F6 100%); box-shadow: 0 12px 28px rgba(117,86,170,.12), inset 0 0 0 1px rgba(255,255,255,.5); }
+/* 软光舞台底图：aspectFill 铺满，中央柔光环托住宠物；不再用 home-bg-v4 饱和场景图、也不加滤镜。 */
+.circle-stage-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 120ms var(--ease-out); }
+.circle-stage-bg.is-ready { opacity: 1; }
+/* 互动切片的隐藏预加载节点：只为了让图进缓存，不参与布局也不吃点击。 */
+.stage-preload { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; z-index: 0; pointer-events: none; }
+/* 局部保护层：软光舞台本来就亮，只留极淡一层（≤12%），文字保护交给 .circle-stage-info 的暖白渐变。 */
+.circle-stage-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(255,253,252,.06); }
+/* ── 软光舞台落座（2026-07-20 名片夹改版）──────────────────────────────
+   软光舞台没有旧版 home-bg-v4 那种硬边圆台，只有一圈柔光环 + 底部地面柔光，
+   所以不再用"随屏宽反解圆台上表面"的 vw 公式（那是给硬边圆台对齐用的、且未交叉验证）。
+   改成固定居中：透明宠物落在底部柔光上，接地影 = 宠物 − 4，粒子 = 宠物 + 16。
+   ⚠️ 真机若略偏（脚浮/下沉），只需在这三条同步 ± 几 px，无需再动别处。 */
+.circle-stage-shadow { position: absolute; z-index: 1; left: 50%; bottom: 14px; width: 118px; height: 14px; transform: translateX(-50%); border-radius: 50%; background: rgba(150,110,90,.14); filter: blur(8px); }
+/*
+   可见猫身 ≈ 卡高 80%+，脚落卡底柔光、耳尖接近卡顶，柔光环从腰身两侧露出来。之前 224 太小 → 卡片空、文字占比显大。
+   点 摸摸/打招呼/送心心 才切到互动切片。bottom:6 让脚落到卡底柔光上。 */
+.circle-stage-pet { position: absolute; z-index: 2; left: 50%; bottom: 6px; width: 258px; height: 258px; transform: translateX(-50%); filter: drop-shadow(0 10px 14px rgba(150,110,90,.16)); }
+/* top 8px：猫放大后，气泡上移到【头顶正上方】，不再压在脸上。 */
+.circle-stage-bubble { position: absolute; z-index: 5; left: 50%; top: 8px; max-width: 204px; padding: 10px 15px; transform: translateX(-50%); border-radius: var(--r-pill); color: var(--ink-deep); background: rgba(255,255,255,.94); box-shadow: 0 6px 16px rgba(74,45,130,.14); font-size: 12px; font-weight: var(--fw-medium); white-space: nowrap; }
+.circle-stage-bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg); background: rgba(255,255,255,.94); }
+.circle-stage-bubble-text { position: relative; z-index: 1; }
+.circle-stage-bubble.pop-a { animation: stageBubbleIn .28s var(--ease-out); }
+.circle-stage-bubble.pop-b { animation: stageBubbleIn .28s var(--ease-out); }
+@keyframes stageBubbleIn { from { opacity: 0; transform: translateX(-50%) translateY(7px) scale(.94); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+.circle-stage-particles { position: absolute; z-index: 4; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; }
+/* 粒子从宠物身上飘起：落在脚上方一点（宠物脚约在 92px、这里 120px≈下半身），固定值对软光舞台各屏宽都稳。 */
+.circle-stage-particle { position: absolute; bottom: 120px; opacity: 0; animation: stageParticleFloat 1.2s ease-out forwards; }
+@keyframes stageParticleFloat { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 22% { opacity: 1; transform: translate(0, -14px) scale(1); } 100% { opacity: 0; transform: translate(var(--dx, 0), -118px) scale(1.15); } }
+/* 互动竖排：软光舞台上用暖白实心小钮 + 墨紫文字标签（不再删标签，也不垫深色底）。 */
+.circle-stage-rail { position: absolute; z-index: 6; right: 21px; top: 66px; display: flex; flex-direction: column; gap: 10px; }
+.circle-stage-ract { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.circle-stage-ract-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #FCF8F6; border: 1px solid rgba(190,172,170,.3); box-shadow: 0 6px 16px rgba(122,96,168,.12); transition: transform var(--dur-press) var(--ease-out); }
+.circle-stage-ract-icon { width: 16px; height: 16px; opacity: .74; }
+.circle-stage-ract-lb { font-size: 11px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.circle-stage-ract:active .circle-stage-ract-btn { transform: scale(var(--press-btn)); }
+.stage-badge { position: absolute; z-index: 6; left: 13px; top: 15px; height: 19px; display: flex; align-items: center; padding: 0 11px; border-radius: var(--r-pill); color: var(--primary-dark); background: rgba(238,233,249,.94); border: 1px solid rgba(150,128,205,.34); font-size: 11px; font-weight: var(--fw-medium); box-shadow: 0 4px 12px rgba(122,96,168,.08); }
+/* 右上「关注」= 淡紫底描边幽灵钮（效果图 ~#E7E3F7）；主按钮位只留给下方「送出我的主页」。 */
+.stage-follow { position: absolute; z-index: 6; right: 15px; top: 15px; height: 20px; display: flex; align-items: center; padding: 0 14px; border-radius: var(--r-pill); color: var(--primary-dark); background: rgba(231,227,247,.92); border: 1px solid rgba(150,128,205,.5); font-size: 12px; font-weight: var(--fw-medium); box-shadow: 0 4px 12px rgba(122,96,168,.08); transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-press) var(--ease-out); }
+.stage-follow.on { color: var(--ink-soft); border-color: rgba(190,172,170,.45); }
+.stage-follow.busy { opacity: .55; }
+.stage-follow:active { transform: scale(var(--press-btn)); }
+/* 左下信息：只在【左下角】放名字/人格，靠一层柔和白色文字光晕(text-shadow)保证可读——
+   right:96px 让文字只占左侧、不伸到右侧互动竖排下面；猫居中，文字基本落在猫左侧的浅色区。 */
+.circle-stage-info { position: absolute; z-index: 3; left: 0; right: 96px; bottom: 0; padding: 0 8px 16px 18px; box-sizing: border-box; background: none; }
+.circle-stage-name { display: block; font-size: 18px; font-weight: 500; color: var(--ink-deep); line-height: 1.15; text-shadow: 0 1px 3px rgba(255,253,252,.96), 0 0 10px rgba(255,253,252,.8); }
+.circle-stage-persona, .circle-stage-today { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(255,253,252,.96), 0 0 8px rgba(255,253,252,.8); }
+.circle-stage-persona { margin-top: 4px; font-size: 11px; color: var(--ink); }
+.circle-stage-today { margin-top: 4px; font-size: 11px; color: var(--ink-soft); }
+/* 唯一实心主 CTA。原生 button 必须写死 width + box-sizing，且干掉自带的 ::after 边框，
+   否则真机会缩成一小块 / 多出一圈灰边（本仓已踩过）。 */
+/* CTA 颜色＝全 App 统一主题色 var(--primary)→var(--primary2)（暖丁香→淡玫瑰，同 pet 页 .home-cta）。
+   */
+/* CTA 用满内容宽（和上面舞台、下面卡片左右对齐，不再内缩显窄）＋42 高更有分量。
+   ⚠️ 原生 button 必须写死 width:100%+box-sizing+min-height，否则真机会缩成小块 / 被默认高度顶大（本仓踩过）。 */
+/*
+   宽度＝内容宽内缩 16（≈效果图那条），高 40，文字 15。 */
+/* 两个并排按钮：左＝送出我的主页(实心紫，病毒主行动)，右＝认识 TA(描边幽灵钮)。
+   原生 button 用 display:block + line-height + text-align 才不缩成小块(真机踩过)；::after 去掉自带边框。 */
+.cardcase-actions { display: flex; gap: 10px; margin: 14px 16px 0; }
+.cc-act { height: 42px; display: block; padding: 0; box-sizing: border-box; border-radius: 21px; font-size: 15px; font-weight: var(--fw-medium); line-height: 42px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform var(--dur-press) var(--ease-out); }
+.cc-act::after { display: none; border: none; }
+.cc-act:active { transform: scale(var(--press-btn)); }
+.cc-act-fill { flex: 1.7; border: none; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary2)); box-shadow: 0 12px 26px rgba(135,93,206,.24); }
+.cc-act-ghost { flex: 1; color: var(--primary-dark); background: rgba(255,255,255,.72); border: 1px solid rgba(150,128,205,.5); }
+
+/* ── 关系分区通用：裸组标题，不套卡、不加色块 ── */
+.cc-sec { margin-top: 10px; }
+.cc-sec-title { display: block; margin: 0 0 4px 2px; color: var(--ink-deep); font-size: 15px; font-weight: var(--fw-medium); }
+/* 组标题那一行右边挂一个轻动作（推荐位的「换一批」）；标题本身样式不变。 */
+.cc-sec-head { display: flex; align-items: baseline; }
+.cc-sec-head .cc-sec-title { flex: 1; min-width: 0; }
+.cc-sec-act { flex: none; padding: 2px 2px 4px 10px; color: var(--primary-dark); font-size: 12.5px; font-weight: var(--fw-medium); transition: opacity var(--dur-press) var(--ease-out); }
+.cc-sec-act:active { opacity: .6; }
+/* 「查看全部 N 位 / 收起」：文字链，就地展开，不左右滑、不跳页。 */
+
+/* 关系分区空态：新用户还没有关注 / 遇见时，用一张温柔的虚线引导卡，代替整段消失——
+   第一屏也完整、有方向感，而不是舞台下面一片空白。比实心关系卡更轻（虚线 + 更淡的影）。 */
+.cc-empty { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 10px 16px; box-sizing: border-box; border-radius: var(--r-md); background: #FDFAF8; border: 1px dashed rgba(172,143,218,.34); box-shadow: 0 6px 16px rgba(122,96,168,.05); }
+.cc-empty-ic { width: 22px; height: 22px; flex: none; opacity: .42; }
+.cc-empty-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cc-empty-t { color: var(--ink); font-size: 13px; font-weight: var(--fw-medium); }
+.cc-empty-s { color: var(--ink-soft); font-size: 11.5px; line-height: 1.5; }
+
+/*
+   ⚠️ 正方形用 padding-top:100% 撑（百分比 padding 按自身宽度算），不用 aspect-ratio：
+      安卓微信 WebView 是 Chromium 53，不认 aspect-ratio，会悄悄退化成一条扁卡。
+   ⚠️ min-width:0 —— 网格项默认 min-width:auto，卡里的胶囊不换行会把 1fr 1fr 撑破、
+      */
+/*
+   两列仍铺满整宽(不缩宽度，缩了会两边留白不匀)，只把高度收一截，整段矮下来。 */
+.cc-sec-tip { display: block; margin: -2px 2px 8px; color: var(--ink-faint); font-size: 11px; }
+.cc-sqgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cc-sq { position: relative; min-width: 0; width: 100%; padding-top: 86%; overflow: hidden; border-radius: var(--r-md); background: linear-gradient(180deg, #F4EEFA 0%, #FAF3F5 62%, #FBF6F4 100%); border: 1px solid rgba(190,172,170,.22); box-shadow: 0 8px 20px rgba(122,96,168,.07); box-sizing: border-box; transition: transform var(--dur-press) var(--ease-out); }
+.cc-sq:active { transform: scale(var(--press-card)); }
+.cc-sq-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* 立绘居中偏上：宠物素材四周本来就带一圈透明留白，所以给的框比"看起来的 72%×56%"大一档，
+   aspectFit(contain) 不裁头也不裁脚，底下留出的空间正好给名字和副信息。 */
+.cc-sq-img { position: absolute; left: 10%; top: 5%; width: 80%; height: 58%; filter: drop-shadow(0 8px 12px rgba(150,110,90,.14)); }
+/* 左上角橘色小圆点＝今天有新动态。⚠️ 只认后端给的 fresh 字段，字段没来就不亮——不编数据。 */
+.cc-sq-new { position: absolute; left: 11px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-warm); box-shadow: 0 0 0 3px rgba(243,164,92,.16); }
+/* 官方伙伴用一枚极轻的小标替掉那颗新动态点（官方不会有"今天的新动态"）。 */
+/* 右上角关系胶囊：「已关注」/「TA 也关注了你」。点它＝不再关注（二次确认在 js 里）。 */
+/* 名字行：名字 + 可选小标（互关 / 官方伙伴）。小标只在名字右边、绝不浮在宠物身上。 */
+.cc-sq-nl { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.cc-sq-nl .cc-sq-name { flex: 0 1 auto; }
+.cc-sq-mark { flex: none; max-width: 56%; padding: 1px 7px; border-radius: var(--r-pill); color: var(--primary-dark); background: rgba(238,233,249,.9); border: 1px solid rgba(150,128,205,.28); font-size: 10px; font-weight: var(--fw-medium); white-space: nowrap; overflow: hidden; }
+.cc-sq.busy { opacity: .55; }
+.cc-sq-tx { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 12px 12px; box-sizing: border-box; }
+.cc-sq-name, .cc-sq-sub { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 字重跟这一屏统一成 500（--fw-medium）：舞台上 18px 的宠物名都是 500，卡片名字原来写死 600，
+   */
+.cc-sq-name { font-size: 16px; font-weight: var(--fw-medium); color: var(--ink-deep); line-height: 1.15; }
+.cc-sq-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-soft); }
+
+/* 推荐位长条卡右侧的「关注」= 可点描边钮（描边而非实心：全页唯一实心留给「送出主页」）。关注后变淡描边的「已关注」。 */
+.cc-follow { flex: none; display: flex; align-items: center; padding: 5px 13px; border-radius: var(--r-pill); font-size: 11px; font-weight: var(--fw-medium); white-space: nowrap; color: var(--primary-dark); border: 1px solid rgba(172,143,218,.55); transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-press) var(--ease-out); }
+.cc-follow.on { color: var(--ink-soft); border-color: rgba(190,172,170,.45); }
+.cc-follow.busy { opacity: .55; }
+.cc-follow:active { transform: scale(var(--press-btn)); }
+
+/* 名单行（最近遇见 / 官方展开）通用列表卡 */
+.circle-list { display: block; width: 100%; overflow: hidden; box-sizing: border-box; border: 1px solid rgba(190,172,170,.24); border-radius: var(--r-md); background: #FDFAF8; box-shadow: 0 8px 20px rgba(122,96,168,.07); }
+.circle-div { height: 1rpx; margin-left: 66px; background: rgba(150,120,200,.10); }
+/* 行高对齐效果图：40px 圆头像（真实照片 cover 填满圆）+ 14px 名字 + 一行副信息，约 52px 高。 */
+.circle-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; box-sizing: border-box; transition: background var(--dur-press) var(--ease-out); }
+.circle-row:active { background: rgba(172,143,218,.07); }
+.circle-avatar { width: 40px; height: 40px; flex: none; overflow: hidden; border: 1px solid rgba(150,120,200,.10); border-radius: 50%; background: linear-gradient(180deg, #f5effb, #ece0f6); }
+.circle-avatar-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.circle-main { flex: 1; min-width: 0; }
+.circle-name, .circle-sub { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.circle-name { color: var(--ink); font-size: 14px; font-weight: var(--fw-medium); }
+.circle-sub { margin-top: 3px; color: var(--ink-soft); font-size: 11.5px; }
+.circle-go { color: var(--ink-faint); font-size: 19px; }
+
+/* 双层宠物（2026-10-14 · 同朋友主页 .v-pet-base / .v-pet-top）：底层首帧常驻、会动图下好淡入盖上、底层同时淡出。
+   两层都带 .circle-stage-pet → 同定位 / 同尺寸 / 同投影；这里只叠层序与淡入淡出。⚠️ 别在这几条里覆写 left / bottom / transform。 */
+.circle-stage-pet-base { transition: opacity .3s ease; }
+.circle-stage-pet-base.is-hidden { opacity: 0; }
+.circle-stage-pet-top { z-index: 3; opacity: 0; transition: opacity .3s ease; }
+.circle-stage-pet-top.is-ready { opacity: 1; }

@@ -1,0 +1,168 @@
+@import "../../styles/tokens.wxss";
+
+/* ── 页面骨架（custom 头 + 内层滚动 + 底部操作条） ── */
+.form-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%); }
+.form-top { display: flex; align-items: center; padding: 8px 18px 10px; position: relative; }
+.pet-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.pet-back:active { transform: scale(var(--press-btn)); }
+.form-title { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.od-cs { width: 40px; height: 40px; flex: 0 0 40px; display: flex; align-items: center; justify-content: center; transition: transform var(--dur-press) var(--ease-out); }
+.od-cs:active { transform: scale(var(--press-btn)); }
+.od-cs-ic { width: 22px; height: 22px; }
+.form-body { flex: 1; min-height: 0; padding: 4px 20px 16px; box-sizing: border-box; }
+
+/* ── 状态 hero：浅色底 + 墨字（单强调色：默认丁香紫浅、待付/退款中暖橙浅、终态中性浅） ── */
+.od-hero { margin: 8px 0 14px; padding: 18px 18px; border-radius: 16px; background: #F3EEFB; }
+.od-hero.pending, .od-hero.refunding { background: #FBF1E6; }
+.od-hero.refunded, .od-hero.canceled { background: #F1EEF6; }
+.od-hero-tx { font-size: 20px; font-weight: var(--fw-bold); color: var(--ink); }
+.od-hero-sub { margin-top: 4px; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+
+/* ── 卡片：干净白卡 ── */
+.od-card { background: #fff; border: 1px solid rgba(150,120,200,.12); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(80,55,145,.06); }
+.od-card-h { font-size: 12.5px; font-weight: var(--fw-bold); color: var(--ink-soft); margin-bottom: 9px; }
+
+/* ── 横向发货步骤条（下单·付款·发货·完成） ── */
+.od-step { display: flex; padding: 4px 4px 2px; }
+.sn { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+.sl { position: absolute; right: 50%; top: 6px; width: 100%; height: 2px; background: rgba(150,120,200,.22); }
+.sd { width: 14px; height: 14px; border-radius: 50%; background: rgba(150,120,200,.24); position: relative; z-index: 1; }
+.slb { margin-top: 9px; font-size: 11.5px; font-weight: var(--fw-medium); color: var(--ink-faint); }
+.sn.done .sl, .sn.active .sl { background: var(--primary); }
+.sn.done .sd { background: var(--primary); }
+.sn.active .sd { background: var(--primary); box-shadow: 0 0 0 4px rgba(172,143,218,.22); }
+.sn.done .slb { color: var(--ink); }
+.sn.active .slb { color: var(--primary-dark); font-weight: var(--fw-bold); }
+
+/* ── 退款进度提示（无卡背景细行） ── */
+.od-refund-note { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; padding: 2px 4px 12px; }
+.od-refund-note.ok { color: var(--pink); font-weight: var(--fw-bold); }
+
+/* ── 键值行 ── */
+.od-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.od-row + .od-row { border-top: 1px solid rgba(120,90,170,.08); }
+.od-k { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.od-v { font-size: 13px; font-weight: var(--fw-bold); color: var(--ink); max-width: 62%; text-align: right; word-break: break-all; }
+
+/* ── 可复制行（快递单号） ── */
+.od-copyrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(120,90,170,.08); }
+.od-copyrow-l { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.od-track { flex: 1; min-width: 0; font-size: 13px; font-weight: var(--fw-bold); color: var(--ink); word-break: break-all; }
+.od-copy { flex: 0 0 auto; font-size: 12px; font-weight: var(--fw-bold); color: var(--primary-dark); border: 1px solid rgba(172,143,218,.42); border-radius: 999px; padding: 3px 12px; transition: transform var(--dur-press) var(--ease-out); }
+.od-copy:active { transform: scale(var(--press-btn)); }
+.od-ship-tip { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; padding: 4px 0 2px; }
+
+/* ── 商品 + 实付 ── */
+.od-goods { display: flex; align-items: center; gap: 12px; }
+.od-img { width: 56px; height: 56px; border-radius: 12px; flex: 0 0 56px; background: var(--mist1); }
+.od-goods-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.od-goods-name { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-goods-sub { font-size: 11.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.od-goods-amt { flex: none; font-size: 16px; font-weight: var(--fw-bold); color: var(--ink); }
+.od-lines { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(120,90,170,.08); }
+.od-line { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+.od-line-n { font-size: 12.5px; color: var(--ink-soft); max-width: 72%; word-break: break-all; }
+.od-line-a { font-size: 12.5px; color: var(--ink); font-weight: var(--fw-medium); }
+.od-pay-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 11px; border-top: 1px solid rgba(120,90,170,.08); }
+.od-pay-k { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.od-pay-v { font-size: 17px; font-weight: var(--fw-bold); color: var(--pink); }
+
+/* ── 订单信息：细线小行，弱化 ── */
+.od-meta { padding: 2px 2px 4px; }
+.od-mrow { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; font-size: 12px; }
+.od-mrow + .od-mrow { border-top: 1px solid rgba(150,120,200,.10); }
+.od-mk { color: var(--ink-faint); }
+.od-mv { display: flex; align-items: center; gap: 8px; }
+.od-mno { color: var(--ink-soft); }
+.od-mcopy { color: var(--primary-dark); font-weight: var(--fw-medium); }
+.od-mval { color: var(--ink-soft); }
+
+/* ── 售后守则（无卡，细线分隔的小字） ── */
+.od-policy { margin-top: 10px; padding: 12px 4px 20px; border-top: 1px solid rgba(150,120,200,.12); }
+.od-policy-h { font-size: 12px; font-weight: var(--fw-bold); color: var(--ink-soft); margin-bottom: 6px; }
+.od-policy-t { font-size: 11px; color: var(--ink-faint); line-height: 1.6; margin-top: 3px; }
+
+/* ── 底部操作条 ── */
+.od-actionbar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 20px calc(env(safe-area-inset-bottom) + 10px); background: #fff; border-top: 1px solid rgba(150,120,200,.12); box-shadow: 0 -6px 20px rgba(80,55,145,.06); }
+.od-btn { flex: 1; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: var(--fw-bold); transition: transform var(--dur-press) var(--ease-out); }
+.od-btn:active { transform: scale(var(--press-btn)); }
+.od-btn.primary { color: #fff; background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 12px 26px rgba(95,61,177,.26); }
+.od-btn.outline { color: var(--primary-dark); background: #fff; border: 1px solid rgba(150,120,200,.34); }
+.od-btn.muted { color: var(--ink-soft); background: #fff; border: 1px solid rgba(150,120,200,.24); }
+
+/* ── 空态 / 错误态 ── */
+.order-empty { padding-top: 72px; text-align: center; }
+.oe-ic { width: 44px; height: 44px; display: inline-block; }
+.oe-tx { margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+.oe-sub { margin-top: 6px; font-size: 12.5px; color: var(--ink-soft); opacity: .85; }
+.oe-btn { max-width: 240px; margin: 18px auto 0; height: 52px; transition: transform var(--dur-press) var(--ease-out); }
+.oe-btn:active { transform: scale(var(--press-btn)); }
+.cta-generate { border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 14px 32px rgba(95,61,177,.30); transition: transform var(--dur-press) var(--ease-out); }
+.cta-generate:active { transform: scale(var(--press-btn)); }
+
+/* ── 加载骨架 ── */
+.od-skel { padding-top: 8px; }
+.skel-line { height: 16px; border-radius: 8px; }
+.skel-block { height: 92px; border-radius: 16px; margin-top: 12px; }
+.w60 { width: 60%; }
+.skel-line, .skel-block { background: linear-gradient(90deg, rgba(150,120,200,.10), rgba(150,120,200,.18), rgba(150,120,200,.10)); animation: skelBreath var(--dur-breath) var(--ease-out) infinite; }
+@keyframes skelBreath { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* 预约金退款提示：付款后用户最想确认的一句，放在金额明细正下方 */
+.od-pay-note { margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-faint); }
+
+/* 待付尾款金额：这一屏此刻最该被看见的数字 */
+.od-pay-v.hl { color: var(--accent-warm); font-weight: var(--fw-bold); }
+
+/* ── 售后申请进度卡（2026-09-14）：白卡 + 一行标题 + 一行说明；被拒只让标题变暖橙，别整张卡变红 ── */
+.od-as-tt { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); }
+.od-as.no .od-as-tt { color: var(--accent-warm); }
+.od-as-sub { margin-top: 5px; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); }
+.od-as-link { margin-top: 10px; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.od-as-link:active { opacity: .6; }
+
+.as-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 200; background: rgba(46,33,80,.34); display: flex; flex-direction: column; justify-content: flex-end; }
+.as-sheet { background: #fff; border-radius: 22px 22px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); animation: as-up .28s cubic-bezier(.22,.61,.36,1); }
+@keyframes as-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.as-grip { width: 38px; height: 4px; border-radius: 99px; background: rgba(150,120,200,.28); margin: 0 auto 16px; }
+.as-title { font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.as-sub { margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); }
+.as-label { margin-top: 18px; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.as-chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+.as-chip { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); background: #fff; border: 1px solid rgba(150,120,200,.24); padding: 8px 16px; border-radius: 999px; transition: transform var(--dur-press) var(--ease-out); }
+.as-chip:active { transform: scale(var(--press-btn)); }
+.as-chip.on { color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); border-color: transparent; }
+.as-cta { margin-top: 22px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 12px 26px rgba(95,61,177,.26); transition: transform var(--dur-press) var(--ease-out); }
+.as-cta:active { transform: scale(var(--press-btn)); }
+.as-cta.off { background: rgba(172,143,218,.32); box-shadow: none; }
+.as-link { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.as-link:active { opacity: .6; }
+
+/* 2026-10-18：原生客服是 <button>，要把默认按钮样式清掉（宽度三件套 + 去内置边框），外观沿用 .od-cs / .od-btn */
+.od-cs-btn { background: transparent; padding: 0; margin: 0; border: none; line-height: 1; min-height: 0; }
+.od-cs-btn::after { border: none; }
+.od-btn-contact { width: auto; max-width: none; margin: 0; box-sizing: border-box; line-height: inherit; font-weight: inherit; }
+.od-btn-contact::after { border: none; }
+.od-card-hrow { display: flex; align-items: center; justify-content: space-between; }
+.od-card-edit { font-size: 13px; font-weight: 500; color: var(--primary-dark, #6E5AAE); padding: 2px 0 2px 12px; }
+.as-link-btn { background: transparent; padding: 0; margin: 0; border: none; line-height: inherit; font-weight: inherit; min-height: 0; width: 100%; }
+.as-link-btn::after { border: none; }
+
+/* ── 无理由退货（2026-10-18）：寄回地址那一行 / 两种情况二选一 / 单号输入框 ── */
+.od-as-to { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #F7F4FC; }
+.od-as-to-t { display: block; font-size: 13px; line-height: 1.6; color: var(--ink); word-break: break-all; }
+.od-as-to .od-as-link { margin-top: 6px; }
+.as-kinds { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.as-kind { padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid rgba(150,120,200,.24); transition: transform var(--dur-press) var(--ease-out); }
+.as-kind:active { transform: scale(var(--press-card)); }
+.as-kind.on { border-color: var(--primary); background: #F7F4FC; }
+.as-kind-tt { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); }
+.as-kind-sub { margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+/* 单行输入框：固定高度 + 只留左右内距（上下内距会被微信裁字） */
+.as-input { margin-top: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: #F7F4FC; border: 1px solid rgba(150,120,200,.18); font-size: 14px; color: var(--ink); box-sizing: border-box; }
+
+/* 被拒小卡里的原生客服按钮：<button> 要清掉默认样式（背景 / 边框 / 宽度），外观沿用 .od-as-link */
+.od-as-cs { margin: 10px 0 0; padding: 0; width: auto; min-height: 0; background: transparent; border: none; box-sizing: border-box;
+  text-align: left; line-height: inherit; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.od-as-cs::after { border: none; }
+

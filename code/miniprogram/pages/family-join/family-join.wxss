@@ -1,0 +1,53 @@
+@import "../../styles/tokens.wxss";
+
+.screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF8F5; color: var(--ink); }
+
+/* 顶栏：左上 ‹ 返回，标题居中，右侧留白给微信胶囊 */
+.fj-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 6px; }
+.fj-back { width: 40px; display: inline-flex; align-items: center; transition: opacity var(--dur-fast) var(--ease-out); }
+.fj-back:active { opacity: .6; }
+.fj-back .bk { font-size: 24px; color: #8A7DB8; }
+.fj-title { font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.fj-rt { width: 40px; }
+
+.fj-body { flex: 1; min-height: 0; padding: 4px 16px 24px; box-sizing: border-box; }
+
+/* 白卡 */
+.card { background: #fff; border: 1px solid rgba(150,120,200,.14); border-radius: 16px; box-shadow: 0 8px 22px rgba(117,86,170,.07); padding: 14px 16px; margin-top: 12px; }
+.card .h { font-size: 15px; font-weight: var(--fw-bold); }
+
+.li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1rpx solid rgba(150,120,200,.14); }
+.li:first-of-type { border-top: 0; }
+.li .ic { width: 20px; height: 20px; flex: none; }
+.li .grow { flex: 1; min-width: 0; }
+.li .t { font-size: 15px; font-weight: var(--fw-medium); }
+.li .m { font-size: 12.5px; color: var(--ink-faint); margin-top: 2px; line-height: 1.45; }
+
+/* 看不到什么的那条软提示 */
+.lockline { display: flex; gap: 10px; align-items: flex-start; background: #F7F3FB; border-radius: 14px; padding: 11px 13px; font-size: 13px; line-height: 1.55; color: #6B6180; margin-top: 12px; }
+.lockline .ic { width: 17px; height: 17px; flex: none; margin-top: 1px; }
+
+/* 称呼 chips */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(172,143,218,.45); font-size: 13px; color: #6B5C93; background: rgba(255,255,255,.6); transition: transform var(--dur-press) var(--ease-out); }
+.chip:active { transform: scale(.97); }
+.chip.on { background: linear-gradient(90deg, var(--primary), var(--primary2)); color: #fff; border-color: transparent; font-weight: var(--fw-bold); }
+
+.fj-input { margin-top: 12px; height: 46px; background: #F7F4FC; border: 1px solid rgba(150,120,200,.18); border-radius: 12px; padding: 0 14px; font-size: 15px; color: var(--ink); }
+.fj-ph { color: #B6AECB; }
+
+.fj-spacer { height: 18px; }
+
+/* 主按钮 */
+.btn { height: 52px; border-radius: 16px; background: linear-gradient(90deg, var(--primary), var(--primary2)); color: #fff; font-size: 17px; font-weight: var(--fw-bold); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(172,143,218,.35); margin-top: 8px; transition: transform var(--dur-press) var(--ease-out); }
+.btn:active { transform: scale(.985); }
+.btn.is-busy { opacity: .7; }
+
+.fj-foot { font-size: 13px; color: var(--ink-faint); text-align: center; line-height: 1.5; margin-top: 12px; }
+
+/* 结果态（已发出 / 已是家人 / 各种挡下） */
+.fj-state { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 36px; gap: 10px; }
+.fj-st-t { font-size: 20px; font-weight: var(--fw-bold); color: var(--ink); }
+.fj-st-m { font-size: 14px; color: #6B6180; line-height: 1.7; }
+.ghost { margin-top: 14px; height: 46px; padding: 0 28px; border-radius: 14px; border: 1px solid var(--primary); color: var(--primary); background: #fff; font-size: 16px; font-weight: var(--fw-medium); display: flex; align-items: center; justify-content: center; transition: transform var(--dur-press) var(--ease-out); }
+.ghost:active { transform: scale(.985); }

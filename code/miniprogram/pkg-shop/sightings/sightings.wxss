@@ -1,0 +1,18 @@
+@import "../../styles/tokens.wxss";
+
+/* 「在哪里看到 TA」：干净白底 + 一张列表，发丝线分隔；单一主色，只有「看地图」用主色字 */
+page { background: var(--cream, #FBF8F4); }
+.st-page { padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); }
+.st-head { padding: 4px 2px 16px; }
+.st-title { font-size: 20px; font-weight: var(--fw-bold); color: var(--ink); line-height: 1.4; }
+.st-sub { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.st-empty { margin-top: 24px; padding: 28px 16px; text-align: center; font-size: 13px; color: var(--ink-soft); background: #fff; border-radius: 18px; border: 1px solid rgba(150,120,200,.12); }
+.st-list { background: #fff; border-radius: 18px; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.06); overflow: hidden; }
+.st-row { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 0.5px solid rgba(150,120,200,.16); transition: transform var(--dur-press) var(--ease-out); }
+.st-row:last-child { border-bottom: none; }
+.st-row:active { transform: scale(var(--press-card)); }
+.st-ic { width: 18px; height: 18px; flex: none; }
+.st-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.st-place { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-meta { margin-top: 3px; font-size: 12px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-go { flex: none; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); }

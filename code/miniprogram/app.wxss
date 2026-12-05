@@ -1,0 +1,17 @@
+/* 全局样式 · 微信约定:自动应用到每个页面。
+   为保证小程序主包低于 2MB 上传限制，这里使用系统字体栈，不再内嵌自定义字体。 */
+
+page {
+  font-family: 'MiSans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+/* 全局隐藏滚动条:去掉上下/左右滑动时出现的那条黑色滚动条(页面 + 所有 scroll-view 通用)。
+   */
+::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  -webkit-appearance: none;
+  background: transparent;
+  color: transparent;
+}

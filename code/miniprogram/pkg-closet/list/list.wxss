@@ -1,0 +1,13 @@
+@import "../closet-common.wxss";
+
+.cl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cl-card { padding: 8px 8px 12px; border-radius: 18px; background: #fff; border: 1px solid rgba(150, 120, 200, .12); box-shadow: 0 8px 22px rgba(117, 86, 170, .06);
+  transition: transform var(--dur-press, .12s) var(--ease-out, ease-out); }
+.cl-card:active { transform: scale(var(--press-card, .985)); }
+.cl-ph { position: relative; border-radius: 12px; background: #F7F5F2; overflow: hidden; }
+.cl-img { display: block; width: 100%; height: 150px; }
+.cl-name { display: block; margin: 9px 4px 0; font-size: 14px; font-weight: 500; color: var(--ink-deep); }
+.cl-note { display: block; margin: 2px 4px 0; font-size: 11.5px; color: var(--ink-soft); }
+.cl-scan { margin-top: 18px; }
+/* 正式版标题旁「内测中」：和商店里别的类目同一个写法（浅紫小字），不做成演示那种黄标 */
+.cl-soon { flex: none; font-size: 11px; color: #A99DCC; letter-spacing: 1px; margin-top: 2px; }

@@ -1,0 +1,56 @@
+/* 性格卡组件：照护卡和朋友主页共用。改这里两边一起变。
+   层级：图（主角，四周写着偏的那 4 个词）→ ENFP 大字 → 名字 → 一句话 / 标签。其余靠字号和灰度往下排，不靠加粗、不靠多套底色。
+   间距都落在 4 的倍数上（能用 --sp-* 的就用）。 */
+:host { display: block; }
+
+/* 段标题：「TA 的性格」「怎么跟 TA 相处」和朋友主页的「图图的日常」同一级（16px 深墨），一眼分得出段落 */
+.pc-eyebrow, .pca-hd { font-size: 16px; line-height: 22px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.pc-hero { margin-top: var(--sp-2); display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+/* 性格图：底下一个浅紫圆（不描线、不画辐线＝不像蜘蛛网）+ 一圈淡淡的外晕 + 一团淡紫到淡粉的渐变，
+   左上角再压一层很轻的亮（有一点软糖的体积，亮暗差控制在十几级以内，别做成塑料球）。
+   圆底用实色不用半透明：半透明紫压在朋友主页的奶白底上会发灰；#F4EEFB 在奶白底和照护卡的冷白底上都看得见、都干净。
+   位置全在 persona-card.js 按 BLOB 算好，这里只管颜色和字。 */
+.pc-chart { position: relative; flex: 0 0 auto; }
+.pcc-ring { position: absolute; border-radius: 50%; background: #F4EEFB; }
+.pcc-glow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(172,143,218,.18), rgba(219,163,214,.18)); }
+.pcc-area {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: radial-gradient(60% 55% at 32% 26%, rgba(255,255,255,.2), rgba(255,255,255,0) 70%), linear-gradient(135deg, #B9A0E8 0%, #CFA6E3 55%, #E4ABD9 100%);
+}
+/* 四周的词：只写偏的那 4 个（外向 / 直觉…），主色、中等字重（粗体只留给 ENFP）；另一侧不写。位置在 persona-card.js 按 BLOB 的 WX / WY 算 */
+.pcc-w { position: absolute; width: 28px; height: 16px; line-height: 16px; text-align: center; white-space: nowrap; font-size: 12px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+
+/* letter-spacing 会在最后一个字母后面也留 4px，左边补 4px 才真的居中 */
+.pc-code { margin-top: var(--sp-2); padding-left: 4px; font-size: 32px; line-height: 1; font-weight: var(--fw-bold); letter-spacing: 4px; color: var(--primary-dark); }
+.pc-name { margin-top: var(--sp-3); display: flex; align-items: center; justify-content: center; gap: 5px; }
+.pc-name-t { font-size: 17px; line-height: 24px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.pc-ic { width: 16px; height: 16px; flex: 0 0 16px; }
+.pc-line { margin-top: var(--sp-1); font-size: 13px; line-height: 20px; color: var(--ink-soft); }
+.pc-tags { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pc-tag { height: 24px; line-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: var(--primary-dark); background: #F3EDFB; }
+
+/* 「怎么跟 TA 相处」：不套卡，三级层次——段标题 ＞ 小标题（左边浅紫小圆图标，和性格图的圆底同色）＞ 正文（浅一档）。
+   正文色 #73679D：比 --ink 浅、比 --ink-soft 深——--ink-soft 在奶白底上对比度只有 3.6，两三行的段落读着吃力；这个色 4.8，过 AA。 */
+.pc-along { margin-top: 48px; }
+.pca-hd + .pca-row { margin-top: var(--sp-5); }
+.pca-row + .pca-row { margin-top: var(--sp-5); }
+.pca-row { display: flex; align-items: flex-start; }
+.pca-ic { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: #F4EEFB; display: flex; align-items: center; justify-content: center; }
+.pca-ic-img { width: 16px; height: 16px; }
+.pca-body { flex: 1; min-width: 0; margin-left: var(--sp-3); padding-top: 5px; } /* 5px：小标题那一行的中线和 32px 小圆的中线对齐 */
+.pca-k { font-size: 14px; line-height: 22px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.pca-t { margin-top: 2px; font-size: 14px; line-height: 24px; color: #73679D; }
+
+/* 2026-09-23 第三刀：主人自己的性格页（mode=owner）——写过的深色、没写过的浅色（性格给的那句）+「改成 TA 自己的 ›」。
+   整行可点（行的按压反馈照全站三档：大卡 / 行 .985）。朋友那边这些类都不出现，还是上面那套正文色。 */
+.pca-sub + .pca-row { margin-top: var(--sp-4); }
+.pca-sub { margin-top: var(--sp-1); font-size: 12px; line-height: 18px; color: var(--ink-faint); }
+.pca-row.tap { transition: transform var(--dur-press) var(--ease-out); }
+.pca-row.tap:active { transform: scale(var(--press-card)); }
+.pca-t.mine { color: #4A3D7A; }
+.pca-t.dft { color: #A89ECB; }
+.pca-go { margin-top: 2px; font-size: 13px; line-height: 20px; color: var(--primary-dark); }
+.pca-lock { margin-top: 2px; display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 18px; color: var(--ink-faint); }
+.pca-lock-ic { width: 12px; height: 12px; flex: 0 0 12px; opacity: .7; }
+.pca-ch { flex: 0 0 auto; margin-left: var(--sp-2); padding-top: 5px; font-size: 18px; line-height: 22px; color: #D5CCE8; }

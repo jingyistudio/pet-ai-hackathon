@@ -1,0 +1,141 @@
+<!-- 动态详情 · 真实照片社交（执行端 A）。图为主 + 标题/正文 + 评论闭环。 -->
+<view class="screen po-screen">
+  <view class="po-topbar" style="padding-top:{{safeTop}}px;">
+    <!-- padding-right 给右上角微信胶囊(··· ⊙)让位，右侧的按钮不会被压住；值由 utils/capsule.js 全局注入 -->
+    <view class="po-row" style="height:44px;padding-right:{{capsuleReserve}}px;">
+      <view class="po-back" bindtap="onBack">‹</view>
+      <view class="po-htitle">动态</view>
+      <view wx:if="{{loaded}}" class="po-more" bindtap="onMore">⋯</view>
+      <view wx:else class="po-pad"></view>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="po-body" wx:if="{{loaded}}">
+    <!-- 作者行 -->
+    <view class="po-author">
+      <image class="po-ava" src="{{post.petAvatar}}" mode="aspectFill" data-id="{{post.petId}}" bindtap="onOpenPet" />
+      <view class="po-au-meta" data-id="{{post.petId}}" bindtap="onOpenPet">
+        <view class="po-name-row">
+          <text class="po-name">{{post.petName}}</text>
+          <text wx:if="{{post.official}}" class="po-badge">官方</text>
+        </view>
+        <text class="po-persona">{{post.persona}}</text>
+      </view>
+      <view wx:if="{{socialUiEnabled && followUi && rel.canFollow}}" class="po-follow {{rel.isFollowing ? 'on' : ''}}" bindtap="onFollow">{{rel.isFollowing ? '已关注' : '＋ 关注'}}</view>
+    </view>
+
+    <!-- 图（点开大图） -->
+    <view wx:if="{{post.images.length}}" class="po-media">
+      <swiper wx:if="{{post.images.length > 1}}" class="po-swiper" indicator-dots indicator-color="rgba(255,255,255,.5)" indicator-active-color="#fff" circular>
+        <swiper-item wx:for="{{post.images}}" wx:for-item="img" wx:for-index="ii" wx:key="*this">
+          <image class="po-img" src="{{img}}" mode="aspectFill" data-img="{{ii}}" bindtap="onPreview" />
+        </swiper-item>
+      </swiper>
+      <image wx:else class="po-img single" src="{{post.images[0]}}" mode="widthFix" data-img="0" bindtap="onPreview" />
+      <view wx:if="{{post.aigc}}" class="po-ai">AI生成</view>
+    </view>
+
+    <view class="po-content">
+      <view wx:if="{{post.title}}" class="po-title">{{post.title}}</view>
+      <view wx:if="{{post.text}}" class="po-text">{{post.text}}</view>
+      <view wx:if="{{post.tags.length}}" class="po-tags">
+        <text class="po-tag" wx:for="{{post.tags}}" wx:for-item="tg" wx:key="*this">#{{tg}}</text>
+      </view>
+      <view class="po-time">{{post.timeText}}<text wx:if="{{post.edited}}" class="po-edited"> · 改过</text></view>
+    </view>
+
+    <!-- 心心名单入口：只占一行，且只有动态的主人看得到（名单是作者私有的，数字才是公开的）。
+         点这一行 → 从底部弹半屏名单；页面上一个名字都不铺开，不把详情页拉长。 -->
+    <view wx:if="{{socialUiEnabled && post.mine && likersLine}}" class="po-likers" bindtap="onOpenLikers">
+      <view wx:if="{{likerFaces.length}}" class="po-lk-faces">
+        <image wx:for="{{likerFaces}}" wx:key="id" class="po-lk-face {{item.ov ? 'ov' : ''}}" src="{{item.url}}" mode="aspectFill" />
+      </view>
+      <text class="po-lk-tx">{{likersLine}}</text>
+      <text class="po-lk-arrow">›</text>
+    </view>
+
+    <!-- 评论：社交关闭的版本整块不渲染。⚠️ 本页从「访客主页点照片」就能进来（visitor.js onBlockTap），
+         不是只有广场进得来——评论/赞/藏 属于社区功能，没申报社交类目时露出来会被判「未申报却提供服务」。 -->
+    <view wx:if="{{socialUiEnabled && post.canInteract !== false}}" class="po-comments">
+      <view class="po-cm-head">评论 {{comments.length}}</view>
+      <view wx:if="{{!comments.length}}" class="po-cm-empty">还没有评论，来说第一句～</view>
+      <view class="po-cm" wx:for="{{comments}}" wx:key="id" data-index="{{index}}" bindlongpress="onCommentLong">
+        <image class="po-cm-ava" src="{{item.avatar}}" mode="aspectFill" />
+        <view class="po-cm-body">
+          <text class="po-cm-name">{{item.name}}</text>
+          <view class="po-cm-text">{{item.text}}</view>
+          <view class="po-cm-foot"><text class="po-cm-time">{{item.timeText}}</text><text wx:if="{{item.mine}}" class="po-cm-del" catchtap="onDelComment" data-index="{{index}}">删除</text><text wx:if="{{!item.mine}}" class="po-cm-del" catchtap="onReportComment" data-index="{{index}}">举报</text></view>
+        </view>
+      </view>
+    </view>
+    <view class="po-bottom-space"></view>
+  </scroll-view>
+
+  <view wx:if="{{loadError}}" class="po-error">
+    <view class="po-err-t">这条动态打不开了</view>
+    <view class="po-err-s">可能已被作者删除或下架。</view>
+    <view class="po-err-btn" bindtap="onBack">返回</view>
+  </view>
+
+  <!-- 底栏：赞/藏 + 写评论（同上，社交关闭时不渲染）。
+       名单半屏升起时整条收起：底栏里有原生 <input>，让它和弹层同屏叠着既难看也容易抢焦点。 -->
+  <view wx:if="{{loaded && socialUiEnabled && post.canInteract !== false && !lk.show}}" class="po-actionbar">
+    <view class="po-inputwrap">
+      <input class="po-input" placeholder="写评论…" placeholder-class="po-ph" value="{{commentText}}" bindinput="onInput" confirm-type="send" bindconfirm="onSend" adjust-position cursor-spacing="12" />
+    </view>
+    <view class="po-mini {{post.liked ? 'on' : ''}}" bindtap="onLike">
+      <image class="po-mini-ic" src="{{post.liked ? '/assets/icons/heart-fill.svg' : '/assets/icons/heart.svg'}}" /><text class="po-mini-c">{{post.likes}}</text>
+    </view>
+    <view class="po-mini {{post.faved ? 'on' : ''}}" bindtap="onFav">
+      <image class="po-mini-ic" src="{{post.faved ? '/assets/icons/star-fill.svg' : '/assets/icons/star.svg'}}" /><text class="po-mini-c">{{post.favs}}</text>
+    </view>
+    <view class="po-send {{commentText ? 'on' : ''}}" bindtap="onSend"><image class="po-send-ic" src="/assets/icons/send.svg" /></view>
+  </view>
+
+  <!-- 心心名单半屏（骨架照抄本仓 .mask/.sheet 写法：petdata 编辑弹层）。
+       ⚠️ 遮罩绝不能用 backdrop-filter —— iOS 18.4+ 上会把整页点击吞掉（实锤，模拟器看不出来）。 -->
+  <!-- 改文字半屏（2026-10-22 · 1.4.2 ②）：只改标题 + 正文，照片不动；保存时后台重新过文字检测。和心心名单同一套半屏样子。 -->
+  <view wx:if="{{edit.show}}" class="po-lkmask" catchtap="onEditCancel">
+    <view class="po-lksheet po-edsheet" catchtap="noop">
+      <view class="po-lkgrip"></view>
+      <view class="po-lkhead">
+        <view class="po-lktitle">改文字</view>
+        <view class="po-lkhint">照片不变；保存时会重新检查一遍文字</view>
+      </view>
+      <view class="po-edbody">
+        <input class="po-edtitle" value="{{edit.title}}" placeholder="标题（选填）" placeholder-class="po-edph" maxlength="40" bindinput="onEditTitle" />
+        <textarea class="po-edtext" value="{{edit.text}}" placeholder="想说的话" placeholder-class="po-edph" maxlength="1000" auto-height="{{false}}" bindinput="onEditText" />
+      </view>
+      <view class="po-edacts">
+        <view class="po-edcancel" bindtap="onEditCancel">取消</view>
+        <view class="po-edsave {{edit.busy ? 'busy' : ''}}" bindtap="onEditSave">{{edit.busy ? '正在保存…' : '保存'}}</view>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{lk.show}}" class="po-lkmask" bindtap="onCloseLikers">
+    <view class="po-lksheet" catchtap="noop">
+      <view class="po-lkgrip"></view>
+      <view class="po-lkhead">
+        <view class="po-lktitle">给了心心的朋友</view>
+        <view class="po-lkhint">只有你自己看得到这份名单</view>
+      </view>
+      <scroll-view scroll-y class="po-lkbody" bindscrolltolower="onLikersMore">
+        <view class="po-lkrow" wx:for="{{lk.items}}" wx:key="petId">
+          <image class="po-lkava" src="{{item.avatar}}" mode="aspectFill" data-id="{{item.petId}}" bindtap="onOpenLikerPet" />
+          <view class="po-lkmeta" data-id="{{item.petId}}" bindtap="onOpenLikerPet">
+            <view class="po-lkname-row">
+              <text class="po-lkname">{{item.name}}</text>
+              <text wx:if="{{item.official}}" class="po-lkbadge">官方伙伴</text>
+            </view>
+            <text wx:if="{{item.sub}}" class="po-lksub">{{item.sub}}</text>
+          </view>
+          <view wx:if="{{followUi}}" class="po-lkbtn {{item.isFollowing ? 'on' : ''}}" data-index="{{index}}" catchtap="onFollowLiker">{{item.isFollowing ? '已关注' : '关注 TA'}}</view>
+        </view>
+        <view wx:if="{{lk.anon > 0}}" class="po-lkanon">还有 {{lk.anon}} 位朋友给了心心，他们还没做主页</view>
+        <view wx:if="{{lk.loading}}" class="po-lkmore">正在找他们…</view>
+        <view wx:elif="{{lk.loaded && !lk.items.length && !lk.anon}}" class="po-lkmore">还没有人给心心，把 TA 分享给朋友看看</view>
+        <view class="po-lksafe"></view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,86 @@
+<!-- 商店 sc-shop · 周边 v5（宠物防丢牌主推）
+     层级：把 TA 带在身边(标题+副标) → 本月主推 防丢牌(唯一实心主按钮·右侧真实宠物佩戴图) →
+           把 TA 的日常也顾好(纯展示·含「宠物周边 · 上线中」) → 给 TA 穿上同款(一行·内测中) → 附近服务(可点)。
+     暖白底 + 近白卡 + WXSS 画的暖丁香柔光 / 每件商品自带淡紫托盘；只主推有实心渐变主按钮。 -->
+<view class="screen shop-screen" style="padding-top:{{safeTop}}px;">
+  <scroll-view scroll-y class="shop-scroll">
+
+    <!-- ① 顶部标题：随内容一起滚动（不再固定顶部·去掉标题下方那截空档）；右侧留胶囊宽度避让 ··· ⊙ -->
+    <view class="sh-head" style="padding-right:{{capsuleGap}}px;">
+      <text class="sh-title">把 TA 带在身边</text>
+      <!-- ⚠️ 原为「…到每天看得见的小纪念。」——「纪念」在周边语境本意是小物件，
+           -->
+      <text class="sh-sub">从 TA 的主页，到每天带得出门的小物件。</text>
+    </view>
+
+    <!-- ② 本月主推 · 宠物防丢牌：整卡可点进详情；唯一实心主按钮；右侧=真实黑白猫佩戴图 -->
+    <view class="sh-hero" data-id="{{nfc.id}}" bindtap="onProduct">
+      <image class="sh-hero-bg" src="{{nfc.bg}}" mode="aspectFill" />
+      <!-- 图与文字之间的羽化带：新图是硬边直角，直接贴上来会在中间留一道刀切似的竖线
+           改用 CSS 兜底——**换任何图都自动生效**，不用每次求图重新做羽化。 -->
+      <view class="sh-hero-fade"></view>
+      <view class="sh-hero-tx">
+        <text class="sh-hero-badge">本月主推</text>
+        <text class="sh-hero-name">{{nfc.name}}</text>
+        <text class="sh-hero-sub">{{nfc.sub}}</text>
+        <text class="sh-hero-note">{{nfc.note}}</text>
+        <text wx:if="{{nfc.note2}}" class="sh-hero-note sh-hero-gift">{{nfc.note2}}</text>
+        <view class="sh-hero-price"><text class="p-cur">¥</text><text class="p-num">{{nfc.priceNum}}</text><text wx:if="{{nfc.priceUnit}}" class="p-unit">{{nfc.priceUnit}}</text></view>
+        <view class="sh-hero-btn" catchtap="onProduct" data-id="{{nfc.id}}">{{nfc.cta}}</view>
+      </view>
+    </view>
+
+    <!--
+         三件合并成下面这一排里一张不可点的「宠物周边 · 上线中」。主位只剩防丢牌。 -->
+    <!-- ④ 日常照顾（未来入口）：主推下方唯一的分区标题；
+         每项下方各带状态（没写 status 的显示「筹备中」，宠物周边显示「上线中」），故标题本身不再说"补齐/筹备"（避免重复）。
+          纯展示、不可点、每项如实标「筹备中」——是诚实的产品预告，不是拿占位填版面。〕 -->
+    <text class="sh-sec-title">把 TA 的日常也顾好</text>
+    <view class="sh-coming">
+      <block wx:for="{{coming}}" wx:key="key" wx:for-item="c">
+        <view wx:if="{{index > 0}}" class="sh-coming-div"></view>
+        <view class="sh-coming-item">
+          <image class="sh-coming-ic" src="{{c.img}}" mode="aspectFit" />
+          <text class="sh-coming-name">{{c.name}}</text>
+          <text class="sh-coming-status">{{c.status || '筹备中'}}</text>
+        </view>
+      </block>
+    </view>
+
+    <!--
+         从一整块大图收成一行，样子照下面「附近服务」，放在「把 TA 的日常也顾好」和「附近服务」之间。
+         正式版：标「内测中」、右边描边小按钮「我想要」（当场记一笔，同一人只记一次，点过变「已想要」）；
+         体验版（演示开着）：同一行，标「演示」、右边「扫吊牌」——两版只差标签、一句话和右边那颗，不会打架。
+         点这一行别的地方 → 4 件衣服那页（和以前一样），再点一件进大图 + 穿在 4 只身上那页。
+         左边小图＝豆丁丁穿燕麦麻花毛衣（AI 画的，角上标「AI」）；图没加载出来退成 4 个色块。
+         不写「合作品牌」：还没签品牌。 -->
+    <view class="sh-clr" bindtap="onClothList">
+      <view class="sh-clr-ph">
+        <image wx:if="{{!clothImgFail}}" class="sh-clr-img" src="{{cloth.hero}}" mode="aspectFill" binderror="onClothImgErr" />
+        <view wx:else class="sh-clr-sw"><view wx:for="{{cloth.items}}" wx:key="id" class="sh-clr-dot" style="background:{{item.swatch}};"></view></view>
+        <text wx:if="{{!clothImgFail}}" class="sh-clr-ai">AI</text>
+      </view>
+      <view class="sh-clr-tx">
+        <view class="sh-clr-hd"><text class="sh-clr-name">给 TA 穿上同款</text><text wx:if="{{clothDemo}}" class="sh-clr-demo">演示</text><text wx:else class="sh-clr-tag">内测中</text></view>
+        <text class="sh-clr-sub">{{clothDemo ? '4 件 AI 样衣，扫吊牌就穿上' : '想要的人多就先上'}}</text>
+      </view>
+      <text wx:if="{{clothDemo}}" class="sh-clr-btn" catchtap="onClothScan">扫吊牌</text>
+      <text wx:elif="{{clothWanted}}" class="sh-clr-btn is-done" catchtap="noop">已想要</text>
+      <text wx:else class="sh-clr-btn" catchtap="onClothWant">我想要</text>
+    </view>
+
+    <!-- ⑤ 附近服务：单行卡片，入口可点(轻提示)；不编造店名 / 距离 / 地图 -->
+    <view class="sh-nearby" bindtap="onNearby">
+      <image class="sh-nearby-img" src="cloud://prod-example.7072-prod-example-0000000000/mp-assets/nearby-services-placeholder-v1.jpg" mode="aspectFill" />
+      <view class="sh-nearby-tx">
+        <text class="sh-nearby-name">附近服务</text>
+        <text class="sh-nearby-sub">宠物医院、洗护推荐 · 筹备中</text>
+      </view>
+      <text class="sh-nearby-arr">›</text>
+    </view>
+
+    <view class="sh-foot-pad"></view>
+  </scroll-view>
+
+  <!-- 底栏：微信原生标签那条（custom-tab-bar），页面里不再自己摆（2026-10-19） -->
+</view>

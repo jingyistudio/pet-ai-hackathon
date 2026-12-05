@@ -1,0 +1,158 @@
+<view class="screen boarding-screen" style="padding-top:{{safeTop}}px;">
+  <!-- 干净浅色头（不再是浓紫大色块） -->
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位，右侧 moodmold 标不会被压住。值由 utils/capsule.js 全局注入 -->
+  <view class="bd-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="bd-back" bindtap="onBack"><text class="bk">‹</text>返回</view>
+    <text class="bd-brand">moodmold</text>
+  </view>
+  <view class="bd-head">
+    <view class="bd-title">寄养信息卡</view>
+    <view class="bd-sub">点几下就好，发给寄养人 TA 就安心</view>
+  </view>
+
+  <scroll-view scroll-y class="boarding-body">
+    <!-- 宝贝头卡：身份 + 「健康资料已带·去改」 -->
+    <view class="preview-card">
+      <view class="pc-av"><image src="{{pet.avatar}}" mode="aspectFill" /></view>
+      <view class="pc-main">
+        <view class="pc-name">{{pet.name}}</view>
+        <view class="pc-sub" wx:if="{{pet.breedAge || pet.personaStr}}">{{pet.breedAge}}{{pet.breedAge && pet.personaStr ? ' · ' : ''}}{{pet.personaStr}}</view>
+      </view>
+      <view wx:if="{{pet.hasAuto}}" class="pc-auto" catchtap="onGoPetData">健康资料已带<text class="pc-auto-go"> 去改</text></view>
+    </view>
+
+    <!--
+         老后端没有这个接口 → notes 为空 → 整块不出。 -->
+    <view wx:if="{{notes.length}}" class="nt-card">
+      <view class="nt-h"><text class="nt-t">这几天的照看记录</text><text class="nt-s">朋友在照护卡上记的</text></view>
+      <view wx:for="{{notes}}" wx:key="id" class="nt-row {{item.hidden ? 'is-hidden' : ''}}">
+        <view class="nt-main">
+          <view class="nt-meta">{{item.when}} · {{item.who}}{{item.hidden ? ' · 已藏起来' : ''}}</view>
+          <view class="nt-body">{{item.body}}</view>
+        </view>
+        <text class="nt-act" data-id="{{item.id}}" bindtap="onToggleNoteHidden">{{item.hidden ? '放回去' : '藏起来'}}</text>
+      </view>
+      <view wx:if="{{notesNext}}" class="nt-more" bindtap="onMoreNotes">{{notesLoading ? '正在加载…' : '看更早的'}}</view>
+    </view>
+
+    <!--
+         原来它会原样出现在朋友看的照护卡上，却没有地方能选「不带」。 -->
+    <view wx:if="{{aiRecap}}" class="recap-card {{recapOn ? '' : 'is-off'}}">
+      <view class="recap-h">
+        <text class="recap-badge">AI 近况</text><text class="recap-sub">根据 TA 最近的记录</text>
+        <switch class="recap-sw" checked="{{recapOn}}" color="#7C6BB0" bindchange="onToggleRecap" />
+      </view>
+      <view class="recap-body">{{aiRecap}}</view>
+      <view class="recap-note">{{recapOn ? '这段会出现在照护卡上，朋友看得到' : '不带：照护卡上不会出现这段'}}</view>
+    </view>
+
+    <view class="grp" wx:for="{{groups}}" wx:key="key">
+      <view class="grp-lbl">{{item.label}}<text wx:if="{{item.hint}}" class="grp-hint"> · {{item.hint}}</text></view>
+      <view class="chips">
+        <view class="chip {{c.on ? 'on' : ''}}" wx:for="{{item.chips}}" wx:for-item="c" wx:key="label" data-g="{{item.key}}" data-label="{{c.label}}" bindtap="onToggleChip">{{c.label}}</view>
+        <view class="chip add" data-g="{{item.key}}" bindtap="onAddCustom">＋ 自定义</view>
+      </view>
+      <!--
+           填的时候就告诉主人，并给同一个开关（和性格页那一行共用）。照护卡本身照旧给照看的人。 -->
+      <view wx:if="{{alongOn && (item.key === 'fears' || item.key === 'habit' || item.key === 'comfort' || item.key === 'toilet')}}" class="grp-share">
+        <text class="grp-share-t">{{alongShare[item.key] ? '朋友来 TA 的主页也能看到' : '只有你和帮你照看的人看得到'}}</text>
+        <switch class="recap-sw" checked="{{alongShare[item.key]}}" color="#7C6BB0" data-k="{{item.key}}" bindchange="onToggleAlongShare" />
+      </view>
+      <input wx:if="{{item.key==='feeding'}}" class="bd-input feed-what" data-k="feedWhat" value="{{card.feedWhat}}" bindinput="onField" placeholder="吃什么牌子、每顿多少（选填）" placeholder-class="bd-ph" maxlength="40" />
+    </view>
+
+    <!--
+         「听得懂坐下、等一下」这时候最有用。和主人主页右排「加本领」同一张清单、存同一份，照护卡舞台右边和朋友主页右排都显示。
+         只有预设词、没有「＋ 自定义」（不开自由填写＝不用过内容检测）；点了就存（boarding.js onSkillChip）。狗 / 猫、有真宠物才出。 -->
+    <view wx:if="{{skillOn}}" class="grp">
+      <view class="grp-lbl">TA 会的本领<text class="grp-hint"> · 最多挑 3 样，主页上也会显示</text></view>
+      <view class="chips">
+        <view class="chip {{c.on ? 'on' : ''}}" wx:for="{{skillChips}}" wx:for-item="c" wx:key="label" data-label="{{c.label}}" bindtap="onSkillChip">{{c.label}}</view>
+      </view>
+    </view>
+
+    <!-- 紧急联系：从「主人信息」自动带出(只读，去那改) + 主人回来日期 -->
+    <view class="grp">
+      <view class="grp-lbl">紧急联系</view>
+      <view class="owner-box" bindtap="onGoOwner">
+        <block wx:if="{{owner.phone || owner.wechat}}">
+          <view class="ob-row"><text class="ob-k">电话</text><text class="ob-v">{{owner.phone || '—'}}</text></view>
+          <view wx:if="{{owner.wechat}}" class="ob-row"><text class="ob-k">微信</text><text class="ob-v">{{owner.wechat}}</text></view>
+          <view wx:if="{{owner.backup}}" class="ob-row"><text class="ob-k">备用</text><text class="ob-v">{{owner.backup}}</text></view>
+          <view wx:if="{{owner.emergencyVet}}" class="ob-row"><text class="ob-k">急诊</text><text class="ob-v">{{owner.emergencyVet}}</text></view>
+          <view wx:if="{{owner.canTreat}}" class="ob-ok">✓ 紧急时可先送医（费用主人承担）</view>
+          <view class="ob-go">去改联系方式 ›</view>
+        </block>
+        <view wx:else class="ob-empty">＋ 留个电话和急诊医院，寄养、走失都自动带上 ›</view>
+      </view>
+      <view class="ret-row">
+        <text class="ret-lbl">主人预计回来</text>
+        <picker mode="date" value="{{card.returnDate}}" bindchange="onReturnDate"><view class="ret-pick {{card.returnDate ? '' : 'ph'}}">{{card.returnDate || '选择日期'}}</view></picker>
+      </view>
+    </view>
+
+    <!-- 特别叮嘱（选填，渐进披露） -->
+    <view wx:if="{{!showNote}}" class="note-add" bindtap="onShowNote">＋ 加一句特别叮嘱（选填）</view>
+    <view wx:else class="grp">
+      <view class="grp-lbl">特别叮嘱<text class="grp-hint"> · 选填</text></view>
+      <textarea class="bd-area" data-k="note" value="{{card.note}}" bindinput="onField" placeholder="睡前习惯、爱吃的零食…" placeholder-class="bd-ph" maxlength="200" auto-height />
+    </view>
+
+    <!-- 一个主行动 + 复制 -->
+    <view class="bd-primary" bindtap="onOpenHandoff">生成交接卡 · 发给寄养人 / 店</view>
+    <view class="bd-ghost" bindtap="onCopy">复制文字版</view>
+    <view class="bd-foot">生成一张限时交接卡：寄养人 / 店家扫码就能看照护要点和你的联系方式，不用注册。拿到这张码的人都看得到，转手也一样。只显示照护信息，你私下记的内容永远不会出现。到期或你随时作废后，卡就打不开了。</view>
+    <view class="bd-tailpad"></view>
+  </scroll-view>
+
+  <!-- 交接卡·限时二维码 sheet（冷启动§C）：生成/复用限时 token → 二维码 + 发好友 + 保存 + 作废 -->
+  <view wx:if="{{showHandoff}}" class="ho-mask" bindtap="onCloseHandoff">
+    <view class="ho-sheet" catchtap="onNoop">
+      <view class="ho-grip"></view>
+      <view class="ho-title">{{pet.name}} 的交接卡</view>
+      <view class="ho-sub">店家 / 寄养人扫下面的码，或点「发给微信好友」，就能只读看照护卡。只含照护信息 · 你私下记的内容不会出现。</view>
+
+      <view wx:if="{{ho.loading}}" class="ho-loading">生成中…</view>
+
+      <block wx:elif="{{ho.token}}">
+        <view class="ho-qr-wrap">
+          <image wx:if="{{ho.qrImage}}" class="ho-qr" src="{{ho.qrImage}}" mode="widthFix" bindtap="onSaveQr" />
+          <view wx:else class="ho-qr-fallback">二维码暂时生成不了，可先点「发给微信好友」把卡发过去</view>
+        </view>
+        <view wx:if="{{ho.expiryText}}" class="ho-expiry">有效期至 {{ho.expiryText}}<text wx:if="{{ho.daysLeft >= 0}}"> · 剩 {{ho.daysLeft}} 天</text></view>
+
+        <button class="ho-btn primary" open-type="share" hover-class="none">发给微信好友</button>
+        <view wx:if="{{ho.qrImage}}" class="ho-btn" bindtap="onSaveQr">保存二维码到相册</view>
+
+        <!-- 换新前先选有效期（和无卡分支同一排 chips，共用 hoDays/hoCustomDate） -->
+        <view class="ho-lbl">重新生成的有效期</view>
+        <view class="chips">
+          <view class="chip {{!hoCustomDate && hoDays===7 ? 'on' : ''}}" data-d="7" bindtap="onPickHoDays">7 天</view>
+          <view class="chip {{!hoCustomDate && hoDays===14 ? 'on' : ''}}" data-d="14" bindtap="onPickHoDays">14 天</view>
+          <view class="chip {{!hoCustomDate && hoDays===30 ? 'on' : ''}}" data-d="30" bindtap="onPickHoDays">30 天</view>
+          <picker mode="date" value="{{hoCustomDate}}" start="{{hoMinDate}}" end="{{hoMaxDate}}" bindchange="onPickHoDate">
+            <view class="chip {{hoCustomDate ? 'on' : ''}}">{{hoCustomDate || '自定义日期'}}</view>
+          </picker>
+        </view>
+        <view class="ho-btn" bindtap="onRegenHandoff">重新生成（{{hoDays}} 天有效 · 旧的立即失效）</view>
+        <view class="ho-btn danger" bindtap="onRevokeHandoff">作废这张卡</view>
+      </block>
+
+      <block wx:else>
+        <view class="ho-lbl">有效期</view>
+        <view class="chips">
+          <view class="chip {{!hoCustomDate && hoDays===7 ? 'on' : ''}}" data-d="7" bindtap="onPickHoDays">7 天</view>
+          <view class="chip {{!hoCustomDate && hoDays===14 ? 'on' : ''}}" data-d="14" bindtap="onPickHoDays">14 天</view>
+          <view class="chip {{!hoCustomDate && hoDays===30 ? 'on' : ''}}" data-d="30" bindtap="onPickHoDays">30 天</view>
+          <picker mode="date" value="{{hoCustomDate}}" start="{{hoMinDate}}" end="{{hoMaxDate}}" bindchange="onPickHoDate">
+            <view class="chip {{hoCustomDate ? 'on' : ''}}">{{hoCustomDate || '自定义日期'}}</view>
+          </picker>
+        </view>
+        <view class="ho-gen" bindtap="onGenHandoff">生成限时交接码（{{hoDays}} 天有效）</view>
+        <view class="ho-gen-hint">生成后可随时作废；作废后这张码就打不开了。</view>
+      </block>
+
+      <view class="ho-close" bindtap="onCloseHandoff">关闭</view>
+    </view>
+  </view>
+</view>

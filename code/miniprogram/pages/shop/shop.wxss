@@ -1,0 +1,138 @@
+@import "../../styles/tokens.wxss";
+
+/* 周边页 v5 · 宠物防丢牌主推 · soft-light
+   暖白底 #FDFBFA；近白卡 + 每件商品自带「淡紫托盘」(bg 贴合各自商品图的淡紫底 → 无硬边)；
+   墨蓝黑字，低饱和淡紫为唯一强调色；只有主推有实心渐变主按钮。配色 / 间距 / 圆角对齐参考图。
+   柔光 / 椭圆 / 阴影全由 WXSS 画；只有商品图 + 附近缩略图 + 补齐三张小插画用图片。 */
+page { background: #FDFBFA; }
+/* 🔴 底色最后 15% 转向 #EFE8F4：理由同 pkg-social/social/social.wxss .social-screen 上方那段注释
+   （自绘底栏顶边是半透明淡紫，冷白页底撞上去会露一条白边）。上面 85% 不变。 */
+.shop-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(180deg, #FDFBFA 0%, #FDFBFA 85%, #EFE8F4 100%); }
+.shop-scroll { flex: 1; min-height: 0; width: 100%; box-sizing: border-box;
+  /*
+     76 是按"最后一块内容一个像素都不许被挡"算的（46 底栏 + 26 实色拱形 + 4 呼吸），
+     但拱形 .mm-arc 是个 600px 宽的椭圆、只在屏幕正中最高，两侧迅速收到 0——
+     按最高点给整页留白，等于全宽都为中间那一小段买单，落在眼里就是一大块死白。
+     66 = 46 + 20：最后那张「附近服务」卡的底边中段会轻轻探进拱形 ~6px（圆角那一点），
+     两侧完全不挡；省下的 10px 加上 .sh-foot-pad 的 6px，一起给了上面那张卡。
+     ⚠️ 这一页最后一块是不可滑动的静态卡才敢这么收；换成需要看清底边的内容要调回 76。 */
+  /* 🔴 2026-09-14 起留白不写在 padding-bottom 上：微信 scroll-view 会把 padding 当成视口往里缩，
+     改由末尾的 .sh-foot-pad 撑，数值照上面算的 66（foot-pad 原来是 0），滚到底时看起来和以前一样。 */
+  padding: 2px 18px 0; }
+
+/* ── ① 顶部标题：随内容滚动（不固定）·和下方卡片左对齐(scroll 已有 18px 边距故 left 0) ── */
+.sh-head { padding: 4px 0 8px; }
+.sh-title { display: block; font-size: 21px; font-weight: 500; color: var(--ink-deep); line-height: 1.2; letter-spacing: .3px; }
+.sh-sub { display: block; margin-top: 5px; font-size: 11.5px; font-weight: var(--fw-regular); color: #9187BE; line-height: 1.4; }
+
+/* ── ② 本月主推 · 宠物防丢牌 ── 唯一强主角：整卡背景=烤好的淡粉场景图（左侧留白）；整卡可点。
+   渐变/羽化已烤进背景图 → 真机当普通图渲染 = 平滑过渡必现（不靠 WXSS 蒙版叠原生 image·真机不生效）。 */
+.sh-hero {
+  position: relative; overflow: hidden; margin-top: 11px;
+  min-height: 188px; border-radius: 22px; background: #FBF3F6;
+  box-shadow: 0 14px 32px rgba(122,96,168,.11);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.sh-hero:active { transform: scale(var(--press-card)); }
+/* 整卡背景平图：丁香渐变 + 右侧猫咪佩戴图 + 左缘羽化融入，全烤进这一张（真机必现渐变） */
+.sh-hero-bg { position: absolute; right: 0; top: 0; width: 54%; height: 100%; z-index: 0; display: block; background: linear-gradient(160deg, #F4ECF6 0%, #FBF3F6 100%); }
+/* 羽化带：让左边那块淡粉「漫进」照片，而不是在照片上糊一层白雾。
+      第一版失败的原因（量过才知道）：照片左缘其实是沙发暗部 #6F5644（深棕），
+      拿近白的 #FBF3F6 去压，在深色上就显成一层白雾——看着像蒙了层塑料膜。
+   解法两点：
+     ① 颜色从卡片底色换成更有色相的淡丁香粉 #F0E4EE，压在深色上读作"粉"而不是"白"；
+     ② 过渡拉长（18%→30%）且前段就开始掉透明度，避免出现一条明显的实色带。
+   ⚠️ 别把它调回接近白的颜色，也别再缩窄——两者都会让白雾回来。 */
+.sh-hero-fade {
+  position: absolute; top: 0; bottom: 0; left: 44%; width: 30%; z-index: 1;
+  background: linear-gradient(to right,
+    #F0E4EE 0%,
+    rgba(240,228,238,.92) 18%,
+    rgba(240,228,238,.62) 42%,
+    rgba(240,228,238,.28) 70%,
+    rgba(240,228,238,0) 100%);
+  pointer-events: none;
+}
+/* 文字列：浮在背景图左侧的近白区，宽度收住不与佩戴图打架 */
+.sh-hero-tx { position: relative; z-index: 2; padding: 10px 4px 10px 18px; width: 45%; max-width: 45%; box-sizing: border-box; }
+.sh-hero-badge { display: inline-flex; align-items: center; padding: 3.5px 11px; border-radius: var(--r-pill); background: #E7E0F4; color: #6E5AAE; font-size: 11px; font-weight: var(--fw-medium); }
+/* 商品名=主推卡主角，撑满文字列（对齐参考图，比页面标题更醒目） */
+.sh-hero-name { display: block; margin-top: 7px; font-size: 18px; font-weight: 500; color: var(--ink-deep); line-height: 1.2; white-space: nowrap; letter-spacing: .2px; }
+.sh-hero-sub { display: block; margin-top: 5px; font-size: 12px; font-weight: var(--fw-medium); color: #6E5AAE; line-height: 1.35; }
+.sh-hero-note { display: block; margin-top: 3px; font-size: 10px; font-weight: var(--fw-regular); color: #A79BCB; line-height: 1.35; }
+.sh-hero-gift { margin-top: 1px; color: #8C74C6; }
+.sh-hero-price { margin-top: 7px; display: flex; align-items: baseline; color: #7C6BC4; }
+.p-cur { font-size: 13px; font-weight: var(--fw-medium); }
+.p-num { font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: .4px; }
+.p-unit { margin-left: 4px; font-size: 11.5px; font-weight: var(--fw-regular); color: #A79BCB; }
+/* 全页唯一实心渐变主按钮（低饱和淡紫 · 参考图配色） */
+.sh-hero-btn {
+  margin-top: 9px; height: 35px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; color: #fff; font-size: 13.5px; font-weight: var(--fw-medium); white-space: nowrap;
+  background: linear-gradient(135deg, #9C90D8, #B0A2E6);
+  box-shadow: 0 10px 20px rgba(140,120,210,.30);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.sh-hero-btn:active { transform: scale(var(--press-btn)); }
+
+/* ── 分区标题（2026-10-04 起只剩「把 TA 的日常也顾好」一块；原③钥匙扣/帽子/手办卡样式已随卡删除） */
+.sh-sec-title { display: block; margin: 10px 2px 7px; font-size: 15.5px; font-weight: 500; color: var(--ink-deep); }
+.sh-sec-title.tight { margin-bottom: 4px; }
+
+/* ── ④ 正在慢慢补齐 ── 低强调浅丁香面板：四项横排 + 细线分隔 + 各自状态（筹备中 / 宠物周边「上线中」）；不可点、无按钮（紧凑对齐参考） */
+.sh-coming { display: flex; align-items: stretch; padding: 7px 8px 6px; border-radius: 15px; background: #F7F4FB; }
+.sh-coming-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sh-coming-ic { width: 28px; height: 30px; }
+.sh-coming-name { font-size: 12px; font-weight: var(--fw-medium); color: #6E5AAE; }
+.sh-coming-status { font-size: 10.5px; font-weight: var(--fw-regular); color: #A99DCC; letter-spacing: 1px; }
+.sh-coming-div { width: 1px; margin: 8px 0; background: rgba(172,143,218,.16); }
+
+/* ── ⑤ 附近服务 ── 低强调浅丁香卡：缩略图 + 文字 + 箭头；整卡可点(轻提示)（紧凑对齐参考） */
+/*
+   它是整页最后一块，上面每一组卡都比它高，6px 让它扁成一条细缝、像没做完的边角料。
+   14 之后整卡约 58px 高，和上一组「猫粮/狗粮/日用品」的分量对得上。
+   这 16px 是从下面那块永远空着的底部留白里挪过来的，整页总高不变。 */
+.sh-nearby {
+  margin-top: 8px; display: flex; align-items: center; gap: 11px;
+  padding: 14px 12px; border-radius: 15px; background: #F7F4FB;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.sh-nearby:active { transform: scale(var(--press-card)); }
+.sh-nearby-img { flex: 0 0 auto; width: 34px; height: 30px; border-radius: 9px; background: #EFEAF6; }
+.sh-nearby-tx { flex: 1; min-width: 0; }
+.sh-nearby-name { display: block; font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.sh-nearby-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: var(--fw-regular); color: #9187BE; }
+.sh-nearby-arr { flex: 0 0 auto; font-size: 20px; color: #C9BFE6; }
+
+/* 高度 6→0（2026-08-10）：.shop-scroll 的 padding-bottom 已经把底部留白算全了，
+   以后要在末尾补版权行/说明文字时，这里是现成的落点。 */
+/* 底部垫高：接替 .shop-scroll 原来的 padding-bottom（2026-09-14，原因见那条注释）。数值不变＝66 + 安全区。 */
+.sh-foot-pad { height: calc(66px + env(safe-area-inset-bottom)); }
+
+/* 给 TA 穿上同款（10-14 第二版 · 收成一行）：底色 / 圆角 / 内距照「附近服务」(.sh-nearby)，左图 46px；
+   右边描边小按钮——这一屏的实心主按钮只给上面的身份牌。点过「我想要」变灰字「已想要」。 */
+.sh-clr {
+  margin-top: 8px; display: flex; align-items: center; gap: 11px;
+  padding: 11px 12px; border-radius: 15px; background: #F7F4FB;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.sh-clr:active { transform: scale(var(--press-card)); }
+.sh-clr-ph { position: relative; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 11px; overflow: hidden; background: #fff; }
+.sh-clr-img { display: block; width: 100%; height: 100%; }
+/* AI 画的图要标出来（版本描述写了「AI 生成的内容均有标注」）；46px 放不下「AI 生成」四个字，角上只写 AI */
+.sh-clr-ai { position: absolute; right: 2px; bottom: 2px; padding: 0 3px; border-radius: 4px; font-size: 8px; line-height: 12px; color: #fff; background: rgba(110, 88, 160, .72); }
+.sh-clr-sw { height: 100%; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 4px; padding: 6px; box-sizing: border-box; }
+.sh-clr-dot { width: 13px; height: 13px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .06); }
+.sh-clr-tx { flex: 1; min-width: 0; }
+.sh-clr-hd { display: flex; align-items: center; gap: 6px; }
+.sh-clr-name { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-deep); white-space: nowrap; }
+/* 「内测中」：浅紫小标（不用黄——黄色只给体验版的「演示」） */
+.sh-clr-tag { flex: none; height: 17px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 10px; font-weight: var(--fw-regular); color: #8C7BBF; background: #EDE7F7; }
+.sh-clr-demo { flex: none; height: 17px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 10px; font-weight: 500;
+  color: #8A5A00; background: #FFF1CF; border: 1px solid rgba(200, 150, 40, .35); }
+.sh-clr-sub { display: block; margin-top: 3px; font-size: 11px; font-weight: var(--fw-regular); color: #9187BE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-clr-btn { flex: none; height: 30px; padding: 0 13px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 500; color: var(--primary-dark);
+  background: #fff; border: 1px solid rgba(150, 120, 200, .4); transition: transform var(--dur-press) var(--ease-out); }
+.sh-clr-btn:active { transform: scale(var(--press-btn)); }
+.sh-clr-btn.is-done { color: var(--ink-faint); border-color: rgba(150, 120, 200, .2); background: transparent; }
+.sh-clr-btn.is-done:active { transform: none; }

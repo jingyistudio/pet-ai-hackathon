@@ -1,0 +1,45 @@
+<view class="gen-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位：不让位「✕ 取消」正好压在胶囊底下点不到。
+       值由 utils/capsule.js 全局注入；−26 是因为 .gen-screen 自己已经有 26px 左右内距，
+       胶囊避让量是从【屏幕右沿】算的，不减掉会多让 26px、✕ 离胶囊太远。 -->
+  <view class="gen-top" style="padding-right:{{capsuleReserve - 26}}px;">
+    <text class="gen-kicker">正在给 TA 画一张</text>
+    <view class="gen-cancel" bindtap="onCancel">✕</view>
+  </view>
+
+  <block wx:if="{{!failed}}">
+    <!-- 舞台:柔光圆 + 呼吸光晕 + 接地投影；完成时 TA 的透明形象浮现、站定 -->
+    <view class="stagearea {{revealed ? 'revealed' : ''}}">
+      <view class="spot">
+        <view class="disc"></view>
+        <view class="aura" style="opacity:{{auraOpacity}}"></view>
+        <view class="ground"></view>
+        <image wx:if="{{revealImg}}" class="pet" src="{{revealImg}}" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="gen-panel">
+      <view class="stagebox">
+        <view class="line {{index === stepIdx ? 'on' : ''}}" wx:for="{{steps}}" wx:key="*this">{{item}}</view>
+        <!-- ⚠️ 原为「{{name}} 来啦」——「来啦」是降临语义，和建宠页的「唤醒/诞生」连起来就是一条复活叙事。
+             -->
+        <view class="line done-line {{pct >= 100 ? 'on' : ''}}">{{name}} 的主页做好了</view>
+      </view>
+      <view class="bar"><view class="fill" style="width:{{pct}}%"></view></view>
+      <text class="gen-wait">好东西，值得等一下</text>
+    </view>
+  </block>
+
+  <!-- 失败态：只给「重新生成 / 换照片」。B4：不再用示例橙猫冒充用户结果
+       第二颗按钮（2026-09-19 M-CREATE-RETRY）：按字办事，由 onSecondary 分派——「先回去看看」回上一页，「换一张照片」换照片；
+       照片里没有小动物 / 画不了这张时两颗按钮本来就是同一件事，failSecondaryText 给空、整颗不显示。 -->
+  <view wx:if="{{failed}}" class="gen-fail">
+    <image class="gen-fail-ic" src="/assets/icons/mood-cry.svg" />
+    <view class="gen-fail-tt">{{failTitle}}</view>
+    <view class="gen-fail-sub">{{failSub}}</view>
+    <view class="gen-fail-btns">
+      <view class="gen-fail-btn primary" bindtap="onRetry">{{failPrimaryText}}</view>
+      <view wx:if="{{failSecondaryText}}" class="gen-fail-btn" bindtap="onSecondary">{{failSecondaryText}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,110 @@
+<!-- 统一结算 sc-order · 单页结算（收货地址 + 商品 + 合计 + 去支付） -->
+<view class="oc-screen">
+  <view class="oc-top" style="padding-top:{{safeTop}}px;">
+    <view class="oc-back" bindtap="onBack">‹</view>
+    <view class="oc-toptitle">确认订单</view>
+    <view class="oc-top-pad"></view>
+  </view>
+
+  <scroll-view scroll-y class="oc-body">
+    <!-- 收货地址（2026-10-18 · 小程序内完整购物流程）：全款实物单在这里选。点一下 → 直接调起微信地址簿，一个字不用打
+         预约金老单（商品已下架）不收地址，保留原来那句话。 -->
+    <view wx:if="{{needAddr}}" class="oc-card oc-addr" bindtap="onPickAddress">
+      <image class="oc-addr-ic" src="/assets/icons/pin.svg" />
+      <view class="oc-addr-main">
+        <block wx:if="{{addr}}">
+          <view class="oc-addr-who">{{addr.name}}<text class="oc-addr-ph">{{addr.phone}}</text></view>
+          <view class="oc-addr-det">{{addr.detail}}</view>
+        </block>
+        <block wx:else>
+          <view class="oc-addr-who">选择收货地址</view>
+          <view class="oc-addr-det">从微信地址簿点一下就行，不用打字</view>
+        </block>
+      </view>
+      <view class="oc-addr-go">{{addr ? '更换 ›' : '›'}}</view>
+    </view>
+    <view wx:else class="oc-tip">
+      <image class="oc-tip-ic" src="/assets/icons/message.svg" />
+      <view class="oc-tip-main">
+        <view class="oc-tip-t">付完预约金，客服来找你</view>
+        <view class="oc-tip-s">我们会跟你确认 TA 的形象和款式、把效果图发给你看；确认满意后再谈尾款和收货地址。</view>
+      </view>
+    </view>
+
+    <!-- 商品 -->
+    <view class="oc-card">
+      <view class="oc-item" wx:for="{{items}}" wx:key="index">
+        <image class="oc-thumb" src="{{item.img}}" mode="aspectFill" />
+        <view class="oc-item-main">
+          <view class="oc-item-name">{{item.name}}</view>
+          <view wx:if="{{item.spec}}" class="oc-item-spec">{{item.spec}}</view>
+          <view class="oc-item-row2">
+            <text class="oc-item-price">¥{{item.priceYuan}}</text>
+            <text class="oc-item-qty">×{{item.qty}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="oc-delivery">{{delivery}}</view>
+    </view>
+
+    <!-- 绑定主页 / 定制 -->
+    <view class="oc-card">
+      <!-- 🔁 排 bug 6-6（2026-10-13）：牌是空白件、没有 NFC，下单时也不绑哪一只——以前这里说下单就把牌关联到主页、还摆一张宠物卡。
+           说实话：收到后自己扫背面的码，绑给家里那一只（和商品页「收到后扫一下背面」那一步同一句）。 -->
+      <block wx:if="{{primaryType==='nfc'}}">
+        <view class="oc-sec-tt">收到之后</view>
+        <view class="oc-nfc-how">扫一下背面的码，绑给家里那一只。家里有几只就买几枚，各绑各的。</view>
+      </block>
+      <block wx:else>
+        <view class="oc-sec-tt">定制素材<text class="i">用 TA 的形象来制作</text></view>
+        <view class="oc-bind">
+          <image src="{{pet.avatar}}" mode="aspectFill" />
+          <view class="oc-bind-main"><view class="oc-bind-name">{{pet.name}} 的形象</view><view class="oc-bind-sub">将用这张形象图来制作</view></view>
+          <!-- 多只宝贝时能换（2026-09-19 · shop-11）：原来固定第一只、没法换 -->
+          <view wx:if="{{pets.length > 1}}" class="oc-bind-switch" bindtap="onSwitchPet">换一只 ›</view>
+        </view>
+        <view class="oc-engrave">
+          <text class="oc-engrave-lbl">定制文字（可选）</text>
+          <input class="oc-engrave-input" placeholder="例如：{{pet.name || 'TA'}} · 2026" placeholder-class="oc-ph" value="{{engrave}}" bindinput="onEngrave" />
+        </view>
+      </block>
+    </view>
+
+    <!-- 金额明细 -->
+    <!-- 金额三行：把「总价 / 现在付多少 / 还差多少」一次说清。
+         少了任何一行，用户看到手办只扣 ¥99 都会以为捡漏或被少收。 -->
+    <view class="oc-card oc-amt">
+      <view class="oc-amt-row"><text class="oc-amt-lbl">商品总价</text><text class="oc-amt-v">¥{{totalYuan}}</text></view>
+      <view wx:if="{{isDeposit}}" class="oc-amt-row"><text class="oc-amt-lbl">尾款（客服确认后再付）</text><text class="oc-amt-v">¥{{balanceYuan}}</text></view>
+      <view class="oc-amt-row"><text class="oc-amt-lbl">运费</text><text class="oc-amt-v">包邮</text></view>
+      <view class="oc-amt-row oc-amt-total"><text class="oc-amt-lbl">{{isDeposit ? '现在支付预约金' : '实付'}}</text><text class="oc-amt-big">¥{{depositYuan}}</text></view>
+    </view>
+
+    <!-- 退款规则必须在【付款前】明示，这是消费者权益的硬要求，不是可删的装饰文案。 -->
+    <view wx:if="{{isDeposit}}" class="oc-note">预约金可抵扣总价。<text class="s">开始制作前可全额退</text>，联系客服即可；已开始制作后不退。商品按 TA 的形象专门制作，不适用七天无理由退换。全国包邮。</view>
+    <view wx:else class="oc-note">现货标准款，全国包邮。牌面为通用款、背面二维码到手后由你自己扫码绑定。宠物身份牌是标准商品，收到后未使用、未损坏的，7 天内可以无理由退货（寄回运费由你承担）；有质量问题（如破损、印错、发错货）的，联系客服补发或退款，运费由我们承担。未发货前可以申请取消。</view>
+  </scroll-view>
+
+  <!-- 固定底部：（一行同意）+ 合计 + 去支付 -->
+  <view class="oc-pay" style="padding-bottom:calc(10px + env(safe-area-inset-bottom));">
+    <!--
+         《隐私说明》点开是服务端那几段完整文字（存美国、90 天、交给快递），只读；没勾就点付款：这一行闪一下、按钮抖一下、一句「先勾一下上面的同意」。
+         两个书名号用 catchtap，点它们只看说明、不会顺手把勾打上。只有要寄送的全款单才有这一行（预约金老单不收地址）。 -->
+    <view wx:if="{{needAddr}}" class="oc-consent {{agreeFlash ? 'flash' : ''}}">
+      <checkbox-group class="oc-cbg" bindchange="onAgreeChange">
+        <checkbox value="1" checked="{{buyAgree.checked}}" color="#6B5BBE" class="oc-cb" />
+      </checkbox-group>
+      <view class="oc-consent-text"><text bindtap="onAgreeTap">我已阅读并同意</text><text class="oc-consent-link" catchtap="onOpenBuyInfo">《购买须知》</text><text bindtap="onAgreeTap">和</text><text class="oc-consent-link" catchtap="onOpenPrivacyInfo">《隐私说明》</text></view>
+    </view>
+    <view class="oc-pay-row">
+      <view class="oc-pay-total">{{isDeposit ? '预约金' : '实付'}} <text class="b">¥{{depositYuan}}</text></view>
+      <view class="oc-pay-btn {{payShake ? 'shake' : ''}}" bindtap="onPay">{{payLabel}}</view>
+    </view>
+  </view>
+
+  <!-- 只读看全文的半屏：点《购买须知》《隐私说明》时出来（隐私说明的文案由服务端下发，逻辑在 utils/address-flow.js → consent-flow.js）。
+       2026-10-20 晚起正常下单不会再先弹它；只读时只有一个「知道了」。 -->
+  <consent-sheet show="{{consent.show}}" title="{{consent.title}}" paras="{{consent.paras}}" agree="{{consent.agree}}"
+    decline="{{consent.decline}}" link="{{consent.link}}" busy="{{consent.busy}}"
+    bind:agree="onConsentAgree" bind:decline="onConsentDecline" bind:link="onConsentLink" />
+</view>

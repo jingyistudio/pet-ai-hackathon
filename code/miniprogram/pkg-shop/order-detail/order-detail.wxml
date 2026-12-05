@@ -1,0 +1,232 @@
+<!-- 订单详情 sc-order-detail（交易类小程序合规必备页） -->
+<view class="screen form-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位；值由 utils/capsule.js 全局注入 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onBack">‹</view>
+    <view class="form-title">订单详情</view>
+    <!-- 联系客服＝微信原生客服（2026-10-18 起不再让用户加客服微信）；带上这一单的消息卡片 -->
+    <button class="od-cs od-cs-btn" open-type="contact" hover-class="none" show-message-card="{{!!order}}"
+      send-message-title="{{order ? ('订单 ' + order.no) : ''}}" send-message-path="{{order ? ('pkg-shop/order-detail/order-detail?no=' + order.no) : ''}}"><image class="od-cs-ic" src="/assets/icons/message.svg" /></button>
+  </view>
+
+  <scroll-view scroll-y class="form-body">
+    <!-- 加载中：骨架占位 -->
+    <view wx:if="{{loading}}" class="od-skel">
+      <view class="skel-line w60"></view>
+      <view class="skel-block"></view>
+      <view class="skel-block"></view>
+    </view>
+
+    <!-- 加载失败（网络/服务器）：可重试 -->
+    <view wx:elif="{{loadError}}" class="order-empty">
+      <image class="oe-ic" src="/assets/icons/receipt.svg" />
+      <view class="oe-tx">没能加载订单</view>
+      <view class="oe-sub">网络不太顺，点下方重试一下</view>
+      <view class="cta-generate oe-btn" bindtap="onRetry">重试 ›</view>
+    </view>
+
+    <block wx:elif="{{order}}">
+      <!-- 状态 hero（浅色，非饱和大色块） -->
+      <view class="od-hero {{order.statusType}}">
+        <view class="od-hero-tx">{{order.status}}</view>
+        <view class="od-hero-sub">{{order.statusSub}}</view>
+      </view>
+
+      <!-- 售后申请的进度（在等 / 被拒 / 已同意）：一张白卡只讲这一件事；在等的时候步骤条让位给它 -->
+      <view wx:if="{{order.asCard}}" class="od-card od-as {{order.asCard.tone}}">
+        <view class="od-as-tt">{{order.asCard.title}}</view>
+        <view class="od-as-sub">{{order.asCard.sub}}</view>
+        <!-- 商家同意退货后写的寄回地址：可复制，贴进快递单 -->
+        <view wx:if="{{order.canSubmitReturnShip && order.returnTo}}" class="od-as-to">
+          <text class="od-as-to-t" user-select="{{true}}">寄到：{{order.returnTo}}</text>
+          <view class="od-as-link" catchtap="onCopyReturnTo">复制地址</view>
+        </view>
+        <!-- 被拒：理由在上面小卡里（后台必须写理由才能点「不同意」），有疑问直接找客服（微信原生客服，不是加微信） -->
+        <button wx:if="{{order.asStatus === 'rejected'}}" class="od-as-cs" open-type="contact" hover-class="none">对结果有疑问？联系客服 ›</button>
+        <view wx:if="{{order.canWithdraw}}" class="od-as-link" catchtap="onWithdraw">{{order.asReturning ? '不退了，撤回' : '撤回申请'}}</view>
+      </view>
+
+      <!-- 发货进度（横向 4 步骤条，仅正常履约流显示） -->
+      <view wx:if="{{order.showTimeline}}" class="od-card">
+        <view class="od-step">
+          <view class="sn {{item.state}}" wx:for="{{order.steps}}" wx:key="label">
+            <view wx:if="{{index > 0}}" class="sl"></view>
+            <view class="sd"></view>
+            <view class="slb">{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 退款进度提示（退款中 / 已退款才显示，退款态不画步骤条） -->
+      <view wx:if="{{order.statusType === 'refunding' || order.statusType === 'refunded'}}" class="od-refund-note {{order.statusType === 'refunded' ? 'ok' : ''}}">
+        <text wx:if="{{order.statusType === 'refunding'}}">钱正原路退回，一般几分钟到几天到账。</text>
+        <text wx:else>¥{{order.refundYuan}} 已原路退回{{order.refundAccount ? '到' + order.refundAccount : '你付款的账户'}}。</text>
+      </view>
+
+      <!-- 物流信息（实物才显示；虚拟商品无需邮寄，不占一张卡） -->
+      <view wx:if="{{!order.virtual}}" class="od-card">
+        <view class="od-card-h">物流信息</view>
+        <view class="od-row"><text class="od-k">配送方式</text><text class="od-v">实物快递</text></view>
+        <view class="od-row"><text class="od-k">发货状态</text><text class="od-v">{{order.shipText}}</text></view>
+        <block wx:if="{{order.trackingNo}}">
+          <view class="od-row"><text class="od-k">快递公司</text><text class="od-v">{{order.carrier || '快递'}}</text></view>
+          <view class="od-copyrow">
+            <view class="od-copyrow-l"><text class="od-k">快递单号</text><text class="od-track">{{order.trackingNo}}</text></view>
+            <view class="od-copy" catchtap="onCopyTracking">复制</view>
+          </view>
+          <!-- 微信物流消息给的运单状态（已揽收 / 运输中 / 已签收…）；问不到就没有这一行 -->
+          <view wx:if="{{order.logisticsText}}" class="od-row"><text class="od-k">快递动态</text><text class="od-v">{{order.logisticsText}}</text></view>
+          <view wx:if="{{order.canConfirmReceipt}}" class="od-ship-tip">收到货后点下面的「确认收货」；发货满 10 天没点，会自动确认收货。</view>
+        </block>
+        <!-- 全款实物单还没有收货地址（2026-10-18 之前付的老单，或地址已到期清除）：在这里补，底部主按钮就是“选择收货地址” -->
+        <view wx:elif="{{order.needAddress}}" class="od-ship-tip">还没有收货地址，选好之后我们就安排发出；发货后可在此查看快递公司和单号。</view>
+        <view wx:elif="{{order.statusType === 'paid'}}" class="od-ship-tip">商家正在为你定制备货，发货后可在此查看快递公司和单号。</view>
+      </view>
+
+      <!-- 收货信息（有真实收货数据才显示；虚拟商品 / 内测占位期不显示这张卡） -->
+      <view wx:if="{{order.hasShipping}}" class="od-card">
+        <view class="od-card-h od-card-hrow">收货信息<text wx:if="{{order.canEditAddress}}" class="od-card-edit" catchtap="onSetAddress">修改</text></view>
+        <view wx:if="{{order.receiverName}}" class="od-row"><text class="od-k">收件人</text><text class="od-v">{{order.receiverName}}</text></view>
+        <view wx:if="{{order.receiverPhone}}" class="od-row"><text class="od-k">联系电话</text><text class="od-v">{{order.receiverPhone}}</text></view>
+        <view wx:if="{{order.receiverAddress}}" class="od-row"><text class="od-k">收货地址</text><text class="od-v">{{order.receiverAddress}}</text></view>
+      </view>
+
+      <!-- 商品 + 实付 -->
+      <view class="od-card">
+        <view class="od-goods">
+          <image class="od-img" src="{{order.img}}" mode="aspectFill" />
+          <view class="od-goods-main">
+            <view class="od-goods-name">{{order.product}}</view>
+            <view class="od-goods-sub">{{order.virtual ? '数字商品 · 无需物流' : '实物商品'}}</view>
+          </view>
+          <view class="od-goods-amt">¥{{order.amount}}</view>
+        </view>
+        <view wx:if="{{order.lineItems.length}}" class="od-lines">
+          <view class="od-line" wx:for="{{order.lineItems}}" wx:key="name">
+            <text class="od-line-n">{{item.name}} ×{{item.qty}}</text>
+            <text class="od-line-a">¥{{item.amount}}</text>
+          </view>
+        </view>
+        <!-- 预约金单：只写「实付 ¥99」会让人以为手办总价就是 99。必须把总价/尾款一并写清。 -->
+        <block wx:if="{{order.isDeposit && order.totalYuan}}">
+          <view class="od-pay-row"><text class="od-pay-k">商品总价</text><text class="od-pay-v">¥{{order.totalYuan}}</text></view>
+          <view class="od-pay-row"><text class="od-pay-k">已付预约金</text><text class="od-pay-v">¥{{order.depositYuan}}</text></view>
+          <!-- 客服已生成尾款单 → 这一行换成"待支付"的说法，并显示客服定的实际金额
+               （可能和快照里的不一样：客服可能谈了差价或加了运费）。 -->
+          <view wx:if="{{order.balanceDue}}" class="od-pay-row"><text class="od-pay-k">待付尾款{{order.balanceNote ? '（' + order.balanceNote + '）' : ''}}</text><text class="od-pay-v hl">¥{{order.balanceDueYuan}}</text></view>
+          <view wx:elif="{{order.balanceDone}}" class="od-pay-row"><text class="od-pay-k">尾款</text><text class="od-pay-v">已付清</text></view>
+          <!-- 已退款 / 在退款的单不再写「客服确认后再付」（2026-09-19 · shop-1）：这单已经不用再付了 -->
+          <view wx:elif="{{order.balanceActive}}" class="od-pay-row"><text class="od-pay-k">尾款（客服确认后再付）</text><text class="od-pay-v">¥{{order.balanceYuan}}</text></view>
+          <view wx:if="{{order.depositNote}}" class="od-pay-note">{{order.depositNote}}</view>
+        </block>
+        <view wx:else class="od-pay-row"><text class="od-pay-k">实付金额</text><text class="od-pay-v">¥{{order.amount}}</text></view>
+      </view>
+
+      <!-- 订单信息（降成细线小行，别再各占一张厚卡） -->
+      <view class="od-meta">
+        <view class="od-mrow">
+          <text class="od-mk">订单编号</text>
+          <view class="od-mv" catchtap="onCopyNo"><text class="od-mno">{{order.no}}</text><text class="od-mcopy">复制</text></view>
+        </view>
+        <view class="od-mrow"><text class="od-mk">下单时间</text><text class="od-mval">{{order.date}}</text></view>
+      </view>
+
+      <!-- 售后说明（定制商品政策，常驻）。🔴 钱的事说准比说暖重要：什么情况退、谁来判、怎么申请，一句不含糊。 -->
+      <view class="od-policy">
+        <view class="od-policy-h">售后说明</view>
+        <block wx:if="{{!order.isDeposit}}">
+          <view class="od-policy-t">宠物身份牌是标准商品，收到后未使用、未损坏的，7 天内可以无理由退货（寄回运费由你承担）；有质量问题（如破损、印错、发错货）的，联系客服补发或退款，运费由我们承担。未发货前可以申请取消。</view>
+          <view class="od-policy-t">数字商品（专属主页等）一经生成即时交付，不支持退款。</view>
+        </block>
+        <block wx:else>
+        <view class="od-policy-t">商品按你家宠物专属定制。发货前可以在这页申请取消，商家确认还没开始制作，就全额原路退回；已经开始制作的，非质量问题不支持退款。</view>
+        <view class="od-policy-t">如遇质量问题（破损／印刷错误／发错货），请在收到货 7 天内在这页申请退款，并把照片发给客服，商家核实后退款或补发。</view>
+        <view class="od-policy-t">数字商品（专属主页等）一经生成即时交付，不支持退款。</view>
+        </block>
+      </view>
+    </block>
+
+    <!-- 没找到（404 干净兜底） -->
+    <view wx:else class="order-empty">
+      <image class="oe-ic" src="/assets/icons/receipt.svg" />
+      <view class="oe-tx">没找到这笔订单</view>
+      <view class="oe-sub">可能已被撤销，或不在当前账号下</view>
+      <view class="cta-generate oe-btn" bindtap="onOrders">返回我的订单 ›</view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部操作条：按状态出动作（客服常驻右上角）。一屏最多一个主按钮；申请取消 / 申请退款永远是次要按钮。 -->
+  <view wx:if="{{order && (order.canPay || order.balanceDue || order.canConfirmReceipt || order.canDelete || order.canAftersale)}}" class="od-actionbar">
+    <block wx:if="{{order.canPay}}">
+      <view class="od-btn outline" bindtap="onCancel">取消订单</view>
+      <view class="od-btn primary" bindtap="onPay">{{order.isDeposit ? ('去付预约金 ¥' + order.amount) : ('去支付 ¥' + order.amount)}}</view>
+    </block>
+    <!-- 待付尾款：付尾款是此刻的主行动；还没开工，所以也能申请取消 -->
+    <block wx:elif="{{order.balanceDue}}">
+      <view wx:if="{{order.canApplyCancel}}" class="od-btn muted" bindtap="onApplyOpen">申请取消</view>
+      <view class="od-btn primary" bindtap="onPayBalance">去付尾款 ¥{{order.balanceDueYuan}}</view>
+    </block>
+    <!-- 无理由退货：商家同意了，此刻唯一要做的事就是把牌寄回去、填单号 -->
+    <block wx:elif="{{order.canSubmitReturnShip}}">
+      <button class="od-btn outline od-btn-contact" open-type="contact" hover-class="none">联系客服</button>
+      <view class="od-btn primary" bindtap="onReturnOpen">填写寄回的快递单号</view>
+    </block>
+    <block wx:elif="{{order.canConfirmReceipt}}">
+      <view wx:if="{{order.canApplyRefund}}" class="od-btn muted" bindtap="onApplyOpen">{{order.applyLabel}}</view>
+      <button wx:else class="od-btn outline od-btn-contact" open-type="contact" hover-class="none">联系客服</button>
+      <view class="od-btn primary" bindtap="onConfirmReceipt">确认收货</view>
+    </block>
+    <block wx:elif="{{order.canDelete}}">
+      <view wx:if="{{order.canApplyRefund}}" class="od-btn outline" bindtap="onApplyOpen">{{order.applyLabel}}</view>
+      <view class="od-btn muted" bindtap="onDelete">删除订单</view>
+    </block>
+    <block wx:else>
+      <!-- 全款实物单还没有收货地址：此刻唯一要做的事就是选地址 → 它是主按钮 -->
+      <view wx:if="{{order.needAddress}}" class="od-btn primary" catchtap="onSetAddress">选择收货地址</view>
+      <button wx:else class="od-btn outline od-btn-contact" open-type="contact" hover-class="none">联系客服</button>
+      <view wx:if="{{order.canApplyCancel || order.canApplyRefund}}" class="od-btn muted" bindtap="onApplyOpen">{{order.applyLabel}}</view>
+    </block>
+  </view>
+
+  <!-- 申请取消 / 申请退款：半屏，点一个原因就能发，不用打字 -->
+  <view wx:if="{{applyOpen}}" class="as-mask" catchtap="onApplyClose">
+    <view class="as-sheet" catchtap="noop">
+      <view class="as-grip"></view>
+      <view class="as-title">{{applyKind === 'cancel' ? '申请取消订单' : (applyKind === 'return' ? '申请无理由退货' : (applyKind === 'refund' ? '申请退款' : '申请退货退款'))}}</view>
+      <view class="as-sub">{{applyKind === 'cancel' ? '商家会先看是不是已经开始制作：还没开始，就全额原路退回。' : (applyKind === 'return' ? '商家同意后，你把牌寄回去（寄回运费由你承担），商家收到后原路退款。' : (applyKind === 'refund' ? '破损、印错、发错这类质量问题，商家核实后退款或补发。把照片发给客服，处理更快。' : '选一种情况，再选原因。'))}}</view>
+      <view wx:if="{{order.applyKinds.length}}" class="as-kinds">
+        <view wx:for="{{order.applyKinds}}" wx:key="kind" class="as-kind {{applyKind === item.kind ? 'on' : ''}}" data-k="{{item.kind}}" bindtap="onPickKind">
+          <view class="as-kind-tt">{{item.title}}</view>
+          <view class="as-kind-sub">{{item.sub}}</view>
+        </view>
+      </view>
+      <block wx:if="{{applyKind}}">
+        <view class="as-label">选一个原因</view>
+        <view class="as-chips">
+          <view wx:for="{{applyReasons}}" wx:key="*this" class="as-chip {{applyReason === item ? 'on' : ''}}" data-r="{{item}}" bindtap="onPickReason">{{item}}</view>
+        </view>
+      </block>
+      <view class="as-cta {{applyKind && applyReason && !applyBusy ? '' : 'off'}}" bindtap="onApplySubmit">{{applyBusy ? '正在发送…' : '发给商家'}}</view>
+      <button wx:if="{{applyKind === 'refund'}}" class="as-link as-link-btn" open-type="contact" hover-class="none">把照片发给客服 ›</button>
+    </view>
+  </view>
+  <!-- 无理由退货：填寄回的快递（商家同意之后）。选哪家快递 + 一行单号，不用打别的字 -->
+  <view wx:if="{{returnOpen}}" class="as-mask" catchtap="onReturnClose">
+    <view class="as-sheet" catchtap="noop">
+      <view class="as-grip"></view>
+      <view class="as-title">填写寄回的快递</view>
+      <view class="as-sub">寄出后把单号填在这里，商家收到牌就会退款给你。寄回运费由你承担。</view>
+      <view class="as-label">用的哪家快递</view>
+      <view class="as-chips">
+        <view wx:for="{{order.returnCarriers}}" wx:key="*this" class="as-chip {{returnCarrier === item ? 'on' : ''}}" data-c="{{item}}" bindtap="onPickCarrier">{{item}}</view>
+      </view>
+      <view class="as-label">快递单号</view>
+      <input class="as-input" maxlength="40" placeholder="粘贴或输入快递单号" value="{{returnNo}}" bindinput="onReturnNoInput" />
+      <view class="as-cta {{returnCarrier && returnNo && !returnBusy ? '' : 'off'}}" bindtap="onReturnSubmit">{{returnBusy ? '正在发送…' : '告诉商家已寄出'}}</view>
+    </view>
+  </view>
+  <!-- 单独同意半屏（补 / 改收货地址前要先点；文案由服务端下发，逻辑在 utils/address-flow.js） -->
+  <consent-sheet show="{{consent.show}}" title="{{consent.title}}" paras="{{consent.paras}}" agree="{{consent.agree}}"
+    decline="{{consent.decline}}" link="{{consent.link}}" busy="{{consent.busy}}"
+    bind:agree="onConsentAgree" bind:decline="onConsentDecline" bind:link="onConsentLink" />
+</view>

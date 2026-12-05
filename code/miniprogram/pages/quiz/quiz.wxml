@@ -1,0 +1,26 @@
+<!--
+     一个真主角＝题目本身（左上大号淡紫题号做锚点）；选项＝干净白卡（半透明玻璃卡叠渐变底＝发糊，弃）；
+     选中先用主色实心回应一下再翻题（170ms），让每次点按都有回音；入场轻滑一次，不循环。 -->
+<view class="screen quiz-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位；值由 utils/capsule.js 全局注入 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onBack">‹</view>
+    <view class="form-title">性格测试</view>
+    <view class="form-step">{{idx + 1}} / {{total}}</view>
+  </view>
+
+  <!-- 7 题选项；答完最后一题 → onOpt 落库 + redirect 到性格报告页（结果不再内联） -->
+  <view class="quiz-progress"><view class="quiz-progress-fill" style="width:{{pct}}%"></view></view>
+  <view class="quiz-who" wx:if="{{petName}}">
+    <image wx:if="{{petAva}}" class="quiz-who-av" src="{{petAva}}" mode="aspectFill" />
+    <text class="quiz-who-tx">给 {{petName}} 的小测试 · 凭第一感觉选</text>
+  </view>
+  <view class="quiz-body">
+    <text class="quiz-num">{{idx + 1}}</text>
+    <view class="quiz-q">{{cur.q}}</view>
+    <view class="quiz-opts">
+      <view class="quiz-opt {{sel === index ? 'on' : ''}}" wx:for="{{cur.opts}}" wx:key="*this"
+            style="animation-delay:{{index * 45}}ms" data-i="{{index}}" bindtap="onOpt">{{item}}</view>
+    </view>
+  </view>
+</view>

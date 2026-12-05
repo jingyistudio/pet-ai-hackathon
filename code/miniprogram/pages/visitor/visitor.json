@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "pet-blocks": "/components/pet-blocks/pet-blocks",
+    "circle-gate": "/components/circle-gate/circle-gate",
+    "persona-card": "/components/persona-card/persona-card",
+    "consent-sheet": "/components/consent-sheet/consent-sheet"
+  }
+}

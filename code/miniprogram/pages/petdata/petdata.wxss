@@ -1,0 +1,379 @@
+@import "../../styles/tokens.wxss";
+
+/* 固定整页 + 内层滚动 */
+.pd-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column;
+  background: linear-gradient(170deg, var(--mist1) 0%, var(--mist2) 42%, var(--mist3) 100%); }
+
+/* 顶栏 */
+.pd-top { display: flex; align-items: center; gap: 8px; padding: 6px 16px 8px; min-height: 40px; }
+.pd-top .bk { width: 32px; height: 40px; line-height: 40px; text-align: center; font-size: 26px; font-weight: var(--fw-bold); color: var(--ink); flex: 0 0 32px; }
+.pd-title { font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.pd-pet { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.pd-pet-av { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 34px; background: rgba(255,255,255,.5); }
+.pd-pet-tx { min-width: 0; display: flex; flex-direction: column; }
+.pd-pet-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+.pd-pet-sw { font-size: 11px; font-weight: 700; color: var(--primary-dark); }
+.pd-pet-sub { font-size: 11px; color: var(--ink-soft); margin-top: 1px; }
+.pd-pet.switchable:active { opacity: .7; }
+.pd-pet-fill { color: var(--primary-dark); font-weight: var(--fw-medium); } /* 「补上品种」：唯一可点的一截，颜色区分于纯陈述的事实串 */
+
+/* 滚动主体 */
+.pd-body { flex: 1; min-height: 0; padding: 4px 16px 0; box-sizing: border-box; }
+.pd-tailpad { height: 36px; }
+.sec-lbl { margin: 8px 2px 8px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.pd-foot { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 10px 4px 20px; font-size: 11px; line-height: 1.6; color: var(--ink-soft); text-align: center; }
+.pd-foot-ic { width: 13px; height: 13px; flex: 0 0 auto; }
+
+/* AI 助手：一行清爽入口（不抢主角）——白卡单行 + 淡紫圆底 sparkle */
+.ai-row { display: flex; align-items: center; gap: 11px; padding: 12px 14px; margin: 2px 0 var(--sp-4);
+  background: #fff; border: 0.5px solid rgba(150,120,200,.14); border-radius: var(--r-md); box-shadow: var(--sh-1); transition: transform var(--dur-fast) var(--ease-out); }
+.ai-row:active { transform: scale(var(--press-card)); }
+.ai-row-ic { width: 34px; height: 34px; border-radius: 50%; background: #F1EAFB; display: flex; align-items: center; justify-content: center; flex: none; }
+.ai-row-ic image { width: 18px; height: 18px; }
+.ai-row-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ai-row-t { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.ai-row-s { font-size: 11px; color: var(--ink-soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-row-go { color: var(--ink-faint); font-size: 18px; flex: none; }
+
+/* 补生日那一行（2026-08-14）：一句邀请，不是一条数据，所以用淡紫底 + 无边框，
+   跟旁边的白卡在质感上分开；填过就整行不渲染，不是长期挂着的待办。
+   ⚠️ 图标底盘沿用 .ai-row-ic 那枚 34px 圆盘（同一种"邀请"语言），别新造第二种。 */
+.bday-row { display: flex; align-items: center; gap: 11px; padding: 12px 14px; margin: 0 0 var(--sp-4);
+  background: linear-gradient(135deg, #F4EEFC 0%, #FBF1FA 100%); border-radius: var(--r-md);
+  transition: transform var(--dur-fast) var(--ease-out); }
+.bday-row:active { transform: scale(var(--press-card)); }
+.bday-ic { width: 22px; height: 22px; flex: none; }
+.bday-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bday-t { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.bday-s { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+/* 到期提醒（唯一语义色：暖橙/玫红） */
+.due-card { padding: 13px 15px; border-radius: var(--r-md); margin-bottom: var(--sp-4);
+  background: linear-gradient(135deg, #FFF3E9 0%, #FDE7EC 100%); border: 0.5px solid rgba(232,84,122,.24); }
+/* 「要按时做的」那一段里的同款清单用干净白卡（2026-08-14）：那一段里最远的一条可能还有
+   14 天，整张卡刷成暖色是把"还早"说成"告急"——信号色只留给真该注意的，
+   而真过期的那几行仍然由 .due-item.overdue 单独染色，该喊的照样喊。 */
+.due-card.plain { background: #fff; border: 0.5px solid rgba(150,120,200,.14); box-shadow: var(--sh-1); }
+.due-card.plain .due-h { color: var(--ink-soft); }
+.due-card.plain .due-tag { background: rgba(172,143,218,.12); }
+.due-card.plain .due-done { background: rgba(172,143,218,.12); }
+.due-h { display: flex; align-items: center; font-size: 13px; font-weight: var(--fw-bold); color: #C0436A; margin-bottom: 6px; }
+.due-ic { width: 16px; height: 16px; margin-right: 5px; }
+/* 「已经打了」（2026-07-29）：due-item 拆成左(due-tx，原来那一整行)+右(独立的完成按钮 catchtap，
+   不冒泡到卡片本体的"进健康视图") */
+.due-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; }
+.due-tx { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.due-tag { flex: 0 0 auto; font-size: 11px; font-weight: var(--fw-medium); color: var(--primary-dark); background: rgba(255,255,255,.7); padding: 2px 8px; border-radius: var(--r-pill); }
+.due-name { flex: 1; min-width: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.due-txt { flex: 0 0 auto; font-size: 12px; font-weight: var(--fw-bold); color: #E08A3C; }
+.due-item.overdue .due-txt { color: #E8547A; }
+.due-done { flex: 0 0 auto; font-size: 11px; font-weight: var(--fw-medium); color: var(--primary-dark); background: #fff; padding: 5px 11px; border-radius: var(--r-pill); transition: transform var(--dur-fast) var(--ease-out); }
+.due-done:active { transform: scale(var(--press-btn)); }
+
+/* ⏪ 「今天」那一屏的全套样式（.hero / .hero-eyebrow* / .hero-stats / .hs-*）已整批删除
+   （2026-08-14，屏本身砍了，见 petdata.wxml 同批注释）。别按着这段把大数字计数卡复活——
+   要做「喂了没」正确形态是多人共养对账，不是给自己数数的 ±。
+   ⚠️ 别把 .detail-hero 一起删了：那是体重/开销/遛宠三个详情页顶部的摘要块，还在用。 */
+
+/* ── 健康三段的段头（2026-08-14）───────────────────────────────
+   这是**页面内导航**，不是可多选的标签，所以刻意不做成实心 chip：
+     · 实心 chip 会和下面「加个提醒」抢"一屏一个主行动"的位置；
+     · 圆角实心在本项目里是"选中/筛选"的语义，用在这里会被误读成"筛掉另外两段"。
+   用文字 + 一条短下划线：选中墨色加粗，未选灰；下划线是这一片唯一那点主色。 */
+.hseg { display: flex; gap: 22px; padding: 0 2px; margin-bottom: 16px; }
+.hseg-c { position: relative; font-size: 14.5px; font-weight: var(--fw-medium); color: var(--ink-faint);
+  padding-bottom: 9px; transition: color var(--dur-press) var(--ease-out); }
+.hseg-c.on { color: var(--ink); font-weight: var(--fw-bold); }
+.hseg-c.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary2) 100%); }
+.hseg-c:active { opacity: .6; }
+/* ── 便便「给医生看」那一屏（2026-08-09）──────────────────────────────
+   顶部摘要：平时是安静的白卡（只陈述最近一次）；连着 2 天不对劲或近 7 天带过血 → 暖色。
+   ⚠️ 暖色只是"把事实标出来"，不是警报，更不是"建议就医"——判断永远留给兽医。 */
+.poop-sum { background: #fff; border: 0.5px solid rgba(150,120,200,.14); border-radius: var(--r-md);
+  padding: 14px 15px; margin-bottom: 12px; box-shadow: var(--sh-1); }
+.poop-sum.alert { background: linear-gradient(135deg,#FFF3E9 0%,#FDE7EC 100%); border-color: rgba(232,84,122,.22); box-shadow: none; }
+.poop-sum-h { font-size: 17px; color: var(--ink-deep); }
+.poop-sum-s { font-size: 11.5px; color: var(--ink-soft); margin-top: 5px; }
+.poop-sum.alert .poop-sum-s { color: #C0436A; }
+/* 一条记录一行：左照片右信息，一眼扫得出"哪天、什么样、有没有异常" */
+.poop-row { display: flex; gap: 12px; padding: 13px 2px; border-bottom: 0.5px solid rgba(150,120,200,.12);
+  transition: transform var(--dur-press) var(--ease-out); }
+.poop-row:active { transform: scale(var(--press-card)); }
+.poop-img { width: 56px; height: 56px; border-radius: 12px; flex: 0 0 56px; background: var(--paper); }
+.poop-noimg { width: 56px; height: 56px; border-radius: 12px; flex: 0 0 56px; background: #F5F0FB;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ink-faint); }
+.poop-tx { flex: 1; min-width: 0; }
+.poop-day { font-size: 13px; color: var(--ink-deep); }
+.poop-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.poop-tag { font-size: 11px; padding: 3px 9px; border-radius: var(--r-pill); background: rgba(172,143,218,.14); color: var(--primary-dark); }
+.poop-tag.bad { background: rgba(232,84,122,.12); color: #E8547A; }
+.poop-note { font-size: 11.5px; color: var(--ink-soft); margin-top: 6px; line-height: 1.5; }
+
+/* 起步邀请卡（2026-07-29）：真·全空态唯一的主行动。渐变浅底跟 AI 行/白卡区分出"这是一句邀请"，
+   不是"这是一条数据"。 */
+.onboard-card { padding: 16px; border-radius: var(--r-lg); margin-bottom: var(--sp-5);
+  background: linear-gradient(135deg, rgba(172,143,218,.12), rgba(219,163,214,.12));
+  border: 1px solid rgba(172,143,218,.28); transition: transform var(--dur-fast) var(--ease-out); }
+.onboard-card:active { transform: scale(var(--press-card)); }
+.ob-t { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.ob-s { margin-top: 4px; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+.ob-btn { display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: var(--r-pill);
+  font-size: 13px; font-weight: var(--fw-medium); color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); }
+
+/* 体重通栏 .weight-wide/.ww-* · 迷你双格 .mini/.mini-* · 补记 chips .add-chips
+   三组都已随 2026-07-30 概览层重做删除：那时一页里并列着「今天」大卡 + 体重通栏 + 2×2 网格
+   （这一页自己内部就不统一）。现在全部收成跟「档案」组同一种发丝线列表行，见 .rows-grp-lbl。 */
+
+/* 迷你趋势条：单一主色、低调。仍在用——「今天」大卡(现在 daily 视图里)和详情页的柱状图靠它 */
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 20px; margin-top: 8px; }
+.sbar { flex: 1; background: var(--primary); border-radius: 2px; opacity: .5; min-height: 3px; }
+
+/* 档案 & 照护：发丝线列表行（次要/低频，一张卡里靠细线分隔，不再张张套厚卡） */
+/* 组标签「记录」/「档案」（2026-07-30）：概览层从四种排版语言收成一种发丝线列表后，
+   靠这两个小标签分出「会一直长的流水」和「填一次就放着的资料」。
+   故意做小做轻不做成标题感（同 boarding 的 .grp-lbl / pet 页的 .deco-lbl 一套口径）。 */
+.rows-grp-lbl { margin: 14px 2px 7px; font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-soft); letter-spacing: .06em; }
+.rows { background: #fff; border: 0.5px solid rgba(150,120,200,.14); border-radius: var(--r-md); overflow: hidden; margin-bottom: 6px; }
+.row { display: flex; align-items: center; gap: 11px; padding: 14px 15px; transition: transform var(--dur-fast) var(--ease-out); }
+.row + .row { border-top: 0.5px solid rgba(150,120,200,.10); }
+.row:active { transform: scale(var(--press-card)); }
+.row-ic { width: 20px; height: 20px; flex: 0 0 auto; transition: opacity var(--dur-fast) var(--ease-out); }
+.row-ic.row-ic-dim { opacity: .6; } /* 宠物档案填齐后：图标半透明，读出"这项已经办完" */
+.row-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row-t { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.row-t.row-t-dim { font-weight: var(--fw-regular); } /* 同上：字重降一档 */
+.row-t.lost-on { color: #C0436A; }
+.row-s { margin-top: 2px; font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-go { font-size: 18px; color: var(--ink-faint); flex: 0 0 auto; }
+.row-dot { font-size: 18px; color: var(--ink-faint); flex: 0 0 auto; }
+.row-dot.on { width: 8px; height: 8px; border-radius: 50%; background: #E8547A; }
+
+/* ── 「TA 的牌子」面板（2026-09-02）───────────────────────────────────────
+   卡 A 的两行是【二选一的状态】，所以左边用圆点单选、不用图标——图标+标题+副标+›
+   那套长相已经被同页十几行用掉了，再用一遍就读不出"这两行和别的行不是一回事"。 */
+.tm-dot { width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid rgba(150,120,200,.45); flex: 0 0 auto;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.tm-dot.on { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 3px #fff; }
+.tm-dot.lost.on { border-color: #E8547A; background: #E8547A; }
+.tm-cur { flex: 0 0 auto; font-size: 11px; color: var(--primary); }
+.tm-cur.lost { color: #C0436A; }
+/* 走丢开着时整张卡换暖红：这一条是"电话正在对外公开"的唯一可见提示，
+   不能只把一行字标红——一个正在对外公开联系方式的状态，在主人这边不该是安静的。 */
+.rows.rows-lost { border-color: rgba(232,84,122,.30); background: #FFF7F9; }
+.rows.rows-lost .row + .row { border-top-color: rgba(232,84,122,.16); }
+.rows.rows-lost .row-t.lost-on { color: #C0436A; }
+.rows.rows-lost .row-s.lost-on-s { color: #C0436A; }
+.tm-live { display: flex; align-items: center; gap: 10px; padding: 11px 15px; border-top: 0.5px solid rgba(232,84,122,.16); }
+.tm-live-ic { width: 16px; height: 16px; flex: 0 0 auto; }
+.tm-live-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* 走丢开着却没留电话：状态条下面轻轻一行（2026-10-20 · 1.4.2 A），同一个红、不加底色 */
+.tm-live-tip { padding: 0 15px 11px 43px; margin-top: -4px; font-size: 12px; line-height: 1.6; color: #C0436A; transition: opacity var(--dur-fast) var(--ease-out); }
+.tm-live-tip:active { opacity: .6; }
+.tm-live-b { font-size: 12px; font-weight: var(--fw-medium); color: #C0436A; }
+.tm-live-s { margin-top: 2px; font-size: 11px; color: #C0436A; }
+.tm-live-btn { flex: 0 0 auto; padding: 6px 12px; border-radius: var(--r-pill); background: #fff;
+  border: 0.5px solid rgba(232,84,122,.35); font-size: 12px; color: #C0436A;
+  transition: transform var(--dur-press) var(--ease-out); }
+.tm-live-btn:active { transform: scale(var(--press-btn)); }
+/* 到点自动关了、问一句「TA 回来了吗？」（2026-09-19）：同一套暖红，字在上、两颗按钮在下一行（两颗并排放不下一行字） */
+.tm-live.tm-ask { flex-direction: column; align-items: stretch; gap: 10px; }
+.tm-ask-top { display: flex; align-items: center; gap: 10px; }
+.tm-ask-acts { display: flex; gap: 8px; padding-left: 26px; }
+.tm-ask-again { background: transparent; }
+
+/* 走失弹层最上面那句「上次的已经自动关了」（2026-09-19）：只是照实说一声，浅暖底、不抢开关 */
+.lost-expired { margin-top: 6px; padding: 9px 12px; border-radius: 12px; background: #FFF3F6; font-size: 12px; line-height: 1.5; color: #C0436A; }
+/* 走失弹层里的开关行 */
+.lost-toggle { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 12px 0; }
+.lt-tx { flex: 1; min-width: 0; }
+.lt-b { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); }
+.lt-s { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+
+/* ── 详情通用（左对齐编辑式，大数字顶格做锚点，不再 PPT 封面式居中） ── */
+.detail-hero { text-align: left; padding: 10px 4px 16px; }
+.dh-cap { font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.dh-val { margin-top: 6px; font-size: 40px; font-weight: var(--fw-bold); color: var(--ink-deep); line-height: 1; letter-spacing: -0.5px; }
+.dh-unit { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.dh-delta { margin-top: 8px; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.dh-delta.muted { color: var(--ink-soft); font-weight: var(--fw-regular); }
+
+/* 详情曲线（柱状趋势） */
+.chart { display: flex; align-items: flex-end; gap: 6px; height: 132px; padding: 8px 8px 0; margin: 0 4px 14px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); border-radius: 16px; }
+.chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.chart-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.chart-bar { width: 60%; max-width: 22px; background: linear-gradient(180deg, var(--primary2), var(--primary)); border-radius: 4px 4px 0 0; min-height: 4px; }
+.chart-x { margin-top: 5px; font-size: 10px; color: var(--ink-soft); }
+
+.list-card { background: rgba(255,255,255,.56); border: 1px solid rgba(255,255,255,.7); border-radius: 16px; overflow: hidden; margin-bottom: 14px; }
+.lc-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; }
+.lc-row + .lc-row { border-top: 0.5px solid rgba(150,120,200,.12); }
+.lc-row:active { background: rgba(255,255,255,.4); }
+.lc-l { font-size: 13.5px; color: var(--ink); }
+.lc-r { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+
+.add-btn { text-align: center; font-size: 15px; font-weight: var(--fw-bold); color: #fff; padding: 14px 0; border-radius: 15px; margin-bottom: 14px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); box-shadow: 0 12px 26px rgba(95,61,177,.22); transition: transform var(--dur-press) var(--ease-out); }
+.add-btn:active { transform: scale(var(--press-btn)); }
+
+/* 「＋ 加个提醒」入口行（2026-08-09）：虚线＝"这里还能加东西"，比实心按钮安静，
+   不跟页面里唯一的主行动抢注意力（概览和「要按时做的」两处共用这一个样式）。 */
+.add-remind { display: flex; align-items: center; justify-content: center; gap: 6px;
+  height: 46px; margin: 4px 0 12px; border-radius: var(--r-md);
+  border: 1rpx dashed rgba(150,120,200,.34); color: var(--primary);
+  font-size: 13px; font-weight: var(--fw-medium);
+  transition: transform var(--dur-press) var(--ease-out); }
+.add-remind:active { transform: scale(var(--press-card)); }
+.ar-ic { width: 15px; height: 15px; }
+
+.big-empty { text-align: center; padding: 36px 24px; }
+.be-emoji { width: 44px; height: 44px; }
+.be-t { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.be-s { margin-top: 6px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
+
+/* 无宠物空态：整页只此一张卡，一句话 + 一个主按钮 */
+.no-pet { text-align: center; padding: 40px 24px 26px; margin-top: 10px; }
+.np-ic { width: 44px; height: 44px; }
+.np-btn { width: 60%; margin: 22px auto 2px; }
+
+/* 记录条（账本/遛宠/健康列表） */
+.rec { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,.6); border: 1px solid rgba(150,120,200,.14); margin-bottom: 10px; }
+.rec:active { background: rgba(255,255,255,.85); }
+.rec.overdue { border-color: rgba(232,84,122,.5); background: rgba(253,231,236,.7); }
+.rec.soon { border-color: rgba(243,164,92,.5); background: rgba(255,243,233,.7); }
+.rec-main { flex: 1; min-width: 0; }
+.rec-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.rec-sub { margin-top: 3px; font-size: 12px; color: var(--ink-soft); }
+.rec-due.overdue { color: #E8547A; font-weight: 700; }
+.rec-due.soon { color: #E08A3C; font-weight: 700; }
+.rec-note { margin-top: 4px; font-size: 12px; color: #8a7db8; line-height: 1.5; white-space: pre-line; }
+.rec-dist { color: var(--primary-dark); font-weight: 700; }
+.rec-go { flex: 0 0 auto; font-size: 18px; color: var(--ink-faint); }
+/* 分类标签：中性灰底 + 深墨字（不再每类一个高饱和实色块，避免淹没品牌紫） */
+.rec-cat { flex: 0 0 auto; min-width: 44px; text-align: center; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink); padding: 6px 10px; border-radius: var(--r-xs); background: rgba(150,120,200,.10); }
+.rec-cat.walk-ic { width: 44px; height: 32px; padding: 6px; box-sizing: border-box; background: rgba(172,143,218,.14); }
+/* 只给「医疗/看病」一个语义色点缀（其余全中性） */
+.cat-medical { background: rgba(232,84,122,.12); color: #C0436A; }
+
+/* 健康卡片 */
+.pd-card { padding: 14px 16px; border-radius: 16px; margin-bottom: 12px; background: rgba(255,255,255,.56); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 8px 22px rgba(117,86,170,.08); }
+.pd-card.tappable { transition: transform var(--dur-fast) var(--ease-out); }
+.pd-card.tappable:active { transform: scale(var(--press-card)); }
+.pc-h { display: flex; align-items: center; justify-content: space-between; }
+.pc-t { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); }
+.pc-t-ic { width: 18px; height: 18px; flex: 0 0 auto; }
+.pc-add, .pc-edit { font-size: 12px; font-weight: 700; color: var(--primary-dark); background: rgba(172,143,218,.14); padding: 4px 12px; border-radius: 999px; }
+.pc-empty { margin-top: 8px; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+/* 详情页底部那句安静的说明（饮食饮水页用）：告诉人"首页也能记，是同一份数据"，
+   消掉"两个地方都能记、到底该在哪记"的疑虑。不是提示条、不加图标不加边框。 */
+/* ⏪ .pd-tip 随「今天」那一屏一起删（它唯一的用处是那句
+   「首页顺手记那几块跟这里是同一份数据」——界面要向用户解释自己的数据结构，
+   本身就说明结构没做对）。 */
+.pc-text { margin-top: 8px; font-size: 13.5px; line-height: 1.6; color: var(--ink); white-space: pre-line; }
+.pc-sub2 { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--primary-dark); }
+.pc-sub2-ic { width: 14px; height: 14px; flex: 0 0 auto; }
+.pd-card .rec:first-of-type { margin-top: 10px; }
+
+/* ── 编辑弹层（升起动效：遮罩淡入 + 抽屉从底滑上，用 --ease-drawer） ── */
+.mask { position: fixed; inset: 0; background: rgba(46,33,80,.42); z-index: 50; display: flex; align-items: flex-end; animation: pdMaskIn var(--dur-base) var(--ease-out); }
+@keyframes pdMaskIn { from { opacity: 0; } to { opacity: 1; } }
+.sheet { width: 100%; box-sizing: border-box; max-height: 84vh; background: var(--cream); border-radius: var(--r-xl) var(--r-xl) 0 0; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); animation: pdSheetUp var(--dur-base) var(--ease-drawer); }
+@keyframes pdSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px; }
+.sheet-t { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.sheet-t-ic { width: 20px; height: 20px; flex: 0 0 auto; }
+.sheet-x { font-size: 26px; color: var(--ink-faint); line-height: 1; padding: 0 4px; }
+.sheet-body { padding: 4px 20px 8px; max-height: 62vh; box-sizing: border-box; }
+.f-lbl { margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.f-opt { font-weight: 500; color: var(--ink-faint); }
+.f-in { margin-top: 8px; width: 100%; box-sizing: border-box; height: 44px; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid rgba(150,120,200,.22); border-radius: 12px; padding: 0 12px; }
+.f-area { margin-top: 8px; width: 100%; box-sizing: border-box; min-height: 66px; font-size: 14px; line-height: 1.6; color: var(--ink); background: #fff; border: 1px solid rgba(150,120,200,.22); border-radius: 12px; padding: 10px 12px; }
+.f-pick { margin-top: 8px; height: 44px; line-height: 44px; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid rgba(150,120,200,.22); border-radius: 12px; padding: 0 12px; }
+.f-pick.ph { color: var(--ink-faint); }
+.f-ph { color: var(--ink-faint); }
+.f-hint { display: flex; align-items: flex-start; gap: 5px; margin-top: 6px; font-size: 11px; color: var(--ink-soft); line-height: 1.5; }
+.f-hint-ic { width: 13px; height: 13px; flex: 0 0 auto; margin-top: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip { font-size: 13px; font-weight: 700; color: var(--ink-soft); background: #fff; border: 1px solid rgba(150,120,200,.22); padding: 8px 16px; border-radius: 999px; }
+.chip.on { color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); border-color: transparent; }
+/* 切换宠物弹层：发丝线列表行（复用 .mask/.sheet 骨架，自绘替代 showActionSheet 的 6 项上限） */
+.psel-row { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-bottom: 0.5px solid rgba(150,120,200,.12); transition: transform var(--dur-fast) var(--ease-out); }
+.psel-row:active { transform: scale(var(--press-card)); }
+.psel-av { width: 42px; height: 42px; border-radius: 12px; flex: 0 0 42px; background: rgba(150,120,200,.08); }
+.psel-name { flex: 1; min-width: 0; font-size: 14.5px; font-weight: var(--fw-medium); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.psel-row.on .psel-name { color: var(--primary-dark); font-weight: var(--fw-bold); }
+.psel-cur { flex: 0 0 auto; font-size: 11px; font-weight: var(--fw-medium); color: var(--primary-dark); background: rgba(172,143,218,.14); padding: 3px 10px; border-radius: 999px; }
+.psel-go { flex: 0 0 auto; font-size: 18px; color: var(--ink-faint); }
+.psel-tail { height: 16px; }
+
+.sheet-foot { display: flex; gap: 12px; padding: 12px 20px 16px; border-top: 1px solid rgba(150,120,200,.12); }
+.sheet-del { flex: 0 0 auto; min-width: 80px; text-align: center; font-size: 15px; font-weight: 700; color: #E8547A; padding: 14px 20px; border-radius: 14px; background: rgba(232,84,122,.08); transition: transform var(--dur-press) var(--ease-out); }
+.sheet-save { flex: 1; text-align: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff; padding: 14px 0; border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); box-shadow: 0 10px 24px rgba(95,61,177,.24); transition: transform var(--dur-press) var(--ease-out); }
+.sheet-save:active, .sheet-del:active { transform: scale(var(--press-btn)); }
+/* 走丢半屏等服务器回执时（2026-09-19）：按钮变淡、字换成「正在保存…」，别让人以为点了没反应再连点 */
+.sheet-save.busy { opacity: .6; }
+
+/* 「关于 TA」瘦身版（2026-10-01）：改名行 / 小结行 / 选填单项行 */
+.ba-name { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; background: #fff; border: 1px solid rgba(150,120,200,.14); border-radius: 14px; }
+.ba-name-lbl { font-size: 13px; font-weight: 700; color: var(--ink); flex: 0 0 auto; }
+.ba-name-val { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; color: var(--ink-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ba-name-edit { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--primary); padding: 4px 8px; }
+.ba-name-in { flex: 1; min-width: 0; height: 40px; font-size: 15px; color: var(--ink); background: #F7F4FC; border: 1px solid rgba(150,120,200,.22); border-radius: 10px; padding: 0 12px; }
+.ba-name-save { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); padding: 8px 14px; border-radius: 10px; }
+.ba-name-cancel { flex: 0 0 auto; font-size: 13px; color: var(--ink-faint); padding: 8px 4px; }
+.ba-sum, .ba-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 13px 14px; background: #fff; border: 1px solid rgba(150,120,200,.14); border-radius: 14px; transition: transform var(--dur-press) var(--ease-out); }
+.ba-sum:active, .ba-row:active { transform: scale(var(--press-card)); }
+.ba-sum-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ba-sum-lbl { font-size: 12px; color: var(--ink-faint); }
+.ba-sum-val { font-size: 15px; font-weight: 700; color: var(--ink-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ba-sum-go { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--primary); }
+.ba-row-lbl { flex: 0 0 auto; font-size: 14px; font-weight: 500; color: var(--ink); }
+.ba-row-val { flex: 1; min-width: 0; text-align: right; font-size: 14px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ba-row-go { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--primary); }
+.ba-row.ba-row-empty .ba-row-lbl { color: var(--ink-faint); font-weight: 400; }
+.ba-row.ba-row-empty .ba-row-go { color: var(--ink-faint); }
+
+/* ── 「要按时做的」完整列表（首页 F2）── */
+.dl-lbl { margin: 18px 4px 8px; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.dl-lbl-row { display: flex; justify-content: space-between; align-items: center; }
+.dl-lbl-go { font-size: 12.5px; color: var(--primary-dark); }
+.dl-card { padding: 2px 14px; border-radius: 16px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.06); }
+.dl-soons { display: flex; flex-direction: column; gap: 8px; }
+.dl-soon { padding: 13px 14px; border-radius: 14px; display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #B9A0E6 0%, #A587DA 100%); }
+.dl-soon-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dl-soon-t { font-size: 15px; color: #fff; }
+.dl-soon-s { margin-top: 2px; font-size: 11.5px; color: rgba(255,255,255,.88); }
+.dl-soon-act { flex: none; height: 28px; padding: 0 13px; border-radius: var(--r-pill); background: #fff; color: var(--primary-dark); font-size: 12px; font-weight: var(--fw-medium); display: flex; align-items: center; }
+.dl-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid rgba(150,120,200,.10); }
+.dl-card > .dl-row:first-child { border-top: 0; }
+.dl-a { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dl-n { font-size: 14.5px; color: var(--ink-deep); }
+.dl-s { margin-top: 2px; font-size: 11.5px; color: #9A8FC0; }
+.dl-z { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.dl-d { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink); font-variant-numeric: tabular-nums; }
+.dl-w { margin-top: 2px; font-size: 11px; color: var(--primary-dark); }
+.dl-go { flex: none; font-size: 12px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.dl-acts { display: flex; gap: 8px; padding: 0 0 12px; }
+.dl-soons .dl-acts { padding: 0 2px 4px; }
+.dl-act { flex: 1; height: 32px; border-radius: 10px; background: rgba(172,143,218,.12); color: var(--primary-dark); font-size: 12.5px; font-weight: var(--fw-medium); display: flex; align-items: center; justify-content: center; }
+.dl-act-q { background: transparent; color: var(--ink-faint); border: 1px solid rgba(150,120,200,.18); }
+.dl-none { padding: 14px 0; font-size: 12.5px; color: var(--ink-soft); }
+.dl-foot { display: block; margin: 14px 0 6px; text-align: center; font-size: 11.5px; color: var(--ink-faint); }
+
+/* 走丢半屏 · 没挂牌那一句 + 那对按钮（首页 F 二.8） */
+.lost-notag { margin-top: 6px; padding: 12px; border-radius: 14px; background: rgba(172,143,218,.12); }
+.ln-t { display: block; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.ln-btns { display: flex; gap: 8px; margin-top: 10px; }
+.ln-btn { flex: 1; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: var(--fw-medium); color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); transition: transform var(--dur-press) var(--ease-out); }
+.ln-btn:active { transform: scale(.97); }
+.ln-btn-ghost { background: #fff; color: var(--primary-dark); border: 1px solid rgba(150,120,200,.28); }
+
+/* 骨架（2026-10-14 · 页面加载提速）：和日常 / 「我的」/ 身份牌同一个样子，只动 opacity */
+.pd-skel { pointer-events: none; }
+.pd-skel-line { height: 10px; border-radius: 5px; margin: 8px 0; background: rgba(150,120,200,.12); animation: pdSkel 1.2s ease-in-out infinite; }
+.pd-skel-line.w30 { width: 30%; height: 12px; } .pd-skel-line.w40 { width: 40%; } .pd-skel-line.w60 { width: 60%; } .pd-skel-line.w70 { width: 70%; } .pd-skel-line.w80 { width: 80%; }
+@keyframes pdSkel { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pd-skel-line { animation: none; } }

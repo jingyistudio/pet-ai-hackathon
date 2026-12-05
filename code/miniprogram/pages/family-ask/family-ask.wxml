@@ -1,0 +1,77 @@
+<!-- 家人版 AI「问问 TA」沙箱 sc-family-ask（2d·Seg D4）：家人凭身份问「怎么照顾这只」。
+     走 api.familyAssistant（后端 family-assistant.js，只家人、绝不读主人私密日记/记忆）。聊天壳照 care-ask 同款。 -->
+<view class="as-screen" style="padding-top:{{safeTop}}px;">
+
+  <view class="as-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="bk" bindtap="onBack">‹</view>
+    <image class="as-av" src="{{petImg}}" mode="aspectFill" />
+    <view class="as-tt">
+      <text class="as-name">{{petName}} 的小助手</text>
+      <text class="as-sub">怎么照顾 TA 都可以问 · 涉及病情请联系兽医</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="as-state">
+    <view class="as-state-t">正在打开 {{petName}} 的小助手…</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="as-state">
+    <view class="as-state-t">小助手没能打开</view>
+    <view class="as-state-s">网络好像不太顺，稍后再试试～</view>
+    <view class="as-state-btn" bindtap="onRetry">重试</view>
+  </view>
+
+  <view wx:elif="{{notOpen}}" class="as-state">
+    <view class="as-state-t">小助手正在休息</view>
+    <view class="as-state-s">「问问 TA」这会儿没开，过阵子再来看看～</view>
+  </view>
+
+  <scroll-view wx:elif="{{ready}}" scroll-y class="as-body" scroll-into-view="{{scrollTo}}" scroll-with-animation>
+    <view class="as-msgs">
+      <view wx:for="{{msgs}}" wx:key="id" id="m{{item.id}}" class="as-row {{item.role === 'me' ? 'me' : 'ai'}}">
+        <view wx:if="{{item.role !== 'me'}}" class="as-aiic"><image src="/assets/icons/sparkle.svg" mode="aspectFit" /></view>
+        <view class="as-col">
+          <view class="as-bub {{item.role === 'me' ? 'me' : 'ai'}}">
+            <view wx:if="{{item.typing}}" class="as-typing"><view class="tdot"></view><view class="tdot"></view><view class="tdot"></view></view>
+            <text wx:else user-select>{{item.text}}</text>
+          </view>
+          <!-- 红旗紧急：可能需尽快就医。有 24h 急诊电话（从白名单里的照护信息拿，绝不是主人私人电话）→ 一键拨打；没有则温柔提醒联系主人/兽医。 -->
+          <view wx:if="{{item.urgent && item.callPhone}}" class="as-urgent" data-mid="{{item.id}}" bindtap="onCallUrgent">
+            <image class="as-urgent-ic" src="/assets/icons/phone.svg" mode="aspectFit" />
+            <view class="as-urgent-tx">
+              <text class="as-urgent-t">情况可能比较急</text>
+              <text class="as-urgent-s">点一下打给{{item.callLabel}} ›</text>
+            </view>
+          </view>
+          <view wx:elif="{{item.urgent}}" class="as-urgent plain">
+            <image class="as-urgent-ic" src="/assets/icons/hospital.svg" mode="aspectFit" />
+            <view class="as-urgent-tx">
+              <text class="as-urgent-t">建议尽快联系主人或兽医</text>
+              <text class="as-urgent-s">先把情况告诉主人，别耽误</text>
+            </view>
+          </view>
+          <!-- 顺手记（2026-10-08）：家里人聊到 TA 今天的事，一键记进 TA 的日常（只给家里人看）。 -->
+          <view wx:if="{{item.record}}" class="as-rec {{item.record.saved ? 'done' : ''}}" data-mid="{{item.id}}" bindtap="onSaveRecord">
+            <image class="as-rec-ic" src="/assets/icons/note.svg" mode="aspectFit" />
+            <view class="as-rec-tx">
+              <text class="as-rec-t">{{item.record.text}}</text>
+              <text class="as-rec-s">{{item.record.saved ? '已记好 · 家人能看' : '记进 TA 的日常 · 家人能看 ›'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="as-msgs-pad" id="mend"></view>
+    </view>
+  </scroll-view>
+
+  <scroll-view wx:if="{{ready}}" scroll-x class="as-sugs" enhanced show-scrollbar="{{false}}">
+    <view class="as-sug" wx:for="{{sugs}}" wx:key="*this" data-q="{{item}}" bindtap="onSugTap">{{item}}</view>
+  </scroll-view>
+
+  <view wx:if="{{ready}}" class="as-inputbar">
+    <input class="as-in" value="{{inputVal}}" bindinput="onInput" bindconfirm="onSend" confirm-type="send"
+      placeholder="问问怎么喂、怕什么、能不能吃…" placeholder-class="as-in-ph"
+      cursor-spacing="14" maxlength="200" />
+    <view class="as-send {{sending ? 'off' : ''}}" bindtap="onSend"><image src="/assets/icons/send.svg" mode="aspectFit" /></view>
+  </view>
+</view>

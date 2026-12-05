@@ -1,0 +1,36 @@
+<!-- 「毛孩子社交 · 即将开放」占位（release 且 SOCIAL_LAUNCHED=false 时显示）· EXEC_BRIEF §5a · 无 emoji -->
+<view class="ss-wrap">
+  <view class="ss-titlebar">圈子</view>
+
+  <view class="ss-hero">
+    <view class="ss-circles">
+      <view class="ss-circle"><image class="ss-circle-ic" src="/assets/icons/cat.svg" /></view>
+      <view class="ss-circle"><image class="ss-circle-ic" src="/assets/icons/dog.svg" /></view>
+      <view class="ss-heart"><image class="ss-heart-ic" src="/assets/icons/heart-fill.svg" /></view>
+    </view>
+    <view class="ss-soon">即将开放</view>
+  </view>
+
+  <view class="ss-h1">圈子，即将开放</view>
+  <view class="ss-sub">很快，你就能晒出 TA 的日常，遇见身边的 TA 们。</view>
+
+  <view class="ss-card">
+    <view class="ss-feat">
+      <view class="ss-feat-ic"><image src="/assets/icons/camera.svg" /></view>
+      <text class="ss-feat-tx">晒 TA 的真实日常</text>
+    </view>
+    <view class="ss-feat">
+      <view class="ss-feat-ic"><image src="/assets/icons/pin.svg" /></view>
+      <text class="ss-feat-tx">遇见附近的 TA 们</text>
+    </view>
+    <view class="ss-feat">
+      <view class="ss-feat-ic"><image src="/assets/icons/heart.svg" /></view>
+      <text class="ss-feat-tx">给喜欢的 TA 点赞、收藏</text>
+    </view>
+  </view>
+
+  <view class="ss-hint">马上就好 · 开放后第一时间告诉你</view>
+
+  <view class="ss-btn {{notified ? 'done' : ''}}" bindtap="onNotify">{{notified ? '已记下，开放第一时间通知你' : '开放后通知我'}}</view>
+  <view class="ss-link" bindtap="onGoCard">先去逛逛我的主页</view>
+</view>

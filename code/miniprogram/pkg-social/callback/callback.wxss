@@ -1,0 +1,46 @@
+@import "../../styles/tokens.wxss";
+
+/* 「新功能先问你」：和设置页同一套语言——暖白底、大留白、一颗实心主按钮；勾那一行照抄建档页 / 结算页 */
+.cb-screen { height: 100vh; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: var(--cream); }
+.cb-top { padding: 6px 18px 2px; }
+.cb-back { display: inline-flex; align-items: center; gap: 2px; padding: 4px 2px; font-size: 14px; color: var(--ink-soft); }
+.cb-back .bk { font-size: 20px; }
+
+.cb-body { flex: 1; min-height: 0; padding: 14px 24px 60px; box-sizing: border-box; }
+.cb-title { font-size: 20px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.cb-lead { margin-top: 12px; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+
+/* 留过了：一张干净白卡 */
+.cb-card { margin-top: 28px; display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 16px; background: #fff;
+  border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.07); }
+.cb-card-ic { width: 22px; height: 22px; flex: 0 0 auto; }
+.cb-card-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cb-card-b { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink); }
+.cb-card-s { margin-top: 3px; font-size: 12px; color: var(--ink-soft); }
+.cb-del { margin-top: 16px; padding: 6px 4px; font-size: 12px; color: var(--ink-faint); transition: opacity var(--dur-fast) var(--ease-out); }
+.cb-del:active { opacity: .6; }
+
+/* 手机号框（10-22）：浅底细边、和白卡区分；单行输入框写死 46px 高、只留左右内距（防裁字，UI 手册） */
+.cb-phone { margin-top: 28px; height: 46px; padding: 0 16px; border-radius: 14px; background: #F7F4FC; border: 1px solid rgba(150,120,200,.16); font-size: 17px; letter-spacing: .04em; color: var(--ink); }
+.cb-ph { color: var(--ink-faint); letter-spacing: 0; }
+/* 一行勾：照抄建档页 .c-consent / .c-cb / .c-consent-text / .c-consent-link，字号颜色一致、不加粗 */
+.cb-consent { margin: 12px -10px 0; display: flex; align-items: flex-start; gap: var(--sp-2); border-radius: 12px; padding: 6px 10px;
+  transition: background var(--dur-mid, .24s) var(--ease-out), box-shadow var(--dur-mid, .24s) var(--ease-out); }
+.cb-consent.flash { background: rgba(172,143,218,.12); box-shadow: 0 0 0 1.5px rgba(172,143,218,.55); }
+.cb-cbg { flex: 0 0 auto; }
+.cb-cb { transform: scale(.78); margin-top: -2px; }
+.cb-consent-text { flex: 1; min-width: 0; font-size: var(--fs-cap); line-height: 1.5; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.cb-consent-link { color: var(--primary-dark); font-weight: var(--fw-medium); transition: opacity var(--dur-fast) var(--ease-out); }
+.cb-consent-link:active { opacity: .6; }
+
+/* 一颗实心主按钮（10-22 起是普通 view，不再是微信 open-type 按钮；button 那几条留着无害） */
+.cb-btn { margin-top: 12px; width: 100%; box-sizing: border-box; height: 52px; line-height: 52px; padding: 0; border-radius: 16px; border: none;
+  display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary2) 100%); box-shadow: 0 12px 28px rgba(95,61,177,.22);
+  transition: transform var(--dur-press) var(--ease-out); }
+.cb-btn::after { border: none; }
+.cb-btn:active { transform: scale(var(--press-btn)); }
+.cb-btn.busy { opacity: .7; }
+.cb-btn.shake { animation: cb-shake .3s var(--ease-out) 1; }
+@keyframes cb-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } 85% { transform: translateX(1px); } }
+@media (prefers-reduced-motion: reduce) { .cb-btn.shake { animation: none; } }

@@ -1,0 +1,75 @@
+<!-- 首页 sc-home · 还原 moodmold.html 落地页：H5 背景大图 + 宠物站在舞台(底座)上 + 脚下柔影接地 -->
+<view class="screen active" id="sc-home" bindtouchstart="onAnyTouch">
+  <!-- 背景大图固定铺满整屏(含顶部状态栏)，content 在上面滚动 -->
+  <image class="landing-bg" src="/assets/home-bg-v4.jpg" mode="aspectFill" />
+  <!-- 暖光柔纱：盖在背景大图上、内容下方。低不透明奶油暖色，压低背景饱和度、整体往温馨高级的暖调走(对齐网站色调) -->
+  <view class="landing-veil"></view>
+
+  <view class="landing" style="padding-top:{{navTop}}px;{{stageFit}}">
+
+    <!-- 顶部品牌行：左对齐、与微信胶囊等高居中；右侧 padding 给胶囊避让，按钮不再被压住 -->
+    <view class="landing-topline" style="height:{{navH}}px; padding-right:{{capsuleGap}}px;">
+      <view class="landing-brand">宠小传</view>
+      <!-- 入场券开着、手里没牌：「一块牌，一个家」（和说明页标题同一个意思）；开关关着照旧「30 秒创建」 -->
+      <view class="landing-speed"><view class="dot"></view>{{ticket ? '一块牌，一个家' : '30 秒创建'}}</view>
+    </view>
+
+    <!-- 主标题 -->
+    <view class="landing-copy">
+      <view class="landing-title">
+{{title}}<text class="b">{{titleB}}</text>
+      </view>
+      <view class="landing-sub">{{sub}}</view>
+    </view>
+
+    <!-- 弹性留白：把舞台/CTA 撑到下半屏 -->
+    <view class="landing-spacer"></view>
+
+    <!-- 舞台：宠物落在背景底座上(脚下柔影 + 透明宠物轮播) -->
+    <view class="landing-stage">
+      <view class="stage-shadow"></view>
+      <swiper class="pet-swiper" circular autoplay interval="3600" duration="500" bindchange="onSwiper">
+        <swiper-item wx:for="{{officialPets}}" wx:key="name">
+          <!-- P2-10：点一下「逗」官方宠物（catchtap 不影响 swiper 滑动切换） -->
+          <view class="pet-card" catchtap="onPokePet" data-idx="{{index}}">
+            <video wx:if="{{item.video}}" class="pet-card-img" src="{{item.video}}" data-idx="{{index}}" binderror="onPetVideoError" autoplay loop muted controls="{{false}}" object-fit="contain" show-center-play-btn="{{false}}" show-play-btn="{{false}}" enable-progress-gesture="{{false}}" />
+            <block wx:else>
+              <!-- 封面＝动画第一帧（本地 PNG，瞬显）：会动大图联网加载好之前先显示它 → 不空窝；加载好淡出（is-off），动画/网络失败就一直留着。
+                   一直挂着不用 wx:if：淡出要有过渡；它在动画上面（z-index 3），淡出后不挡点（pointer-events 在 wxss）。 -->
+              <image class="pet-card-img pet-poster {{item.ready ? 'is-off' : ''}} {{pokeIdx === index ? 'poke-pulse' : ''}}" src="{{item.poster}}" mode="aspectFit" />
+              <!-- 透明动画 WebP：webp 属性必填(iOS 解析 webp)；load 后封面淡出。
+                   「只先下当前这只」：src 空着就不渲染（轮到才填，见 home.js _armPet），不用 lazy-load——
+                   swiper 自动轮播里 lazy-load 对"当前项是否在视口"判断不稳，可能导致当前这只只显占位不动。 -->
+              <image wx:if="{{item.src && !item.failed}}" class="pet-card-img {{pokeIdx === index ? 'poke-pulse' : ''}}" webp="{{true}}" src="{{item.src}}" mode="aspectFit" data-idx="{{index}}" bindload="onPetLoaded" binderror="onPetImgError" />
+            </block>
+          </view>
+        </swiper-item>
+      </swiper>
+      <!-- 名片牌：移到舞台层、落在脚下方的底座面上(绑定当前轮播宠物)，避免被卡片裁切或压住爪子 -->
+      <view class="pet-name"><text class="nm-tag">官方示例</text>{{officialPets[swiperIdx].name}} · {{officialPets[swiperIdx].tag}}</view>
+      <!-- P2-10 逗官方宠物：台词气泡 + 撒爱心星星（点宠物触发，纯氛围装饰，pointer-events:none 不挡交互） -->
+      <view wx:if="{{pokeBubble}}" class="home-poke-bubble {{pokeBubbleTick ? 'pa' : 'pb'}}">{{pokeBubble}}</view>
+      <view class="home-hearts">
+        <image wx:for="{{hearts}}" wx:key="id" class="home-heart" src="{{item.icon}}" style="left:{{item.left}}%; --dx:{{item.dx}}px; width:{{item.size}}px; height:{{item.size}}px; animation-delay:{{item.delay}}ms;" />
+      </view>
+    </view>
+
+    <!-- CTA 区：主按钮 + 免费试玩次按钮 + 底部次级链接行 -->
+    <view class="landing-cta-wrap">
+      <view class="cta-generate {{rise ? 'is-rise' : ''}}" bindtap="onCreatePet"><view class="mm-ui-icon mm-ui-star"></view>{{ctaText}}</view>
+      <!-- 我是别人家宝贝的家人（排 bug 5-15）：第二颗按钮换成「回 TA 的家人版首页」。
+           不另起一行：小屏（iPhone 6/7/8）主按钮顶边正好贴着宠物脚底，多一行就把爪子盖住（10-13 小屏截图实测）；
+           家人天天看的就是一只真宝贝，「先翻翻别人家那一张」对 TA 用处不大。 -->
+      <view wx:if="{{coPet}}" class="cta-try-demo" bindtap="onCoPet">{{coPet.more ? '看看你一起照顾的宝贝' : '去看看你一起照顾的 ' + coPet.short}}<text class="demo-go">›</text></view>
+      <view wx:else class="cta-try-demo" bindtap="onTryDemo">{{tryDemoText}}<text class="demo-go">›</text></view>
+      <!-- 自动进主页倒计时那句：碰一下屏幕就取消、这句也跟着消失（不做暗规则） -->
+      <view wx:if="{{autoGoTip}}" class="cta-autogo">{{autoGoTip}}</view>
+      <view class="landing-foot">
+        <text class="foot-link" bindtap="onFootMain">{{footCreate}}</text>
+        <text class="foot-sep">|</text>
+        <text class="foot-link" bindtap="onLogin">登录同步</text>
+      </view>
+    </view>
+
+  </view>
+</view>

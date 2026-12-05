@@ -1,0 +1,83 @@
+@import "../../styles/tokens.wxss";
+
+/*
+   · 左：白胶囊，首页 / 商店 / 我的三颗图标；当前那颗垫一层浅紫圆。
+   · 右：单独一颗紫色圆钮带白边＝和 TA 说，轻轻呼吸（按 tokens：只动 transform/opacity，主体缩放 ≤1.5%，
+     外面一圈淡光往外化开，让「在呼吸」看得出来又不晃眼）。
+   · 后面一层从透明到奶白的渐隐（.mm-fade）：页面内容滑到底会淡掉，不和按钮叠色，看着像虚化。
+   🚫 全程不用 filter / backdrop-filter：安卓不支持，iOS 18.4+ 会花屏、把整页点击吞掉（07-08 踩过，见 PROJECT_STATUS）。
+   以前那条「渐变底座 + 拱 + 中间＋」的逐像素对照表随旧样式一起退场，要翻旧账看 git 历史（2026-07-26 那几版）。
+   ──────────────────────────────────────────────────────────────────── */
+
+/* 渐隐层：只是一层颜色，不接点击（pointer-events:none），点得到它后面的东西。
+   颜色接首页面板的暖白（#FFFCF8）；商店 / 我的两页底色也是暖白系，看不出接缝。 */
+.mm-fade {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9;
+  height: calc(112px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(255,252,248,0) 0%, rgba(255,252,248,.78) 42%, #FFFCF8 74%);
+  pointer-events: none;
+}
+
+.mm-float {
+  position: fixed; left: 16px; right: 16px; z-index: 10;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px;
+  /* 落到新页面时整条轻轻浮上来一次（is-in 由 js 空一帧再挂上） */
+  opacity: 0; transform: translateY(10px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.mm-float.is-in { opacity: 1; transform: translateY(0); }
+
+.mm-pill {
+  flex: 1; min-width: 0; height: 56px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 0 8px; border-radius: 28px;
+  background: #FFFFFF; border: 1px solid rgba(150,120,200,.10);
+  box-shadow: 0 10px 28px rgba(117,86,170,.14);
+}
+.mm-slot {
+  position: relative; width: 52px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+}
+/* 当前那颗：一枚浅紫圆垫在图标后面（和 E7 一样，只靠底色区分，不加文字、不加小点） */
+.mm-disc {
+  position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px;
+  border-radius: 50%; background: #F1EAFB;
+  opacity: 0; transform: scale(.7);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.mm-slot.is-on .mm-disc { opacity: 1; transform: scale(1); }
+.mm-ic { position: relative; width: 24px; height: 24px; transition: transform var(--dur-press) var(--ease-out); }
+.mm-slot:active .mm-ic { transform: scale(.9); }
+
+/* 和 TA 说：白边 3px 的紫色圆钮 */
+.mm-talk {
+  position: relative; flex: none; width: 60px; height: 60px; box-sizing: border-box;
+  padding: 3px; border-radius: 50%; background: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(117,86,170,.26);
+  animation: mmBreath var(--dur-breath) ease-in-out infinite;
+}
+/* 外面一圈淡光往外化开 → 看得出在呼吸。只动 transform + opacity。 */
+.mm-talk::after {
+  content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 50%;
+  border: 2px solid rgba(172,143,218,.55);
+  animation: mmHalo var(--dur-breath) ease-out infinite;
+  pointer-events: none;
+}
+.mm-talk-core {
+  width: 100%; height: 100%; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(150deg, #BBA2E8 0%, #A487DA 100%);
+}
+.mm-talk-ic { width: 25px; height: 25px; }
+.mm-talk:active { transform: scale(var(--press-btn)); animation: none; }
+
+@keyframes mmBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}
+@keyframes mmHalo {
+  0% { transform: scale(1); opacity: .7; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
+}

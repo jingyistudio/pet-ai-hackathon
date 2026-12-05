@@ -1,0 +1,21 @@
+{
+  "mimi.avatar": "https://blob.example.com/pets/mimi/avatar.png",
+  "mimi.videos.idle": "https://blob.example.com/pets/mimi/idle.webm",
+  "mimi.videos.nuzzle": "https://blob.example.com/pets/mimi/nuzzle.webm",
+  "mimi.videos.bounce": "https://blob.example.com/pets/mimi/bounce.webm",
+  "mimi.videos.tilt": "https://blob.example.com/pets/mimi/tilt.webm",
+  "mimi.videoFallback.idle": "https://blob.example.com/pets/mimi/idle.mov",
+  "mimi.videoFallback.nuzzle": "https://blob.example.com/pets/mimi/nuzzle.mov",
+  "mimi.videoFallback.bounce": "https://blob.example.com/pets/mimi/bounce.mov",
+  "mimi.videoFallback.tilt": "https://blob.example.com/pets/mimi/tilt.mov",
+  "demo-barnaby.avatar": "https://blob.example.com/pets/demo-barnaby/avatar.png",
+  "demo-lulu.avatar": "https://blob.example.com/pets/demo-lulu/avatar.png",
+  "demo-nuonuo.avatar": "https://blob.example.com/pets/demo-nuonuo/avatar.png",
+  "demo-bobo.avatar": "https://blob.example.com/pets/demo-bobo/avatar.png",
+  "social.pomeranian.avatar": "https://blob.example.com/social/pomeranian/avatar.png",
+  "social.pomeranian.idleWebm": "https://blob.example.com/social/pomeranian/idle.webm",
+  "social.pomeranian.idleMov": "https://blob.example.com/social/pomeranian/idle.mov",
+  "social.yorkie.avatar": "https://blob.example.com/social/yorkie/avatar.png",
+  "social.yorkie.idleWebm": "https://blob.example.com/social/yorkie/idle.webm",
+  "social.yorkie.idleMov": "https://blob.example.com/social/yorkie/idle.mov"
+}

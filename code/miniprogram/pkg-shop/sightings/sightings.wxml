@@ -1,0 +1,22 @@
+<!--
+     一屏只讲一件事：最近几条位置，点一条在地图里打开。不显示是谁发的（后台也不给）。 -->
+<view class="st-page">
+  <view class="st-head">
+    <view class="st-title">有人在这些地方看到了 {{petName}}</view>
+    <view class="st-sub">路人扫了 TA 的身份牌后，自己在地图上选的位置。只有你看得到，{{retainDays}} 天后自动清除。</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="st-empty">正在看看有没有新消息…</view>
+  <view wx:elif="{{loadError}}" class="st-empty">这次没打开，下拉再试一次</view>
+  <view wx:elif="{{!items.length}}" class="st-empty">还没有人告诉你在哪里看到 TA</view>
+  <view wx:else class="st-list">
+    <view wx:for="{{items}}" wx:key="id" class="st-row" data-i="{{index}}" bindtap="onTapItem">
+      <image class="st-ic" src="/assets/icons/pin.svg" mode="aspectFit" />
+      <view class="st-tx">
+        <text class="st-place">{{item.place}}</text>
+        <text class="st-meta">{{item.ago}}{{item.address && item.name ? ' · ' + item.address : ''}}</text>
+      </view>
+      <text class="st-go">看地图 ›</text>
+    </view>
+  </view>
+</view>

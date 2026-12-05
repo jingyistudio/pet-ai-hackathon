@@ -1,0 +1,423 @@
+@import "../../styles/tokens.wxss";
+
+/* 固定高度 100vh + 三段：顶栏 / 可滚详情 / 底部下单条；底栏固定，大图随页滚动。
+   规格选择改为「点加购/立即购买」弹出底部规格层（对齐 小红书/淘宝），详情页只放大图+卖点。 */
+.pd-screen {
+  height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; position: relative;
+  background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%);
+}
+
+/* 固定顶栏 */
+.pd-top {
+  flex: 0 0 auto; display: flex; align-items: center; padding: 6px 14px 8px;
+  background: rgba(255,255,255,.42); border-bottom: 1px solid rgba(255,255,255,.5);
+}
+.pd-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); }
+.pd-toptitle { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-medium); color: var(--ink); }
+.pd-top-pad { width: 40px; flex: 0 0 40px; }
+
+/* 可滚详情 */
+.pd-body { flex: 1; min-height: 0; padding: 16px 20px 28px; box-sizing: border-box; }
+
+/* 大图（主角，舒服的大尺寸；用固定高度，兼容性比 aspect-ratio 稳） */
+.pd-hero {
+  width: 100%; height: 330px; border-radius: 24px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 38%, #fff, rgba(247,238,255,0.55));
+  box-shadow: 0 16px 36px rgba(117,86,170,.14); border: 1px solid rgba(255,255,255,.66);
+}
+.pd-hero image { width: 92%; height: 92%; display: block; }
+.pd-product-swiper { width: 100%; height: 100%; }
+.pd-hero .pd-product-swiper image { width: 92%; height: 92%; margin: 4% auto; display: block; }
+.pd-product-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.pd-product-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(109,84,170,.28); transition: width var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.pd-product-dot.on { width: 18px; background: var(--primary); }
+
+/* 信息 */
+.pd-info { margin-top: 18px; }
+.pd-badge { display: inline-block; font-size: 11px; font-weight: var(--fw-medium); padding: 3px 10px; border-radius: 8px; color: #3f9e74; background: rgba(127,212,168,0.22); }
+.pd-badge.presale { color: #8a6fd0; background: rgba(167,139,224,0.22); }
+.pd-name { margin-top: 10px; font-size: 22px; font-weight: var(--fw-bold); color: var(--ink); line-height: 1.3; }
+.pd-price { margin-top: 8px; font-size: 26px; font-weight: var(--fw-bold); color: var(--primary-dark); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pd-price-sub { font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.pd-desc { margin-top: 12px; font-size: 13.5px; line-height: 1.6; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.pd-delivery { margin-top: 10px; display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.pd-delivery-ic { width: 14px; height: 14px; flex: 0 0 auto; }
+
+/* 信息卡 */
+/* 挂上就送：淡紫小条（首页 F 八） */
+.pd-gift { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(172,143,218,.14); }
+.pd-gift-t { font-size: 14px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.pd-gift-d { margin-top: 4px; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+.pd-perks { margin: 16px 20px 4px; padding: 16px 16px 6px; border-radius: 18px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.06); }
+.pd-card { margin-top: 16px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); box-shadow: var(--glass-sh); }
+.pd-card-tt { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink); margin-bottom: 12px; }
+
+/* 卖点 */
+.pd-hl { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; }
+.pd-hl + .pd-hl { border-top: 1px solid rgba(150,120,200,.12); }
+.pd-hl-ic {
+  flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px;
+  background: rgba(172,143,218,.16); display: flex; align-items: center; justify-content: center;
+}
+.pd-hl-ic image { width: 18px; height: 18px; }
+.pd-hl-main { flex: 1; min-width: 0; padding-top: 2px; }
+.pd-hl-t { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); }
+.pd-hl-d { margin-top: 3px; font-size: 12px; line-height: 1.55; font-weight: var(--fw-regular); color: var(--ink-soft); }
+
+/* 放心下单 */
+.pd-trust { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: rgba(247,244,252,.7); border: 1px solid rgba(150,120,200,.16); }
+.pd-trust-tt { font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft); margin-bottom: 10px; }
+.pd-trust-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.55; font-weight: var(--fw-regular); color: var(--ink); }
+.pd-trust-row + .pd-trust-row { margin-top: 8px; }
+.pd-trust-ic { flex: 0 0 auto; color: var(--primary-dark); font-weight: var(--fw-medium); }
+
+.pd-notice { margin-top: 16px; font-size: 11px; line-height: 1.6; color: var(--ink-soft); text-align: center; padding: 0 6px; }
+
+/* 固定底部下单条 */
+.pd-foot {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 18px;
+  background: #fff; border-top: 1px solid rgba(150,120,200,.16); box-shadow: 0 -8px 24px rgba(117,86,170,.10);
+}
+.pd-foot-cart { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 6px; }
+.pd-foot-ic { font-size: 22px; }
+.pd-foot-lbl { font-size: 10px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.pd-foot-add {
+  flex: 1; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: var(--fw-medium); color: var(--primary-dark);
+  background: rgba(255,255,255,1); border: 1.5px solid rgba(150,120,210,.6);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pd-foot-buy {
+  flex: 1.3; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 12px 28px rgba(95,61,177,.30);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pd-foot-buy.solo { flex: 1; }
+.pd-foot-add:active, .pd-foot-buy:active { transform: scale(var(--press-btn)); }
+
+/* ───── 规格弹层（底部 sheet） ───── */
+.sku-mask {
+  position: fixed; inset: 0; z-index: 50; background: rgba(46,33,80,.42);
+  opacity: 0; pointer-events: none; transition: opacity .22s;
+}
+.sku-mask.show { opacity: 1; pointer-events: auto; }
+.sku-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 51;
+  max-height: 80vh; display: flex; flex-direction: column;
+  background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 36px rgba(46,33,80,.18);
+  transform: translateY(110%); transition: transform .26s ease;
+}
+.sku-sheet.show { transform: translateY(0); }
+.sku-grab { width: 38px; height: 4px; border-radius: 999px; background: rgba(150,120,200,.3); margin: 8px auto 4px; flex: 0 0 auto; }
+
+/* 弹层头：缩略图 + 价格 + 已选 */
+.sku-hd { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 8px 20px 14px; border-bottom: 1px solid rgba(150,120,200,.12); }
+.sku-hd-img { width: 84px; height: 84px; flex: 0 0 84px; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 38%, #fff, rgba(247,238,255,0.6)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+.sku-hd-img image { width: 90%; height: 90%; }
+.sku-hd-meta { flex: 1; min-width: 0; }
+.sku-hd-price { font-size: 24px; font-weight: var(--fw-bold); color: var(--primary-dark); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sku-hd-sub { font-size: 11px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.sku-hd-sel { margin-top: 6px; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sku-hd-close { flex: 0 0 auto; width: 30px; height: 30px; align-self: flex-start; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--ink-soft); }
+
+/* 弹层体（规格 + 数量，可滚） */
+.sku-bd { flex: 1; min-height: 0; padding: 14px 20px 8px; box-sizing: border-box; }
+.sku-group { margin-bottom: 18px; }
+.sku-group-tt { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); margin-bottom: 11px; }
+.sku-qty-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 8px; }
+.sku-qty-lb { font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); }
+
+/* 规格选项（详情/弹层共用） */
+.pd-opts { display: flex; flex-direction: column; gap: 10px; }
+.pd-opts.compact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pd-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px; border-radius: 14px; background: rgba(255,255,255,.62); border: 1px solid rgba(150,120,210,.26);
+}
+.pd-opts.compact .pd-opt { gap: 9px; padding: 9px 10px; }
+.pd-opt.on { background: linear-gradient(135deg, rgba(167,139,224,.20), rgba(255,255,255,.7)); border-color: rgba(172,143,218,.72); box-shadow: 0 8px 18px rgba(120,90,180,.10); }
+.pd-opt-thumb { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 11px; overflow: hidden; background: rgba(247,238,255,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+.pd-opts.compact .pd-opt-thumb { flex: 0 0 36px; width: 36px; height: 36px; }
+.pd-opt-thumb image { width: 100%; height: 100%; display: block; }
+.pd-opt-main { flex: 1; min-width: 0; }
+.pd-opt-name { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink); line-height: 1.2; }
+.pd-opt-sub { margin-top: 3px; font-size: 10.5px; font-weight: 500; color: var(--ink-soft); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-opt-price { flex: 0 0 auto; font-size: 13px; font-weight: var(--fw-medium); color: var(--primary-dark); white-space: nowrap; }
+
+/* 数量步进 */
+.pd-qty { display: inline-flex; align-items: center; border: 1px solid rgba(150,120,210,.32); border-radius: 12px; overflow: hidden; }
+.pd-qty-btn { width: 40px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: var(--fw-medium); color: var(--primary-dark); background: rgba(255,255,255,.6); }
+.pd-qty-btn.off { color: var(--ink-faint); }
+.pd-qty-n { min-width: 40px; text-align: center; font-size: 15px; font-weight: var(--fw-medium); color: var(--ink); }
+
+/* 弹层底：确认按钮 */
+.sku-foot { flex: 0 0 auto; padding: 10px 20px; border-top: 1px solid rgba(150,120,200,.12); }
+.sku-confirm {
+  height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 12px 28px rgba(95,61,177,.30);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.sku-confirm:active { transform: scale(var(--press-btn)); }
+
+/* ── 个性化 mockup：看我的版本 ── */
+.pd-hero { position: relative; }
+.pd-mock-loading {
+  position: absolute; inset: 0; border-radius: 24px;
+  background: rgba(247,240,255,.86);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+.pd-mock-spin {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 3px solid rgba(160,110,230,.25); border-top-color: #c19ae6;
+  animation: pd-spin .8s linear infinite;
+}
+@keyframes pd-spin { to { transform: rotate(360deg); } }
+.pd-mock-tip { font-size: 14px; font-weight: var(--fw-medium); color: var(--primary-dark); text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.pd-mock-sub { font-size: 11.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.pd-ver {
+  position: absolute; top: 12px; right: 12px; display: flex; padding: 2px;
+  background: rgba(255,255,255,.72); border: 1px solid rgba(150,120,210,.3); border-radius: 12px;
+}
+.pd-ver-tab { font-size: 11px; font-weight: var(--fw-medium); color: var(--ink-soft); padding: 5px 10px; border-radius: 9px; }
+.pd-ver-tab.on { color: #fff; background: linear-gradient(135deg, #c19ae6, #a07fdf); }
+.pd-mock-cta {
+  margin-top: 12px; height: 50px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 15px; font-weight: var(--fw-medium); color: var(--primary-dark);
+  background: linear-gradient(135deg, rgba(167,139,224,.16), rgba(191,122,219,.14));
+  border: 1.5px dashed rgba(150,120,210,.6);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pd-mock-cta:active { transform: scale(var(--press-btn)); }
+.pd-mock-cta.busy { opacity: .65; }
+.pd-mock-cta-ic { width: 18px; height: 18px; flex: 0 0 auto; }
+/* 按钮里的文案：宠物名字长时（「看看 XXXXXX 做成这个」）不给 min-width:0 会把
+   两侧的图标和 › 挤出按钮外，也不会省略号 */
+.pd-mock-cta-tx { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pd-mock-cta-go { font-size: 18px; color: var(--primary-dark); }
+.pd-mock-redo {
+  margin-top: 10px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft);
+  background: rgba(255,255,255,.5); border: 1px solid rgba(150,120,210,.28);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pd-mock-redo:active { transform: scale(var(--press-btn)); }
+.pd-mock-redo-ic { font-size: 14px; color: var(--primary-dark); }
+
+/* ── 多宠物：给谁定制这个（横滑头像条） ── */
+.pd-petpick { margin-top: 14px; }
+.pd-petpick.busy { opacity: .5; pointer-events: none; }
+.pd-petpick-lb { font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.pd-petpick-row { margin-top: 9px; white-space: nowrap; padding: 2px 0 4px; }
+.pd-pet { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; width: 60px; vertical-align: top; }
+.pd-pet + .pd-pet { margin-left: 12px; }
+.pd-pet-av {
+  width: 52px; height: 52px; border-radius: 50%; background: rgba(247,238,255,.7);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); border: 2px solid transparent;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pd-pet.on .pd-pet-av { border-color: #a07fdf; box-shadow: 0 6px 16px rgba(120,90,180,.22); }
+.pd-pet:active .pd-pet-av { transform: scale(var(--press-btn)); }
+.pd-pet-nm {
+  max-width: 60px; font-size: 11px; font-weight: var(--fw-medium); color: var(--ink-soft);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+}
+.pd-pet.on .pd-pet-nm { color: var(--primary-dark); font-weight: var(--fw-medium); }
+
+/* ═══════════ 新版 gallery 布局（宠物防丢牌）：暖白底 + 4:5 产品图 ═══════════ */
+/* 暖白背景、深蓝黑文字、低饱和淡紫唯一强调色；干净白卡 + 细淡紫边 + 大留白。 */
+.pd-screen.warm { background: var(--cream); }
+.pd-screen.warm .pd-top {
+  background: rgba(253,250,246,.9); border-bottom: 1px solid rgba(150,120,200,.10);
+}
+.pd-screen.warm .pd-body { padding: 0 0 24px; }
+
+/* 固定 4:5 展示位（750×938rpx）；轮播下垫淡紫渐变，解码瞬间也不白屏 */
+.pd-gallery-wrap { width: 100%; }
+.pd-gallery {
+  width: 100%; height: 938rpx; display: block;
+  background: linear-gradient(160deg, #F4ECF6 0%, #FBF3F6 100%);
+}
+.pd-gallery-img { width: 100%; height: 100%; display: block; }
+
+/* 分页圆点：置于图下、暖白底上，四张都清晰可见（简洁风） */
+.pd-dots { display: flex; justify-content: center; align-items: center; gap: 12rpx; padding: 22rpx 0 4rpx; }
+.pd-dot {
+  width: 12rpx; height: 12rpx; border-radius: 999rpx; background: rgba(110,90,174,.24);
+  transition: width var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.pd-dot.on { width: 30rpx; background: var(--primary); }
+
+/* 信息区 */
+.pd-lead { padding: 20px 20px 2px; }
+.pd-brandtag { font-size: 11px; font-weight: var(--fw-medium); color: var(--ink-soft); letter-spacing: .5px; }
+.pd-brandtag-b { color: var(--primary-dark); font-weight: var(--fw-bold); letter-spacing: 1.2px; }
+.pd-name2 { margin-top: 9px; font-size: 24px; font-weight: var(--fw-bold); color: var(--ink-deep); line-height: 1.28; }
+.pd-sub2 { margin-top: 7px; font-size: 14px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.pd-lead-copy { margin-top: 14px; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+.pd-price2 { margin-top: 14px; font-size: 30px; font-weight: var(--fw-bold); color: var(--primary-dark); line-height: 1; display: flex; align-items: baseline; }
+.pd-cur2 { font-size: 17px; font-weight: var(--fw-bold); margin-right: 2px; }
+.pd-deliv2 { margin-top: 13px; display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.pd-deliv2-ic { width: 14px; height: 14px; flex: 0 0 auto; opacity: .8; }
+
+/* 细淡紫分隔线 */
+.pd-div { height: 1px; background: rgba(150,120,200,.14); margin: 16px 20px; }
+
+/* 转化信息：少讲参数，先让用户想象「戴上之后」的日常。 */
+.pd-reason, .pd-steps { padding: 0 20px; }
+.pd-reason { margin-top: 26px; }
+.pd-section-gap { height: 28px; }
+.pd-section-kicker { font-size: 11px; font-weight: var(--fw-bold); letter-spacing: .7px; color: var(--primary-dark); }
+.pd-section-title { margin-top: 6px; font-size: 19px; line-height: 1.35; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.pd-section-sub { margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.pd-reason-list { margin-top: 16px; padding: 2px 14px; border-radius: 18px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.06); }
+.pd-reason-row { display: flex; gap: 11px; padding: 14px 0; }
+.pd-reason-row + .pd-reason-row { border-top: 1px solid rgba(150,120,200,.10); }
+.pd-reason-ic { flex: 0 0 32px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(172,143,218,.15); }
+.pd-reason-ic image { width: 16px; height: 16px; }
+.pd-reason-main { flex: 1; min-width: 0; }
+.pd-reason-t { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); }
+.pd-reason-d { margin-top: 4px; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+
+/* 这一套里有什么 */
+.pd-inc { padding: 0 20px; }
+.pd-inc-tt { margin-top: 6px; font-size: 19px; line-height: 1.35; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.pd-inc-row { display: flex; align-items: center; gap: 12px; padding: 11px 0 2px; }
+.pd-inc-thumb {
+  flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; overflow: hidden;
+  background: #F7F2FA; border: 1px solid rgba(150,120,200,.14);
+}
+.pd-inc-thumb image { width: 100%; height: 100%; display: block; }
+.pd-inc-name { flex: 1; min-width: 0; font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); }
+.pd-inc-qty { flex: 0 0 auto; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.pd-inc-note { margin-top: 10px; font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-soft); line-height: 1.5; }
+
+/* 「制作给哪位毛孩子」那一块的样式 2026-09-27 随页面一起删了（牌是空白件、收到自己绑，页面不问了）。
+   要考古看 product.wxml 里那条注释，或者这次的提交。 */
+
+/* 电商详情图：连续全幅阅读，避免把产品价值再拆成一串松散的文字卡。 */
+/* 2026-09-27 去掉大标题之后这一块只剩「产品详情」那个 11px 小标：
+   原来的 22/14 内距是给「小标 + 19px 大标题」两行留的，只剩一行就成了一条空白带。
+   收到 16/10，让小标贴着下面第一张详情图，读起来是"这一节开始了"而不是"这里空了一块"。 */
+.pd-detail-head {
+  margin-top: 30px; padding: 16px 20px 10px;
+  display: flex; flex-direction: column; gap: 6px;
+  background: #fff;
+}
+.pd-detail-head.package { margin-top: 0; }
+.pd-detail-head.guide { margin-top: 10px; }
+.pd-detail-kicker { font-size: 11px; font-weight: var(--fw-bold); letter-spacing: .7px; color: var(--primary-dark); }
+.pd-detail-title { font-size: 19px; line-height: 1.35; font-weight: var(--fw-bold); color: var(--ink-deep); }
+.pd-detail-stack { width: 100%; background: #fff; }
+.pd-detail-stack.spaced { padding-bottom: 28px; }
+.pd-detail-image { display: block; width: 100%; height: auto; }
+
+/* 购买后怎么用：直给的三步，不让用户猜二维码和配件怎么发挥作用。 */
+.pd-steps { padding-top: 24px; padding-bottom: 24px; background: var(--cream); }
+.pd-step { display: flex; gap: 12px; padding: 15px 0; }
+.pd-section-title + .pd-step { margin-top: 12px; }
+.pd-step + .pd-step { border-top: 1px solid rgba(150,120,200,.12); }
+.pd-step-no { flex: 0 0 30px; padding-top: 1px; font-size: 12px; font-weight: var(--fw-bold); color: var(--primary); letter-spacing: .5px; }
+.pd-step-main { flex: 1; min-width: 0; }
+.pd-step-t { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); }
+.pd-step-d { margin-top: 4px; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+
+/* 戴上以后，TA 的主页也在身边（白卡：左图 + 三条要点） */
+.pd-wear {
+  margin: 10px 20px 0; display: flex; gap: 14px; padding: 14px;
+  border-radius: 16px; background: #fff; border: 1px solid rgba(150,120,200,.12);
+  box-shadow: 0 8px 22px rgba(117,86,170,.07);
+}
+.pd-wear-photo { flex: 0 0 100px; width: 100px; height: 134px; border-radius: 12px; overflow: hidden; background: #F0E9F8; }
+.pd-wear-photo image { width: 100%; height: 100%; display: block; }
+.pd-wear-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.pd-wear-tt { font-size: 14.5px; font-weight: var(--fw-bold); color: var(--ink-deep); line-height: 1.4; margin-bottom: 11px; }
+.pd-wear-row { display: flex; align-items: center; gap: 9px; }
+.pd-wear-row + .pd-wear-row { margin-top: 9px; }
+.pd-wear-ic { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 8px; background: rgba(172,143,218,.16); display: flex; align-items: center; justify-content: center; }
+.pd-wear-ic image { width: 14px; height: 14px; }
+.pd-wear-tx { flex: 1; min-width: 0; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft); line-height: 1.4; }
+
+/* 底栏：左价格 + 右唯一主按钮 */
+.pd-foot-split { gap: 14px; }
+.pd-foot-price { flex: 0 0 auto; font-size: 22px; font-weight: var(--fw-bold); color: var(--primary-dark); display: flex; align-items: baseline; }
+.pd-foot-cur { font-size: 14px; font-weight: var(--fw-bold); margin-right: 1px; }
+.pd-foot-cta {
+  flex: 1; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, #c19ae6 0%, #a07fdf 52%, #e0a3d3 100%); box-shadow: 0 12px 28px rgba(95,61,177,.30);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pd-foot-cta:active { transform: scale(var(--press-btn)); }
+
+/* ───── 客服半屏（「找客服定制」→ 复制微信号）─────
+   定制的下单/收款/发货全走人工对接，这里只交付一件事：微信号。
+   一屏一个主行动，遮罩/圆角/动效与上面的规格弹层完全一致（同一套语言，别另起）。 */
+.cs-mask {
+  position: fixed; inset: 0; z-index: 60; background: rgba(46,33,80,.42);
+  opacity: 0; pointer-events: none; transition: opacity .22s;
+}
+.cs-mask.show { opacity: 1; pointer-events: auto; }
+.cs-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 36px rgba(46,33,80,.18);
+  transform: translateY(110%); transition: transform .26s ease;
+}
+.cs-sheet.show { transform: translateY(0); }
+.cs-body { position: relative; padding: 6px 24px 18px; }
+.cs-close {
+  position: absolute; top: 2px; right: 20px; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--ink-faint);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.cs-close:active { opacity: .6; }
+.cs-tt { font-size: var(--fs-title); font-weight: var(--fw-bold); color: var(--ink); padding-right: 34px; }
+.cs-sub { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+
+/* 微信号卡：这一屏的主角，字号最大、唯一实底 */
+.cs-card {
+  margin-top: 18px; padding: 16px 18px; border-radius: 16px;
+  background: #F7F4FC; border: 1px solid rgba(150,120,200,.12);
+}
+.cs-card-lb { font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-faint); }
+.cs-wx {
+  margin-top: 4px; font-size: 26px; font-weight: var(--fw-bold);
+  color: var(--primary-dark); letter-spacing: .5px;
+}
+
+/* 已选规格/毛孩子：一条发丝线信息行，提醒他一起告诉客服（客服少问一轮） */
+.cs-picked {
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(150,120,200,.12);
+  display: flex; align-items: baseline; gap: 8px;
+}
+.cs-picked-lb { flex: 0 0 auto; font-size: 12px; color: var(--ink-faint); }
+.cs-picked-v { flex: 1; min-width: 0; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink); }
+
+.cs-btn {
+  margin-top: 18px; height: 52px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  color: #fff; font-size: 16px; font-weight: var(--fw-bold);
+  box-shadow: 0 10px 22px rgba(117,86,170,.22);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.cs-btn:active { transform: scale(var(--press-btn)); }
+.cs-tip { margin-top: 10px; text-align: center; font-size: 12px; color: var(--ink-faint); }
+
+/* 2026-10-18 原生客服按钮：<button> 默认有内置 margin/padding/边框，宽度三件套写死，外观沿用 .cs-btn */
+.cs-btn-contact { width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; border: none; line-height: inherit; font-weight: inherit; }
+.cs-btn-contact::after { border: none; }
+
+/* 购买须知（2026-10-18）：和「挂上以后，TA 就有」同一套白卡 */
+.pd-buyinfo { margin: 12px 20px 4px; padding: 16px; border-radius: 18px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.06); }
+.pd-buyinfo .pd-card-tt { margin-bottom: 6px; }
+.pd-buyinfo-p { margin-top: 8px; font-size: 13px; line-height: 1.7; color: var(--ink-soft); }
+
+/* 排 bug 6-9：停售那几样顶上一条（暖琥珀＝要注意，不是出错） */
+.pd-stopped { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(201,138,60,.10); color: #A36A1F; font-size: 13px; line-height: 1.5; }
+.pd-stopped-top { margin: 6px 0 12px; }

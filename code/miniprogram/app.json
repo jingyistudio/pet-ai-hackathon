@@ -1,0 +1,144 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/pet/pet",
+    "pages/daily/daily",
+    "pages/pet-daily/pet-daily",
+    "pages/inbox/inbox",
+    "pages/cardcase/cardcase",
+    "pages/create/create",
+    "pages/shop/shop",
+    "pages/share/share",
+    "pages/order/order",
+    "pages/address/address",
+    "pages/pay-result/pay-result",
+    "pages/visitor/visitor",
+    "pages/claim/claim",
+    "pages/generating/generating",
+    "pages/cart/cart",
+    "pages/my-orders/my-orders",
+    "pages/profile/profile",
+    "pages/settings/settings",
+    "pages/tags/tags",
+    "pages/quiz/quiz",
+    "pages/persona/persona",
+    "pages/candidate/candidate",
+    "pages/petinfo/petinfo",
+    "pages/beta/beta",
+    "pages/gate/gate",
+    "pages/policy/policy",
+    "pages/petdata/petdata",
+    "pages/breed/breed",
+    "pages/owner-info/owner-info",
+    "pages/care/care",
+    "pages/care-ask/care-ask",
+    "pages/family-join/family-join",
+    "pages/family-manage/family-manage",
+    "pages/family-ask/family-ask",
+    "pages/feed/feed",
+    "pages/post/post",
+    "pages/post-text/post-text",
+    "pages/card-edit/card-edit",
+    "pages/feedback/feedback",
+    "pages/account/account",
+    "pages/voice-profile/voice-profile"
+  ],
+  "permission": {
+    "scope.userFuzzyLocation": {
+      "desc": "用于推荐你附近的宠物和动态（仅用大致位置）"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getFuzzyLocation",
+    "chooseAddress",
+    "chooseLocation"
+  ],
+  "window": {
+    "navigationBarTitleText": "Moodmold",
+    "navigationBarBackgroundColor": "#9E88BC",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F1E9E6"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "cloud": true,
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true,
+  "tabBar": {
+    "custom": true,
+    "color": "#9A8FB3",
+    "selectedColor": "#AC8FDA",
+    "backgroundColor": "#FFFCF8",
+    "list": [
+      {
+        "pagePath": "pages/pet/pet",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/daily/daily",
+        "text": "日常"
+      },
+      {
+        "pagePath": "pages/shop/shop",
+        "text": "商店"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "subPackages": [
+    {
+      "root": "pkg-shop",
+      "name": "shop",
+      "pages": [
+        "product/product",
+        "order-detail/order-detail",
+        "transfer/transfer",
+        "boarding/boarding",
+        "entry/entry",
+        "sightings/sightings"
+      ]
+    },
+    {
+      "root": "pkg-social",
+      "name": "social",
+      "pages": [
+        "social/social",
+        "post-new/post-new",
+        "assistant/assistant",
+        "nearby/nearby",
+        "checkin-week/checkin-week",
+        "callback/callback",
+        "pet-view/pet-view"
+      ]
+    },
+    {
+      "root": "pkg-closet",
+      "name": "closet",
+      "pages": [
+        "list/list",
+        "item/item",
+        "wear/wear",
+        "closet/closet"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/home/home": {
+      "network": "all",
+      "packages": [
+        "shop",
+        "social"
+      ]
+    },
+    "pages/pet/pet": {
+      "network": "all",
+      "packages": [
+        "shop",
+        "social"
+      ]
+    }
+  }
+}

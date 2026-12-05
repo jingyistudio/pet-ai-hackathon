@@ -1,0 +1,120 @@
+@import "../../styles/tokens.wxss";
+
+/* 统一结算 sc-order · 单页结算（固定顶栏 + 可滚内容 + 固定底部支付条） */
+.oc-screen {
+  height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%);
+}
+.oc-top { flex: 0 0 auto; display: flex; align-items: center; padding: 6px 14px 8px; }
+.oc-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink); transition: transform var(--dur-press) var(--ease-out); }
+.oc-back:active { transform: scale(var(--press-btn)); }
+.oc-toptitle { flex: 1; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-top-pad { width: 40px; flex: 0 0 40px; }
+
+.oc-body { flex: 1; min-height: 0; padding: 8px 16px 24px; box-sizing: border-box; }
+
+/* 收货地址 */
+.oc-addr { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.66); border: 1px solid rgba(255,255,255,.7); box-shadow: var(--glass-sh); transition: transform var(--dur-press) var(--ease-out); }
+.oc-addr:active { transform: scale(var(--press-card)); }
+.oc-addr-ic { width: 22px; height: 22px; flex: 0 0 auto; }
+.oc-addr-main { flex: 1; min-width: 0; }
+.oc-addr-line1 { display: flex; align-items: baseline; gap: 12px; }
+.oc-addr-name { font-size: 16px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-addr-phone { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.oc-addr-detail { margin-top: 5px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+.oc-addr-empty-t { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-addr-empty-s { margin-top: 4px; font-size: 11.5px; color: var(--ink-soft); }
+.oc-addr-go { flex: 0 0 auto; font-size: 20px; color: var(--muted, #b3a6cf); }
+
+/* 通用卡 */
+.oc-card { margin-top: 12px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); box-shadow: var(--glass-sh); }
+
+/* 商品 */
+.oc-item { display: flex; gap: 12px; align-items: stretch; }
+.oc-thumb { width: 76px; height: 76px; flex: 0 0 76px; border-radius: 14px; background: radial-gradient(circle at 50% 38%, #fff, rgba(247,238,255,.5)); }
+.oc-item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.oc-item-name { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); line-height: 1.3; }
+.oc-item-spec { margin-top: 5px; align-self: flex-start; font-size: 11px; font-weight: var(--fw-medium); color: var(--ink-soft); padding: 3px 9px; border-radius: 8px; background: rgba(150,120,200,.12); }
+.oc-item-row2 { margin-top: auto; padding-top: 8px; display: flex; align-items: baseline; justify-content: space-between; }
+.oc-item-price { font-size: 17px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-item-qty { font-size: 13px; color: var(--ink-soft); }
+.oc-delivery { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(150,120,200,.16); font-size: 12px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+
+/* 绑定 / 定制 */
+.oc-sec-tt { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.oc-sec-tt .i { font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+.oc-bind { display: flex; align-items: center; gap: 12px; }
+.oc-bind image { width: 52px; height: 52px; border-radius: 14px; flex: 0 0 52px; background: rgba(255,255,255,.5); }
+.oc-bind-name { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-bind-sub { margin-top: 3px; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.oc-nfc-how { font-size: 13px; line-height: 1.6; color: var(--ink-soft); } /* 排 bug 6-6：身份牌收到后怎么绑 */
+.oc-bind-main { flex: 1; min-width: 0; }
+.oc-bind-switch { flex: 0 0 auto; padding: 8px 0 8px 10px; font-size: 13px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.oc-bind-switch:active { opacity: .6; }
+.oc-engrave { margin-top: 14px; }
+.oc-engrave-lbl { font-size: 13px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-engrave-input { margin-top: 8px; width: 100%; box-sizing: border-box; height: 46px; padding: 0 14px; border-radius: 12px; font-size: 14px; color: var(--ink); background: rgba(255,255,255,.7); border: 1px solid rgba(150,120,210,.2); }
+.oc-ph { color: var(--ink-faint, #b3a7d6); }
+
+/* 金额明细 */
+.oc-amt-row { display: flex; align-items: center; justify-content: space-between; }
+.oc-amt-row + .oc-amt-row { margin-top: 10px; }
+.oc-amt-lbl { font-size: 13px; color: var(--ink-soft); }
+.oc-amt-v { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink); }
+.oc-amt-total { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(150,120,200,.16); }
+.oc-amt-total .oc-amt-lbl { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-amt-big { font-size: 22px; font-weight: var(--fw-bold); color: var(--primary-dark); }
+
+.oc-note { margin-top: 14px; font-size: 11px; line-height: 1.6; color: var(--ink-soft); text-align: center; padding: 0 8px; }
+
+/* 开发模式 */
+.oc-dev { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(255,247,220,.5); border: 1px dashed rgba(172,143,218,.5); }
+.oc-dev-note { font-size: 11.5px; line-height: 1.5; color: #8a6d2f; }
+.oc-dev-btn { margin-top: 10px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg, #c19ae6, #a07fdf); }
+
+/* 固定底部支付条 */
+.oc-pay { flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 18px; background: #fff; border-top: 1px solid rgba(150,120,200,.16); box-shadow: 0 -8px 24px rgba(117,86,170,.10); }
+.oc-pay-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.oc-pay-total { font-size: 13px; color: var(--ink-soft); }
+.oc-pay-total .b { font-size: 22px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-pay-btn { flex: 0 0 auto; min-width: 150px; height: 50px; padding: 0 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); box-shadow: 0 12px 28px rgba(95,61,177,.30); transition: transform var(--dur-press) var(--ease-out); }
+.oc-pay-btn:active { transform: scale(var(--press-btn)); }
+/* 没勾同意就点付款：轻轻抖一下（只动 transform，一次、0.3 秒），同时上面那一行闪一下——跟建档页那个勾一样 */
+.oc-pay-btn.shake { animation: oc-shake .3s var(--ease-out) 1; }
+@keyframes oc-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } 85% { transform: translateX(1px); } }
+@media (prefers-reduced-motion: reduce) { .oc-pay-btn.shake { animation: none; } }
+/* 付款按钮上方那一行勾（2026-10-20 晚）：样式照抄建档页 .c-consent / .c-cb / .c-consent-text / .c-consent-link，字号颜色一致、不加粗 */
+.oc-consent { display: flex; align-items: flex-start; gap: var(--sp-2); border-radius: 12px; padding: 6px 10px; margin: 0 -10px;
+  transition: background var(--dur-mid, .24s) var(--ease-out), box-shadow var(--dur-mid, .24s) var(--ease-out); }
+.oc-consent.flash { background: rgba(172,143,218,.12); box-shadow: 0 0 0 1.5px rgba(172,143,218,.55); }
+.oc-cbg { flex: 0 0 auto; }
+.oc-cb { transform: scale(.78); margin-top: -2px; }
+.oc-consent-text { flex: 1; min-width: 0; font-size: var(--fs-cap); line-height: 1.5; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.oc-consent-link { color: var(--primary-dark); font-weight: var(--fw-medium); transition: opacity var(--dur-fast) var(--ease-out); }
+.oc-consent-link:active { opacity: .6; }
+
+/* ───── 「付完预约金，客服来找你」说明卡 ─────
+   顶替了原来的收货地址卡：预约金阶段不收地址（见 order.wxml 里的整段说明）。
+   干净白卡、不可点——它只解释接下来会发生什么，别做成看起来能点的入口。 */
+.oc-tip {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin: 12px 16px 0; padding: 14px 16px;
+  background: #fff; border: 1px solid rgba(150,120,200,.12); border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(117,86,170,.07);
+}
+.oc-tip-ic { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 1px; opacity: .8; }
+.oc-tip-main { flex: 1; min-width: 0; }
+.oc-tip-t { font-size: 14px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-tip-s { margin-top: 4px; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); }
+/* 底部说明里「开始制作前可全额退」加重——那是用户最关心的一句 */
+.oc-note .s { font-weight: var(--fw-bold); color: var(--primary-dark); }
+
+/* 收货地址卡（2026-10-18）：和下面的商品卡同一套白卡，点整张卡选 / 换地址 */
+.oc-addr { display: flex; align-items: center; gap: 12px; }
+.oc-addr:active { opacity: .7; }
+.oc-addr-ic { width: 22px; height: 22px; flex: 0 0 22px; opacity: .85; }
+.oc-addr-main { flex: 1; min-width: 0; }
+.oc-addr-who { font-size: 15px; font-weight: var(--fw-bold); color: var(--ink); }
+.oc-addr-ph { margin-left: 10px; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.oc-addr-det { margin-top: 4px; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); word-break: break-all; }
+.oc-addr-go { flex: 0 0 auto; font-size: 13px; color: var(--primary-dark); }

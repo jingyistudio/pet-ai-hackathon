@@ -1,0 +1,81 @@
+<!-- 广场动态流内容块（宿主提供滚动）。红线：只显示过审可展示的帖；发帖无奖励；含 AI 形象帖带角标。 -->
+<view class="fp">
+  <!-- 开发/体验环境的冷启动内容兜底；对用户呈现为广场日常，不暴露内部状态。 -->
+  <view wx:if="{{demo}}" class="fp-demo-banner">TA 们的日常精选</view>
+
+  <!-- 空态 -->
+  <view wx:if="{{empty && !loading}}" class="fp-empty">
+    <image class="fp-empty-ic" src="/assets/icons/paw.svg" />
+    <view class="fp-empty-tt">{{mode === 'mine' ? '还没有发过动态' : (mode === 'follow' ? '还没有关注到新动态' : '还没有动态，来发第一条吧')}}</view>
+    <!-- 关注为空：先把人带回有生命力的官方伙伴，不让用户面对空内容页。 -->
+    <view wx:if="{{mode === 'follow'}}" class="fp-empty-btn" bindtap="onMeetPartners">认识三位官方伙伴</view>
+    <view wx:elif="{{mode !== 'mine'}}" class="fp-empty-btn" bindtap="onPublish">发一条真实照片动态</view>
+    <view wx:if="{{mode === 'follow'}}" class="fp-empty-sub">喜欢哪一只，就去 TA 的主页点关注</view>
+  </view>
+
+  <!-- 卡片列表 -->
+  <view class="post-card" wx:for="{{items}}" wx:key="id" wx:for-index="ci">
+    <view class="pc-head">
+      <image class="pc-avatar" src="{{item.petAvatar}}" mode="aspectFill" data-id="{{item.petId}}" bindtap="onOpenPet" />
+      <view class="pc-meta" data-id="{{item.petId}}" bindtap="onOpenPet">
+        <view class="pc-name-row">
+          <text class="pc-name">{{item.petName}}</text>
+          <text wx:if="{{item.official}}" class="pc-badge-official">官方</text>
+        </view>
+        <text class="pc-persona">{{item.persona}}</text>
+      </view>
+      <view class="pc-more" catchtap="onMore" data-index="{{ci}}">⋯</view>
+    </view>
+
+    <view class="pc-body" data-index="{{ci}}" bindtap="onOpenPost">
+      <view class="pc-media">
+        <swiper wx:if="{{item.images.length > 1}}" class="pc-swiper" indicator-dots indicator-color="rgba(255,255,255,.5)" indicator-active-color="#fff" circular>
+          <swiper-item wx:for="{{item.images}}" wx:for-item="img" wx:for-index="ii" wx:key="*this">
+            <image class="pc-img" src="{{img}}" mode="aspectFill" lazy-load="{{true}}" />
+          </swiper-item>
+        </swiper>
+        <image wx:elif="{{item.images.length}}" class="pc-img single" src="{{item.images[0]}}" mode="widthFix" lazy-load="{{true}}" binderror="onImgError" data-index="{{ci}}" />
+        <!-- 图加载失败时 widthFix 会塌成 0 高度、看起来像「这条本来就没图」——必须留一句人话，别把真相吞掉 -->
+        <view wx:if="{{item._imgFail}}" class="pc-imgfail">照片没能加载出来</view>
+        <view wx:if="{{item.aigc}}" class="pc-ai-badge">AI生成</view>
+      </view>
+      <view wx:if="{{item.title}}" class="pc-title">{{item.title}}</view>
+      <view wx:if="{{item.text}}" class="pc-text">{{item.text}}</view>
+      <view wx:if="{{item.tags.length}}" class="pc-tags">
+        <text class="pc-tag" wx:for="{{item.tags}}" wx:for-item="tg" wx:key="*this">#{{tg}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{mode === 'mine'}}" class="pc-status {{item.status}}">{{item.statusLabel}}</view>
+
+    <view class="pc-foot">
+      <text class="pc-time">{{item.timeText}}</text>
+      <view class="pc-acts">
+        <view class="pc-act {{item.liked ? 'on' : ''}}" catchtap="onLike" data-index="{{ci}}">
+          <image class="pc-ic-img" src="{{item.liked ? '/assets/icons/heart-fill.svg' : '/assets/icons/heart.svg'}}" /><text class="pc-cnt">{{item.likes}}</text>
+        </view>
+        <view class="pc-act" catchtap="onOpenPost" data-index="{{ci}}">
+          <image class="pc-ic-img" src="/assets/icons/message.svg" /><text class="pc-cnt">{{item.comments}}</text>
+        </view>
+        <view class="pc-act {{item.faved ? 'on' : ''}}" catchtap="onFav" data-index="{{ci}}">
+          <image class="pc-ic-img" src="{{item.faved ? '/assets/icons/star-fill.svg' : '/assets/icons/star.svg'}}" /><text class="pc-cnt">{{item.favs}}</text>
+        </view>
+        <view class="pc-foot-sp"></view>
+        <button class="pc-act pc-share" open-type="share" hover-class="none" data-petid="{{item.petId}}" data-title="{{item.title || item.petName}}" data-img="{{item.images[0]}}">
+          <image class="pc-ic-img" src="/assets/icons/send.svg" />
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="fp-loading">加载中…</view>
+  <view wx:if="{{!hasMore && items.length && !loading && !demo}}" class="fp-end">· 到底啦 ·</view>
+  <!-- 我的动态：账号与隐私入口（删除内容/撤回/注销通道） -->
+  <view wx:if="{{mode === 'mine'}}" class="fp-account-link" bindtap="onOpenAccount">账号与隐私 · 删除 / 撤回 / 注销 ›</view>
+  <view class="fp-bottom-space"></view>
+
+  <!-- 发布 FAB（广场/关注态显示；嵌社交页时抬高避开底部 tabbar） -->
+  <view wx:if="{{showComposer}}" class="fp-fab {{raiseFab ? 'raised' : ''}}" catchtap="onPublish">
+    <text class="fab-plus">＋</text><text class="fab-tx">发布</text>
+  </view>
+</view>

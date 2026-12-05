@@ -1,0 +1,55 @@
+<!-- 「改资料」页 · 朋友会看到的主页，内容都在这儿填。
+     ⚠️ 零原生输入控件（iOS 18.4+ textarea 幽灵命中层会吞掉整页点击）：要打字一律跳 pages/post-text。
+     ⚠️ chips 的选中态挂在每一项自己身上(item.on)，绝不在这儿对外部数组做 indexOf——
+        微信里那样写 setData 后不会重渲染，点了不高亮（本项目踩过，见 wechat-wxfor-external-array-class-no-rerender）。 -->
+<view class="ce-screen" style="padding-top:{{safeTop}}px;">
+
+  <!-- 顶栏：padding-right 让开微信胶囊，否则「完成」压在胶囊底下点不到 -->
+  <view class="ce-bar" style="padding-right:{{capsuleReserve}}px;">
+    <view class="ce-back" bindtap="onBack" hover-class="none"><text class="ce-bk">‹</text>返回</view>
+    <view class="ce-done" bindtap="onDone" hover-class="none">完成</view>
+  </view>
+
+  <scroll-view scroll-y class="ce-body" wx:if="{{ready}}">
+    <view class="ce-head">让朋友更认识{{petName}}</view>
+    <view class="ce-sub">填一样，主页就多一面。全部选填，随时能改。</view>
+
+    <view class="ce-q">TA 今天怎么样 <text class="ce-qs">· 每天可换</text></view>
+    <view class="ce-chips">
+      <view wx:for="{{moodChoices}}" wx:key="mood" class="ce-cp {{item.on ? 'on' : ''}}" data-m="{{item.mood}}" bindtap="onPickMood">{{item.word}}</view>
+    </view>
+
+    <view class="ce-q">用几个词形容 TA <text class="ce-qs">· 最多 6 个</text></view>
+    <view class="ce-chips">
+      <view wx:for="{{tags}}" wx:key="*this" class="ce-cp on" data-t="{{item}}" bindtap="onToggleTag">{{item}}</view>
+      <view wx:for="{{tagSuggest}}" wx:key="*this" class="ce-cp" data-t="{{item}}" bindtap="onToggleTag">{{item}}</view>
+    </view>
+
+    <view class="ce-rows">
+      <view class="ce-row" bindtap="onEditDecl">
+        <text class="ce-rl">替 TA 说句心里话</text>
+        <text class="ce-rv {{declaration ? '' : 'ph'}}">{{declaration ? declaration : '写一句'}}</text>
+        <text class="ce-arr">›</text>
+      </view>
+      <view class="ce-row" bindtap="onEditBio">
+        <text class="ce-rl">灵魂小传</text>
+        <text class="ce-rv {{bio ? '' : 'ph'}}">{{bio ? bio : '写两句 TA 的故事'}}</text>
+        <text class="ce-arr">›</text>
+      </view>
+      <view class="ce-row" bindtap="onGoPersona">
+        <text class="ce-rl">性格名片</text>
+        <text class="ce-rv {{personaText ? '' : 'ph'}}">{{personaText ? personaText : '去测一测'}}</text>
+        <text class="ce-arr">›</text>
+      </view>
+      <!-- 照片不给选：发一条动态，主页下半自己就换新。这行只是把这件事说清楚，所以不可点、没有箭头 -->
+      <view class="ce-row ce-row--static">
+        <text class="ce-rl">下面的照片</text>
+        <text class="ce-rv ph">自动跟着动态走</text>
+      </view>
+    </view>
+
+    <view class="ce-tip">这些都会出现在朋友打开的那张主页上。没填的，那一块就不出现。</view>
+  </scroll-view>
+
+  <view wx:else class="ce-loading">正在打开 TA 的资料…</view>
+</view>

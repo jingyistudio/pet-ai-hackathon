@@ -1,0 +1,137 @@
+@import "../../styles/tokens.wxss";
+
+/* 「TA 的身份牌」：安静的管理页，照 profile/petdata 那套白卡 + 发丝线语言，不新造视觉。
+   整页固定 + 内层滚动写法照 wechat-page-fixed-inner-scroll：
+   .screen 用 height:100vh + overflow:hidden，滚动区 flex:1 且 min-height:0。 */
+.tags-screen {
+  height: 100vh; overflow: hidden; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background: linear-gradient(165deg, var(--mist1) 0%, var(--mist2) 45%, var(--mist3) 100%);
+}
+
+.tg-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px; }
+.tg-back { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ink-soft); }
+.tg-back--ph { opacity: 0; }
+.tg-title { font-size: 16px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+
+.tg-body { flex: 1; min-height: 0; padding: 4px 20px 0; box-sizing: border-box; }
+.tg-tailpad { height: 40px; }
+
+/* ── ① 挂了牌的宝贝：一张像会员卡的白卡（2026-10-14 从「我的」那几张权益卡挪过来，样子不变）── */
+.pk-card { margin-bottom: 10px; padding: 14px 16px 4px; border-radius: 18px; background: #fff; border: 1px solid rgba(150,120,200,.12); box-shadow: 0 8px 22px rgba(117,86,170,.06); }
+.pk-hd { display: flex; align-items: center; gap: 8px; }
+.pk-av { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(220,166,214,.18)); }
+.pk-name { min-width: 0; font-size: 15px; font-weight: var(--fw-medium); color: var(--ink-deep); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pk-chip { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 8px 0 6px; border-radius: var(--r-pill); background: rgba(172,143,218,.16); color: var(--primary-dark); font-size: 11px; font-weight: var(--fw-medium); }
+.pk-chip-ic { width: 11px; height: 11px; }
+.pk-line { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.pk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-top: 1px solid rgba(150,120,200,.10); transition: opacity var(--dur-press) var(--ease-out); }
+.pk-row:active { opacity: .6; }
+.pk-hd + .pk-row, .pk-line + .pk-row { margin-top: 8px; }
+.pk-t { flex: 1; min-width: 0; font-size: 13.5px; color: var(--ink); }
+.pk-v { flex: none; font-size: 12.5px; color: var(--ink-soft); }
+.pk-v.go { color: var(--primary-dark); font-weight: var(--fw-medium); }
+
+/* ── ② 还没挂牌：一句好处 + 每只一行「扫牌绑上」── */
+.tg-sec { margin: 18px 4px 6px; font-size: 13.5px; font-weight: var(--fw-medium); color: var(--ink-soft); }
+.tg-gift { margin: 0 4px 10px; font-size: 12px; line-height: 1.65; color: var(--ink-faint); }
+.tg-group { border-radius: 18px; background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); box-shadow: var(--glass-sh); overflow: hidden; }
+.tg-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid rgba(150,120,200,.10); transition: transform var(--dur-press) var(--ease-out); }
+.tg-row:last-child { border-bottom: none; }
+.tg-row:active { transform: scale(var(--press-card)); }
+.tg-row-av { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(220,166,214,.18)); }
+.tg-row-name { flex: 1; min-width: 0; font-size: 14px; font-weight: var(--fw-medium); color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tg-row-go { flex: none; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.tg-sec + .tg-list { margin-top: 4px; }
+
+/* ── 空态 / 加载 / 出错 ── */
+.tg-center { padding: 60px 20px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tg-loading { font-size: 13px; color: var(--ink-soft); }
+.tg-seal { width: 64px; height: 64px; border-radius: 22px; background: rgba(172,143,218,.14); display: flex; align-items: center; justify-content: center; }
+.tg-seal-ic { width: 30px; height: 30px; }
+.tg-empty-t { margin-top: 16px; font-size: 16px; font-weight: var(--fw-medium); color: var(--ink); }
+.tg-empty-s { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: var(--ink-soft); max-width: 260px; }
+
+/* ── 牌卡片 ── */
+.tg-list { display: flex; flex-direction: column; gap: 10px; }
+.tg-card {
+  padding: 14px; border-radius: 18px;
+  background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.66); box-shadow: var(--glass-sh);
+}
+/* 已挂失：整卡压暗，读出"这块已经不算数了"，但仍留在列表里（主人需要知道自己挂失过哪几块） */
+.tg-card.lost { background: rgba(238,235,246,.45); border: 1px dashed rgba(150,120,200,.3); box-shadow: none; }
+
+.tg-main { display: flex; align-items: center; gap: 12px; }
+.tg-pet { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 14px; object-fit: cover; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.6); }
+.tg-pet--ph { background: rgba(172,143,218,.12); }
+.tg-chip { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 14px; background: rgba(172,143,218,.14); display: flex; align-items: center; justify-content: center; }
+.tg-chip.lost { background: rgba(150,120,200,.1); }
+.tg-chip-ic { width: 22px; height: 22px; opacity: .75; }
+.tg-tx { flex: 1; min-width: 0; }
+.tg-name { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tg-meta { margin-top: 4px; font-size: 11.5px; color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 动作行：两个都是安静的描边按钮，靠颜色区分轻重——
+   解绑是可逆的日常操作，挂失不可逆但也不该做成扎眼的实心红块（那会诱导误点）。 */
+.tg-acts { display: flex; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid rgba(150,120,200,.14); }
+.tg-act {
+  flex: 1; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--primary-dark);
+  background: rgba(172,143,218,.1); border: 1px solid rgba(172,143,218,.28);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.tg-act:active { transform: scale(var(--press-btn)); }
+.tg-act.disabled { opacity: .5; }
+.tg-act--hint { color: var(--ink-soft); background: transparent; border-color: rgba(150,120,200,.22); }
+.tg-act--danger { color: #d65b5b; background: rgba(214,91,91,.07); border-color: rgba(214,91,91,.3); }
+
+.tg-lostnote { margin-top: 10px; font-size: 11.5px; line-height: 1.6; color: var(--ink-faint); }
+
+/* 空态主行动「想要一块」：一屏一个主按钮，实心渐变；
+   下面那句"还在打样"必须跟着它——不能只给按钮不给预期，那等于暗示马上能买到。 */
+.tg-cta {
+  margin-top: 26px; width: 100%; max-width: 260px; height: 50px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: var(--fw-medium); color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  box-shadow: 0 10px 22px rgba(124,107,176,.24);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.tg-cta:active { transform: scale(var(--press-btn)); }
+/* 列表底部那颗：整宽（空态那颗限宽 260 居中） */
+.tg-cta--foot { margin-top: 22px; max-width: none; }
+.tg-howto { margin-top: 12px; text-align: center; font-size: 12px; color: var(--ink-faint); transition: opacity var(--dur-press) var(--ease-out); }
+.tg-howto:active { opacity: .6; }
+
+/* 宝贝都挂上了：去商店退成一行安静的字，别跟上面的管理动作抢注意力 */
+.tg-morewant { margin-top: 20px; text-align: center; font-size: 12.5px; color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.tg-morewant:active { opacity: .6; }
+
+/* 幽灵按钮（照 provision/claim 那套） */
+/* ⚠️ 有 height + 居中的按钮，**必须再给宽度或左右 padding**：
+   父容器是 flex column + align-items:center，子元素宽度按内容收缩，
+   不给 padding 文字就直接顶在边框上（2026-08-04 真机实拍到文字撑出边框）。
+   这里给 padding 而不是写死 width —— 这个类在空态/错误态/列表底部三处复用，
+   各处文案长短不同，按内容自适应 + 留呼吸最合适。 */
+.tg-ghost {
+  margin-top: 18px; height: 46px; padding: 0 20px; box-sizing: border-box;
+  max-width: 100%; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--primary-dark);
+  background: rgba(255,255,255,.6); border: 1px solid rgba(150,120,200,.24);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.tg-ghost:active { transform: scale(var(--press-btn)); }
+.tg-ghost--wide { margin-top: 16px; }
+
+/* 骨架（2026-10-14 · 页面加载提速）：和日常 / 「我的」同一个样子，只动 opacity */
+.tg-skel { pointer-events: none; }
+.tg-skel-b, .tg-skel-line { background: rgba(150,120,200,.12); animation: tgSkel 1.2s ease-in-out infinite; }
+.tg-skel-b { border-color: transparent; }
+.tg-skel-line { height: 10px; border-radius: 5px; margin: 10px 0; }
+.tg-skel .pk-hd .tg-skel-line { margin: 0; height: 12px; }
+.tg-skel .pk-card { padding-bottom: 8px; }
+.tg-skel-line.w30 { width: 30%; } .tg-skel-line.w40 { width: 40%; } .tg-skel-line.w50 { width: 50%; } .tg-skel-line.w60 { width: 60%; } .tg-skel-line.w80 { width: 80%; }
+@keyframes tgSkel { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tg-skel-b, .tg-skel-line { animation: none; } }

@@ -1,0 +1,422 @@
+<!-- 访客主页 sc-visitor · 朋友扫码/碰一下打开的页 · 高级版重排(2026-07-02)：干净封面只留宠物 + 信息全落到叠上来的白卡 -->
+<wxs src="../../utils/pet-base.wxs" module="pb" />
+<view class="screen visitor-screen">
+  <scroll-view scroll-y class="visitor-body" bindscroll="onBodyScroll" scroll-top="{{bodyTop}}" scroll-with-animation="{{true}}">
+
+    <!-- M0 §1.5-8：带 petId 但加载失败 → 显式错误态，不用 DEMO 冒充 -->
+    <block wx:if="{{loadError}}">
+      <view class="v-back v-back--solo" style="margin-top:{{safeTop}}px;" bindtap="onBack">‹</view>
+      <view class="visitor-error">
+        <image class="ve-ic" src="{{icon.paw}}" mode="aspectFit" />
+        <view class="ve-tt">这张主页没能打开</view>
+        <view class="ve-sub">可能是网络问题，或这张主页已不可用。</view>
+        <view class="ve-btn primary" bindtap="onRetryLoad">重试</view>
+        <view class="ve-btn" bindtap="onCreate">{{ticket ? '给我家宝贝也挂一块牌 →' : '我也要给自家宝贝做一张 →'}}</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <!-- ① 英雄封面：整块通铺，只留会动宠物 + 一枚 AI 角标；其余全部下移到白卡 -->
+      <view class="v-cover {{pet.bgGrad ? 'v-soft' : ''}}">
+        <!-- 默认「软光舞台」：与主人页同一张底图、同一套光。底层先铺同色渐变(秒出不闪白)。
+             宠物永远是独立的一层(下面 .v-pet)，绝不烧进背景。 -->
+        <block wx:if="{{pet.bgGrad}}">
+          <view class="v-cover-bg v-cover-grad"></view>
+          <image class="v-cover-bg v-cover-soft" src="/assets/soft-light/soft-light-stage-v1.jpg" mode="aspectFill" />
+        </block>
+        <!-- 主人换过场景：TA 选的真实背景照旧原样铺 -->
+        <image wx:else class="v-cover-bg" src="{{pet.bg}}" mode="aspectFill" />
+        <view wx:if="{{!pet.bgGrad}}" class="v-cover-topfade"></view>
+        <!-- padding-right 给右上角微信胶囊(··· ⊙)让位：不让位，右上角那枚分享圆钮整个压在胶囊底下（看不见也点不到）。
+             值由 utils/capsule.js 全局注入。 -->
+        <view class="v-topbar" style="padding-top:{{safeTop}}px; padding-right:{{capsuleReserve}}px;">
+          <view class="v-back" bindtap="onBack">‹</view>
+          <!-- 右上角分享：与主人页同一个位置、同一枚圆钮（分享逻辑走本页 onShareAppMessage，未改） -->
+          <view class="v-topshare"><image class="v-topshare-ic" src="/assets/icons/share.svg" mode="aspectFit" /><button class="v-topshare-hit" open-type="share" hover-class="none"></button></view>
+        </view>
+        <!-- 回赠横幅：朋友把自己的主页回赠过来时的第一眼致意 + 一键关注（名字来自分享卡的 name 参数，
+             拿不到就走兜底文案；不做「待回赠」提醒/小红点——关注是单向的，不催人还礼）。 -->
+        <view wx:if="{{gift && !isMine}}" class="v-gift" style="top:{{safeTop + 46}}px;">
+          <view class="vg-tx">
+            <text class="vg-t">{{giftName ? giftName + ' 回赠了主页给你' : '朋友回赠了一张主页给你'}}</text>
+            <text class="vg-s">看看 TA 最近的日常</text>
+          </view>
+          <view wx:if="{{socialUiEnabled && followUi && relationship.isFollowing}}" class="vg-done">已关注</view>
+          <view wx:elif="{{socialUiEnabled && followUi && relationship.canFollow}}" class="vg-btn {{relationship.busy ? 'busy' : ''}}" catchtap="onFollow">关注 TA</view>
+        </view>
+        <view class="v-cover-shadow"></view>
+        <!-- 加载中只显示柔和骨架，绝不预置 mimi 头像；拿到真实形象才显示 -->
+        <!-- 本领真动作切片的隐藏预加载（2026-09-29）：点本领换 src 时直接命中缓存，不空一帧 -->
+        <image wx:for="{{clipPreload}}" wx:key="*this" src="{{item}}" webp="{{true}}" mode="aspectFit" class="clip-preload" />
+        <!--
+             下完之前舞台上是空的。现在和主人首页同一套双层：底层先摆会动图的第 0 帧（utils/pet-base.wxs，和会动图像素级重合），
+             会动图下好淡入盖上、底层淡出；没有会动版的只有静态那一层（不换就不会跳）。 -->
+        <image wx:if="{{pet.idle}}" class="v-pet v-pet-base {{petLoaded ? 'is-hidden' : ''}} {{clipOn ? 'is-under' : ''}} {{clipFx ? 'no-fade' : ''}}" src="{{pb.base({ idleAnim: pet.idle, poster: pet.still, avatar: pet.avatarFallback }, baseFail)}}" data-src="{{pb.base({ idleAnim: pet.idle, poster: pet.still, avatar: pet.avatarFallback }, baseFail)}}" mode="aspectFit" binderror="onBaseErr" />
+        <image wx:if="{{pet.avatar}}" class="v-pet {{pet.idle ? 'v-pet-top' : ''}} {{pet.idle && petLoaded ? 'is-ready' : ''}} {{petReact ? 'react-' + petReact : ''}} {{clipOn ? 'is-under' : ''}} {{clipFx ? 'no-fade' : ''}}" webp="{{true}}" src="{{pet.avatar}}" mode="aspectFit" binderror="onPetImgError" bindload="onPetImgLoad" />
+        <view wx:else class="v-pet-skeleton"></view>
+        <!-- 动作片那一层（2026-10-19，同首页）：待机那层不换地址；片子在这里加载好才露出来，放满这一段自己的长度再收起。见 visitor.js _playClip -->
+        <image wx:if="{{clipSrc}}" class="v-pet v-pet-clip {{clipOn ? 'is-on' : ''}}" webp="{{true}}" src="{{clipSrc}}" mode="aspectFit" bindload="onClipLoad" binderror="onClipError" />
+        <!-- 隐藏预加载：待机形象出来后才悄悄把三段互动切片下好缓存，点摸摸/打招呼/送心心换图时瞬间命中，宠物不会消失一两秒 -->
+        <image wx:for="{{clipPreload}}" wx:key="*this" class="v-clip-preload" src="{{item}}" webp="{{true}}" mode="aspectFit" />
+        <view class="v-particles">
+          <image wx:for="{{particles}}" wx:key="id" class="v-particle" src="{{item.icon}}"
+            style="left:{{item.left}}%; --dx:{{item.dx}}px; width:{{item.size}}px; height:{{item.size}}px; animation-delay:{{item.delay}}ms;" />
+        </view>
+        <!-- TA 的一句话：默认打招呼，点右侧 摸摸/打招呼/送心心 会换话（bubble 由 onParticle 更新）。
+             水平居中钉在 TA 头顶上方那条空带、底部小尾巴指着 TA → 像 TA 在跟来看 TA 的朋友说话。
+             有回赠横幅(v-gift)时先让位、不抢。对齐主人页 .pet-says，但不含「聊聊 ›」入口——朋友端没有 AI 聊天。 -->
+        <!-- ⚠️ 外面这层 .v-says-wrap 与主人页 .pet-says-wrap 同源（2026-08-14）：气泡原来靠 left:50%
+             定位，绝对定位下可用宽度只剩半屏，长台词一律在第 7 个字被切掉。壳负责通栏居中，
+             气泡才拿得到整屏宽、才可能"两行完整显示"。改一页两页一起改。 -->
+        <view wx:if="{{!loading && bubble && !(gift && !isMine)}}" class="v-says-wrap" style="top:{{safeTop + 54}}px;">
+          <view class="v-says {{bubbleTick ? 'pop-a' : 'pop-b'}}">
+            <image class="vs-ic" src="/assets/icons/sparkle.svg" mode="aspectFit" />
+            <text class="vs-line">{{bubble}}</text>
+          </view>
+        </view>
+        <!-- 互动竖排：融进场景右侧(社交动作 摸摸/打招呼/送心心，与首页同构)
+             「不要在下面重复出现了，这个技能就放在右边的这个栏上面，替换原来的。」——所以白卡上不再有那一排。
+             主人主页「朋友看到的样子」预览态右排（pet.wxml .hc-rail 预览那组）跟着同一个规矩，两边要一起改。 -->
+        <view wx:if="{{!loading}}" class="v-rail">
+          <block wx:if="{{skills.length}}">
+            <view wx:for="{{skills}}" wx:key="label" class="v-ract" data-i="{{index}}" bindtap="onSkillTap"><view class="v-ract-btn"><image src="{{item.icon}}" mode="aspectFit" /></view><text>{{item.label}}</text></view>
+          </block>
+          <block wx:else>
+            <view class="v-ract" data-a="paw" bindtap="onParticle"><view class="v-ract-btn"><image src="/assets/icons/paw.svg" mode="aspectFit" /></view><text>摸摸</text></view>
+            <view class="v-ract" data-a="hi" bindtap="onParticle"><view class="v-ract-btn"><image src="/assets/icons/message.svg" mode="aspectFit" /></view><text>打招呼</text></view>
+            <view class="v-ract" data-a="heart" bindtap="onParticle"><view class="v-ract-btn"><image src="/assets/icons/heart.svg" mode="aspectFit" /></view><text>送心心</text></view>
+          </block>
+        </view>
+        <!-- 底部叠 名字/性格/来源(与首页 hc-info 同构) -->
+        <view wx:if="{{!loading}}" class="v-hero-info">
+          <!-- 走丢了（2026-09-19 · USER-2）：第一屏就说，点一下滚到「帮我回家」。以前封面上一个字不提，
+               只用后台本来就给的 lost（开着且没到时限才有），不新增任何对外字段。 -->
+          <view wx:if="{{lost}}" class="v-lost-strip" catchtap="onLostJump">
+            <image class="vls-ic" src="/assets/icons/sos.svg" mode="aspectFit" />
+            <text class="vls-t">TA 走丢了 · 看看怎么联系主人</text>
+            <text class="vls-go">›</text>
+          </view>
+          <view class="v-hero-namerow">
+            <text class="v-hero-name">{{pet.name}}</text>
+            <text wx:if="{{isOfficial}}" class="v-official">官方伙伴</text>
+            <!-- 「已挂牌」（首页 F 六.2）：对路人是「这只有主人、能联系到」的信号；没挂牌的不显示任何标 -->
+            <view wx:if="{{tagged && !isOfficial}}" class="v-tagged"><image class="v-tagged-ic" src="/assets/icons/check.svg" mode="aspectFit" /><text>已挂牌</text></view>
+            <!--
+                 原来绝对定位在封面左下角 bottom:162px，下面信息一多（性格那句话 / 来自 ××）名字就被顶上去、
+                 叠在它下面（截图 04）。放进这一行、靠右，下面信息多少都不会再叠。
+                 只给「用户自己生成的形象」留：官方伙伴是品牌卡通形象，按设计稿不显示。标签本身必须留（AI 生成标识）。 -->
+            <text wx:if="{{pet.avatar && !isOfficial}}" class="v-ai-badge">AI生成</text>
+            <!--
+                 就会跟着心情换话（主人选完心情，bubble 与 mood 同批写入），朋友读到的已经是
+                 「今天的 TA」；名字旁再挂一个词是说第二遍，还跟下面那排小标签撞成两种像的 chip。 -->
+          </view>
+          <!-- 身份行：TA 是猫是狗、几岁、男孩女孩——陌生朋友打开主页最先想知道的三件事。
+               ≥2 段有值(identity.solo)才用大一号字独占一行；只剩 1 段(比如只填了品种)就并进下面
+               性格那行，别让一个孤零零的「博美」占掉一整行。line/solo 都由 /api/pet/public 的
+               identity 在服务端算好——拼串规则只存在那一处，前端不重算、不再拼第二遍。 -->
+          <!-- 〔2026-08-08 定版〕身份行收成「3 岁 · 敏感小诗人」，与主人自己的主页同一个格式。
+               品种去掉（上面那只会动的就在眼前，写出来是废话）；原来那两行（identity.solo 一行、
+               v-hero-type 一行，还带 hasPersonaBlock 让位判断）合成这一行，判断也一并消失。
+               拼串在 visitor.js _whoLine，前端只拼这一处。 -->
+          <!--
+               →「感觉朋友打开这个主页通常不会再点击这个……这个朋友看到的页面的这个地方感觉还是想要保持宠物主页一样的一个内容。」
+               -->
+          <view wx:if="{{whoLine}}" class="v-hero-identity">{{whoLine}}</view>
+          <!--
+               🔴 只写店名，不加「合作」「认证」「官方」这类背书词：资质没拿到之前不许出现带背书的说法（B2B 方案 §8.2）。
+               不是犬舍交的＝空，整行不渲染。 -->
+          <view wx:if="{{fromName}}" class="v-hero-from">来自 {{fromName}}</view>
+          <!-- 第三行只留「TA 自己说的一句话」：官方伙伴有 quote 就说一句自我介绍。
+               🔴 真实宠物原本在这儿显示来源标签(「扫码打开」「碰一下 NFC 打开」「朋友分享给你」)，
+                  "你刚才是怎么点进来的"，而用户两秒前刚做完这个动作，零信息量；更糟的是它占的是
+                  名字正下方这块最值钱的位置，那里应该说 TA 是谁，不是说你怎么来的。
+                  这个位置本来就是留给「TA 自己的一句话」的(官方伙伴的 quote 就摆在这)，
+                  真实宠物没有 quote 时正确的做法是留白，而不是拿路由信息填满它。
+                  「谁分享给你的」真正有意义的那种情况(朋友回赠主页)另有顶部横幅 .v-gift 专门致意。 -->
+          <!-- 〔2026-08-08〕条件从 isOfficial && quote 放宽成 quote：这一句是主人在「改资料」里替 TA 写的
+               「一句悄悄话」(declaration)，公开接口一直有带(public.js quote)，但这里只给官方伙伴渲染，
+               于是真实用户写了那句话、朋友却永远看不到——最有性格的一句被挡在门外。 -->
+          <text wx:if="{{pet.quote}}" class="v-hero-source">{{pet.quote}}</text>
+          <!-- TA 的小标签（2026-08-09 新增）——与主人主页 .hc-tags 同一套材质、同样只摆前 3 个。
+               用 chips 不用「A · B · C」灰字串：标签是属性、上面那句是 TA 说的话，两种东西
+               -->
+          <view wx:if="{{heroTags.length}}" class="v-tags">
+            <text wx:for="{{heroTags}}" wx:key="*this" class="v-tag">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- ② 白卡：从封面底部叠上来，承载全部信息与操作 -->
+      <view class="v-sheet">
+        <!--
+             它显示的是同一只宠物的同一个卡通形象——正上方舞台里那只大的正在动，这里再摆一个静态小的，
+             等于同一张脸在一屏里出现两次，还压掉了白卡左上角本该留白的位置。
+             toonAvatar 这个字段仍在（分享封面 _shareImage 等处要用），只是主页上不再渲染它。 -->
+
+        <view wx:if="{{loading}}" class="v-sheet-loading">正在翻开 TA 的主页…</view>
+
+        <!-- 找我的主人 / 帮我回家（2026-09-19 · USER-2 / visitor-5）：整组挪到白卡最上面（照片墙之前）。
+             以前压在整页最底下——72% 屏高的封面、照片墙、关注、小传、关注数之后才轮到，扫牌捡到 TA 的人、
+             走丢时收到链接的朋友都得翻到底；封面上那条「TA 走丢了」点一下就滚到这里（onLostJump）。
+             原来三块是一条 wx:if / wx:elif 链，现在拆成各自独立的 wx:if，条件和原来等价，只多一种：
+             走丢开着但主人只留了微信、后台又给了扫牌拨号（tagContact）时，「打给主人」和「帮我回家」同时在。
+             整组都不出现时外面这层也不渲染，不留一块空白。 -->
+        <view wx:if="{{!loading && (lost || tagContact || fromTag)}}" id="vHelp" class="v-help">
+          <!-- 走失模式 → 帮我回家卡（主人手动开了才出现） -->
+          <view wx:if="{{lost}}" class="lost-home">
+            <view class="lh-head"><image class="lh-ic" src="/assets/icons/home.svg" /><text class="lh-t">帮我回家</text></view>
+            <view class="lh-sub">{{pet.name}} 走丢了，看到 TA 请联系主人</view>
+            <view wx:if="{{lost.note}}" class="lh-note">{{lost.note}}</view>
+            <view wx:if="{{lost.hasChip}}" class="lh-chip">TA 植入过芯片 · 送任意宠物医院可扫码核实身份</view>
+            <view class="lh-acts">
+              <view wx:if="{{lost.phone}}" class="lh-btn call" data-phone="{{lost.phone}}" bindtap="onLostCall">拨打主人电话</view>
+              <view wx:if="{{lost.wechat}}" class="lh-btn wx" data-wx="{{lost.wechat}}" bindtap="onLostCopyWx"><image class="lh-btn-ic" src="/assets/icons/message.svg" />复制主人微信</view>
+            </view>
+          </view>
+          <!-- 「主人暂未公开联系方式」原本是 wx:elif="{{true}}"＝只要没开走失模式就一定显示，
+               也就是 99.9% 的主页、每一个从微信分享卡点进来的朋友都会看到。2026-07-28 收窄成
+               只在「扫实体牌/碰一下 NFC」时出现（fromTag）：
+               那时人手里拿着牌子、想联系主人，「为什么没有电话」才是他真正的疑问；
+               而从分享卡点进来的朋友根本没在找电话，却会在决定「要不要也做一张」的前一秒，
+               看到全页唯一一把锁 + 全页唯一一块灰底，凭空多出一个「有东西不给你看」。
+               ⚠️ 走失模式开着时上面的 lost 卡完全不受影响，捡到 TA 的人该看到的一个字都不少。 -->
+          <!-- 常态「找我的主人」（2026-09-02 新增）—— 只对【手里真拿着牌扫码】的人出现。
+               为什么加这一块：在此之前，没开走失模式时扫牌看到的是一行「主人暂未公开联系方式」，
+               是条死路 —— 而狗跑丢的那一刻主人多半还不知道，根本来不及去开那个开关。
+               ⚠️ 只显示脱敏号 masked，真号码留在 JS 的 data 里、点击时才用（见 visitor.js onTagCall）：
+                  这张主页能被转发、能被截图，真号码一旦写进页面结构，脱敏就白做了。 -->
+          <view wx:if="{{tagContact && !(lost && lost.phone)}}" class="tag-call">
+            <view class="tc-head"><image class="tc-ic" src="/assets/icons/home.svg" /><text class="tc-t">找我的主人</text></view>
+            <view class="tc-sub">捡到我了？打个电话，我就能回家</view>
+            <view class="tc-num">{{tagContact.masked}}</view>
+            <view class="tc-btn" bindtap="onTagCall">打给主人</view>
+            <view wx:if="{{tagContact.hasChip}}" class="tc-chip">TA 植入过芯片 · 送任意宠物医院可扫码核实身份</view>
+          </view>
+          <!-- 扫了牌、这里却没出拨号卡的三种人：
+                 ① 路人，而主人没留号 / 关掉了拨号 →「主人还没留下联系方式」
+                 ② 主人自己扫，且扫牌拨号是通的（后端给了，只是对他藏起来）→ 告诉他「这块牌能打给你」
+                 ③ 主人自己扫，但扫牌联系不上他 → 提醒去补
+               🔴 2026-09-13 修：原来 ②③ 共用「你还没留下联系方式」，② 是假话——而 ② 恰恰是
+                  绑完牌后人人都会做的第一件事（自己扫一下试试）。
+                  ③ 的措辞刻意让两种原因（没留号 / 在「TA 的牌子」里关了）都成立：
+                  前端分不清是哪种，就别替他猜。主人自己扫到这儿是最好的提醒时机（他手里正拿着牌）。 -->
+          <view wx:if="{{fromTag && !lost && !tagContact}}" class="visitor-foot">
+            <block wx:if="{{ownerViewing && ownerTagOn}}">
+              <image class="vf-ic" src="/assets/icons/phone.svg" mode="aspectFit" />
+              <view class="vf-tx"><text class="b">这是你自己的牌</text><text class="i">捡到 TA 的人扫它，能一键打给你</text></view>
+            </block>
+            <block wx:elif="{{ownerViewing}}">
+              <view class="vf-ic mm-lock"></view>
+              <view class="vf-tx"><text class="b">现在扫这块牌联系不上你</text><text class="i">留过电话、并在「TA 的牌子」里开着扫牌拨号，捡到 TA 的人才能打给你</text></view>
+            </block>
+            <block wx:else>
+              <view class="vf-ic mm-lock"></view>
+              <view class="vf-tx"><text class="b">主人还没留下联系方式</text><text class="i">TA 走丢时，主人可以打开走失求助</text></view>
+            </block>
+          </view>
+          <!-- 路人自愿告诉主人「我在哪里看到 TA」（2026-10-18 · 只做界面，发送功能后面接）：
+               只给【手里拿着牌扫码的路人】（fromTag），主人自己扫不出现。点了才调地图选点（wx.chooseLocation），
+               不点不取位置；主人只会看到位置，看不到是谁。对外不说「定位」「防走失」。
+               放在这一组的最后：前面那张卡（拨号 / 帮我回家 / 没留联系方式）是此刻的主行动，这一张是顺手帮一把。 -->
+          <view wx:if="{{fromTag && !ownerViewing}}" class="tag-where">
+            <view class="tw-head"><image class="tw-ic" src="/assets/icons/pin.svg" /><text class="tw-t">告诉主人我在哪里看到 TA</text></view>
+            <view class="tw-sub">{{whereSent ? '谢谢你，主人已经收到了。又在别处看到 TA，可以再发一个。' : '在地图上选一个位置发给主人。主人只会看到位置，看不到你是谁。'}}</view>
+            <!--
+                 《说明》只读看服务端那几段完整文字（catchtap，点它不会顺手打勾）。没勾就点：这一行闪一下、按钮抖一下、一句话。 -->
+            <view class="tw-consent {{whereFlash ? 'flash' : ''}}">
+              <checkbox-group class="tw-cbg" bindchange="onWhereAgreeChange">
+                <checkbox value="1" checked="{{whereAgree.checked}}" color="#6B5BBE" class="tw-cb" />
+              </checkbox-group>
+              <view class="tw-consent-text"><text bindtap="onWhereAgreeTap">同意把这个位置发给 TA 的主人（</text><text class="tw-consent-link" catchtap="onWhereInfo">《说明》</text><text bindtap="onWhereAgreeTap">）</text></view>
+            </view>
+            <view class="tw-btn {{whereShake ? 'shake' : ''}}" bindtap="onTellWhere">{{whereSent ? '再发一个位置' : '在地图上选位置'}}</view>
+          </view>
+        </view>
+
+        <!-- ⓐ 动态（在主页之前）：最新一条的缩略图 + 标题 + 时间 + 「全部 N 条」。
+             主人自己看是收起的一行(pet.wxml .moment-row)；朋友第一眼要能感到 TA 是活着的。 -->
+        <!--
+             这个页面存在的唯一意义就是「精确回答朋友会看到什么」——一条动态都没有时，朋友
+             真实看到的就是【什么都没有】，不是一句写给主人自己看的催更文案。之前这条只在
+             isMine=true 时出现，貌似"安全"，但它和下面所有真实内容长在同一个视觉流里，
+             这条提醒的正确归宿是主人自己的主页——pet.wxml 的 .moment-row 已经在做这件事
+             （没有动态时右侧从"N 条"换成可点的"记第一条"），不需要在这个页面重复一遍。 -->
+        <!-- 〔沿革〕09-17「把性格卡搬到主页上」时，整张性格卡 +「怎么跟 TA 相处」摆在白卡最上面；
+             -->
+
+        <!-- 〔2026-08-08 定版〕有照片时走照片墙：像相册一样跟着条数长（1 张大图 / 2 张并排 /
+             3 张以上只露三张 + 「全部 N 条 ›」），主人一张都不用挑，发条动态这里自己就换新。
+             排法规则与「为什么 1 条不显示全部 N 条」写在 visitor.js _picsOf 上方。
+             ⚠️ 标题用「{{pet.name}}的日常」而不是「动态」：朋友是来认识这只宠物的，
+                「动态」是产品词，「咪咪的日常」才是人话。 -->
+        <view wx:if="{{socialUiEnabled && picsMode}}" class="v-pics-wrap">
+          <view class="v-pics-head">
+            <text class="v-pics-t">{{pet.name}}的日常</text>
+            <!-- 只有 1 张时不给「全部 1 条 ›」：点进去还是这一条，那个链接是骗人的 -->
+            <text wx:if="{{picsMode !== 'one'}}" class="v-pics-all" catchtap="onMomentAll">全部 {{momentTotal}} 条 ›</text>
+          </view>
+          <view class="v-pics v-pics--{{picsMode}}">
+            <image wx:for="{{momentPics}}" wx:key="i" class="v-pic" src="{{item.img}}" mode="aspectFill" data-i="{{item.i}}" catchtap="onPreviewPost" />
+          </view>
+          <text wx:if="{{momentTop && momentTop.text}}" class="v-pics-cap">{{momentTop.text}}{{momentTop.time ? ' · ' + momentTop.time : ''}}</text>
+        </view>
+
+        <!-- 兜底：有动态但一张图都没有（纯文字）→ 退回原来这张文字摘要卡，不让整块凭空消失 -->
+        <view wx:if="{{socialUiEnabled && momentTop && !picsMode}}" class="v-moment" data-i="0" bindtap="onMomentTap">
+          <text class="vm-lb">动态</text>
+          <view wx:if="{{momentTop.img}}" class="vm-thumb">
+            <image class="vm-thumb-img" src="{{momentTop.img}}" mode="aspectFill" />
+            <view wx:if="{{momentTop.aigc}}" class="vm-ai">AI</view>
+          </view>
+          <view class="vm-tx">
+            <text class="vm-t">{{momentTop.text}}</text>
+            <view class="vm-meta">
+              <text wx:if="{{momentTop.time}}" class="vm-time">{{momentTop.time}}</text>
+              <!-- 缩略图上直接露出「这条被点了几个爱心、几次收藏」 -->
+              <view class="vm-stat"><image class="vm-stat-ic" src="/assets/icons/heart.svg" mode="aspectFit" /><text>{{momentTop.likes}}</text></view>
+              <view class="vm-stat"><image class="vm-stat-ic" src="/assets/icons/star.svg" mode="aspectFit" /><text>{{momentTop.favs}}</text></view>
+            </view>
+          </view>
+          <view class="vm-all" catchtap="onMomentAll"><text>全部 {{momentTotal}} 条</text><text class="vm-arr">›</text></view>
+        </view>
+
+        <!-- ⓑ TA 的主页：主人「自己摆」的那一份——同一份 homeBlocks、同一个顺序、同一套软光卡片，
+             只是没有编辑把手。主人摆出来的主页，就是朋友看到的主页。
+               「{{pet.name}}的主页」——名字在上面舞台区(.v-hero-name)已经出现过，这里再起一遍
+               标题，朋友已经在看着这只宠物的主页了，不需要一句话告诉他"这是主页"；
+               「分享给朋友」按钮——跟顶栏那枚分享图标(.v-topshare)是完全同一个动作(两处都是
+               裸 open-type="share"，触发同一个 onShareAppMessage)，同一页两个入口做同一件事；
+               「官方伙伴」标签——舞台区 .v-hero-namerow 已经显示过一次，这里是第二份。
+             三样都是在这一页别处已经说过的话，删掉后 pet-blocks 直接衔接上面的动态卡。 -->
+        <!--
+             为什么：这些块的内容全部来自已有资料（悄悄话/性格/心情/标签/小传/照片），
+             拖拽只决定「怎么摆」、不决定「有什么」——对朋友能不能看懂这只宠物零帮助，
+             却要主人先进一个换态页面去摆。改成我们定死版式、主人只填内容：
+             舞台上一屏说完「TA 是谁」，白卡里放真实照片。
+             ⚠️ pet-blocks 组件本身绝不能删：主页「顺手记」工作台复用同一套组件。
+             ⚠️ homeBlocks / hasPersonaBlock 仍在 visitor.js 里算（分享封面、老数据兼容要用），
+                只是这一页不再渲染它。真要回滚，把这段换回 <pet-blocks> 即可。 -->
+
+        <!-- ⓒ 关系动作：关注 TA（幽灵按钮）。唯一实心主按钮是吸底那颗「回赠我的主页」。
+             -->
+        <view wx:if="{{!loading && socialUiEnabled && followUi && relationship.canFollow}}" class="v-actions">
+          <view class="v-follow {{relationship.isFollowing ? 'on' : ''}} {{relationship.busy ? 'busy' : ''}}" bindtap="onFollow">
+            <image class="v-follow-ic" src="{{relationship.isFollowing ? '/assets/icons/check.svg' : '/assets/icons/id.svg'}}" mode="aspectFit" /><text>{{followLabel}}</text>
+          </view>
+        </view>
+
+        <!-- ⓓ 关于 TA：灵魂小传 + 会的把戏，合成一张卡（2026-07-28）。
+             之前这两段是裸文字，各自用 margin-top 顶开、没有边框没有底色——直接飘在主页画布
+             根子其实是没有归属感。装进同一张暖白纸卡（复用上面「动态」卡 .v-moment 同款材质，
+             这页已经在用的材质，不是新造一种），有把戏时中间加一条发丝线分隔，没有把戏就只是
+             一张安静的小传卡。仍然排在主页画布之后——不跟画布抢第一眼(既有决定，未改)。 -->
+        <!-- ⚠️ showBio 而不是 pet.bio：「灵魂小传」从 07-26 起可以被主人摆进上面的主页画布
+             (utils/pet-blocks.js ADDABLE 含 bio)。摆了之后这里再无条件渲一遍，朋友就会在画布里
+             读一遍、往下滑读一模一样的第二遍。showBio 由 visitor.js 在拼装块时算：画布已有 bio 块就不重复。 -->
+        <view wx:if="{{!loading && showBio}}" class="v-about">
+          <text class="v-about-bio">{{pet.bio}}</text>
+        </view>
+        <!-- 🔴「TA 会的把戏」暂时不显示（2026-07-28）：目前 _setTricks 只可能产出一枚写死的「会动」，
+             凡做过会动版的宠物都是同一枚——它描述的是产品功能，不是这只宠物的事实；而且朋友
+             三秒前刚在舞台上亲眼看它动完，下面再用一个正式小标题告诉他「TA 会动」很多余。
+             这和当初删掉写死的撒娇/蹦跳是同一条理由。Phase 2 主人花券教出真把戏后，把
+             visitor.js _setTricks 的过滤去掉即可原样长回来（ALIVE_TRICK 与这段结构都留着）。 -->
+
+
+        <!-- 关注数据（2026-07-28 重做）：只在真的有人认识 TA 时才说一句，且不再用大数字。
+             🔴 原来是两个 20px 大数字并排，是白卡里字号最大的东西，而它对第一次来的朋友说的
+                第一句话往往是「0 个人认识这只宠物」——主页被分享得最凶的时刻恰恰就是 0 的时刻，
+                空的社会证明比没有社会证明更伤人。0 时整块不出现即可，缺席本就该是静默的。
+             🔴 「TA 认识的」这一格已删：后端 public.js:179 算的是 follower_id = 主人id，
+                即「这只宠物的主人关注了几只别人的宠物」——跟这只宠物无关、朋友也看不懂，
+                却拿到了和粉丝数一样的视觉权重。一0一1 并排在社交产品里正是僵尸号的形状。 -->
+        <!-- 〔2026-10-22 · 1.4.2 ④〕满 3 个才显示：「已经有 1 个朋友关注 TA」读着冷清，不如不说 -->
+        <view wx:if="{{!loading && socialUiEnabled && followUi && stats.followers >= 3}}" class="v-stats-line">已经有 {{stats.followers}} 个朋友关注 TA</view>
+
+        <!--
+             点「动态 / 全部 N 条」进 pet-daily 时间线看全部。主页与日常两套内容合并成一套，不再重复。 -->
+
+        <!-- 🔴 紫色渐变裂变卡 .v-make-own 已整块删掉（2026-07-28）：
+             它和吸底那颗 CTA 是同一个动作(都调 onCreate)、同一套渐变、上下只隔十几像素，
+             违反「一屏一个主行动」；本文件与 wxss 里早就白纸黑字写着「这一页唯一的实心主按钮
+             ＝吸底那颗」。更硬的问题是它只判了 !isMine 没判 hasOwnPet：已经有宠物的朋友会
+             同时被要求「也给你家宝贝做一张」和「回赠我的主页」，点下去还是 onCreate，
+             文案和落点都不兑现。裂变出口一颗没少——吸底 .v-cta-bar 常驻，且两种人各有各的文案。 -->
+
+        <!-- 分享入口已上移到「舞台右上角圆钮」+「主页标题右侧·分享给朋友」两处（软光稿的位置），
+             这里不再重复第三颗分享按钮；分享逻辑本身(onShareAppMessage)一行未改。 -->
+        <!--
+             放在最后而不是日常下面：扫牌捡到 TA 的人要找的「找我的主人 / 帮我回家」在上面，不能被一张长卡压下去。
+             性格名和小标签在名字下面已经有一份，朋友不点不滑也知道 TA 是什么性格；这里是往下滑才看的详细版。
+             -->
+        <persona-card wx:if="{{personaType}}" class="v-persona" type="{{personaType}}" tags="{{heroTags}}" mode="{{alongMode}}" rows="{{alongRows}}" />
+        <!-- 家里人申请一起照顾（扫身份牌进来、没开走丢广播、不是主人自己预览时才出现 · 家人2d 屏①） -->
+        <view wx:if="{{familyUi && tagId && !lost && !isMine}}" class="v-fam-link" bindtap="onApplyFamily">我是 {{pet.name}} 的家里人，申请一起照顾 ›</view>
+        <view class="v-foot-brand">宠小传</view>
+      </view>
+    </block>
+    <!-- 管理员才看得到（2026-09-14 · 人脸宠物）：把一只不该公开的宠物藏起来 / 恢复。
+       藏起来＝别人打开这页跟不存在一样、广场和附近都不出现；主人自己照常看得到，什么都不删（api/admin/pet-hide.js）。 -->
+    <view wx:if="{{canModerate && !isMine && petId}}" class="v-mod" bindtap="onModerateHide">{{petHidden ? '已下架 · 点恢复展示' : '下架这只（仅管理员）'}}</view>
+    <view wx:if="{{canModerate && !isMine && petId}}" class="v-mod" bindtap="onCopyLookOpen">复制形象到我的宝贝（仅管理员）</view>
+  </scroll-view>
+
+  <!-- 往下滑过封面后浮出来的顶栏（09-17）：封面上的返回键、名字、「AI生成」会跟着滑到屏幕最上面，
+       滑过名字那一行就盖上一条奶白底，留一个返回和名字；滑回去就消失，不挡封面。
+       padding-right 同样给胶囊让位（capsule.js 全局注入）。什么时候出现见 visitor.js onBodyScroll。 -->
+  <view wx:if="{{!loadError}}" class="v-navbar {{navSolid ? 'on' : ''}}" style="padding-top:{{safeTop}}px; padding-right:{{capsuleReserve}}px;">
+    <view class="v-navbar-back" bindtap="onBack">‹</view>
+    <text class="v-navbar-name">{{pet.name}}</text>
+  </view>
+
+  <!-- 访客主转化 CTA：无宠用户的主动作始终是做自己的主页；有宠主人则是把自己的主页回赠回去。 -->
+  <view wx:if="{{!isMine && !isPreview && !loading && !loadError}}" class="v-cta-bar" style="padding-bottom:calc(10px + env(safe-area-inset-bottom));">
+    <!-- 有宠：原生 <button open-type="share"> 直接拉起会话选择器（一跳送达），分享卡见 visitor.js _giftShare。
+         data-share="gift" 是给 onShareAppMessage 认人的标记（同页另有「分享 TA 的主页」按钮）。 -->
+    <button wx:if="{{hasOwnPet}}" class="v-cta-btn v-cta-share" open-type="share" hover-class="none" data-share="gift">回赠我的主页</button>
+    <!--
+         按钮一直都在，但三处让人走丢：① 只写「做一张」，第一次见的人不知道一张什么 ② 点了先回首页、要再点一次才到建宠物
+         ③ 建完没人提醒他回赠——他是因为朋友发来这张才建的，这里最容易再传一轮。
+         → 按钮写清楚得到什么；上面一行小字把「回赠」说在前面；点了直接进建宠物（见 visitor.js onCreate）；
+           建完回到自己主页时弹一次「回赠」（见 pages/pet 的 showGiftBack）。
+         ⚠️ 小字里指人用「朋友」，不用 TA（TA 只留给宠物，COPY_VOICE_PLAYBOOK）。
+         -->
+    <view wx:else class="v-cta-col">
+      <!-- 〔2026-10-22 · 1.4.2 ③〕台卡上的豆豆页：名下没宠物的人先要知道「做是免费的、挂上牌才会动」——
+           以前小字只说「做好了可以回赠」，按钮「也做一张主页」，不说免费、也不说怎么动起来。字放在 data（ctaHint / ctaBtn），入口照旧 onCreate 进建档。
+           ⚠️ 别写成「买牌才能做」：建档免费，会动才要绑牌。入场券那套「挂一块牌」的字不借（那个开关一直关着，开着时照旧走老字）。 -->
+      <text class="v-cta-hint">{{ticket ? '做好了，可以回赠给朋友' : ctaHint}}</text>
+      <!-- 入场券开着、手里没牌：「给我家宝贝也挂一块牌」→ 说明页（首页 F ⑪）；上面那行「回赠」小字照旧 -->
+      <view class="v-cta-btn" bindtap="onCreate">{{ticket ? '给我家宝贝也挂一块牌' : ctaBtn}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{copyLook.open}}" class="cl-mask" catchtap="onCopyLookClose">
+    <view class="cl-sheet" catchtap="clNoop">
+      <view class="cl-h"><text class="cl-t">把 TA 的形象复制到我的宝贝</text><text class="cl-x" catchtap="onCopyLookClose">×</text></view>
+      <view class="cl-sub">只借封面和会动的样子，不动你那只的档案、健康、联系方式。</view>
+      <scroll-view scroll-y class="cl-list">
+        <view wx:for="{{copyLook.pets}}" wx:key="id" class="cl-row {{copyLook.pickId===item.id ? 'on' : ''}}" data-id="{{item.id}}" data-name="{{item.name}}" data-look="{{item.lookFrom}}" bindtap="onCopyLookPick">
+          <image wx:if="{{item.img}}" class="cl-av" src="{{item.img}}" mode="aspectFill" />
+          <view class="cl-row-tx"><text class="cl-row-n">{{item.name}}</text><text wx:if="{{item.lookFrom}}" class="cl-row-s">已复制过形象</text></view>
+          <text wx:if="{{copyLook.pickId===item.id}}" class="cl-row-ck">✓</text>
+        </view>
+        <view wx:if="{{copyLook.loading}}" class="cl-empty">正在找你的宝贝…</view>
+        <view wx:if="{{!copyLook.loading && !copyLook.pets.length}}" class="cl-empty">你名下还没有宠物</view>
+      </scroll-view>
+      <block wx:if="{{copyLook.pickId && !copyLook.pickLook}}">
+        <input class="cl-name" value="{{copyLook.name}}" bindinput="onCopyLookName" placeholder="给 TA 起个新名字，如 722" placeholder-class="cl-ph" maxlength="40" />
+        <view class="cl-save {{copyLook.busy ? 'busy' : ''}}" bindtap="onCopyLookConfirm">复制形象过去</view>
+      </block>
+      <block wx:elif="{{copyLook.pickId && copyLook.pickLook}}">
+        <view class="cl-note">这只已经是复制来的形象。</view>
+        <view class="cl-undo {{copyLook.busy ? 'busy' : ''}}" bindtap="onCopyLookUndo">撤销 · 还原它原来的样子</view>
+      </block>
+    </view>
+  </view>
+  <!-- 点《说明》时只读看全文的半屏（2026-10-20 · 位置存在境外、到期自动删；文案由服务端下发，逻辑在 utils/consent-flow.js，和收货地址同一套）。
+       晚上起发位置之前不再先弹它，改成按钮上方一行勾。 -->
+  <consent-sheet show="{{consent.show}}" title="{{consent.title}}" paras="{{consent.paras}}" agree="{{consent.agree}}"
+    decline="{{consent.decline}}" link="{{consent.link}}" busy="{{consent.busy}}"
+    bind:agree="onConsentAgree" bind:decline="onConsentDecline" bind:link="onConsentLink" />
+</view>

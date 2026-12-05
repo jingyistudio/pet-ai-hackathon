@@ -1,0 +1,108 @@
+@import "../../styles/tokens.wxss";
+
+/* 一屏一件事：暖白底 + 大留白，只有一个顶栏和一片可以写的地方。零 backdrop-filter。 */
+.pt-screen {
+  box-sizing: border-box;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶栏：‹ 返回 · 标题 · 完成。必须排在输入控件上方（见 wxml 顶部注释）。 */
+.pt-bar {
+  position: relative;
+  flex: 0 0 auto;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+.pt-title {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  text-align: center;
+  font-size: var(--fs-h);
+  font-weight: var(--fw-medium);
+  color: var(--ink-deep);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none; /* 标题压在顶栏中间，绝不挡住两边的点击 */
+}
+.pt-back {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 10px 10px 4px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.pt-back:active { opacity: .6; }
+.pt-bk { font-size: 20px; line-height: 1; margin-right: 2px; }
+.pt-done {
+  padding: 10px 4px 10px 14px;
+  font-size: 15px;
+  font-weight: var(--fw-medium);
+  color: var(--primary-dark);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.pt-done:active { opacity: .6; }
+
+/* 选填的示例行：不可输入，只是让人知道可以怎么写（放在输入控件上方）。 */
+.pt-hints { flex: 0 0 auto; padding: 2px 20px 8px; }
+.pt-hint {
+  display: block;
+  font-size: var(--fs-sub);
+  line-height: 20px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 字数：恒占位（免得出现时正文往下跳），过半才淡入。 */
+.pt-meta {
+  flex: 0 0 auto;
+  height: 18px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.pt-count {
+  font-size: var(--fs-cap);
+  color: var(--ink-faint);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.pt-count.on { opacity: 1; }
+
+/* 写字的地方：不套卡、不描边，直接落在暖白纸上。高度由 js 按键盘实时算。 */
+.pt-ta {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 20px;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-deep);
+}
+.pt-ph { color: var(--ink-faint); }
+
+/* 单行（名字 / 网址这类）：写死 height、只留左右 padding，否则微信会把字裁掉。 */
+.pt-in {
+  box-sizing: border-box;
+  width: calc(100% - 40px);
+  margin: 0 20px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1px solid rgba(150, 120, 200, .12);
+  font-size: 16px;
+  color: var(--ink-deep);
+}

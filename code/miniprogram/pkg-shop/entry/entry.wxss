@@ -1,0 +1,26 @@
+@import "../../styles/tokens.wxss";
+
+/* 建档需要一块身份牌（10-07 草图 ⑥a）。一屏一个主按钮：扫一扫；去看看降为幽灵按钮；领取码是一行小字链接。
+   ⚠️ 零 backdrop-filter；点击反馈三档都带 transition（UI_DESIGN_PLAYBOOK 动效铁律）。 */
+.en-screen { height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(165deg, var(--mist1), var(--mist3)); }
+.en-top { height: 48px; flex: none; display: flex; align-items: center; padding: 0 16px; }
+.en-back { width: 34px; height: 34px; line-height: 31px; font-size: 26px; color: var(--ink-soft); }
+.en-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 22px calc(18px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+
+.en-badge { width: 132px; height: 132px; border-radius: 28px; background: #fff; margin: 18px auto 0; display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(150, 120, 200, .12); box-shadow: 0 8px 22px rgba(117, 86, 170, .07); }
+.en-badge-ic { width: 56px; height: 56px; }
+.en-title { font-size: 20px; font-weight: 700; color: var(--ink); text-align: center; margin-top: 22px; }
+.en-sub { font-size: 14px; color: var(--ink-soft); text-align: center; line-height: 1.7; margin-top: 10px; }
+.en-fill { flex: 1; }
+
+.en-btn, .en-ghost { height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px;
+  transition: transform var(--dur-press, .12s) var(--ease-out, ease-out); }
+.en-btn { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; font-weight: 700; box-shadow: 0 10px 22px rgba(150, 110, 200, .25); }
+.en-ghost { margin-top: 10px; background: #fff; color: var(--primary-dark); font-weight: 500; border: 1px solid rgba(150, 120, 200, .28); }
+.en-btn-on, .en-ghost-on { transform: scale(var(--press-btn, .97)); }
+.en-btn-ic { width: 20px; height: 20px; }
+
+.en-hint { font-size: 12px; color: var(--ink-faint); text-align: center; line-height: 1.6; margin-top: 14px; padding: 4px 0; transition: opacity var(--dur-press, .12s) var(--ease-out, ease-out); }
+.en-hint-on { opacity: .6; }
+.en-hint-go { margin-left: 3px; color: var(--primary-dark); }

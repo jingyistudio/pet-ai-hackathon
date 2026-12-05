@@ -1,0 +1,24 @@
+<!-- 最近 7 天谁做了什么（G1 · 2026-10-12）：按天往下排，每天每件「喂饭 2 次」+ 谁、几点。只列事实，不算连续天数、不打分。逻辑见 checkin-week.js 抬头。 -->
+<view class="cw-screen" style="padding-top:{{safeTop}}px;">
+  <view class="cw-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="cw-back" bindtap="onBack">‹</view>
+    <text class="cw-title">最近 7 天{{name ? ' · ' + name : ''}}</text>
+  </view>
+  <view class="cw-body">
+    <block wx:if="{{state === 'ok'}}">
+      <block wx:for="{{days}}" wx:key="key">
+        <text class="cw-day">{{item.label}}</text>
+        <view class="cw-card">
+          <view wx:for="{{item.items}}" wx:for-item="it" wx:key="kind" class="cw-row">
+            <text class="cw-l {{it.has ? '' : 'is-none'}}">{{it.left}}</text>
+            <text class="cw-r {{it.has ? '' : 'is-none'}}">{{it.right}}</text>
+          </view>
+          <view wx:if="{{!item.items.length}}" class="cw-row"><text class="cw-r is-none">这天没记</text></view>
+        </view>
+      </block>
+    </block>
+    <text wx:elif="{{state === 'loading'}}" class="cw-tip">正在翻这几天的记录…</text>
+    <text wx:elif="{{state === 'gone'}}" class="cw-tip">只有主人和一起养的家人能看这里的记录</text>
+    <text wx:else class="cw-tip">没拉到，往下拉一下再试</text>
+  </view>
+</view>

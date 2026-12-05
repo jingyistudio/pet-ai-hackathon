@@ -1,0 +1,39 @@
+<!-- 购物车 sc-cart -->
+<view class="screen form-screen" style="padding-top:{{safeTop}}px;">
+  <!-- padding-right 给右上角微信胶囊(··· ⊙)让位；值由 utils/capsule.js 全局注入 -->
+  <view class="form-top" style="padding-right:{{capsuleReserve}}px;">
+    <view class="pet-back" bindtap="onShop">‹</view>
+    <view class="form-title">购物车</view>
+  </view>
+
+  <scroll-view scroll-y class="form-body">
+    <block wx:if="{{items.length}}">
+      <view class="cart-item" wx:for="{{items}}" wx:key="index">
+        <image class="ci-img" src="{{item.img}}" mode="aspectFill" />
+        <view class="ci-main">
+          <view class="ci-name">{{item.name}}</view>
+          <view wx:if="{{item.spec}}" class="ci-spec">规格：{{item.spec}}</view>
+          <view class="ci-price">¥{{item.priceYuan}}</view>
+        </view>
+        <view class="ci-right">
+          <view class="ci-del" data-i="{{index}}" catchtap="onRemove">✕</view>
+          <view class="ci-qty">
+            <view class="qbtn" data-i="{{index}}" data-d="-1" catchtap="onQty">−</view>
+            <text class="qn">{{item.qty}}</text>
+            <view class="qbtn" data-i="{{index}}" data-d="1" catchtap="onQty">+</view>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="cart-empty">
+      <image class="ce-ic" src="/assets/icons/cart.svg" />
+      <view class="ce-tx">购物车还是空的</view>
+      <view class="cta-generate ce-btn" bindtap="onShop">去逛逛周边 ›</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{items.length}}" class="cart-foot">
+    <view class="cart-total">合计 <text class="b">¥{{totalYuan}}</text></view>
+    <view class="cart-checkout" bindtap="onCheckout">去结算</view>
+  </view>
+</view>

@@ -1,0 +1,101 @@
+@import "../../styles/tokens.wxss";
+
+.mtl { margin-top: 8px; }
+.mtl-head { display: flex; align-items: baseline; gap: 12rpx; padding: 0 4rpx 12rpx; }
+.mtl-t { font-size: var(--fs-h); font-weight: var(--fw-bold); color: var(--ink-deep); }
+.mtl-s { font-size: var(--fs-cap); color: var(--ink-faint); }
+
+/* 月份分隔行：每月第一条上方，小号墨色标题，像相册按月分段（减法·不加线不加块） */
+.mtl-month {
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-bold);
+  color: var(--ink-soft);
+  padding: 4rpx 4rpx 12rpx;
+  margin-top: 10rpx;
+}
+.mtl-month:first-child { margin-top: 0; }
+
+.mtl-empty { text-align: center; padding: 48rpx 24rpx; background: var(--cream); border-radius: var(--r-md); box-shadow: var(--sh-1); }
+.mtl-empty-ic { width: 64rpx; height: 64rpx; opacity: 0.5; }
+.mtl-empty-t { display: block; font-size: var(--fs-body); color: var(--ink); margin-top: 12rpx; }
+.mtl-empty-s { display: block; font-size: var(--fs-cap); color: var(--ink-faint); margin-top: 6rpx; }
+
+/* 记录卡·图片为主：有照片=封面铺满卡顶、信息在下；纯文字=干净白卡(无便签占位图) */
+.mtl-card {
+  background: #fff;
+  border: 1rpx solid rgba(150, 120, 200, .1);
+  border-radius: 18rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.mtl-card:active { transform: scale(var(--press-card)); }
+.mtl-cover { position: relative; width: 100%; height: 380rpx; background: var(--paper); }
+.mtl-cover-img { width: 100%; height: 100%; display: block; }
+.mtl-count {
+  position: absolute; right: 12rpx; bottom: 12rpx;
+  background: rgba(30, 22, 55, .5); color: #fff;
+  font-size: 20rpx; line-height: 1; padding: 5rpx 12rpx; border-radius: var(--r-pill);
+}
+.mtl-cbody { padding: 16rpx 18rpx 18rpx; }
+.mtl-line1 { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.mtl-meta { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
+.mtl-date { font-size: var(--fs-sub); color: var(--ink-soft); flex: none; }
+.mtl-badge {
+  display: inline-flex; align-items: center; gap: 6rpx;
+  font-size: 20rpx; line-height: 1;
+  padding: 5rpx 14rpx; border-radius: var(--r-pill); flex: none;
+}
+.mtl-badge-ic { width: 22rpx; height: 22rpx; }
+.mtl-badge.pri { color: var(--primary-dark); background: var(--mist3); }
+.mtl-badge.pub { color: #2E9E6B; background: rgba(61, 200, 122, 0.12); }
+.mtl-badge.reviewing { color: #C98A3C; background: rgba(201, 138, 60, 0.12); } /* 审核中:暖琥珀(进行中语义) */
+.mtl-badge.muted { color: var(--ink-faint); background: var(--mist3); }        /* 已下架/没过审:置灰状态标签 */
+/* ··· 更多菜单触发(纯排版符号·非 emoji)，给足点击区 */
+.mtl-more {
+  flex: none; color: var(--ink-faint); font-size: 32rpx; line-height: 1;
+  letter-spacing: 2rpx; padding: 6rpx 8rpx; min-width: 40rpx; text-align: right;
+}
+.mtl-more:active { color: var(--ink-soft); }
+
+.mtl-text {
+  font-size: var(--fs-body); color: var(--ink-deep); line-height: 1.55;
+  margin-top: 10rpx;
+  overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+}
+/* 已下架/没过审的温和说明行,替代破图框 */
+.mtl-note { margin-top: 10rpx; font-size: var(--fs-cap); color: var(--ink-faint); }
+
+/* 可见范围切换按钮：公开到广场 / 设为私密 —— 对称、卡上可见、一步可达。两者不同色区分,但只会二选一出现在一张卡上。 */
+.mtl-act {
+  display: inline-flex; align-items: center; gap: 6rpx;
+  margin-top: 14rpx;
+  font-size: var(--fs-sub);
+  border-radius: var(--r-pill);
+  padding: 8rpx 18rpx;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.mtl-act:active { transform: scale(var(--press-btn)); }
+.mtl-act-ic { width: 24rpx; height: 24rpx; }
+.mtl-act.pub { color: var(--primary-dark); background: var(--mist3); }  /* 私密卡→公开到广场(增长钩子·丁香紫) */
+.mtl-act.pri { color: var(--ink-soft); background: var(--mist3); }      /* 公开卡→设为私密(中性,不喧宾夺主) */
+.mtl-act.busy { color: var(--ink-faint); background: var(--mist3); }    /* 处理中占位 */
+
+/* 周边转化钩子卡：翻完记录顺手把 TA 做成周边。柔和引导、不喧宾夺主(不用实心大按钮抢时间轴的注意力) */
+.mtl-merch {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  margin-top: 8rpx; margin-bottom: 16rpx;
+  padding: 22rpx 24rpx; border-radius: var(--r-md);
+  background: linear-gradient(135deg, rgba(172, 143, 218, .14), rgba(219, 163, 214, .14));
+  border: 1rpx solid rgba(150, 120, 200, .16);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.mtl-merch:active { transform: scale(var(--press-card)); }
+.mtl-merch-tx { display: flex; flex-direction: column; min-width: 0; }
+.mtl-merch-t { font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--ink-deep); }
+.mtl-merch-s { font-size: var(--fs-cap); color: var(--ink-soft); margin-top: 4rpx; }
+.mtl-merch-go { flex: none; font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--primary-dark); }
+/* 往前翻时的一行提示（2026-09-19） */
+.mtl-more-tip { text-align: center; font-size: var(--fs-cap); color: var(--ink-faint); padding: 18rpx 0 6rpx; }

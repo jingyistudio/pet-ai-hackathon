@@ -1,0 +1,80 @@
+<!-- 设置 sc-settings：从「我的」进来的独立页面。
+     原来是从底部弹出的系统 action sheet——那种弹窗最多只能放 6 条（超了整个弹窗都不弹），
+     样式也是微信的、跟我们自己的界面语言不搭。改成正经页面后条数不再受限、外观统一。 -->
+<view class="screen st-screen" style="padding-top:{{safeTop}}px;">
+  <view class="st-top"><view class="st-back" bindtap="onBack"><text class="bk">‹</text>返回</view></view>
+  <view class="st-head"><view class="st-title">设置</view></view>
+
+  <scroll-view scroll-y class="st-body">
+    <!-- 账号 -->
+    <view class="st-sec">
+      <view class="st-sec-tt">账号</view>
+      <view class="st-group">
+        <view class="st-row" bindtap="onAccountNote">
+          <text class="st-row-t">账号说明</text>
+          <text class="st-row-v">微信自动登录</text>
+          <text class="st-go">›</text>
+        </view>
+        <view class="st-row" bindtap="onBeta">
+          <text class="st-row-t">输入体验码</text>
+          <text class="st-go">›</text>
+        </view>
+        <!-- 帮助与反馈：原来是「我的」页最底部一条居中文字链，正好落在底栏「＋」按钮的浮起范围里、点不动，
+             挪到这里既能点，也是大家习惯找反馈入口的地方。 -->
+        <view class="st-row" bindtap="onFeedback">
+          <view class="st-row-tx">
+            <text class="st-row-t">帮助与反馈</text>
+            <text class="st-row-i">想吐槽 · 许愿 · 报 bug，30 秒告诉我们</text>
+          </view>
+          <text class="st-go">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 隐私：附近功能是隐私红线开关，现状直接显在右边，不用点进去才知道开着还是关着 -->
+    <view class="st-sec">
+      <view class="st-sec-tt">隐私</view>
+      <view class="st-group">
+        <!-- 「附近功能」＝同城社交发现，本版社交收起时整行不渲染：
+             没申报社交类目却在设置里介绍这个功能，等于对外宣传未申报的服务。 -->
+        <!-- 社交减法开着（nearbyUi=false）：附近整个关了，这一行「重新开启后去附近就能看到」就不成立了 → 不摆（后台也不再收 / 用位置） -->
+        <view wx:if="{{socialUiEnabled && nearbyUi}}" class="st-row" bindtap="onNearbySetting">
+          <view class="st-row-tx">
+            <text class="st-row-t">附近功能</text>
+            <text class="st-row-i">开启后，同城的朋友能在「附近」里看到 TA</text>
+          </view>
+          <text class="st-row-v">{{nearbyText}}</text>
+          <text class="st-go">›</text>
+        </view>
+        <view class="st-row" bindtap="onOpenAccount">
+          <view class="st-row-tx">
+            <text class="st-row-t">账号与隐私</text>
+            <text class="st-row-i">注销账号 · 删掉我的记录</text>
+          </view>
+          <text class="st-go">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 条款 -->
+    <view class="st-sec">
+      <view class="st-sec-tt">条款</view>
+      <view class="st-group">
+        <view class="st-row" bindtap="onOpenPrivacy">
+          <text class="st-row-t">隐私政策</text>
+          <text class="st-go">›</text>
+        </view>
+        <view class="st-row" bindtap="onOpenTerms">
+          <text class="st-row-t">用户协议</text>
+          <text class="st-go">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 退出登录：单独隔开，暖警示色，不和上面的导航行混在一起 -->
+    <view class="st-logout" bindtap="onLogout">退出登录</view>
+
+    <!-- 版本号取微信运行时的真值（开发工具里取不到就整行不显示），不写死、不会过期 -->
+    <view wx:if="{{version}}" class="st-ver">宠小传moodmold · {{version}}</view>
+  </scroll-view>
+</view>

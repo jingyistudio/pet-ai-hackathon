@@ -1,0 +1,32 @@
+//
+// 底层常驻一张静态图，会动图下载好后淡入盖上。换的那一下宠物不能挪、不能变大变小——
+//   所以底层必须是【会动图的第 0 帧】（出片流水线存的 poster：normalize-alpha-video.py 把每只都规格化到 600×600、
+//   身高占 84%、脚底离底 6%，poster 就是规格化后的第 0 帧，和会动图像素级重合）。
+//   形象图（avatar）是生成时的原构图，宠物占多大、站多高每只都不一样：示例咪咪那张是 200px 头像特写，
+//   换层那一下往下掉约 30pt；豆丁丁约差 3%（脚底 90.5% → 93.5%）。09-21 曾为了「poster 糊」把底层改成 avatar 优先，就是这次跳的来源。
+//
+// base(pet, failed)：
+//   · 没有会动图：只有这一层、不会换，用形象图（avatar）；
+//   · 有会动图：后台给了 poster 用 poster；没给就按流水线的命名推一张
+//       （…/pets/idle/<任务>-<时间>[-hq].webp|gif → 同前缀 -poster.png，idle-worker.mjs 就这么存的）；
+//       形象图是生成时的原构图，宠物几乎顶满（豆豆 99.7%），会动图规格化过（84%）——退回它就是那一下「先大后小」。
+//       推不出首帧 / failed（首帧没加载出来）→ 底层先空着，等会动图下好淡入；只有会动图也加载失败、页面把 idleAnim 清掉之后，
+//       才回到「没有会动图」那一支、摆形象图（那时只剩这一层、不会再换，也就不会跳）。
+//   · 官方 / 示例宠物照样自己带 poster（包内 mini 首帧），不受影响。
+// pet 只读 idleAnim / poster / avatar 三个字段（朋友主页、照护卡传进来的也按这三个名字）。
+var POSTER_RE = getRegExp('^(https?://[^?#]*/pets/idle/[^/?#]+?)(-hq)?\\.(webp|gif)([?#].*)?$', 'i');
+
+function derived(anim) {
+  if (!anim) return '';
+  var m = POSTER_RE.exec(anim);
+  return m ? m[1] + '-poster.png' : '';
+}
+
+function base(pet, failed) {
+  if (!pet) return '';
+  if (!pet.idleAnim) return pet.avatar || pet.poster || '';
+  if (failed) return '';
+  return pet.poster || derived(pet.idleAnim) || '';
+}
+
+module.exports = { base: base, derived: derived };

@@ -1,0 +1,36 @@
+<!-- 广场 · 真实照片公开动态（执行端 A）。独立页(深链/我的动态)；列表用 feed-panel 组件复用。 -->
+<view class="screen feed-screen" wx:if="{{!socialUiEnabled}}">
+  <!-- 顶栏 padding-right 给右上角微信胶囊(··· ⊙)让位，「我的/返回」不会被压住；值由 utils/capsule.js 全局注入 -->
+  <view class="feed-topbar" style="padding-top:{{safeTop}}px;">
+    <view class="ft-row" style="height:44px;padding-right:{{capsuleReserve}}px;"><view class="ft-back" bindtap="onBack">‹</view></view>
+  </view>
+  <social-soon />
+</view>
+<view class="screen feed-screen" wx:else>
+  <view class="feed-topbar" style="padding-top:{{safeTop}}px;">
+    <view class="ft-row" style="height:44px;padding-right:{{capsuleReserve}}px;">
+      <view class="ft-back" bindtap="onBack">‹</view>
+      <view class="ft-title">{{mode === 'mine' ? '我的动态' : '广场'}}</view>
+      <view class="ft-right" bindtap="onToggleMode">{{mode === 'mine' ? '返回' : '我的'}}</view>
+    </view>
+    <!-- 分栏：广场 / 关注动态（非「我的」态对所有人显示） -->
+    <view wx:if="{{mode !== 'mine'}}" class="ft-tabs">
+      <view class="ft-tab {{mode === 'recommend' ? 'on' : ''}}" data-t="recommend" bindtap="onSwitchTab">广场</view>
+      <view class="ft-tab {{mode === 'follow' ? 'on' : ''}}" data-t="follow" bindtap="onSwitchTab">关注动态</view>
+    </view>
+  </view>
+
+  <!-- 🔴 圈子门已撤（2026-08-06 提审前体检）：原先 circle-gate 拦「圈外且零关注」的用户——
+       但两个必伤场景都在审核员/新用户的主路上：
+         ① 新用户先点广场后建宠物 → 撞「被邀请才进得来的小圈子」，一条内容都看不到；
+         ② 设置→账号与隐私→「我发布的动态」(mine=1) 也被同一 wx:if 挡死——那是删除/撤回的
+            合规通道入口，条件里漏了排除 mode==='mine'。
+       且 tabBar 社交页的「广场」栏（social.wxml）从来就没有门，同一份内容两条路两种行为。
+       现与 social 页对齐：广场人人可看（内容本就全是过审公开帖）。圈子门组件与
+       utils/circle.js 保留未删（INVITE_ONLY 全封闭门是另一套 guardGate，不受影响）。 -->
+  <scroll-view scroll-y class="feed-body" bindscrolltolower="onReachBottom">
+    <!-- 发帖 FAB：除「我的」态外都给（无宠用户点进发布页有「先做主页」引导，不会白点） -->
+    <!-- bind:meetpartners：「关注动态」空态那颗「认识三位官方伙伴」的去处（2026-09-19 · contract-4，以前没接，点了没反应） -->
+    <feed-panel id="fp" mode="{{mode}}" show-composer="{{mode !== 'mine'}}" bind:meetpartners="onMeetPartners" />
+  </scroll-view>
+</view>

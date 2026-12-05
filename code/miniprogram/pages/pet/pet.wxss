@@ -1,0 +1,1940 @@
+@import "../../styles/tokens.wxss";
+
+/* 根底色刷深紫：左侧白边的真因=页面根(page)默认白底,从 .screen 没盖满处透出。把 page 刷深紫 → 任何没盖到的地方都不再露白。 */
+page { background: #FDF8F3; }
+
+/* 宠物房 sc-pet · 视觉源自 moodmold.html（毛玻璃 + 柔雾紫 + 情绪色） */
+.screen {
+  position: relative; display: flex; flex-direction: column;
+  width: 100vw; height: 100vh; overflow: hidden; box-sizing: border-box; background: #FDF8F3;
+}
+
+/* 房间背景（网络图，免域名、不占包体）
+   ── 两个可微调旋钮（看真机后只动这两个即可）──
+   --pet-size 宠物展示大小（越大宠物越大）
+   --pet-lift 宠物脚底离屏幕底的高度（越大越往上，用来对准背景里的垫子/底座） */
+.petroom {
+  --pet-size: 108vw;
+  --pet-lift: 230px;
+  position: relative; flex: 1; display: flex; flex-direction: column;
+  /* 两板块首页：petroom 满屏出血、连顶部内距也去掉 → 场景铺到屏幕最顶(状态栏后面) */
+  padding: 0; box-sizing: border-box; overflow: hidden;
+  /* 朋友视角态切态转场（T-HOME 刀2）：白卡内容大幅增减，切换瞬间先淡出、切完数据再淡入，
+     不做成原地消失/暴增。pr-fading 由 pet.js onToggleBlocksEdit 定时器短暂加上再摘掉。 */
+  transition: opacity 220ms var(--ease-out);
+}
+.petroom.pr-fading { opacity: .32; }
+/* 官方试玩房：底部多留出「这不是你的猫」固定弹窗(fixed,bottom~70px,高~64px)的高度，
+   */
+.petroom--demo { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+/* 小屏(如 iPhone SE 667 高)宠物别硬放大,避免顶部叠到副标题、底部挤到互动圆钮 */
+@media (max-height: 680px) { .petroom { --pet-size: 90vw; } }
+
+/* ===== 新首页：可编辑的对外主页(可滚动) ===== */
+/* 白底：场景以下全部铺白，任何没被封面/白卡盖到的地方也是白、不露奶油色 */
+/* 软光版：场景以下不是纯白而是暖白，和舞台底部的暖光接得上（纯白会切出一道生硬的界线） */
+.home-scroll { flex: 1; min-height: 0; background: #FFFCF8; }
+
+/* 上板块「游戏框」：整屏出血场景，铺到屏幕最顶(y=0，状态栏后面也是场景)，约占 2/3 屏高，无圆角、无留白 */
+/*
+   根因：舞台就这么高，宠物站在里面、名字压在宠物脚上 —— 名字块钉在舞台底，宠物脚离底 118px，
+   而名字块自己就有 157px 高（下内距 50 + 内容 107），两者必然重叠 39px。把舞台整体拉高一档，
+   同时把宠物往上抬同样多（.hc-pet bottom 118→168），宠物在屏幕上还站在原来的位置，
+   名字块整块往下走 ≈50px → 文字落到脚下面，不再压着 TA。
+   ⚠️ 三个数字是一组，改一个另两个必须跟着算，且访客页 .v-cover / .v-pet 必须同步：
+     ① 高 72vh　② 宠物 height 42%（＝46%×66/72，绝对大小一格没变，别当成"又把 TA 调小了"）
+     ③ 宠物 bottom 168（＝118 + 72vh−66vh 在 812pt 上的 49px）
+   max-height 640→700：大屏(如 932pt)上 72vh＝671，卡在 640 会让大屏又变回旧比例。 */
+.home-cover {
+  position: relative; z-index: 1; height: 72vh; min-height: 460px; max-height: 700px;
+  overflow: hidden; background: #E9E2D6;
+}
+.hc-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; }
+/*
+   不处理的话背景和宠物一样锐，两个东西抢眼睛——实测一张有猫的院子照，第一眼先看到的是背景那只猫。
+   · 只 blur 3px：够把背景推到后面，又还认得出他挑的是哪张图。
+     ❌ 别加压暗/去饱和（试过 D 版）——那张图是用户自己选的，改太多会变成「我传的图怎么这么灰」。
+   · scale(1.06) 是必须的：blur 会让图片四边透出底色，放大一点把糊边挤出画面外（父层 overflow:hidden）。
+   · 选择器只命中【照片】那一层：.hc-soft 只在 sceneIsGrad=true 时挂上，
+     所以 :not(.hc-soft) 正好等于「用户自己传了背景图」——默认软光舞台一点都不受影响。
+     这样写是为了不改 pet.wxml（新增 class 更直观，但那个文件当时正被别的窗口占着）。
+   ⚠️ blur 比 drop-shadow 吃性能，安卓真机要盯一眼有没有糊/掉帧；不行就退回不处理。
+   ⚠️ 访客页 .v-cover:not(.v-soft) .v-cover-bg 必须同步。 */
+.home-cover:not(.hc-soft) .hc-bg { filter: blur(3px); transform: scale(1.06); }
+/* 纯色渐变舞台(grad:dawn)：上淡紫下暖粉米，天光→地面的柔过渡；干净无噪点，最衬宠物本体。
+   与 visitor.wxss 的 .v-cover-grad 保持同一渐变（改色两处一起改）。 */
+.hc-bg-plain { background: linear-gradient(180deg, #FDF6EE 0%, #F6EFFA 44%, #F1E9F7 72%, #FCEFE4 100%); }
+/* 软光舞台底图：盖在上面那条同色渐变之上。渐变先秒出，图加载好再淡入 → 任何网速下都不会闪白。
+   ⚠️ 只是「背景的一层」；宠物永远走 .hc-pet-base / .hc-pet-anim 独立图层。
+   top:8%：把整张软光图往下挪 8%（露出的顶部 8% 由下层同色渐变 .hc-bg-plain 无缝补上），
+   */
+.hc-bg-soft { z-index: 1; top: 8%; animation: hcSoftIn .32s var(--ease-out) both; }
+@keyframes hcSoftIn { from { opacity: 0; } to { opacity: 1; } }
+/* 顶部薄暗纱：亮天空上也能看清状态栏时间/信号 + 浮层控件 */
+.hc-topscrim { position: absolute; left: 0; right: 0; top: 0; z-index: 1; background: linear-gradient(to bottom, rgba(18,12,38,.32), rgba(18,12,38,0)); }
+/* 顶栏浮层：左=瘦身状态条(纵向堆叠) 右=分享，顶端对齐(不被状态条撑到居中) */
+.hc-top { position: absolute; left: 0; right: 0; top: 0; z-index: 7; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-left: 14px; padding-bottom: 8px; box-sizing: border-box; }
+/* 左上瘦身状态条：2026-08-08 起只剩一枚圆头像（+ 多宠时一枚向下小箭头）。
+   名字挪走的理由见 pet.wxml 同处注释：舞台下方那个 25px 的大名字才是主角，一屏不写两遍。 */
+.hc-statusbar { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; }
+.hc-statusbar .status-pill { flex: 0 0 auto; min-width: 0; max-width: 62vw; height: auto; gap: 3px; padding: 5px 7px 5px 5px; }
+/* 向下小箭头＝「这里可以换一只」。只有一只时 wxml 里压根不渲染它，胶囊自然收成一颗纯圆头像。 */
+.status-chev { flex: 0 0 13px; width: 13px; height: 13px; opacity: .8; }
+/* 「换场景」浮动工具键：舞台右上角、气泡下方一档，与 .hc-rail 同一条右边线。
+   2026-07-28 从名字旁的 .hc-chips 挪来（那一排两颗同款 chip 把「信息」和「工具」做成了一个样子）。
+   深色照片舞台上用"深色区玻璃"(白字白描边半透明)；软光舞台的浅色改写见 .hc-soft 一节。 */
+.hc-scene-btn {
+  position: absolute; right: 13px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.26);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.hc-scene-btn:active { transform: scale(var(--press-btn)); }
+.hcs-ic { width: 12px; height: 12px; flex: 0 0 12px; opacity: .92; }
+.hc-scene-btn text { font-size: 11px; font-weight: var(--fw-medium); color: #fff; white-space: nowrap; }
+.hc-pet {
+  /* 两个旋钮：bottom=脚离封面底(越大越往上)、height=宠物大小；72vh 高框里让 TA 站中下、头顶留出天空。
+     ⚠️ 尺寸/落点必须与访客主页 .v-pet 完全一致（主人自己看 = 分享出去朋友看 = 同一只、同大小）。改这里两页一起改。 */
+  position: absolute; left: 50%; bottom: 168px; transform: translateX(-50%);
+  /*
+     · 默认软光舞台 → 【完全不要】，见下面 .hc-soft .hc-pet。舞台本来就亮，
+       而新版形象毛边更细更软，一圈落影压上去只会显脏显重。
+     · 照片背景（用户自己传的图）→ 要一点【接触影】，否则宠物像贴纸浮在照片上。
+       ⚠️ 关键是「紧」：blur 只有 6px、只往下偏 4px，所以实际只在爪子底下显出来，
+       不会沿整个轮廓糊一圈。别调大 blur——一大就变回那种脏兮兮的整体投影。
+       问的那个「怎么有紫色的光」。要暖灰。
+     ⚠️ 访客页 .v-pet 必须同步（主人自己看 = 分享出去朋友看）。改一处两页一起改。 */
+  /*
+     ⚠️ 真正管大小的是 height 不是 width：图是正方形、mode=aspectFit，
+     在 92%宽 × 52%高 的框里高度永远是更小的那条边，width 调了不动分毫。
+     只缩高＝头顶天空变多、脚站在原地，顺带让「来陪我聊聊天嘛」那个气泡不再压到头。
+     ── 2026-08-14 第二刀（舞台 66vh→72vh，见 .home-cover 抬头）──
+     百分比是相对舞台高算的，舞台一变高就必须同步换算，否则 TA 会跟着变大：
+       46% × 66/72 ＝ 42%  → TA 在屏幕上的绝对大小一格没动
+     bottom 118→168：舞台底往下走了 ≈49px(812pt)，脚也往下补同样多 → TA 站在屏幕的原位置，
+     ⚠️ 这两个数与访客页 .v-pet 是同一份契约（主人自己看 = 分享出去朋友看），改这里两页一起改；
+        .v-cover-shadow 的 bottom 也要跟着走同样的量。 */
+  width: 92%; height: 47%; z-index: 2; filter: drop-shadow(0 4px 6px rgba(62,50,44,.34));
+}
+/* 双层宠物（治「换图空一帧」）：底层静态形象常驻、会动层加载好(animReady)淡入盖上、底层同时淡出。
+   两层都带 .hc-pet → 同定位/同尺寸/同投影，这里只叠层序与淡入淡出。
+   ⚠️ 绝不在这两条里覆写 left/bottom/transform——覆写会丢掉 translateX(-50%)，TA 会窜到屏幕右边。 */
+.hc-pet-base { z-index: 2; transition: opacity .3s ease; }
+.hc-pet-base.is-hidden { opacity: 0; }
+.hc-pet-anim { z-index: 3; opacity: 0; transition: opacity .3s ease; }
+.hc-pet-anim.is-ready { opacity: 1; }
+/* 动作片那一层（2026-10-19 · 见 pet.js _playClip）：加载好才露；露 / 收那一下不淡入淡出——淡入会有一瞬两只叠着。
+   片子露着的时候下面两层直接藏起来（is-under），不然透明处会透出呼吸那只。 */
+.hc-pet-clip { z-index: 4; opacity: 0; transition: none; }
+.hc-pet-clip.is-on { opacity: 1; }
+.hc-pet.is-under { opacity: 0 !important; }
+.hc-pet.no-fade { transition: none !important; }
+/* 封面里的猫用 translateX(-50%) 水平居中 → react/idle 动画必须全程保留它，
+   否则动画一播就丢掉居中、猫窜到屏幕右边(动画完才弹回中间)。用封面专属关键帧,每帧都带 translateX(-50%)。 */
+.hc-pet.react { animation: hcPetReact .62s cubic-bezier(.34,1.56,.64,1); }
+@keyframes hcPetReact {
+  0%   { transform: translateX(-50%) scale(1); }
+  40%  { transform: translateX(-50%) scale(1.06) translateY(-4px); }
+  100% { transform: translateX(-50%) scale(1) translateY(0); }
+}
+.hc-pet.idle-stir { animation: hcPetIdleStir 1.4s ease-in-out; }
+@keyframes hcPetIdleStir {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  35%      { transform: translateX(-50%) translateY(-5px); }
+  70%      { transform: translateX(-50%) translateY(-2px); }
+}
+/* 撒娇(feed)：贴近轻蹭感——小幅左右倾 + 轻微凑近缩放，像蹭主人手心（区别于蹦跳的垂直弹） */
+.hc-pet.react-nuzzle { animation: hcPetNuzzle .6s ease-in-out; }
+@keyframes hcPetNuzzle {
+  0%   { transform: translateX(-50%) rotate(0deg) scale(1); }
+  25%  { transform: translateX(-50%) rotate(-3deg) scale(1.03); }
+  55%  { transform: translateX(-50%) rotate(2.5deg) scale(1.03); }
+  80%  { transform: translateX(-50%) rotate(-1deg) scale(1.01); }
+  100% { transform: translateX(-50%) rotate(0deg) scale(1); }
+}
+/* 蹦跳(play)：垂直双跳——两次起落、第二跳矮一点，落地收住（不缩放，和撒娇的蹭区分开） */
+.hc-pet.react-bounce { animation: hcPetBounce .74s cubic-bezier(.34,1.3,.64,1); }
+@keyframes hcPetBounce {
+  0%   { transform: translateX(-50%) translateY(0); }
+  22%  { transform: translateX(-50%) translateY(-24px); }
+  46%  { transform: translateX(-50%) translateY(0); }
+  66%  { transform: translateX(-50%) translateY(-12px); }
+  86%  { transform: translateX(-50%) translateY(0); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+.hc-particles { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 4; pointer-events: none; }
+.hc-edit { position: absolute; top: 12px; left: 12px; z-index: 6; display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.85); font-size: 11px; font-weight: var(--fw-medium); color: #6E5AAE; }
+.hce-ic { width: 12px; height: 12px; }
+/* AIGC 合规标：封面右下角（名字/性格在左下，这里空）。
+   ⚠️ 这里过去是「极淡小字不抢戏」——白色半透明压在图上，默认的软光舞台是浅色，基本看不见。
+   《AI 生成合成内容标识办法》要求**显著**标识，合规优先于不抢戏，故与访客主页/广场/动态详情统一成实心胶囊。
+   两套底：照片舞台=深紫底白字；默认软光舞台(.hc-soft，浅色)=沿用 .hc-guess 那套淡紫底深紫字，看得清又不刺眼。
+   ⚠️ bottom 必须留出白卡的叠边（.home-sheet margin-top:-34px）：贴着 bottom:12px 时整颗被白卡压住
+   */
+.hc-ai { position: absolute; right: 14px; bottom: 48px; z-index: 6; font-size: 11px; font-weight: var(--fw-medium); color: #fff; background: rgba(46,33,80,.5); border-radius: 999px; padding: 3px 10px; letter-spacing: .3px; }
+/* AI 助手轻气泡 .hc-askai 已并进唯一台词气泡 .pet-says（点气泡进聊天）；此处样式随元素一并删除。 */
+/* top 44%→56%（2026-07-28）：右上角新增了「换场景」浮动键，44% 时这一排的第一颗(撒娇)会
+   把戏按钮明显更靠下的样子。
+   ── 2026-08-09：加回第三颗「教把戏」时把这块的余量算清了，往后别再凭感觉调百分比 ──
+   这一排上下都被夹住，可用的带子只有这么宽（数字按 iPhone 812pt / safeTop 44 算，
+   `.home-cover` 高 2026-08-14 起是 72vh＝585，旧注释按 66vh＝536 算的数已作废）：
+     上界＝「装修」键底边：safeTop 44 + 128 + 键高约 27  → 199
+     下界＝名字顶边：585 − .hc-info 下内距 50 − 信息块内容 107（名字 27.5 + meta 25 +
+            自我介绍 19.5 + 标签 34.7；⚠️ 08-08 新加的「一句自我介绍」就是让名字往上顶了
+            近 20 的那一行，所以旧注释里"名字在 445"已经不作数）  → 428
+     可用 ＝ 428 − 199 ＝ 229
+   一格的高 ＝ 钮 + .hc-act gap 2 + 标签行约 14；三格总高 ＝ 3×(钮+16) + 2×rail gap。
+     钮 40 / gap 8  → 184（再加「教把戏」那格的 margin-top 2 ＝ 186）  ✅ 现在这套
+     实际落位（top:53% → 中心 310）＝ 217..403：离上界 18、离名字 25，两头都松了（舞台变高的红利）。
+   ⚠️ 舞台高度/气泡行数/「装修」键位置任何一个再动，这三个数就要重算一遍。
+   */
+/* 〔2026-10-12 · 首页 F〕改成从上往下锚：top＝safeTop + 165（装修 safeTop+128、键高约 27、再空 10），写在 wxml 内联。
+   现在多一颗只往下长；「做成动作」排在最下面。三颗本领 + 改本领 + 做成动作 ≈ 238 高，在 812pt 上落到 safeTop+403，
+   名字在左边、这一列在右边，不打架；AI 生成角标在 bottom:48，也碰不到。 */
+.hc-rail { position: absolute; right: 13px; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hc-act { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+/* 把戏钮：与状态条/图标钮同一套假玻璃(统一材质·去 AI 味的高端感来源)，缩小退到背景不抢宠物 */
+/* 把戏钮尺寸=唯一事实来源(所有场景共用·软光只换色不换尺寸)。
+   而是把「教把戏」从这一排挪到别处（例如白卡上一行），三颗钮回 44。 */
+.hc-act-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.66); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 1px rgba(255,255,255,.62), 0 6px 16px rgba(80,55,145,.14); transition: transform var(--dur-press) var(--ease-out); }
+.hc-act-btn image { width: 18px; height: 18px; }
+.hc-act:active .hc-act-btn { transform: scale(var(--press-btn)); }
+.hc-act text { font-size: 10px; font-weight: var(--fw-medium); color: #fff; text-shadow: 0 1px 4px rgba(20,12,40,.8), 0 0 2px rgba(20,12,40,.5); }
+/* 「教把戏」那一格：和上面已会的把戏留一点缝，读成"已会的 / 去教新的"两组
+   */
+.hc-act-teach { margin-top: 2px; }
+/* 挑满 3 样本领时「改本领」退成三颗下面的一颗小胶囊（2026-09-18）：第 4 颗 40 的圆钮放不下（上面 .hc-rail 抬头的带子
+   只有 229：3×(40+16) + 2×8 ＋ 胶囊 2+20 ＝ 206，四颗圆钮要 248）。材质和圆钮同一套假玻璃，浅色舞台下面另有一套。 */
+.hc-act-edit { align-self: center; margin-top: 2px; height: 20px; padding: 0 9px; border-radius: 10px; display: flex; align-items: center; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.66); transition: transform var(--dur-press) var(--ease-out); }
+.hc-act-edit:active { transform: scale(var(--press-btn)); }
+.hc-act-edit text { font-size: 10px; font-weight: var(--fw-medium); color: #fff; text-shadow: 0 1px 4px rgba(20,12,40,.8), 0 0 2px rgba(20,12,40,.5); }
+/* 〔排 bug 4-14〕小屏收紧一档（pet.js 按屏高算 railTight）：iPhone 6/7/8 上三样本领 + 改本领 + 做成动作会盖住「AI 生成」。
+   钮 40→34、列间距 8→4、字和钮之间 2→1、两颗小胶囊不再额外往下空 2：一共省 ~41，667 高上离合规标还留 ~8。 */
+.hc-rail.is-tight { gap: 4px; }
+.hc-rail.is-tight .hc-act { gap: 1px; }
+.hc-rail.is-tight .hc-act-btn { width: 34px; height: 34px; }
+.hc-rail.is-tight .hc-act-btn image { width: 16px; height: 16px; }
+.hc-rail.is-tight .hc-act-teach, .hc-rail.is-tight .hc-act-edit, .hc-rail.is-tight .hc-make { margin-top: 0; }
+/* 底部信息叠层：名字行(名字+心情/场景) + 性格/预览，全部浮在场景上(渐变衬底保证白字清晰) */
+/*
+   根因：白卡是 margin-top:-34px 盖上来的，而这里的下内距原本就只有 34–40px，
+   等于把性格行的下沿正好压在白卡的上沿上（实测「性格行底→白卡顶」＝0px）。
+   50 − 34 ＝ 文字与白卡之间稳定留 16px 呼吸。⚠️ 那一刀只动下内距，没碰宠物落点/舞台高/白卡盖量。
+   （2026-08-14 那三个数里有两个改了：舞台 66vh→72vh、宠物 bottom 118→168，理由见 .home-cover 抬头；
+     下内距 50 与白卡 margin-top:-34px 仍是原值，这条 16px 呼吸照旧成立。） */
+.hc-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 56px 16px 50px; background: linear-gradient(to top, rgba(24,15,44,.86), rgba(24,15,44,.30) 60%, transparent); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   软光舞台专属改写（.hc-soft = 默认舞台；点过「换场景」变成真实照片后这些全部不生效，
+   照片场景仍走上面那套「深色渐变 + 白字」，亮街景/公园照上照样读得清）。
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 舞台是暖白的 → 底部收边也换成暖白柔化，别再压一层黑纱 */
+.hc-soft .hc-info {
+  /* 下内距 34→50：软光舞台这份原本正好等于白卡的 -34px 盖量，文字下沿严丝合缝贴在卡沿上，
+     */
+  padding: 64px 18px 50px;
+  background: linear-gradient(to top, rgba(255,251,246,.96) 0%, rgba(255,251,246,.72) 42%, rgba(255,251,246,0) 100%);
+}
+.hc-soft .hc-name { color: var(--ink-deep); font-weight: var(--fw-medium); }
+.hc-soft .hc-sub text { color: var(--ink); }
+.hc-soft .hc-guess { color: var(--primary-dark); background: rgba(172,143,218,.14); }
+.hc-soft .hc-ai { color: var(--primary-dark); background: rgba(172,143,218,.30); }
+/* 心情 / 换场景：暖白实心小胶囊 + 细暖边 + 墨紫字（原来是深色区玻璃白字，在软光上会看不见） */
+/* ⚠️ 软光舞台只改「颜色/材质」，绝不改尺寸——尺寸一改，换场景时宠物/按钮/胶囊就会忽大忽小
+   */
+.hc-soft .hc-scene-btn { background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 4px 12px rgba(122,96,168,.08); }
+.hc-soft .hc-scene-btn text { color: var(--ink); }
+.hc-soft .hcs-ic { opacity: .58; }
+/* 右排把戏钮：软光上要实一点才立得住，标签也从白字改墨紫字（白字在暖白上会糊成一片）。只改色不改尺寸。 */
+.hc-soft .hc-act-btn { background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10); }
+.hc-soft .hc-act-btn image { opacity: .74; }
+.hc-soft .hc-act text { color: var(--ink-soft); text-shadow: none; }
+.hc-soft .hc-act-edit { background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10); }
+.hc-soft .hc-act-edit text { color: var(--ink-soft); text-shadow: none; }
+/* 顶栏：头像牌与装修/发给朋友两颗同样换成暖白实心 */
+.hc-soft .status-pill { background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10); }
+.hc-soft .status-name { color: var(--ink-deep); }
+.hc-soft .pet-icon-btn { background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10); }
+.hc-soft .pib-ic { opacity: .68; }
+.hc-soft .pet-cap-btn { background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10); }
+.hc-soft .pcb-ic { opacity: .68; }
+.hc-soft .pcb-tx { color: var(--ink-deep); }
+/* 台词气泡：暖白实心，别再半透明叠半透明 */
+/*
+   */
+.hc-soft .pet-says { background: #FFFCF8; border: 1px solid rgba(219,189,154,.46); box-shadow: 0 12px 26px rgba(122,96,168,.20); }
+.hc-soft .pet-says::after { border-top-color: #FFFCF8; }
+/* 宠物落地影：软光舞台上收得更淡更暖，像被光托着而不是贴了张图。
+   同时把宠物放大一号、落得更低（w:100% h:63% bottom:100）：与下移后的柔光环对齐——
+   环绕在身体、光晕在头后、脚踩在地面柔光上，不再是「小猫低低坐、头顶一大团空光」。 */
+.hc-soft .hc-pet { filter: none; }
+
+/* 「往下还有」下行箭头：舞台与主页之间那一下呼吸，安静地呼吸着 */
+/* 下行箭头 .hc-scrollhint 已撤（2026-07-26）：白卡多盖 12px 后圆弧自己就说明了「下面还有」。 */
+/* 名字独占一行（2026-07-28）：原来是 .hc-idrow 弹性行「名字左 + 心情/换场景右」，
+   现在心情并进性格行、换场景升成舞台浮动键，这一行只剩名字 → 弹性容器没有存在意义，直接 block。 */
+.hc-name { display: block; font-size: 25px; font-weight: var(--fw-medium); color: #fff; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 名字行（2026-08-08）：名字 + 心情 chip 并排，chip 紧跟名字右边 8px（不是甩到行末右对齐——
+   贴着名字读才是一句「图图，今天开朗」）。
+   ⚠️ .hc-name 本体一个属性都没动：可压缩的是外面这层 .hc-nm，长名字先被省略，
+      心情永远不会被挤出屏幕。 */
+.hc-nameline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hc-nm { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+/* 舞台底三行阶梯（2026-07-28）：名字 25/500 主角 → 身份 15/400 在陈述 → 性格 13/400。
+   身份从白卡搬上来，白卡不再有独立身份行（见白卡版式契约）。
+   ⚠️ 只改这两行的排布与字色，.hc-info 的 padding、.hc-pet 落点、舞台高度一律没碰（那是 08-14 另一刀的事）。 */
+.hc-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 7px; }
+.hc-ident { max-width: 100%; font-size: 15px; font-weight: var(--fw-regular); color: #F4EDFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ⚠️ min-width:0 不能删：没有它，长性格名会把「测一测 ›」这个转化钩子挤出屏幕 */
+.hc-sub { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+.hc-sub-tx { min-width: 0; font-size: 13px; font-weight: var(--fw-regular); color: #EDE4FF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ⚠️ .hc-guess（方角小标签版「测一测」）2026-08-08 起 wxml 里已零引用，被下面的 .hc-quiz 取代
+   （方角标签跟旁边的心情 chip 读成一对孪生标签）。样式暂留是因为 .da- 系列等其它面板还在照它的
+   配色写，删之前先确认没人抄；新代码一律用 .hc-quiz。
+   ⚠️ 这段注释里绝不能出现连着的星号加斜杠：CSS 注释不支持嵌套，那个符号会当场把注释关掉，
+      后面的中文变成非法选择器，把下面整条 .hc-guess 规则一起吞掉（2026-08-08 踩过一次）。 */
+.hc-guess { flex: none; font-size: 10px; font-weight: var(--fw-medium); color: #fff; background: rgba(255,255,255,.24); border-radius: 6px; padding: 1px 5px; }
+/* 主人态行2 的三段（2026-08-08）：身份 · 性格名 · 测一测 ›。
+   压缩优先级＝性格名先被压（flex-shrink 3）→ 身份次之（1）→「测一测」永不压（flex:none），
+   因为它是这一行唯一的转化钩子，宁可省略性格名也不能把它挤出屏幕。 */
+.hc-sub-id { flex: 0 1 auto; }
+.hc-sub-per { flex: 0 3 auto; }
+.hc-sub-dot { flex: none; font-size: 13px; font-weight: var(--fw-regular); color: #EDE4FF; }
+/* 「测一测 ›」：原来是方角小标签 .hc-guess，跟旁边的心情 chip 读起来像一对孪生标签。
+   现在退成接在性格后面的一句话，只靠提一档色说明它可点——不再多一种材质。 */
+.hc-quiz { flex: none; font-size: 12.5px; font-weight: var(--fw-medium); color: #E2D5FF; white-space: nowrap; }
+/* 行3「一句自我介绍」：限一行，超了省略号。空态那句邀请只换颜色不换结构（不做虚线框/不做占位卡）。 */
+.hc-intro { max-width: 100%; margin-top: 2px; font-size: 12.5px; font-weight: var(--fw-regular); color: #E6DEF6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity var(--dur-press) var(--ease-out); }
+.hc-intro.is-invite { color: #F3ECFF; }
+.hc-intro:active { opacity: .6; }
+/* 「今天 · 开朗」：心情的新家。做成软胶囊而不是第二颗方标签——和 .hc-guess「测一测」区分开
+   （那个是转化钩子、方角小标；这个是状态、圆胶囊），两者同时出现时不会读成一对孪生标签。 */
+.hc-moodchip { flex: none; font-size: 10.5px; font-weight: var(--fw-medium); color: #fff; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: 2px 9px; white-space: nowrap; transition: transform var(--dur-press) var(--ease-out); }
+.hc-moodchip:active { transform: scale(var(--press-btn)); }
+/* 软光舞台是暖白底，深色舞台那套浅色字在上面看不清 —— 只换颜色，一个尺寸都不动 */
+.hc-soft .hc-ident { color: var(--ink); }
+.hc-soft .hc-sub-tx { color: #6B6480; }
+.hc-soft .hc-guess { color: var(--primary-dark); background: rgba(172,143,218,.16); }
+.hc-soft .hc-moodchip { color: var(--primary-dark); background: rgba(172,143,218,.14); border-color: rgba(172,143,218,.22); }
+.hc-soft .hc-sub-dot { color: #9A93AC; }
+.hc-soft .hc-quiz { color: var(--primary-dark); }
+.hc-soft .hc-intro { color: var(--ink-deep); }
+.hc-soft .hc-intro.is-invite { color: var(--primary-dark); }
+/* 这里原本还堆着 7 条已经没人用的旧样式（.hc-preview / .hc-chips / .hc-mchip 一家 /
+   .hcm-* / .hc-arr）——名字行几次改版后留下的空壳，全仓 wxml/js 零引用，2026-07-28 一并清掉。 */
+
+/* 下板块：一整块纯白，圆弧(28)上叠盖住封面底；照片/数据/主按钮都在白底上，底部内距兜住 tab 栏 */
+/* ⚠️ margin-top 只从 -22 收到 -34（多盖 12px，正好落在 .hc-info 那 40px 内边距的空区里，
+   不碰名字行/心情 chip/性格行）。别再往上加：舞台高度(72vh)与 .hc-pet 的落点和访客主页是
+   一份契约（见本文件 .home-cover 一节与 visitor.wxss），盖过头会压住性格行，而它的文字色
+   是在深色渐变遮罩上才成立的，落到白卡的暖白底上直接看不清。 */
+/*
+   白卡顶到「动态」行原本是 24(卡内距)+8(.home-moments margin)=32px，现在 16+8=24px。
+   16/24 都还在这一页声明的间距节奏 {8,16,24,32} 里，没有引入新数值。
+   ⚠️ 只动 padding-top：margin-top:-34px 是与访客主页共用的舞台契约，一格没碰（见下方原注释）。 */
+.home-sheet {
+  position: relative; z-index: 2; margin-top: -34px;
+  background: #FFFCF8; border-radius: 28px 28px 0 0;
+  /* 底部 92→132（2026-10-11 · E7）：底部导航改成浮着的一条（56 高 + 离底 10 + 后面一层渐隐），
+     白卡最后一条日常要能完整滑到它上面，不被压住。 */
+  padding: 12px 16px calc(132px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 20px rgba(74,45,130,.05);
+}
+
+/* 主页积木门面（showcase）：下半的主角，动态之下、养宠小入口之上；上下大留白让它成焦点。
+   ⚠️ 必须用复合选择器 .home-sec.home-deco 提优先级——否则被下面 .home-sec{margin-top:0} 同权重后写覆盖、
+   */
+.home-sec.home-deco { margin-top: 32px; margin-bottom: 0; }   /* 32 只给主角上下，把它托起来 */
+/* .deco-toggle（原「自己摆/完成」文字链）已随 T-HOME 刀2（2026-07-29）删除：浏览态入口现在是整行 .cardrow。
+   .edit-done-bar/.edb-*（跟在内容流末尾的「改好了」条）已删（2026-07-29 真机反馈）：内容一长
+   就要滚到底才看得见，改成下面 fixed 的 .fv-bar。 */
+
+/* ── 朋友视角态（预览 / 编辑）的固定操作条 ──────────────────────────────
+   位置照抄本页已有的两条 fixed 浮条（.nfc-aha / .demo-coach）：浮在 tabbar 正上方，
+   不盖住底栏——底栏照常可点，任何时候都能走开，不把人困在这一态。 */
+.fv-bar {
+  position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px 10px 16px; border-radius: var(--r-pill);
+  background: rgba(255, 252, 248, .96); border: 1px solid rgba(219, 189, 154, .34);
+  box-shadow: 0 10px 26px rgba(122, 96, 168, .16);
+}
+.fv-tx { flex: 1; min-width: 0; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 这颗是当前这一态唯一的行动，给实心紫；对外主按钮(.home-cta)在这两态里整块隐藏了，不抢。
+   ⚠️ display:inline-flex 不能省：微信里 <text> 默认 inline，上下 padding 撑不起高度，
+   按钮会被压成一条扁的（只有左右内距生效）。凡是拿 <text> 当按钮用的都要显式给 display。 */
+.fv-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 34px; padding: 0 20px; border-radius: var(--r-pill);
+  background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff;
+  font-size: 13px; font-weight: var(--fw-medium);
+  box-shadow: 0 6px 16px rgba(135, 93, 206, .26);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fv-btn:active { transform: scale(var(--press-btn)); }
+
+/* ── 预览态：说明行 + 一颗实心的「就这样发给朋友」（2026-08-08）──────────
+   编辑态仍是单行胶囊（唯一行动＝改好了）；预览态改成两行的卡，因为这一态有两件事要做：
+   看完了发出去（主）／再改改（次）。圆角从 pill 收成 20px——它已经不是一条，是一张小卡。 */
+/*
+   编辑态那条细胶囊只有 46px 高、透出来的那 4% 看不出来；预览态这张卡有 ~96px 高，正好压在
+   主页块上，底下「晒太阳了」几个字直接从卡面里透出来＝看着像渲染坏了。这一态只能给实色。
+   放在 .fv-bar 之后声明，同权重后写覆盖前写（别挪到它前面去）。 */
+.fv-bar--preview { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border-radius: 20px; background: #FFFCF8; }
+.fv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* 次要出口：文字链，不跟主按钮抢（一屏一个主行动） */
+.fv-edit {
+  flex: none; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark);
+  padding: 4px 2px 4px 8px; transition: opacity var(--dur-press) var(--ease-out);
+}
+.fv-edit:active { opacity: .6; }
+/* ⚠️ 原生 <button> 必须 width:100% !important + box-sizing，否则真机缩成一小块
+   （.home-cta-share 上方注释记了完整踩坑经过：写了 width 没写 !important＝白写）。
+   分享只能用原生 button 的 open-type="share"，<text> 拉不起转发面板。 */
+.fv-send {
+  width: 100% !important; box-sizing: border-box; margin: 0; padding: 0; border: none; line-height: normal;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 46px; border-radius: 15px;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  color: #fff; font-size: 15px; font-weight: var(--fw-medium);
+  box-shadow: 0 8px 20px rgba(135, 93, 206, .28);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fv-send::after { border: none; }
+.fv-send:active { transform: scale(var(--press-btn)); }
+.fv-send-ic { width: 18px; height: 18px; }
+
+/* 朋友视角态下白卡底部要给浮条让出位置，否则最后一块内容被压住。
+   190＝按更高的那一态（预览态两行卡 ~96px）留；编辑态多空一点无害，本来就是滚动区末尾。 */
+.pr-friend .home-sheet { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+
+/* 预览态且一块真内容都没有：如实说"朋友现在看不到什么" + 指一条路。虚线框＝邀请，不是错误。 */
+.fv-empty {
+  margin-top: 4px; padding: 26px 18px; border-radius: 20px;
+  border: 1px dashed rgba(172, 143, 218, .45); background: rgba(172, 143, 218, .05);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.fv-empty-t { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--ink-deep); }
+.fv-empty-s { font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+
+/* 朋友视角态左上角返回箭头：顶栏胶囊被整块藏了，必须补一个明确出口（造型抄访客页 .v-back，
+   朋友打开主页时左上角本来就是这么一枚，预览态放它反而更真实）。 */
+.hc-back {
+  position: absolute; left: 14px; z-index: 12;
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: #4A3D7A; line-height: 1;
+  background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.7);
+  box-shadow: 0 4px 12px rgba(120,90,180,.14);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.hc-back:active { transform: scale(var(--press-btn)); }
+/* 工作台顶部的轻量进度：一句陈述 + 几颗跟着长的小光点。
+   刻意不做进度条/分母/百分比——那会变成"还差几项没做完"的任务清单，不是"我已经点亮了 TA 的几面"。 */
+.lit-row { display: flex; align-items: center; gap: 9px; margin: -6px 0 16px; }
+.lit-dots { display: flex; align-items: center; gap: 5px; }
+.lit-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--primary, #AC8FDA);
+  box-shadow: 0 0 7px rgba(172,143,218,.75);
+  animation: litDotIn .42s var(--ease-spring) both;
+}
+@keyframes litDotIn { 0% { opacity: 0; transform: scale(.2); } 100% { opacity: 1; transform: scale(1); } }
+.lit-t { font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.deco-hint { margin-top: 8px; font-size: 12.5px; color: var(--ink-faint); text-align: left; line-height: 1.5; }  /* 左对齐：编辑式排版，居中只配一句话空态 */
+/* .deco-hint-quiet（浏览态提示"长按可以自己摆"）已随 T-HOME 刀1（2026-07-29）删除：
+   浏览态不再展开网格，这句提示挪进了 .cardrow 自身的可点样式里，不需要额外文案。 */
+
+/* 「还想让朋友认识 TA 的哪一面？」加块小样（替代原来那行虚线「添加一个块」）：
+   一排能看见样子的小卡，点一格＝加一块；末格「更多」＝原来的加块弹层（主页链接等都在里面）。 */
+.deco-add { margin-top: 16px; padding: 15px 0 3px; border-top: 1px solid rgba(219,189,154,.28); }
+.da-q { display: block; padding: 0 2px 12px; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.da-scroll { width: 100%; white-space: nowrap; }
+.da-row { display: inline-flex; gap: 10px; padding: 0 2px 2px; }
+.da-tile { flex: 0 0 auto; width: 112px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform var(--dur-press) var(--ease-out); }
+.da-tile:active { transform: scale(var(--press-card)); }
+/* 小样＝同一张暖白纸的迷你版，且带真内容（TA 的代号 / 今天的词 / 日常照），点之前就看得见点亮后长什么样 */
+.da-prev {
+  position: relative; overflow: hidden;
+  width: 112px; height: 74px; border-radius: 14px;
+  background: #FFFCF8; border: 1px solid rgba(219,189,154,.30);
+  box-shadow: 0 5px 14px rgba(122,96,168,.07);
+  display: flex; align-items: center; justify-content: center;
+}
+.da-prev-ic { width: 20px; height: 20px; opacity: .42; }
+.da-prev-img { width: 100%; height: 100%; display: block; }
+/* 性格小样：代号 + 一圈同心光轨（照 .pb-halo 缩小） */
+.da-halo { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 72%; height: 104%; border-radius: 50%; border: 1px solid rgba(198,178,232,.34); }
+.da-code { position: relative; font-size: 15px; font-weight: var(--fw-regular); color: var(--ink-deep); letter-spacing: 1.5px; }
+/* 心情小样：一团暖光托着今天那个词 */
+.da-glow { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 84%; height: 92%; border-radius: 50%; background: radial-gradient(circle, rgba(255,224,178,.6) 0%, rgba(255,228,190,.2) 44%, rgba(255,230,196,0) 70%); }
+.da-word { position: relative; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink); max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 悄悄话小样：一个引号 + 两道示意文字线 */
+.da-quote { position: absolute; left: 12px; top: 10px; font-size: 20px; line-height: 1; color: rgba(226,176,128,.55); }
+.da-lines { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.da-line { width: 52px; height: 3px; border-radius: 3px; background: rgba(150,120,200,.16); }
+.da-line-s { width: 34px; }
+/* 小标签小样：三颗空胶囊 */
+.da-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; padding: 0 12px; }
+.da-chip { width: 30px; height: 12px; border-radius: var(--r-pill); border: 1px solid rgba(219,189,154,.5); }
+.da-chip-s { width: 22px; }
+.da-prev-more { border-style: dashed; border-color: rgba(172,143,218,.45); background: rgba(172,143,218,.05); box-shadow: none; }
+.da-more-plus { font-size: 19px; color: var(--primary-dark); opacity: .7; line-height: 1; }
+.da-lb { font-size: 12px; font-weight: var(--fw-medium); color: var(--ink); max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+/* 拟人化副标：说"点亮后朋友会认识 TA 的什么"，不说"你还差几项" */
+.da-hint { font-size: 10.5px; font-weight: var(--fw-regular); color: var(--ink-faint); max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+
+/* ══ 白卡版式契约（2026-07-28 定 · 2026-07-29 T-HOME 刀1 更新 ①③ · 改这一段前先读完）══
+   病根：每加一件事就加一条「左[主行+副行] + 右 ›」，五次之后没有人是主角。
+   所以这一段定死八个可以数出来的数，下次往白卡加东西之前先对一遍：
+
+     ① 「左[主行+副行]+右 ›」的元素      = 0 个
+                                              〔2026-08-06 从 2 降为 1：.home-share 降级成主按钮下方的
+                                               居中文字链 .home-manage。2026-08-08 再降为 0：主页入口行
+                                               .cardrow 整块删掉，改主页改走舞台右上角「装修」圆钮。
+                                               白卡现在只剩三件事：看动态 → 顺手记 → 发给朋友。〕
+     ② 发丝线                            = 0 条（.home-share 的 border-top 随之取消；
+                                              白卡现在靠留白分段，不靠线）
+     ③ ›                                 = 1 个（.home-manage 文字里那个）
+     ④ 全屏 ≥20px 的字                   = 1 个（舞台名字 .hc-name 25px）
+     ⑤ 15px/500                          ≤ 3 个
+     ⑥ 宠物名字一屏出现                  = 1 次（只在舞台；顶栏 2026-08-08 已去掉名字，白卡里 0 次）
+     ⑦ 纵向间距取值集合                  = {8, 16, 24, 32}，出现第五个值即违规
+     ⑧ 白卡各元素材质互不重复            = 裸小字 / 纸卡 / 凹槽网格 / 发丝线行 / 胶囊
+                                             （凹槽=.home-bench .pb-in，工作台专用，跟纸卡/网格都不同——
+                                              不需要额外图标/文案，材质本身就说明「这是自己的工具」）
+
+   字号-字重口诀：**400 ＝ 在陈述，500 ＝ 可以点，25px ＝ 主角。**
+   所以舞台身份行(15/400)和入口行(15/500)同字号也绝不会被认混。
+   本段作废的旧值：20px(.hsh-t) / 16px(.idr-id) / 14.5px / 12px / 11px。
+   700 只活在半屏浮层的 .sheet-title，半屏升起时白卡被遮住，两者永不同屏。
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 工作台「顺手记」：拖拽引擎复用 components/pet-blocks（跟主页块同一个组件，styleIsolation:
+   apply-shared 让下面这些选择器直接够到组件内部节点，零组件改动就能换材质）。
+   凹槽材质（浅底无阴影，跟下面主页入口行的纸卡材质刻意区分，见上面契约 ⑧）——组件默认给
+   的是主页块那套「浮纸」（白底+细边+投影），这里整体覆写掉，文字级样式(pb-tn/pb-tt 等)
+   组件自己已经给对了、不需要重复覆写。行高从卡片的 96px 收到 64px：工具块内容只有数字/
+   一两行字，不需要卡片那么高；resizable=false 时改大小手柄本来就不渲染，收高度不影响它。 */
+/* margin-top:32（2026-08-08 重排后新增）：顺手记现在排在动态行下面，而 .home-sec 的通用规则是
+   margin-top:0 —— 不给它一个上留白，两张卡会直接贴在一起。32 沿用白卡既有的 {8,16,24,32} 节奏，
+   跟原来「动态 → 主页门面」之间那 32 是同一档。⚠️ 必须写复合选择器 .home-sec.home-bench 提优先级，
+   否则被后面的 .home-sec{margin-top:0} 同权重覆盖（.home-deco 上方注释里已经踩过一次同样的坑）。 */
+/* margin-top 32 → 8（2026-08-09 动态挪走之后）：顺手记现在是白卡里的第一块，8 + 白卡自身
+   padding-top:16 = 24，正是原来动态行在第一位时的那个上留白，节奏没变、位置换了人。 */
+.home-sec.home-bench { margin-top: 8px; margin-bottom: 24px; } /* 24＝原 .home-recent 的 margin-bottom，顶掉它后这里接住同一节奏 */
+/* 行高 104：图标块(28) + 数值(19/1.1) + 底行(26 高的 ±/滚轮按钮) + 上下内距 12×2。
+   三层信息挤在一起没有层级。给足高度之后图标/数值/说明各就各位，一眼扫得清。 */
+.home-bench .pb-grid { grid-auto-rows: 104px; margin-top: 4px; }
+.home-bench .pb-cell { border-radius: 16px; }
+/* 凹槽材质：浅底、无边框、无投影——跟主页块那张"浮纸"(白底+细边+柔影)刻意区分开，
+   不用图标或文案标注，材质本身就说明「这一片是我自己的工具，那一片是朋友看到的主页」。
+   flex-start 让三层从顶部铺开；数值那层用 margin-top:auto 把底行压到卡底。 */
+.home-bench .pb-in { background: rgba(122,96,168,.06); border: none; box-shadow: none; justify-content: flex-start; padding: 12px 13px; }
+/* 建议格：跟数据卡等高等宽，只是虚线边 + 主色字，一眼看出「这是个空位邀请，不是既定项」。
+   2026-08-09 再降一档：它跟「今天吃了」等大等重，等于让一个空邀请跟真数据平起平坐。
+   底色抽掉、虚线和字都退成安静色——位置还在、想加随时点得到，但不再抢眼。 */
+.home-bench .pb-tail { background: transparent; border-radius: 16px; padding: 12px 13px; }
+.home-bench .pb-tail-sug { border-color: rgba(172,143,218,.3); }
+.home-bench .pb-tail-sug .pb-tail-lb { color: var(--ink-soft); font-weight: var(--fw-regular); }
+/* 「看全部记录」：网格下面一行轻文字链，右对齐。不带 ›（› 的名额给了「谁能看到 TA」和主页入口行） */
+/*
+   原来是 .bench-all —— 一条右对齐、不带 › 的孤立文字链，和主按钮【下面】那条「谁能看到 TA」
+   是同一类东西却被主按钮劈成两半，长相还不一样，读起来像掉队的。现在：
+   ① 收成一行发丝线行（图标 + 标题 + ›），和上面顺手记同宽同重；
+   ② 主按钮下面那条已整条删除，白卡自上而下只剩 动态 → 顺手记 → 这一行 → 主按钮 → 一句副标。
+   不套卡：白卡里已经有主页纸卡 + 实心主按钮两个重量级元素，再套一张就是第三种材质。 */
+.home-file {
+  margin-top: 12px; padding: 12px 2px 12px 0;
+  display: flex; align-items: center; gap: 10px;
+  border-top: 1px solid rgba(150, 120, 200, .12);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.home-file:active { opacity: .6; }
+.hf-ic { width: 18px; height: 18px; flex: none; opacity: .62; }
+/* 2026-08-09：这一行加了副标（点名里面有寄养卡和走失模式），所以 flex:1 从标题挪到外层的
+   .hf-tx，标题和副标一起占那一列；副标是安静色小字，只负责"让人知道有这两件事"。 */
+.hf-tx { flex: 1; min-width: 0; }
+.hf-t { display: block; font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--ink-deep); }
+.hf-s { display: block; margin-top: 2px; font-size: var(--fs-cap); font-weight: var(--fw-regular); color: var(--ink-faint); }
+.hf-go { flex: none; font-size: var(--fs-sub); color: var(--ink-faint); }
+
+/* 装修态常驻加块横滑条（同主页块 .deco-add 的定位，简化成一排文字胶囊——工具块本来就是
+   数字/短句，不像主页块有照片/性格代号可预览，胶囊已经够清楚，不需要一整套迷你预览卡）。 */
+.bench-add { margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(219,189,154,.28); }
+.ba-q { display: block; padding: 0 2px 10px; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+.ba-scroll { width: 100%; white-space: nowrap; }
+.ba-row { display: inline-flex; gap: 8px; padding: 0 2px 2px; }
+.ba-tile {
+  flex: 0 0 auto; padding: 9px 16px; border-radius: var(--r-pill);
+  background: rgba(255,252,248,.9); border: 1px dashed rgba(172,143,218,.45);
+  font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.ba-tile:active { transform: scale(var(--press-btn)); }
+.ba-tile.ba-own { border-style: solid; background: #fff; }
+
+/* L3 主页组小标签：12.5/500，故意做小做轻不做成标题感（抄 boarding 的 .grp-lbl）。
+   它替掉了原来那个 20px 的「{{name}}的主页」——白卡本身就是主页，不用再给自己起标题。
+   ⚠️ 浏览态不再显示这个标签（见 .cardrow）：那一行自己已经说了「主页 · 朋友碰一下看到的」，
+   两处同时出现是重复；这个标签现在只在装修态（.home-sec-head 整块 wx:if="{{blocksEditing}}"）露面。 */
+.deco-lbl { font-size: 12.5px; font-weight: var(--fw-regular); color: #6B6480; }
+.deco-lbl-h { font-weight: var(--fw-regular); color: var(--ink-faint); }
+
+/* 主页入口行 .cardrow / .cr-*（T-HOME 刀1，2026-07-29 加）已于 2026-08-08 整块删除：
+   「改主页」是低频动作，不该在白卡主路径上占一整行。它的新家＝舞台右上角那颗「装修」圆钮
+   （.pib-decorate，catchtap="onOpenCard"，同一个函数、同一套装修态）。
+   thumbCells 仍在 pet.js 里算着（_rebuildBlocks），暂时没有消费方——想恢复这一行时连样式一起从 git 捞。 */
+
+/* 🗑 .home-manage（主按钮下面那条「谁能看到 TA ›」）已删除（2026-08-08）：那是纯重复入口，
+   五件事各有归宿（见 pet.wxml 同批注释）。别再加回来。 */
+
+/* 「谁能看到 TA」半屏本身已删（2026-08-08），但下面这 5 条 .who-* **必须留着**——
+   「TA 的样子」半屏（重新画一版 / 让 TA 动起来两张卡）一直在复用它们（pet.wxml:554/561）。
+   ⚠️ 谁下次想"顺手清干净"：先 grep 一遍 who- 再动手，这几条不是死代码。
+   随面板删掉的是另外 19 条：.sheet-who/.who-grp/.who-fact/.who-f-t/.who-f-s/.who-preview/
+   .who-lost/.who-sw/.who-sw-i/.who-gap/.who-danger/.who-hair/.who-invite 及其 :active。 */
+.who-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--paper); border: 1px solid rgba(150, 120, 200, .10);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.who-card:active { transform: scale(var(--press-card)); }
+.who-c-tx { flex: 1; min-width: 0; }
+.who-c-t { display: block; font-size: var(--fs-body); color: var(--ink-deep); }
+.who-c-s { display: block; margin-top: 3px; font-size: var(--fs-sub); color: var(--ink-soft); }
+.who-c-go { flex: none; font-size: var(--fs-sub); color: var(--primary-dark); }
+
+/* 照片九宫格 + 空态 */
+.home-sec { margin-top: 0; }
+.home-sec-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 16px; }
+/* .hsh-t（20px「{{name}}的主页」）已删，见 .deco-lbl 上的说明。
+   .hsh-more：主页块那条「自己摆/完成」随 T-HOME 刀2 删过一次（挪去 .edit-done-bar）；
+   T-HOME 刀3 工作台装修态的「完成」文字链复用同一个类名重新捡回来——两处「完成」长得
+   该是同一种材质(安静文字链)，不必另起一个名字。 */
+.hsh-more { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.hsh-more:active { opacity: .6; }
+
+/* ⚠️ 这里原来是 4px/4px——重排间距时漏改的旧值，是这次「不和谐」的真根源。
+   近况行(.home-recent)没数据时不渲染，动态卡就变成白卡里第一个元素，
+   只贴着 4px 挤在圆角卡顶部，像没放稳。改回 8/16/24/32 节奏：
+   margin-top:8（叠加 sheet 自身 padding-top:24 = 32，给它主角级的呼吸）；
+   margin-bottom:0（下面 .home-deco 自带 margin-top:32，两个 32 不重复叠加）。 */
+/* 2026-08-09 动态挪到顺手记之后：上一块(.home-bench)自带 margin-bottom:24 就是这两块之间的间距，
+   这里再给 margin-top 会叠成 32。0＝交给上面那块统一管，节奏仍是 24。 */
+.home-sec.home-moments { margin-top: 0; margin-bottom: 0; }
+/*
+   第一轮我把它降成了跟顺手记一样的凹槽——材质是统一了，但**它和下面那片工具区糊成了一片**，
+   而这两块本来就是两件事（动态＝TA 最近怎么样，顺手记＝我的工具）。正解不是"都一样"，
+   是**用最轻的手段做区分**：底色回到纯白（比白卡底 #FFFCF8 亮一点点就够），
+   只留一道发丝线，投影收到几乎看不见——比原来的浮纸轻得多，又跟凹槽分得开。 */
+.moment-row {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid rgba(219,189,154,.22);
+  box-shadow: 0 4px 12px rgba(122,96,168,.05); border-radius: 16px;
+  padding: 14px 16px; transition: transform var(--dur-press) var(--ease-out);
+}
+.moment-row:active { transform: scale(var(--press-card)); }
+/* 时间轴小记号：三点一线，纯 CSS 画（不新造 PNG 图标、不放 emoji） */
+.mr-track { flex: 0 0 auto; display: flex; align-items: center; }
+.mr-dot { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: rgba(172,143,218,.55); }
+.mr-line { flex: 0 0 auto; width: 11px; height: 1px; background: rgba(172,143,218,.34); }
+.mr-dot-o { width: 7px; height: 7px; background: transparent; border: 1px solid rgba(172,143,218,.72); box-sizing: border-box; }
+.mr-t { font-size: 15px; font-weight: var(--fw-regular); color: var(--ink-deep); }
+.mr-pending { font-size: 10px; font-weight: var(--fw-medium); color: #B07C3A; background: rgba(233,178,74,.14); border-radius: var(--r-pill); padding: 2px 7px; }
+.mr-more { margin-left: auto; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+/* 一条动态都没有时右侧那句邀请：用主色文字链，和「N 条」区分开——它是个动作，不是个数字 */
+.mr-invite { color: var(--primary-dark); font-weight: var(--fw-medium); }
+.mr-arr { font-size: 15px; color: var(--ink-faint); }
+
+/* .hp-empty/.hp-empty-ic/.hp-empty-t（主页空态占位卡）已随 T-HOME 刀1（2026-07-29）删除：
+   浏览态整片网格收成 .cardrow 入口行，缩略图本身就是空态提醒，不再需要单独一张空态卡。 */
+
+/* 「养宠数据 · 记录」发丝线行 .mini-* 已并进头像管理面板 .sheet-manage（点顶栏头像弹出）；此处样式随元素一并删除。 */
+
+/* .home-ghost/.hg-ic（幽灵按钮"预览朋友看到的样子"）已随 T-HOME 刀2（2026-07-29）删除：
+   预览入口收成一处，同样的跳转保留在「谁能看到 TA」半屏的 .who-preview 那一行。 */
+
+/* 主行动：碰一下交换主页(暖白页上唯一的实心紫胶囊) */
+.home-cta { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: var(--r-pill); color: #fff; font-size: 15px; font-weight: var(--fw-medium); background: linear-gradient(135deg, var(--primary), var(--primary2)); box-shadow: 0 12px 26px rgba(135,93,206,.24); transition: transform var(--dur-press) var(--ease-out); }
+.home-cta:active { transform: scale(var(--press-btn)); }
+/* 主按钮是原生 <button open-type="share">（一跳发给微信好友）。视觉与 .home-cta 完全一致。
+   🔴 width 必须带 !important（2026-08-06 实测定案）：微信原生 button 自带一条
+      **优先级压过普通 class 的默认宽度 184px**——只写 `width:100%` 会被它吃掉，
+      按钮缩成一小块居中，看着像没做完。模拟器实测：加前 184px / 加后 358px（与上方
+      .cardrow 同宽）。
+   ⚠️ 此前这里的注释写的是「不写死宽度 + box-sizing 会在真机缩成一小块」——写了、
+      注释按实测改正，别再照旧说法排查。
+   ⚠️ 为什么访客页 .v-cta-share 用同样写法却没事：它在 .v-cta-bar 这个 flex 容器里、
+      靠 `flex:1` 撑开，尺寸由 flex 决定，压根没走 width 这条路。所以"抄访客页的写法"
+      在非 flex 的父容器里不成立——这就是当初抄错的地方。 */
+.home-cta-share { width: 100% !important; box-sizing: border-box; margin-top: 16px; padding: 0; border: none; line-height: normal; }
+.home-cta-share::after { border: none; }
+.hcta-ic { width: 20px; height: 20px; }
+/* 主按钮下的副文案（2026-08-08）：按钮说「让朋友认识 TA」是结果，这一行说清朋友那边会发生什么，
+   并兼作「朋友视角」的第二个入口（同日改：原来只有舞台右上角一枚无字图标，发现不了）。
+   前半句仍是轻灰说明，只有末尾「先看看 ›」上主色——让人一眼看出这行末尾能点，
+   又不至于整行变成一颗跟主按钮抢注意力的东西。 */
+/* .home-cta-sub / .hcs-go 已删（2026-08-09）：主按钮下面那行「谁能看到 TA」整条并进了
+   上面「整理 TA 的资料」那一行，元素没了、样式跟着走，不留死 CSS。 */
+/* 「TA 走丢了？」平时的入口（2026-09-02）：占的正是走丢开着时那条红标的位子。
+   安静灰紫 + 胶囊底——胶囊是为了跟同一行里的副标区分开：它不是说明文字，是能点的。
+   〔取代旧的 .hf-lost 红标〕原来只有"开着时"才有东西可点，平时想开走丢得进两层；
+   现在两个状态共用这一个位子，关着是问句、开着是下面那条红条。 */
+.hf-lost-q { flex: none; margin-right: 6px; font-size: 11px; font-weight: var(--fw-medium);
+  color: #9B8BC4; background: rgba(150,120,200,.09); border-radius: var(--r-pill); padding: 3px 9px; }
+/* 走丢开着时的状态条：整条暖红，不是只把一行字标红——正在对外公开手机号这件事，
+   在主人这边不该是安静的。玫红＝跟档案页那张卡同色，两处一眼认得出是同一件事。 */
+.home-lost { margin-top: 12px; padding: 11px 13px; display: flex; align-items: center; gap: 10px;
+  border-radius: var(--r-sm); background: #FFF3F6; border: 1px solid rgba(232,84,122,.28);
+  transition: opacity var(--dur-press) var(--ease-out); }
+.home-lost:active { opacity: .75; }
+/* 走丢开着却没留电话：红条下面轻轻一行（2026-10-20 · 1.4.2 A）。同一个红、小一号、不加底色——提醒不是警报 */
+.home-lost-tip { margin-top: 6px; padding: 2px 13px; font-size: 12px; line-height: 1.6; color: #C0436A; transition: opacity var(--dur-fast) var(--ease-out); }
+.home-lost-tip:active { opacity: .6; }
+.hl-ic { width: 18px; height: 18px; flex: none; }
+.hl-tx { flex: 1; min-width: 0; }
+.hl-b { display: block; font-size: 13px; font-weight: var(--fw-medium); color: #C0436A; }
+.hl-s { display: block; margin-top: 2px; font-size: 11px; color: #C0436A; }
+.hl-btn { flex: none; padding: 6px 12px; border-radius: var(--r-pill); background: #fff;
+  border: 1px solid rgba(232,84,122,.35); font-size: 12px; color: #C0436A;
+  transition: transform var(--dur-press) var(--ease-out); }
+.hl-btn:active { transform: scale(var(--press-btn)); }
+/* 到点自动关了、问「TA 回来了吗？」（2026-09-19）：同一套暖红，字一行、两颗按钮下一行（并排放不下一句话） */
+.home-lost.home-lost-ask { flex-direction: column; align-items: stretch; gap: 10px; }
+.hla-top { display: flex; align-items: center; gap: 10px; }
+.hla-acts { display: flex; gap: 8px; padding-left: 28px; }
+.hla-again { background: transparent; }
+/* ── 场景背景 ── 还原 H5「换场景」：点换场景=切换整屏真实背景图（家里/公园/街区/游乐场）。
+   注：小程序 WXSS 的 background-image 不支持本地图片，背景必须走 <image> 标签(.room-bg)；
+   上面叠一层柔雾紫渐变(.room-tint)，保证白色玻璃卡片 / 深紫文字在亮色照片(街区/游乐场)上也清晰。 */
+/* 背景图 + 柔雾紫罩层都放 screen 层、用 inset:0 铺满整屏（含状态栏/胶囊区），顶部不留色带 */
+/* 背景图左右各出血 1px(left/right:-1px + width:auto)盖住边缝,根治左侧透底白边 */
+.room-bg { position: absolute; left: -1px; right: -1px; top: 0; bottom: 0; width: auto; height: 100%; z-index: 0; }
+.room-tint {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(245,240,255,.28) 0%, rgba(231,223,247,.46) 60%, rgba(214,200,240,.60) 100%);
+}
+
+/* ── 顶部行 ── 与右上角微信胶囊同高的一排（名片牌在左、动作钮在中右、胶囊在最右） */
+/* petroom 去掉左右留白后，room-top 自己补 16px 左内距；右内距仍由内联 padding-right:capsuleReserve 给胶囊让位 */
+.room-top { position: relative; z-index: 3; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+/* 宽度改成跟着内容走（2026-08-08）：名字文字撤走后里面只剩头像 + 小箭头，
+   原来那组为装名字定的 min-width:126px / flex-basis:154px 会在右边留一大块空白。
+   试玩房要多显示一枚「官方示例」角标，所以不能写死宽度，让它自然撑开。 */
+.status-pill {
+  flex: none; max-width: 62vw; display: flex; align-items: center; gap: 6px;
+  height: 42px; padding: 6px 10px; border-radius: 22px; box-sizing: border-box; overflow: hidden;
+  background: rgba(255,255,255,.56); border: 1px solid rgba(255,255,255,.72);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.62), 0 10px 24px rgba(80,55,145,.12);
+}
+.status-avatar { width: 30px; height: 30px; border-radius: 50%; flex: 0 0 30px; background: rgba(255,255,255,.4); }
+.status-col { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.status-name-row { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
+.status-online-dot { width: 7px; height: 7px; border-radius: 50%; background: #5BD08C; box-shadow: 0 0 7px #5BD08C; flex: 0 0 7px; }
+.status-name { min-width: 0; font-size: 16px; font-weight: var(--fw-medium); color: #51447f; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-edit { width: 14px; height: 14px; flex: 0 0 14px; opacity: .85; }
+.status-mood { max-width: 94px; font-size: 12px; font-weight: var(--fw-medium); color: #8669d6; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 顶部右上角动作（对齐 H5 #sc-pet）：纯图标毛玻璃方钮，无文字标签，三颗等大 */
+.room-actions { flex: 0 0 auto; margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.pet-icon-btn {
+  position: relative; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; padding: 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.66);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.62), 0 6px 16px rgba(80,55,145,.14);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pib-ic { width: 18px; height: 18px; }
+.pib-emoji { width: 18px; height: 18px; line-height: 1; }
+.pet-icon-btn:active { transform: scale(var(--press-btn)); }
+/* 透明分享热区：铺满方钮、只接管 open-type=share，自身不参与排版尺寸 */
+.pib-share-hit { position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 0; margin: 0; opacity: 0; background: transparent; border: none; }
+.pib-share-hit::after { border: none; }
+/* 「装修」纯图标圆钮：33px（比通用 .pet-icon-btn 的 32 大 1px，跟旁边胶囊的视觉重量配平） */
+.pib-decorate { flex: 0 0 33px; width: 33px; height: 33px; }
+/* 「发给朋友」白玻璃胶囊：跟装修钮同一套假玻璃材质，只是带文字所以拉成胶囊。
+   ⚠️ 白玻璃不是实心紫：全页唯一的实心紫留给白卡底部那颗主按钮，顶栏不许跟它抢。
+   position:relative 不能省——里面那颗透明原生分享按钮(.pib-share-hit)是绝对定位铺满的。 */
+.pet-cap-btn {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 12px; border-radius: 999px; box-sizing: border-box;
+  background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.66);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.62), 0 6px 16px rgba(80,55,145,.14);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pet-cap-btn:active { transform: scale(var(--press-btn)); }
+.pcb-ic { flex: 0 0 15px; width: 15px; height: 15px; }
+.pcb-tx { font-size: 12px; font-weight: var(--fw-medium); color: #51447f; white-space: nowrap; }
+
+/* 身份副标题：心情·性格 缩成名字下一行(替代原来两张大卡)，居中克制、两段各可点。零 emoji */
+.pet-subline {
+  position: relative; z-index: 3; margin-top: 12px;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px;
+  text-shadow: 0 1px 6px rgba(255,255,255,.6);
+}
+.psl-seg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 5px; }
+.psl-seg:active { opacity: .6; }
+.psl-ic { width: 15px; height: 15px; flex: 0 0 15px; }
+.psl-seg text { font-size: 13.5px; font-weight: var(--fw-medium); color: #6a5596; }
+.psl-persona { font-size: 13.5px; font-weight: var(--fw-bold); color: #7250d3; }
+.psl-dot { font-size: 13px; color: #b6a6d6; margin: 0 1px; }
+.psl-guess { font-size: 10px; font-weight: var(--fw-medium); color: #7250d3; background: rgba(114,80,211,.14); border-radius: 6px; padding: 1px 5px; }
+.psl-arr { font-size: 15px; font-weight: var(--fw-bold); color: #8066d1; }
+
+/* 换场景：安静小链接(替代整行场景大条) */
+.pet-scene-link {
+  position: relative; z-index: 3; margin-top: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  text-shadow: 0 1px 6px rgba(255,255,255,.55);
+}
+.pet-scene-link image { width: 15px; height: 15px; flex: 0 0 15px; }
+.pet-scene-link text { font-size: 12px; font-weight: var(--fw-medium); color: #8066d1; }
+.pet-scene-link:active { opacity: .6; }
+
+/* ── 宠物 + 浮层 ── 全部绝对定位、贴 petroom 底，整组靠 --pet-lift 上下移动对准垫子 */
+/* 中段留白：撑开 flex 把互动按钮顶到底部；宠物绝对层浮在它上面 */
+.pet-spacer { flex: 1; min-height: 150px; }
+/* 宠物本体：放大 + 脚底落到背景垫子上（绝对定位到屏幕底，--pet-lift = 脚离屏幕底的高度） */
+.pet-stage {
+  position: absolute; left: 50%; bottom: var(--pet-lift, 180px); transform: translateX(-50%); z-index: 2;
+  width: var(--pet-size, 108vw); max-width: 420px; height: var(--pet-size, 108vw); max-height: 420px;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.pet-glow {
+  position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%);
+  width: 112%; height: 112%; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle, rgba(255,255,255,.5) 0%, rgba(190,150,230,.26) 46%, rgba(190,150,230,0) 72%);
+}
+.pet-clip {
+  position: relative; z-index: 2; width: 100%; height: 100%;
+  filter: drop-shadow(0 18px 32px rgba(110,70,160,.24));
+}
+/* 「静态底图 + 会动层淡入」这套双层已随封面改版搬到上面的 .hc-pet-base / .hc-pet-anim；
+   旧的 .pet-clip-base / .pet-clip-anim（配套 .pet-stage 老结构）已无节点使用，删掉以免留两套同名机制。 */
+/* AIGC 合规角标：宠物形象=AI 生成，国产 AIGC 要求在展示处显著标注（样式同 candidate .ai-badge）。绝对定位贴右下、z 高于会动层、不随 .react 弹动 */
+.pet-ai-badge { position: absolute; right: 16px; bottom: calc(var(--pet-lift, 180px) + 4px); z-index: 5; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: var(--fw-medium); color: #fff; background: rgba(74,61,122,.4); }
+.pab-ic { width: 11px; height: 11px; flex: 0 0 11px; }
+/* 隐藏预加载图：仍会下载并缓存切片(未开 lazy-load)，但肉眼不可见、不参与布局/交互 → 换图瞬间命中缓存不闪。
+   ⚠️ 必须落在封面可见区内(left/top:0)：现在它挂在 .home-cover 里，而 .home-cover 是 overflow:hidden，
+   摆到负坐标会被整块裁掉，部分机型对被裁掉的 <image> 干脆不发请求 → 预加载白做。 */
+.clip-preload { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; z-index: 0; pointer-events: none; }
+/* 互动一弹：点宠物/互动按钮时轻轻放大回弹，给即时反馈（不依赖视频切片，模拟器即可见） */
+.pet-clip.react { animation: petReact .62s cubic-bezier(.34,1.56,.64,1); }
+@keyframes petReact {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07) translateY(-4px); }
+  100% { transform: scale(1) translateY(0); }
+}
+/* P0-1 待机微动作：14s 没人理 TA → 轻轻晃一下（小幅旋转 + 微微上提，【无放大】）。
+   守「连贯数字分身」红线：不缩放、同一形象、不割裂——刻意区别于上面 .react 的放大回弹。 */
+.pet-clip.idle-stir { animation: petIdleStir 1.4s ease-in-out; }
+@keyframes petIdleStir {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-5px); }
+  70% { transform: translateY(-2px); }
+}
+/* 互动小图标：点摸摸/玩耍/呼唤时从宠物身上升起一串（爪印/毛线/对话），1.2s 漂上去淡出 */
+.pet-particles { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 4; pointer-events: none; }
+.pet-particle { position: absolute; bottom: 84px; opacity: 0; animation: petFloat 1.2s ease-out forwards; }
+@keyframes petFloat {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
+  22%  { opacity: 1; transform: translate(0, -14px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -120px) scale(1.15); }
+}
+
+/* 会动版按钮：轻量入口，点击才生成（不进房自动跑，省成本）。 */
+.pet-genv {
+  position: relative; z-index: 5; align-self: center; margin-top: 10px;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: var(--fw-medium);
+}
+/* 让TA动起来：降为安静幽灵小胶囊(不再抢眼的紫渐变);只在还没会动版时出现 */
+.pet-genv-btn { color: #8a6fc0; background: rgba(255,255,255,.74); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 4px 12px rgba(120,90,170,.12); }
+.pet-genv-ic { width: 15px; height: 15px; flex: 0 0 15px; }
+/* 重做：已有会动版后的次要操作，比主按钮低调（半透明白底、小一号、淡紫字） */
+.pet-genv-redo { color: #8a6fc0; background: rgba(255,255,255,.78); box-shadow: 0 3px 10px rgba(120,90,170,.14); font-size: 12px; padding: 5px 13px; }
+.pet-genv-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(150,110,200,.3); border-top-color: rgba(150,110,200,.95); animation: petGenvSpin .8s linear infinite; }
+@keyframes petGenvSpin { to { transform: rotate(360deg); } }
+
+/* 会动版等待提示：保持轻，不遮住 TA，也不讲技术细节。 */
+.genv-panel {
+  position: relative; z-index: 5; margin-top: 10px; align-self: flex-start; max-width: 100%;
+  padding: 9px 12px; border-radius: 18px; box-sizing: border-box;
+  background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.72);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.65), 0 10px 24px rgba(117,86,170,.16);
+}
+.genv-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.genv-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.genv-title { font-size: 14px; font-weight: var(--fw-bold); line-height: 1.25; color: #51447f; }
+.genv-sub { font-size: 11.5px; font-weight: var(--fw-medium); line-height: 1.42; color: #8b79b5; white-space: normal; }
+.genv-time {
+  flex: 0 0 auto; max-width: 64px; padding-top: 1px;
+  font-size: 10.5px; font-weight: var(--fw-bold); color: #9a82d8; text-align: right; line-height: 1.25;
+}
+.genv-panel-error { background: rgba(255,250,250,.90); border-color: rgba(233,190,205,.75); }
+.genv-error-title { font-size: 14px; font-weight: var(--fw-bold); color: #7c4a70; line-height: 1.3; }
+.genv-error-sub { margin-top: 4px; font-size: 11.5px; font-weight: var(--fw-medium); color: #9b7790; line-height: 1.45; }
+.genv-error-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.genv-error-ghost,
+.genv-error-primary { padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: var(--fw-bold); }
+.genv-error-ghost { color: #8a6fc0; background: rgba(150,110,200,.10); }
+.genv-error-primary { color: #fff; background: linear-gradient(135deg,#b18cf0,#e29cf0); box-shadow: 0 4px 12px rgba(150,100,200,.24); }
+
+/* 一次性「满意吗」确认条(替代常驻重生成按钮)：左对齐,问句 + 就用TA + 换一个;确认后整条永久消失,不再诱导/花钱 */
+.genv-confirm { align-self: flex-start; margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; z-index: 5; }
+.genv-confirm-q { font-size: 13px; color: #6a5596; font-weight: var(--fw-medium); }
+.genv-confirm-act { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: var(--fw-bold); }
+.gca-ic { width: 15px; height: 15px; flex: 0 0 15px; }
+.genv-confirm-yes { color: #fff; background: linear-gradient(135deg,#b18cf0,#e29cf0); box-shadow: 0 4px 12px rgba(150,100,200,.3); }
+.genv-confirm-redo { color: #8a6fc0; background: rgba(255,255,255,.82); box-shadow: 0 2px 8px rgba(120,90,170,.14); }
+
+/* 重做对比挑选浮层：原版 vs 新版，点哪个用哪个、另一个丢弃 */
+.genv-cmp-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 100; background: rgba(40,28,60,.55); display: flex; align-items: center; justify-content: center; }
+.genv-cmp-card { width: 86vw; max-width: 360px; background: #fff; border-radius: 22px; padding: 22px 16px 18px; box-shadow: 0 20px 60px rgba(80,50,130,.3); }
+.genv-cmp-title { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 17px; font-weight: var(--fw-bold); color: #4a3a6a; }
+.gct-ic { width: 18px; height: 18px; flex: 0 0 18px; }
+.genv-cmp-sub { text-align: center; font-size: 12px; color: #9b8bbd; margin-top: 4px; }
+.genv-cmp-row { display: flex; gap: 12px; margin-top: 16px; }
+.genv-cmp-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.genv-cmp-prev { width: 100%; height: 150px; background: rgba(180,160,220,.1); border-radius: 14px; }
+.genv-cmp-lb { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: #6a5596; margin-top: 8px; font-weight: var(--fw-medium); }
+.genv-cmp-lb-new { color: var(--primary); }
+.gcl-ic { width: 14px; height: 14px; flex: 0 0 14px; }
+.genv-cmp-btn { margin-top: 8px; padding: 7px 0; width: 100%; text-align: center; border-radius: 999px; font-size: 13px; font-weight: var(--fw-bold); color: #6a5596; background: rgba(150,110,200,.12); }
+.genv-cmp-btn-new { color: #fff; background: linear-gradient(135deg,#b18cf0,#e29cf0); }
+
+/* 唯一台词气泡（合并原 AI 助手气泡）：最多两行的胶囊，水平居中钉在 TA 头顶上方那条空带
+   (top 由 wxml 内联 safeTop+54 控制，= 状态条正下方、从不与居中站底的宠物打架)，
+   底部朝下小尾巴指着 TA → 像「从 TA 头顶冒出来的一句话」。底色做实一点(白 .86/软光舞台 #FFFCF8)让它从背景浮出来。
+   sparkle 前缀 + 台词(最多两行) + 「聊聊 ›」；点→AI 聊天。 */
+/* 🔴 台词被裁成「干净背景，更衬…」的真凶（2026-08-14 查清，别再靠调 max-width 治它了）：
+   实测证据：台词原文 '干净背景，更衬我吧～' 一共 10 个字，真机上只显示 7 个字就打点，
+   而气泡实际只占屏宽的一半上下——不是字太长，是气泡根本没拿到该有的宽度。
+   机制：老写法 `position:absolute; left:50%` 且不给 right，宽度 auto 的绝对定位元素只能在
+   「包含块宽 − left」那点残余空间里 shrink-to-fit（≈半屏），再靠 translateX(-50%) 拉回中间。
+   max-width 写 64vw / 80vw / calc(100vw-48px) 都轮不上生效（2026-07-29 调过两次没治好，
+   就是因为改的不是病根）。
+   正解＝不再让浏览器猜宽度：外面套一层左右各 0 的通栏居中壳 .pet-says-wrap，气泡回到普通流里
+   当 flex 项，宽度由壳明确给定，max-width 这才第一次真的说了算。
+   ⚠️ 气泡不再自己 translateX(-50%) 居中（改由壳 justify-content:center）→ :active 与
+      bubblePop 关键帧里那个 translateX(-50%) 必须一起去掉，留着会把气泡整个甩到左边。 */
+.pet-says-wrap {
+  position: absolute; left: 0; right: 0; z-index: 6;
+  display: flex; justify-content: center;
+  padding: 0 24px; box-sizing: border-box;
+  /* 壳是通栏的，不吃点击：气泡两侧的空白要能点到底下的舞台/宠物 */
+  pointer-events: none;
+}
+.pet-says {
+  /*
+     字 13→14.5、内距 6/12→10/15、圆角 16→18，投影提一档 → 体感大一圈，仍是同一颗暖白胶囊。
+     长台词改成最多两行完整显示（见 .ps-line 的 line-clamp:2），不再一行到底切掉后半句。 */
+  /* max-width 不是「能多宽就多宽」：留到 calc(100vw - 104px)（375 屏上 ≈271）是为了让长台词
+     短台词照旧由内容撑开，一行就是一行。 */
+  position: relative; max-width: calc(100vw - 104px); pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 15px; border-radius: 18px;
+  background: rgba(255,255,255,.86); border: 1px solid rgba(255,255,255,.76);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.66), 0 10px 24px rgba(80,55,145,.20);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+/* 从 TA 头顶冒出来的小尾巴：气泡底部正中一个朝下的三角，指着下面的宠物 → 一看就知道是 TA 在说话 */
+.pet-says::after {
+  content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-top: 7px solid rgba(255,255,255,.86);
+}
+.pet-says:active { transform: scale(var(--press-btn)); }
+.ps-ic { width: 15px; height: 15px; flex: 0 0 15px; opacity: .82; }
+/* 两行完整显示：white-space 从 nowrap 改回可换行 + 最多两行（超两行才省略号，正常台词根本到不了）。
+   ⚠️ min-width:0 不能删——没有它，这个 flex 项撑不小，长句会把气泡顶出屏幕而不是换行。 */
+.ps-line {
+  flex: 0 1 auto; min-width: 0;
+  font-size: 14.5px; font-weight: var(--fw-medium); line-height: 1.36; color: #51447f;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.ps-go { flex: 0 0 auto; font-size: 12px; font-weight: var(--fw-regular); color: #a08fc4; }
+/* P0-1 台词「噗」地弹入：每次换台词 bubbleTick 在 pop-a/pop-b 间交替 → 换 class 重触发同一段弹入动画（硬替换→弹入）。 */
+.pet-says.pop-a, .pet-says.pop-b { animation: bubblePop .42s ease; }
+@keyframes bubblePop { 0% { transform: scale(.92); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+/* §7.4 顶部状态条：心情 / 性格 两张卡（从原来浮在画面中间挪到场景条下方一排；两张都可点）。
+   半透明毛玻璃卡，落在场景背景上仍清晰。心情=轻提示；性格=进性格报告页。 */
+.pet-statusbar { position: relative; z-index: 3; margin-top: 10px; display: flex; gap: 10px; }
+.psb-card {
+  flex: 1; min-width: 0; padding: 10px 13px; border-radius: 16px;
+  background: rgba(255,255,255,.46); border: 1px solid rgba(255,255,255,.6);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 10px 24px rgba(117,86,170,.12);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.psb-card.tappable:active { transform: scale(var(--press-card)); }
+.psb-head { display: flex; align-items: center; gap: 5px; }
+.psb-head image { width: 16px; height: 16px; flex: 0 0 16px; }
+.psb-lb { font-size: 13px; font-weight: var(--fw-medium); color: #493783; }
+.psb-tag { font-size: 10px; font-weight: var(--fw-medium); color: #7250d3; background: rgba(114,80,211,.12); border-radius: 7px; padding: 1px 6px; }
+.psb-chevron { margin-left: auto; font-size: 17px; font-weight: var(--fw-bold); color: #8066d1; line-height: 1; }
+/* 去数值化：情绪词 / 人设词，不出现分数与进度条 */
+.psb-word { margin-top: 5px; font-size: 22px; font-weight: var(--fw-bold); line-height: 1.15; }
+.word-mood { color: var(--pink); text-shadow: 0 2px 8px rgba(255,255,255,.6); }
+.word-int { color: #7250d3; text-shadow: 0 2px 8px rgba(255,255,255,.6); }
+.psb-sub { margin-top: 2px; font-size: 12px; font-weight: var(--fw-bold); color: #7868b3; }
+
+/* ── 互动按钮 ── 去掉外层白色大边框，三颗紫钮直接落在背景上（用户要求） */
+.pet-acts {
+  position: relative; z-index: 3; margin-top: 6px;
+  display: flex; align-items: flex-start; justify-content: center; gap: 26px; padding: 0;
+}
+.pet-act { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pet-act-btn {
+  width: 60px; height: 60px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.72);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 8px 18px rgba(107,76,164,.14);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pet-act:active .pet-act-btn { transform: scale(var(--press-btn)); }
+.pet-act-ic { width: 28px; height: 28px; }
+.pet-act-lb { font-size: 11px; font-weight: var(--fw-medium); color: #6a5596; line-height: 1.1; text-shadow: 0 1px 5px rgba(255,255,255,.5); }
+
+/* ── 底部 tab 栏 ── */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255,255,255,.86); border-top: 1px solid rgba(255,255,255,.7);
+  box-shadow: 0 -8px 28px rgba(84,58,150,.10);
+}
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 0; }
+.tab-svg { width: 26px; height: 26px; }
+.tab-lb { font-size: 10px; font-weight: var(--fw-bold); color: #AB9ED1; line-height: 1.1; }
+.tab--on .tab-lb { color: #9B86D9; font-weight: var(--fw-bold); }
+.tab-plus .plus-btn {
+  width: 42px; height: 42px; margin-top: -12px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #c19ae6, #a07fdf);
+  box-shadow: 0 8px 18px rgba(120,90,180,.34);
+}
+.plus-svg { width: 24px; height: 24px; }
+
+
+/* ── 判定期加载遮罩 ──
+   还没问完 /api/me 就不知道该不该留在宠物房。判定期盖住整屏，别露出一间空房再把人送走。
+   ⚠️ z-index 只有 9、低于 .tabbar 的 10：底栏保持可点，弱网等待时人不会被困住。 */
+.boot-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 9;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  /* 与软光舞台底衬 .hc-bg-plain 同一条渐变 → 遮罩撤掉时像"化开"，不是"换了张图" */
+  background: linear-gradient(180deg, #FDF6EE 0%, #F6EFFA 44%, #F1E9F7 72%, #FCEFE4 100%);
+}
+.boot-orb {
+  width: 76px; height: 76px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.6); box-shadow: 0 10px 26px rgba(120,90,180,.16);
+  animation: bootBreathe 1.8s ease-in-out infinite;
+}
+.boot-orb-ic { width: 30px; height: 30px; opacity: .6; }
+@keyframes bootBreathe {
+  0%, 100% { transform: scale(1); opacity: .86; }
+  50%      { transform: scale(1.07); opacity: 1; }
+}
+.boot-tip { font-size: 13px; font-weight: var(--fw-medium); color: #8A78B8; letter-spacing: .3px; }
+
+/* ONBOARDING_UX §3-1：官方示例/你的 徽标（强区分，防 demo 冒充） */
+.pet-badge { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: var(--fw-medium); line-height: 1.6; }
+.pet-badge.demo { color: #4a6b8a; background: rgba(120,150,180,.22); border: 1px solid rgba(120,150,180,.4); }
+.pet-badge.mine { display: none; }
+
+/* §S3 官方试玩房常驻「这不是你的猫」钩子（固定 tabbar 上方，不挡互动按钮） */
+.demo-coach {
+  position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 30;
+  border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, rgba(74,107,138,.96), rgba(96,120,150,.96));
+  box-shadow: 0 12px 28px rgba(60,80,110,.30);
+}
+.dc-tx { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.dc-t { font-size: 14px; font-weight: var(--fw-bold); color: #fff; }
+.dc-s { font-size: 11px; font-weight: var(--fw-medium); color: rgba(255,255,255,.9); }
+.dc-cta { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: var(--fw-bold); color: #4a6b8a; background: #fff; }
+
+/* U-2：首访 NFC 纪念 CTA（固定在 tabbar 上方的低门槛纪念入口，禁解锁/升级文案） */
+.nfc-aha {
+  position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 30;
+  border-radius: 18px; padding: 12px 30px 12px 14px;
+  background: linear-gradient(135deg, rgba(193,154,230,.97), rgba(160,127,223,.97));
+  box-shadow: 0 12px 28px rgba(90,64,150,.30);
+  display: flex; align-items: center;
+}
+.nfc-aha-main { flex: 1; display: flex; align-items: center; gap: 10px; transition: transform var(--dur-fast) var(--ease-out); }
+.nfc-aha-ic { width: 26px; height: 26px; flex: 0 0 26px; }
+.nfc-aha-tx { display: flex; flex-direction: column; gap: 2px; }
+.nfc-aha-t { font-size: 14px; font-weight: var(--fw-bold); color: #fff; }
+.nfc-aha-s { font-size: 11px; font-weight: var(--fw-medium); color: rgba(255,255,255,.92); }
+.nfc-aha-close { position: absolute; top: 6px; right: 8px; font-size: 13px; color: rgba(255,255,255,.85); padding: 4px 6px; }
+.nfc-aha-main:active { transform: scale(var(--press-card)); }
+
+/* ========================================================================
+   「TA 的小屋」交互重设计（PET_PROFILE_INTERACTION_2026-06-26）
+   底部抽屉(小屋 / 编辑主页 / 今日心情) 通用骨架 + 各自内容
+   ======================================================================== */
+
+/* 通用底部抽屉：半透明遮罩 + 从底部升起的白色圆角面板 */
+.sheet-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 60;
+  background: rgba(40,28,60,.5); display: flex; flex-direction: column; justify-content: flex-end;
+}
+.sheet {
+  position: relative; width: 100%; box-sizing: border-box;
+  background: #fbf8ff; border-radius: 24px 24px 0 0;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -16px 40px rgba(60,40,110,.26);
+  animation: sheetUp .26s cubic-bezier(.22,1,.36,1);
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-grip { width: 38px; height: 5px; border-radius: 999px; background: rgba(120,95,180,.26); margin: 2px auto 12px; }
+.sheet-title { display: block; font-size: 18px; font-weight: var(--fw-bold); color: #45347a; }
+.sheet-sub { display: block; margin-top: 4px; font-size: 12.5px; font-weight: var(--fw-medium); color: #9686bd; }
+
+/* 头像管理面板：三行（编辑资料 / TA 的健康 / TA 的日常），38×38 浅紫圆角图标 + 标题+副标 + chevron，
+   行间 0.5px 发丝线；健康行右侧挂到期暖橙胶囊。点击三档动效（行 :active scale .985）。单强调色·0 emoji。 */
+.sheet-manage { padding-top: 4px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.manage-row {
+  display: flex; align-items: center; gap: 13px; padding: 15px 2px;
+  border-top: 1px solid rgba(150,120,210,.14);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.manage-row:first-of-type { border-top: none; }
+.manage-row:active { transform: scale(.985); }
+.manage-ic {
+  width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px;
+  background: #F1EAFB; display: flex; align-items: center; justify-content: center;
+}
+.manage-ic image { width: 19px; height: 19px; }
+.manage-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.manage-t { font-size: 15px; font-weight: var(--fw-medium); color: var(--ink); }
+.manage-s { font-size: 12px; font-weight: var(--fw-regular); color: var(--ink-faint); }
+.manage-due {
+  flex: 0 0 auto; padding: 3px 9px; border-radius: 999px;
+  background: #FAEEDA; color: #BA7517; font-size: 11px; font-weight: var(--fw-medium); white-space: nowrap;
+}
+.manage-arr { flex: 0 0 auto; font-size: 18px; font-weight: var(--fw-regular); color: var(--ink-faint); line-height: 1; }
+
+/* 小屋头部：头像 + 标题 */
+.sheet-head { display: flex; align-items: center; gap: 12px; padding: 2px 2px 12px; }
+.house-av { width: 46px; height: 46px; border-radius: 50%; flex: 0 0 46px; background: rgba(180,160,220,.18); }
+.house-hd-tx { min-width: 0; }
+
+/* 小屋入口列表：一张卡+发丝线分隔(替代原来每行单独套厚卡堆叠) */
+.house-list { margin-top: 10px; border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 6px 16px rgba(110,80,170,.06); border: 1px solid rgba(150,120,210,.10); }
+.house-row {
+  display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+  border-bottom: 1px solid rgba(150,120,210,.10);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.house-row:last-child { border-bottom: none; }
+.house-row:active { transform: scale(var(--press-card)); background: #f6f1ff; }
+.house-row-go { background: rgba(190,150,235,.08); }
+.house-ic { width: 24px; height: 24px; flex: 0 0 28px; text-align: center; }
+.house-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.house-t { font-size: 16px; font-weight: var(--fw-bold); color: #46357c; }
+.house-s { font-size: 12px; font-weight: var(--fw-medium); color: #9b8cc0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.house-arr { flex: 0 0 auto; font-size: 22px; font-weight: var(--fw-medium); color: #b6a6dc; line-height: 1; }
+/* 小屋瘦身(2026-07-04)：分组小标签(每天用/偶尔用) + 底部长按保存提示 */
+.house-grp { margin: 14px 4px 0; font-size: 11px; font-weight: var(--fw-medium); color: #b0a3d4; letter-spacing: 2px; }
+.house-hint { margin: 12px 4px 2px; font-size: 11px; font-weight: var(--fw-medium); color: #b0a3d4; text-align: center; }
+
+/* 编辑主页抽屉 */
+.sheet-edit { padding-bottom: 0; }
+.edit-top { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 6px; }
+.edit-cancel { font-size: 15px; font-weight: var(--fw-medium); color: #9686bd; padding: 4px 6px; }
+.edit-save { font-size: 15px; font-weight: var(--fw-bold); color: #8a5cf0; padding: 4px 6px; }
+.edit-body { max-height: 70vh; padding: 6px 2px 0; box-sizing: border-box; }
+.edit-foot-pad { height: calc(14px + env(safe-area-inset-bottom)); }
+
+/* 形象区：形象是主角(大)，换形象降为安静的次要小链接(出图次数有限，别诱导用户随手重画) */
+.edit-hero { display: flex; align-items: center; gap: 14px; padding: 6px 4px 16px; }
+.edit-hero-av { width: 84px; height: 84px; flex: 0 0 84px; border-radius: 20px; background: rgba(180,160,220,.14); border: 1px solid rgba(150,120,210,.14); }
+.edit-hero-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.edit-hero-hint { font-size: 12px; font-weight: var(--fw-medium); color: #9b8cc0; }
+.edit-hero-regen { align-self: flex-start; display: flex; flex-direction: column; gap: 1px; padding: 4px 2px; }
+.edit-hero-regen:active { opacity: .6; }
+.ehr-t { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: var(--fw-medium); color: #9686bd; }
+.ehr-ic { width: 14px; height: 14px; flex: 0 0 14px; }
+.ehr-s { font-size: 11px; font-weight: var(--fw-medium); color: #b3a6d1; }
+
+/* 表单字段 */
+.edit-field { padding: 8px 2px; }
+.edit-row2 { display: flex; gap: 12px; }
+.edit-field.half { flex: 1; min-width: 0; }
+.edit-section-title { margin: 18px 2px 4px; font-size: 12px; font-weight: var(--fw-bold); color: #8a6fc0; letter-spacing: 0; }
+.edit-lb { display: block; font-size: 13px; font-weight: var(--fw-bold); color: #5a4a8a; margin-bottom: 7px; }
+.edit-lb-hint { font-size: 11px; font-weight: var(--fw-medium); color: #ab9ed1; }
+/* 输入框：固定高 46 + 只留左右内距(不设上下 padding)——WeChat <input> 设上下 padding 但无固定高时会把文字裁掉半个字，
+   这里改成 height + 横向 padding(与养宠数据 .f-in 同一套写法)，文字/占位完整不裁。 */
+.edit-in {
+  width: 100%; box-sizing: border-box; height: 46px; padding: 0 14px; border-radius: 12px;
+  font-size: 15px; color: #3f3168; background: #FBFAFF; border: 1px solid rgba(150,120,210,.22);
+}
+/* P0-4 灵魂小传输入：多行文本域(auto-height 自动长高)——覆盖上面的固定高，改回上下内距 + 行高 */
+.edit-ta { height: auto; min-height: 78px; line-height: 1.55; padding: 12px 14px; }
+/* 主页瘦身：跳去「养宠数据」填健康/基础/寄养资料的入口卡 */
+.edit-linkcard { display: flex; align-items: center; gap: 11px; margin: 6px 2px 2px; padding: 13px 14px; border-radius: 14px;
+  background: linear-gradient(135deg, #F3ECFB, #FBEFF6); border: 1px solid rgba(172,143,218,.3); transition: transform var(--dur-fast) var(--ease-out); }
+.edit-linkcard:active { transform: scale(var(--press-card)); }
+.elc-ic { width: 20px; height: 20px; flex: 0 0 auto; }
+.elc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.elc-b { font-size: 14px; font-weight: var(--fw-bold); color: #6E5AAE; }
+.elc-i { font-size: 11px; font-weight: var(--fw-medium); line-height: 1.5; color: #8b79b5; }
+/* P0-4「让 AI 帮 TA 写一句」灵魂小传按钮：次级描边小药丸，放小传框下面 */
+.bio-ai-btn { margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: var(--fw-bold); color: #8a6fc0; background: rgba(150,120,210,.1); border: 1px solid rgba(150,120,210,.28); }
+.bio-ai-ic { width: 14px; height: 14px; flex: 0 0 14px; }
+.bio-ai-btn.loading { opacity: .6; }
+
+/* 「它是」安静收起态：一行显示 种类·毛色，点「改」才展开选择(App 生成时已知道，别逼用户重选) */
+.id-sum { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; border-radius: 12px; background: #F9F6FD; border: 1px solid rgba(150,120,210,.16);
+  transition: transform var(--dur-press) var(--ease-out); }
+.id-sum:active { transform: scale(var(--press-card)); }
+.id-sum-tx { font-size: 15px; color: #5a4a8a; }
+.id-sum-strong { font-weight: var(--fw-bold); color: #3f3168; }
+.id-sum-link { flex: 0 0 auto; font-size: 13px; font-weight: var(--fw-medium); color: #a98fd6; }
+.id-color-lb { margin-top: 14px; }
+
+/* 心情/标签 chip 通用 */
+.mood-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mood-chip {
+  padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: var(--fw-bold); color: #7868b3;
+  background: #fff; border: 1px solid rgba(150,120,210,.24);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.mood-chip.on { color: #fff; background: linear-gradient(135deg,#b18cf0,#e29cf0); border-color: transparent; box-shadow: 0 4px 12px rgba(150,100,200,.28); }
+.mood-chip:active { transform: scale(var(--press-btn)); }
+.mood-chips-big { margin-top: 14px; gap: 10px; }
+.mood-chips-big .mood-chip { padding: 11px 16px; font-size: 14.5px; }
+
+/* 性格标签编辑 */
+.tag-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+.tag-chip {
+  display: flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px;
+  font-size: 13px; font-weight: var(--fw-bold); color: #6a4fb0; background: rgba(150,110,225,.12); border: 1px solid rgba(150,110,225,.22);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.tag-chip:active { transform: scale(var(--press-btn)); }
+.tag-x { font-size: 11px; color: #a08ccb; }
+/* 候选标签：未选态＝白底细边（和已选的实色 .tag-chip 拉开层次，一眼看出哪些已经在卡上）。
+   */
+.tags-sugg-wrap { margin-top: 2px; }
+.tag-sugg {
+  padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: var(--fw-regular);
+  color: var(--ink-soft); background: #fff; border: 1px solid rgba(150,120,200,.26);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.tag-sugg:active { transform: scale(var(--press-btn)); }
+/* 真想自己写才跳写字页（本页零原生输入控件）：降成一行安静的文字链，不跟候选 chips 抢 */
+.tag-own { margin: 4px 0 2px; font-size: 13px; color: var(--primary-dark); transition: opacity var(--dur-press) var(--ease-out); }
+.tag-own:active { opacity: .6; }
+
+/* 链接面板的两行「点了去写字页」：左标题右当前值，值为空时用弱色占位 */
+.link-row {
+  display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  padding: 13px 14px; border-radius: 12px; background: #F7F4FC; border: 1px solid rgba(150,120,200,.16);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.link-row:active { transform: scale(var(--press-card)); }
+.link-row-k { flex: none; font-size: 13px; color: var(--ink-soft); }
+.link-row-v { flex: 1; min-width: 0; text-align: right; font-size: 13.5px; color: var(--ink-deep); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.link-row-v.ph { color: var(--ink-faint); }
+.link-row-arw { flex: none; font-size: 14px; color: var(--ink-faint); }
+
+/* 删除：藏底、低对比、危险红 */
+.edit-danger { margin-top: 22px; text-align: center; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: var(--fw-bold); color: #d65b5b; background: rgba(214,91,91,.07); border: 1px solid rgba(214,91,91,.18); }
+.edit-danger:active { background: rgba(214,91,91,.14); }
+.edit-danger-tip { margin-top: 8px; text-align: center; font-size: 11px; font-weight: var(--fw-medium); color: #b8a0a0; line-height: 1.5; }
+
+/* 今日心情浮层 */
+.sheet-mood { text-align: left; }
+
+/* 切换宠物半屏（点舞台左上圆头像，≥2 只才开）：一行一只，当前那只右侧一句「在这儿」。
+   刻意不做成带边框的卡片列表——它只是「换个身份」，不是一份管理清单；发丝线分隔就够了。 */
+.sheet-petpick { text-align: left; max-height: 70vh; overflow-y: auto; }
+.psw-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 4px; padding: 12px 2px;
+  border-bottom: 1px solid rgba(150,120,200,.10);
+  transition: opacity var(--dur-press) var(--ease-out);
+}
+.psw-row:active { opacity: .6; }
+/* 底色兜住「这只还没有形象图」的情况：不拿官方咪咪头像去顶（会让人以为自己的宠物变成了别人家的猫） */
+.psw-ava { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: rgba(172,143,218,.12); }
+.psw-name { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--ink-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.psw-row.on .psw-name { color: var(--primary-dark); }
+.psw-cur { flex: none; margin-left: 6px; padding: 1px 7px; border-radius: var(--r-pill); background: rgba(172,143,218,.12); border: 1px solid rgba(172,143,218,.28); font-size: var(--fs-cap); font-weight: var(--fw-regular); color: var(--primary-dark); }
+/*
+   🔴 和左边的切换热区之间必须留空：整行点＝换过去（有后果的动作），右边胶囊＝改资料。
+   胶囊靠上下 padding 把点击区撑到 ~44pt（苹果最小可点尺寸），手指偏一点也不会点错。 */
+.psw-file {
+  flex: none; margin-left: 10px; padding: 7px 13px;
+  border-radius: var(--r-pill); border: 1px solid rgba(172,143,218,.34); background: rgba(255,255,255,.72);
+  font-size: var(--fs-sub); color: var(--primary-dark);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.psw-file:active { transform: scale(var(--press-btn)); }
+/* 「＋ 再添一只」：这半屏已是"我所有宝贝"的集中视图，加一只本来就该在这儿（原来要去「我的」页＝3 击）。 */
+.psw-add { display: flex; align-items: center; gap: 12px; padding: 12px 2px; transition: opacity var(--dur-press) var(--ease-out); }
+.psw-add:active { opacity: .6; }
+.psw-add-ic { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; border: 1px dashed rgba(172,143,218,.44); display: flex; align-items: center; justify-content: center; font-size: 17px; color: var(--primary); }
+.psw-add-t { flex: 1; min-width: 0; font-size: var(--fs-body); color: var(--ink-soft); }
+
+/* 就地编辑面板（宣言 / 招牌动作 / 性格标签）：一屏一件事 + 一个主按钮 */
+.sheet-fedit { text-align: left; }
+.fedit-in { margin-top: 14px; }
+.tags-edit-wrap { margin-top: 14px; margin-bottom: 12px; }
+.fedit-btn {
+  margin-top: 18px; height: 52px; line-height: 52px; text-align: center; border-radius: 16px;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg,#b18cf0,#e29cf0);
+  box-shadow: 0 8px 20px rgba(150,100,200,.28); transition: transform var(--dur-press) var(--ease-out);
+}
+.fedit-btn:active { transform: scale(var(--press-btn)); }
+
+/* 「添加一个块」选择器：分类图标网格(替代原生 action sheet 纯文字菜单)，参考个人主页 App 的"分类 tile"。
+   内容格=淡丁香浅底圆角 + 线性图标；链接格=平台色块 + 简称徽标(不用商标 logo，守本项目调性)。 */
+.sheet-addblock { text-align: left; }
+.ab-group { display: block; margin: 20px 2px 12px; font-size: 11px; font-weight: var(--fw-medium); color: #b0a3d4; letter-spacing: 2px; }
+.ab-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; }
+.ab-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; transition: transform var(--dur-press) var(--ease-out); }
+.ab-tile:active { transform: scale(var(--press-btn)); }
+.ab-ic-wrap { width: 56px; height: 56px; border-radius: 16px; background: #F4ECF6; display: flex; align-items: center; justify-content: center; }
+.ab-ic { width: 26px; height: 26px; }
+.ab-badge { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.ab-badge text { font-size: 14px; font-weight: var(--fw-medium); color: #fff; }
+.ab-lb { font-size: 12px; font-weight: var(--fw-medium); color: #6a5596; text-align: center; }
+
+/* 选照片网格：3 列方形缩略图(替代原生 action sheet 的文字列表)，加块选图 / 换图共用。 */
+.sheet-photopick { text-align: left; }
+.pp-scroll { max-height: 56vh; margin-top: 14px; }
+.pp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pp-cell { position: relative; width: 100%; padding-bottom: 100%; border-radius: 12px; overflow: hidden; background: #F4ECF6; transition: transform var(--dur-press) var(--ease-out); }
+.pp-cell:active { transform: scale(var(--press-card)); }
+.pp-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* 「＋传新的」格：虚线圈占位——主页照必须过审，不在主页直传原图，点此去发一条公开日常(自动送审)再回来钉 */
+.pp-add { background: #FBF7FC; border: 1px dashed rgba(172,143,218,.5); }
+.pp-add-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.pp-add-ic { width: 24px; height: 24px; opacity: .55; }
+.pp-add-t { font-size: 11px; font-weight: var(--fw-medium); color: #8A7DB8; }
+
+/*
+   ⚠️ 2026-08-09 重建时把原来的「特别把戏锁列」换成了 chips 意向登记，.teach-list/.teach-item/.teach-lock
+      三组样式暂时无人使用——Phase 2 真做扣券生成、要在面板里列出已解锁的把戏时可以直接接上，故留着不删。 */
+.sheet-teach { text-align: left; }
+/* 第一个免费把戏「让 TA 动起来」：实心邀请卡(可点)——区别于下方锁着的特别把戏 */
+/* margin-top 16→8（2026-08-09）：上面多了一行分组标签「已经学会 / 现在就能教」，
+   16 + 标签自己的 16 会把卡顶出一道空档；标签和它管的那张卡要贴紧才读成一组。 */
+.teach-base { display: flex; align-items: center; gap: 13px; margin-top: 8px; padding: 14px; border-radius: 16px; background: linear-gradient(135deg,#F4ECFF,#FBEDF7); border: 1px solid rgba(172,143,218,.24); transition: transform var(--dur-press) var(--ease-out); }
+.teach-base:active { transform: scale(var(--press-card)); }
+.teach-base-done { background: #F7F3FC; border-color: rgba(150,120,210,.14); }
+.teach-ic-on { background: linear-gradient(135deg,#AC8FDA,#DBA3D6); }
+.teach-free { flex: 0 0 auto; font-size: 13px; font-weight: var(--fw-bold); color: #8a5cf0; }
+.teach-check { width: 18px; height: 18px; flex: 0 0 18px; opacity: .8; }
+/* 分组小标签：把"免费第一鳞"和"用券的特别把戏"分层 */
+/* display:block 必须写（同 .ab-group）：它是个 <text>，行内元素吃不掉上下 margin → 不写就贴着上面那张卡 */
+.teach-grp { display: block; margin: 18px 4px 0; font-size: 11px; font-weight: var(--fw-medium); color: #b0a3d4; letter-spacing: 1px; }
+/* 顶部那一组的标签紧跟副标，不需要 18 的间距 */
+.teach-grp-top { margin-top: 16px; }
+.teach-grp-row { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 4px 0; }
+.teach-grp-row .teach-grp { margin: 0; }
+.teach-grp-note { font-size: 11px; color: #b0a3d4; white-space: nowrap; }
+.teach-list { margin-top: 10px; border-radius: 16px; background: #fff; overflow: hidden; border: 1px solid rgba(150,120,210,.12); box-shadow: 0 6px 16px rgba(110,80,170,.06); }
+.teach-item { display: flex; align-items: center; gap: 13px; padding: 14px 14px; border-bottom: 1px solid rgba(150,120,210,.09); }
+.teach-item:last-child { border-bottom: none; }
+.teach-ic { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; background: linear-gradient(135deg,#f3ecff,#fbeefb); display: flex; align-items: center; justify-content: center; }
+.teach-ic image { width: 22px; height: 22px; }
+.teach-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.teach-t { font-size: 15.5px; font-weight: var(--fw-bold); color: #46357c; }
+.teach-s { font-size: 12px; font-weight: var(--fw-medium); color: #9b8cc0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 绑牌引导卡里「还没有身份牌？去看看 ›」：是个能点的链接（跳商店防丢牌），用主色区别于普通说明小字（2026-10-04） */
+.teach-s.teach-link { color: var(--primary-dark, #7c5fc0); transition: opacity var(--dur-press) var(--ease-out); }
+.teach-s.teach-link:active { opacity: .6; }
+.teach-lock { width: 17px; height: 17px; flex: 0 0 17px; opacity: .5; }
+/*
+   ⚠️ 选中态刻意不用深紫渐变白字：chip 里带 svg 图标，而微信 <image> 里的 svg 改不了颜色
+      （得另存一张白色版）→ 深底会把图标压成一团黑。浅底方案图标原样可用，一张图不用多做。 */
+.teach-wish { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.teach-chip {
+  display: flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px;
+  font-size: 13px; font-weight: var(--fw-bold); color: #7868b3;
+  background: #fff; border: 1px solid rgba(150,120,210,.24);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.teach-chip.on { color: #5d43a8; background: rgba(172,143,218,.18); border-color: rgba(150,110,225,.42); box-shadow: 0 4px 12px rgba(150,100,200,.12); }
+.teach-chip:active { transform: scale(var(--press-btn)); }
+.tw-ic { width: 15px; height: 15px; flex: 0 0 15px; opacity: .62; }
+.teach-chip.on .tw-ic { opacity: .9; }
+/* 本领清单（2026-09-18）：这是真的「挑上了」，选中态照全站 chips 的规矩＝渐变实心白字（UI_DESIGN_PLAYBOOK），
+   一眼看得出挑了哪 3 样；上面「TA 还在学」那组是愿望单，才用浅紫。图标是紫描边 svg、CSS 改不了色 → 用滤镜压成白色（pet-daily 同款）。 */
+.teach-chip.sk.on { color: #fff; background: linear-gradient(135deg,#AC8FDA,#DBA3D6); border-color: transparent; box-shadow: 0 4px 12px rgba(150,100,200,.24); }
+.teach-chip.sk.on .tw-ic { opacity: 1; filter: brightness(0) invert(1); }
+.teach-soon { margin: 14px 4px 0; display: block; font-size: 12.5px; font-weight: var(--fw-medium); color: #9686bd; text-align: center; }
+.teach-ok {
+  margin-top: 16px; height: 52px; line-height: 52px; text-align: center; border-radius: 16px;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff; background: linear-gradient(135deg,#b18cf0,#e29cf0);
+  box-shadow: 0 8px 20px rgba(150,100,200,.28); transition: transform var(--dur-press) var(--ease-out);
+}
+.teach-ok:active { transform: scale(var(--press-btn)); }
+
+/* 「我的记录」收起一行 .moment-row 已并进头像管理面板 .sheet-manage「TA 的日常」行；此处样式随元素一并删除。 */
+
+/* 首次点亮邀请半屏（.sheet-lit/.lit-orb/.lit-title/.lit-sub/.lit-go/.lit-later）已删（2026-07-29）：
+   */
+
+@media (prefers-reduced-motion: reduce) {
+  .lit-dot { animation: none; }
+}
+
+/* ── 换背景面板：3 列缩略图（原系统 action sheet 只有一列文字，看不见图）──
+   一格 = 缩略图 + 两个字。选中只用主色一个信号（紫描边 + 右下角实心紫勾），不换底色不加第二种色。
+   缩略图 4:3（背景本来就是横着铺的，方形会把画面裁得认不出来）。 */
+/* 🔴 max-height + 内层滚动（2026-08-08 必须加）：这张面板原来只有一片背景格子（最多 8 格
+   三行），一屏放得下，所以 .sheet 一直没有高度上限。合并进「朋友会看到的」那一段之后，
+   内容变成 背景网格 + 一排心情 chips + 四行，小屏(iPhone SE 一类)一定会顶出屏幕底部——
+   最后那两行连同安全区一起被切掉，而且因为没有滚动，用户根本够不到。
+   用 view + overflow-y 而不是 <scroll-view>：scroll-view 不给固定高度时在微信里会塌成 0
+   （本文件上方那条「不套 scroll-view」的注释说的就是这个坑），而这里高度是内容撑的、
+   只在超过 84vh 时才滚，正好避开那个坑。 */
+.sheet-scene {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  max-height: 84vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.sp-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+.sp-cell { transition: transform var(--dur-press) var(--ease-out); }
+.sp-cell:active { transform: scale(var(--press-card)); }
+.sp-thumb {
+  position: relative; width: 100%; padding-bottom: 75%; border-radius: 12px; overflow: hidden;
+  background: #F4ECF6; border: 1px solid rgba(150,120,200,.12); box-sizing: border-box;
+}
+.sp-cell.on .sp-thumb { border: 2px solid var(--primary); }
+.sp-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* 和铺满整屏时同一条渐变（pet 页 .hc-bg-plain），所见即所得 */
+.sp-grad { background: linear-gradient(180deg, #FDF6EE 0%, #F6EFFA 44%, #F1E9F7 72%, #FCEFE4 100%); }
+.sp-check {
+  position: absolute; right: 5px; bottom: 5px; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 11px; line-height: 19px; text-align: center;
+  box-shadow: 0 2px 6px rgba(80,55,145,.28);
+}
+/* 「我传过的背景」专属删除角标：右上角（跟右下角的选中勾 .sp-check 错开，两个同时出现不打架）。
+   常驻显示、不用长按才出——长按在这种小格子里很容易被当成"没反应"，热区本身够小，直接露出更好点。 */
+.sp-del {
+  position: absolute; right: 5px; top: 5px; width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(46,39,64,.52); color: #fff; font-size: 10px; line-height: 18px; text-align: center;
+}
+.sp-del:active { background: rgba(46,39,64,.72); }
+/* 「传一张」空格子：同尺寸虚线框。⚠️ 盒子高度是 padding-bottom 撑出来的，里面没法用 flex 居中 →
+   图标绝对定位 + 负 margin 自己居中（跟 .pp-add 一个路数）。 */
+.sp-add { background: #FBF7FC; border: 1px dashed rgba(172,143,218,.5); }
+.sp-add-ic { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; opacity: .55; }
+.sp-name {
+  display: block; margin-top: 6px; text-align: center;
+  font-size: 11.5px; font-weight: var(--fw-medium); color: var(--ink-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sp-cell.on .sp-name { color: var(--primary-dark); font-weight: var(--fw-bold); }
+
+/* ── 主页照直传确认卡（从相册选完 → 这张确认卡 → 上传送审并摆上主页；不再跳发布页）──
+   一屏一件事：大图预览 + 一句公开说明 + 一行同意 + 一个主按钮。同意勾选沿用发布页 .pn-check 的样子，
+   */
+.sheet-cardphoto { text-align: left; }
+.cp-prev { display: block; width: 100%; height: 240px; margin-top: 14px; border-radius: 16px; background: #F4ECF6; }
+.cp-agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; }
+.cp-check {
+  width: 20px; height: 20px; flex: 0 0 20px; margin-top: 1px;
+  border-radius: 6px; border: 1px solid var(--primary2); background: #fff;
+  color: #fff; text-align: center; line-height: 19px; font-size: 13px;
+}
+.cp-check.on { background: var(--primary); border-color: var(--primary); }
+.cp-agree-tx { flex: 1; min-width: 0; font-size: 12.5px; font-weight: var(--fw-regular); line-height: 1.5; color: #9686bd; }
+.cp-link { color: #8a5cf0; }
+.cp-btn {
+  margin-top: 18px; height: 52px; line-height: 52px; text-align: center; border-radius: 16px;
+  font-size: 16px; font-weight: var(--fw-bold); color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  box-shadow: 0 12px 26px rgba(135,93,206,.24);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.cp-btn:active { transform: scale(var(--press-btn)); }
+.cp-btn.off { opacity: .62; box-shadow: none; }
+.cp-again { margin-top: 12px; text-align: center; font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-faint); }
+.cp-again:active { opacity: .6; }
+/* 「回赠一张给朋友」主按钮是原生 <button open-type="share">：原生按钮自带 margin/边框/行高，
+   不显式写死宽度 + box-sizing 会在真机缩成一小块（本仓踩过两次，见 visitor.wxss .v-cta-share）。视觉照 .cp-btn。 */
+.gift-btn { width: 100%; box-sizing: border-box; padding: 0; border: none; }
+.gift-btn::after { border: none; }
+/* 🔴 光写 .gift-btn 压不住：微信原生按钮的默认样式是 button:not([size=mini]) { width: 184px; margin: 0 auto }，
+   属性选择器让它的优先级（0,1,1）高过单个类名（0,1,0），真机截图里按钮缩成居中一小截（2026-09-28）。
+   加一层父级把优先级抬到（0,2,0）。line-height 也写死，原生按钮自带的行高会让字不居中。 */
+.sheet-gift .gift-btn { width: 100%; margin-left: 0; margin-right: 0; line-height: 52px; }
+
+
+/* 「改资料」工具键（2026-08-08）：完全复用 .hc-scene-btn 的材质与尺寸——两颗是同一类工具，
+   长得一样才读得出「这是一列工具」。这里只覆盖需要区分的一处：图标是线性铅笔，给一档主色，
+   跟中性的「换场景」拉开一点点主次（改内容比换背景更常用）。位置由 wxml 的 inline top 决定。 */
+.hc-edit-btn .hcs-ic { opacity: 1; }
+.hc-edit-btn text { color: var(--primary-dark); }
+
+/* ── 「装修」面板第二段：朋友会看到的内容（2026-08-08 与换背景合并到同一张面板）──
+   材质沿用这张面板已有的东西，不新造一种：chips 抄全站那套（未选=白底细边、选中=主色实心），
+   行抄 .home-file 那种「左标题 · 右当前值 · ›」。 */
+.sheet-sec { display: block; margin: 2px 0 10px; font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-faint); }
+.sheet-sec--gap { margin-top: 22px; }
+.deco-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.deco-cp {
+  font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-soft);
+  background: #fff; border: 1px solid rgba(150,120,200,.18);
+  border-radius: var(--r-pill); padding: 7px 14px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.deco-cp:active { transform: scale(var(--press-btn)); }
+.deco-cp.on {
+  color: #fff; border-color: transparent; font-weight: var(--fw-medium);
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  box-shadow: 0 5px 14px rgba(135,93,206,.22);
+}
+.deco-row {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border: 1px solid rgba(150,120,200,.12);
+  border-radius: 13px; padding: 13px 13px; margin-bottom: 8px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.deco-row:active { transform: scale(var(--press-card)); }
+.dr-l { flex: 0 0 auto; font-size: 13px; font-weight: var(--fw-regular); color: var(--ink-soft); }
+/* 值靠右、过长省略号收尾——绝不换行把这一行撑成两层 */
+.dr-v {
+  flex: 1; min-width: 0; text-align: right;
+  font-size: 13px; font-weight: var(--fw-medium); color: var(--ink-deep);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.dr-v.ph { color: var(--ink-faint); font-weight: var(--fw-regular); }
+.dr-a { flex: 0 0 auto; font-size: 14px; color: var(--ink-faint); }
+
+/* 舞台第四行「TA 的小标签」（2026-08-09）：和朋友主页(visitor .v-tag)同一套材质与尺寸——
+   两页信息区一字不差是这一版的核心。半透明白胶囊，压在渐变舞台上仍读得清；
+   软光舞台是暖白底，另有一档改写（见 .v-soft 同批注释的做法，这页用 .home-cover 判定）。
+   ⚠️ 不换行：舞台只留一行给标签，超出的靠 _identityStatus 里 slice(0,3) 事先截断，
+      而不是让它在屏幕上折行把白卡顶下去。 */
+.hc-tags { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 6px; margin-top: 10px; transition: opacity var(--dur-press) var(--ease-out); }
+.hc-tags:active { opacity: .6; }
+.hc-tag {
+  flex: none; font-size: 10.5px; font-weight: var(--fw-medium); color: #fff;
+  background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.26);
+  border-radius: var(--r-pill); padding: 4px 11px; line-height: 1.4; white-space: nowrap;
+}
+/* 软光舞台＝暖白底，白字白底看不清 → 换成主色描边胶囊（只换颜色，尺寸一个不动） */
+.hc-soft .hc-tag { color: var(--primary-dark); background: rgba(172,143,218,.13); border-color: rgba(172,143,218,.3); }
+
+/* 装修面板：副标「已点亮 N 个小小侧面」给一档主色——它是这张面板里唯一带情绪的一句，
+   不是说明文字（说明是上面那行标题）。 */
+.sheet-sub--lit { color: var(--primary-dark); font-weight: var(--fw-medium); }
+/* 段内提示（心情那段的「选完，TA 头顶那句话会跟着变」）：紧跟段标题、比它更轻。
+   这句不能省——主页上已经不显示心情词了，不说清楚用户选完看不到任何变化，会以为没生效。 */
+.sheet-tip { display: block; margin: -4px 0 10px; font-size: 11px; font-weight: var(--fw-regular); color: var(--ink-faint); line-height: 1.5; }
+
+/*
+   选中态只用主色一个圈——单强调色，不另起颜色。 */
+.who-hist { margin-top: 12px; }
+.who-hist-lbl { display: block; font-size: 11.5px; color: var(--ink-faint); margin-bottom: 8px; }
+.who-hist-row { white-space: nowrap; }
+.who-hthumb {
+  display: inline-block; position: relative; width: 56px; height: 56px; margin-right: 9px;
+  border-radius: 12px; overflow: hidden; box-sizing: border-box;
+  background: linear-gradient(180deg, #FDF6EE, #F3ECF8);
+  border: 1px solid rgba(150,120,200,.12);
+  transition: transform var(--dur-press, .12s) var(--ease-out, ease-out);
+}
+.who-hthumb:last-child { margin-right: 0; }
+.who-hthumb:active { transform: scale(var(--press-card, .985)); }
+.who-hthumb.on { border: 2px solid var(--primary); box-shadow: 0 0 0 3px rgba(172,143,218,.16); }
+.who-hthumb-img { width: 100%; height: 100%; }
+
+/* ── 抠图没抠成的白底形象（存储键带 -raw）─────────────────────────────
+   抠图是 fail-open 的：matte 服务缩容到 0 撞冷启动 / 环境变量丢了 / 抠出来不是 AI 结果，
+   都会【保留白底原图】而不是让整次生成失败——这个取舍是对的（不然用户什么都拿不到），
+   在后端补抠上线之前，先让它读起来像「一张照片」而不是「抠坏了」：圆角 + 细边 + 柔投影。
+   ⚠️ 这是规避不是修复。真正的修复在后端（补抠 + 预热），见 PROJECT_STATUS「经验避坑」。 */
+.hc-pet.is-raw {
+  border-radius: 20rpx;
+  box-shadow: 0 6rpx 20rpx rgba(80, 60, 110, .16);
+  border: 1rpx solid rgba(255, 255, 255, .75);
+}
+
+/* ===== 家人一起养（2d·Seg D）：家人首页正文（只读）===== */
+.fam-body { padding: 8rpx 32rpx 120rpx; }
+/* 顶部一条「你和主人一起照顾 TA」：轻、不抢，像一句说明不像一个按钮 */
+.fam-together {
+  display: flex; align-items: center; gap: 10rpx;
+  background: rgba(255, 255, 255, .85);
+  border: 1rpx solid rgba(150, 120, 200, .14);
+  border-radius: 24rpx; padding: 16rpx 22rpx;
+  font-size: 26rpx; color: var(--ink-soft); font-weight: var(--fw-medium);
+}
+.fam-together-ic { width: 30rpx; height: 30rpx; opacity: .8; }
+.fam-sec { margin-top: 32rpx; }
+.fam-sec-h { font-size: var(--fs-sub); font-weight: var(--fw-bold); color: var(--ink); margin-bottom: 18rpx; }
+.fam-cards { display: flex; gap: 20rpx; }
+.fam-cards > .fam-card { flex: 1; }
+.fam-card {
+  background: #fff; border: 1rpx solid rgba(150, 120, 200, .12);
+  box-shadow: 0 8rpx 22rpx rgba(117, 86, 170, .07);
+  border-radius: 28rpx; padding: 22rpx 24rpx;
+}
+.fam-card-ic { width: 34rpx; height: 34rpx; }
+.fam-card-t { font-size: 32rpx; font-weight: var(--fw-bold); color: var(--ink); margin-top: 14rpx; }
+.fam-card-m { font-size: 24rpx; color: var(--ink-faint); margin-top: 6rpx; line-height: 1.4; }
+.fam-empty {
+  font-size: 26rpx; color: var(--ink-faint); line-height: 1.6;
+  background: #fff; border: 1rpx solid rgba(150, 120, 200, .12);
+  border-radius: 24rpx; padding: 24rpx;
+}
+/* 记录流：一条一行，发丝线分隔，不套卡（同一张白卡里的一列记录） */
+.fam-sec .fam-rec {
+  display: flex; align-items: center; gap: 18rpx;
+  padding: 20rpx 0; border-top: 1rpx solid rgba(150, 120, 200, .12);
+}
+.fam-sec .fam-rec:first-of-type { border-top: 0; }
+.fam-rec-ic { width: 36rpx; height: 36rpx; opacity: .85; flex: none; }
+.fam-rec-main { flex: 1; min-width: 0; }
+.fam-rec-t { font-size: 28rpx; font-weight: var(--fw-medium); color: var(--ink); }
+.fam-rec-m { font-size: 23rpx; color: var(--ink-faint); margin-top: 4rpx; }
+
+/* ⑦b 一次性说明浮层 */
+.fam-intro-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 60;
+  background: rgba(40, 30, 70, .32); display: flex; align-items: flex-end;
+}
+.fam-intro-card {
+  width: 100%; background: #fff; border-radius: 44rpx 44rpx 0 0;
+  padding: 44rpx 36rpx 52rpx;
+}
+.fam-intro-t { font-size: 38rpx; font-weight: var(--fw-bold); color: var(--ink); text-align: center; }
+.fam-intro-m { font-size: 28rpx; color: #6B6180; line-height: 1.7; text-align: center; margin-top: 20rpx; }
+.fam-intro-btn {
+  height: 100rpx; margin-top: 36rpx; border-radius: 30rpx;
+  background: linear-gradient(90deg, var(--primary), var(--primary2));
+  color: #fff; font-size: 32rpx; font-weight: var(--fw-bold);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fam-intro-btn:active { transform: scale(.985); }
+
+/* ===== 家人「记一条」（2d·Seg D2）===== */
+.fam-record-btn {
+  height: 100rpx; margin-top: 32rpx; border-radius: 30rpx;
+  background: linear-gradient(90deg, var(--primary), var(--primary2));
+  color: #fff; font-size: 32rpx; font-weight: var(--fw-bold);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 10rpx 26rpx rgba(172, 143, 218, .3);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fam-record-btn:active { transform: scale(.985); }
+.fam-rec-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 60;
+  background: rgba(40, 30, 70, .32); display: flex; align-items: flex-end;
+}
+.fam-rec-sheet { width: 100%; background: #fff; border-radius: 44rpx 44rpx 0 0; padding: 36rpx 36rpx 52rpx; }
+.fam-rec-title { font-size: 34rpx; font-weight: var(--fw-bold); color: var(--ink); text-align: center; }
+.fam-rec-kinds { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 28rpx; }
+.kchip {
+  padding: 14rpx 30rpx; border-radius: 999rpx; font-size: 28rpx;
+  background: #F7F4FC; border: 1rpx solid rgba(172, 143, 218, .28); color: var(--ink-soft);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.kchip:active { transform: scale(.97); }
+.kchip.on { background: linear-gradient(90deg, var(--primary), var(--primary2)); color: #fff; border-color: transparent; font-weight: var(--fw-medium); }
+.fam-rec-field { margin-top: 26rpx; }
+.fam-rec-input {
+  height: 92rpx; padding: 0 24rpx; border-radius: 20rpx; box-sizing: border-box;
+  display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  background: #F7F4FC; border: 1rpx solid rgba(172, 143, 218, .22);
+  font-size: 30rpx; color: var(--ink);
+}
+.fam-rec-input.is-ph { color: var(--ink-faint); }
+.fam-rec-chips { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 26rpx; }
+.vchip {
+  padding: 14rpx 30rpx; border-radius: 999rpx; font-size: 28rpx;
+  background: #F7F4FC; border: 1rpx solid rgba(172, 143, 218, .28); color: var(--ink-soft);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.vchip:active { transform: scale(.97); }
+.vchip.on { background: linear-gradient(90deg, var(--primary), var(--primary2)); color: #fff; border-color: transparent; font-weight: var(--fw-medium); }
+.fam-rec-hint { margin-top: 26rpx; font-size: 26rpx; color: var(--ink-faint); }
+.fam-rec-save {
+  height: 100rpx; margin-top: 36rpx; border-radius: 30rpx;
+  background: linear-gradient(90deg, var(--primary), var(--primary2));
+  color: #fff; font-size: 32rpx; font-weight: var(--fw-bold);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fam-rec-save:active { transform: scale(.985); }
+.fam-rec-save.is-off { opacity: .45; }
+
+/* ===== 切换半屏「一起照顾的」分组（2d·Seg B）===== */
+.psw-group {
+  font-size: 24rpx; color: var(--ink-faint); font-weight: var(--fw-medium);
+  margin: 20rpx 0 4rpx; padding-left: 4rpx; letter-spacing: 1rpx;
+}
+.psw-fam-tag {
+  margin-left: auto; font-size: 22rpx; color: var(--primary);
+  background: rgba(172, 143, 218, .12); border-radius: 999rpx; padding: 6rpx 16rpx;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   只新增、不改舞台：舞台钉住不动、白卡盖上来三档、左上铃铛、舞台上一段字、打卡并进顺手记、日常流放进面板。
+   ══════════════════════════════════════════════════════════════════════════ */
+
+
+
+
+
+/* ── 今天的打卡（排在顺手记最前）：和下面的工具块同一套「凹槽」材质、同高；没做的是虚线框 ── */
+.ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+.ck-card {
+  min-height: 104px; box-sizing: border-box; border-radius: 16px; padding: 12px 13px;
+  display: flex; flex-direction: column; background: rgba(122,96,168,.06); border: 1px solid transparent;
+  transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.ck-card:active { transform: scale(var(--press-card)); }
+.ck-card:not(.is-done) { background: transparent; border: 1px dashed rgba(172,143,218,.45); }
+.ck-card.is-busy { opacity: .72; }
+.ck-ic { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(172,143,218,.13); }
+.ck-ic-i { width: 15px; height: 15px; opacity: .82; }
+.ck-th { margin-top: auto; padding-top: 8px; display: flex; align-items: baseline; gap: 6px; }
+.ck-t { font-size: 15px; color: var(--ink-deep); line-height: 1.3; }
+.ck-n { font-size: 11.5px; color: var(--primary-dark); }
+.ck-s { margin-top: 4px; font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-card.is-done .ck-s { color: var(--ink-soft); }
+.ck-more { align-self: flex-start; margin-top: 4px; padding: 2px 8px 2px 0; font-size: 11.5px; color: var(--primary-dark); }
+/* 打卡 G1：记完底部 5 秒那条（撤回）/ 喂过了再问一句 / 明细半屏 */
+.ck-undo {
+  position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 70;
+  display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 16px; background: #2E2150;
+  box-shadow: 0 10px 26px rgba(46,33,80,.28); animation: sheetUp .22s cubic-bezier(.22,1,.36,1);
+}
+.ck-undo-t { flex: 1; min-width: 0; font-size: 14px; color: #fff; }
+.ck-undo-b { flex: none; padding: 4px 0 4px 10px; font-size: 14px; font-weight: var(--fw-medium); color: #D9C8F5; }
+.ck-ask-btns { display: flex; gap: 12px; margin-top: 20px; }
+.ck-ask-no, .ck-ask-yes {
+  flex: 1; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.ck-ask-no:active, .ck-ask-yes:active { transform: scale(var(--press-btn)); }
+.ck-ask-no { background: #fff; border: 1px solid rgba(150,120,200,.28); color: var(--ink); }
+.ck-ask-yes { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; font-weight: var(--fw-medium); }
+.ckd-row { display: flex; align-items: center; gap: 14px; padding: 14px 2px; border-bottom: 1px solid rgba(150,120,200,.12); }
+.ckd-list { margin-top: 8px; }
+.ckd-time { font-size: 15px; color: var(--ink-deep); font-variant-numeric: tabular-nums; }
+.ckd-who { flex: 1; font-size: 15px; color: var(--ink-deep); }
+.ckd-del { padding: 4px 0 4px 12px; font-size: 13px; color: #C2546B; }
+.ckd-note { font-size: 13px; color: var(--ink-faint); }
+.ckd-other { padding: 14px 2px; border-bottom: 1px solid rgba(150,120,200,.12); }
+.ckd-ol { display: block; font-size: 12px; color: var(--ink-soft); }
+.ckd-ov { display: block; margin-top: 6px; font-size: 14px; color: var(--ink); }
+.ckd-week { display: block; margin-top: 18px; padding: 4px 0; font-size: 14px; color: var(--primary-dark); }
+/* 家人版「我和 TA」（排 bug 5-8）：一行开关 + 一行退出。开关是画的（本页零原生输入控件） */
+.fs-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 16px 2px; border-bottom: 1px solid rgba(150,120,200,.12); }
+.fs-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fs-t { font-size: 15px; color: var(--ink-deep); }
+.fs-s { font-size: 12px; line-height: 1.5; color: var(--ink-faint); }
+.fs-tg { flex: none; position: relative; width: 46px; height: 28px; border-radius: 14px; background: #E6DFF0; transition: background var(--dur-press) var(--ease-out); }
+.fs-tg.on { background: var(--primary); }
+.fs-knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(80,60,120,.18); transition: transform var(--dur-press) var(--ease-out); }
+.fs-tg.on .fs-knob { transform: translateX(18px); }
+.fs-leave { display: block; margin-top: 22px; padding: 6px 0; text-align: center; font-size: 14px; color: #C2546B; }
+
+/* 编辑顺手记：最上面那段「每天打卡」开关 */
+.ck-set { margin: 2px 0 18px; }
+.ck-set-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.ck-set-t { font-size: 13.5px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.ck-set-s { font-size: 11px; color: var(--ink-faint); }
+.ck-row { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid rgba(150,120,200,.10); transition: opacity var(--dur-press) var(--ease-out); }
+.ck-row:active { opacity: .6; }
+.ck-row-ic { width: 18px; height: 18px; opacity: .72; flex: none; }
+.ck-row-t { font-size: 14px; color: var(--ink-deep); }
+.ck-row-n { font-size: 11px; color: var(--ink-faint); }
+.ck-sw { margin-left: auto; position: relative; flex: none; width: 40px; height: 24px; border-radius: 12px; background: #E6DDF2; transition: background var(--dur-fast) var(--ease-out); }
+.ck-sw.on { background: var(--primary); }
+.ck-sw-k { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(46,33,80,.18); transition: transform var(--dur-fast) var(--ease-out); }
+.ck-sw.on .ck-sw-k { transform: translateX(16px); }
+.ck-set-sub { display: block; margin-top: 16px; font-size: 12px; color: var(--ink-soft); }
+
+/* 7 天内到日子的那一件：整条变紫、占两列、右边一颗白色「做完了」（E7 A②）。
+   复合选择器压过 .home-bench .pb-in 那条凹槽材质；图标是紫色描边 svg（改不了色），所以图标底垫成白的。 */
+.home-bench .pb-in.pb-lv-due7 { background: linear-gradient(135deg, #B9A0E6 0%, #A587DA 100%); }
+.pb-lv-due7 .pb-tt { color: #fff; }
+.pb-lv-due7 .pb-tl { color: rgba(255,255,255,.88); }
+.pb-lv-due7 .pb-tic { background: rgba(255,255,255,.92); }
+.pb-lv-due7 .pb-tact { background: #fff; color: var(--primary-dark); }
+.pb-lv-due7 .pb-tarw { color: rgba(255,255,255,.8); }
+
+/* 家人那边的顺手记卡（E7 B①②）：和主人的工具卡同一种凹槽、同高；快到日子的那件整条变紫 + 白色「做完了」 */
+.fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fc-card {
+  height: 104px; box-sizing: border-box; border-radius: 16px; padding: 12px 13px;
+  display: flex; flex-direction: column; background: rgba(122,96,168,.06);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.fc-card:active { transform: scale(var(--press-card)); }
+.fc-wide { grid-column: span 2; }
+.fc-row { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.fc-s { min-width: 0; font-size: 11.5px; color: #8A7DB8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-arw { flex: none; font-size: 13px; color: var(--ink-faint); }
+.fc-act {
+  flex: none; display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: var(--r-pill);
+  background: rgba(172,143,218,.14); color: var(--primary-dark); font-size: 11.5px; font-weight: var(--fw-medium);
+}
+.fc-purple { background: linear-gradient(135deg, #B9A0E6 0%, #A587DA 100%); }
+.fc-purple .ck-t { color: #fff; }
+.fc-purple .fc-s { color: rgba(255,255,255,.88); }
+.fc-purple .ck-ic { background: rgba(255,255,255,.92); }
+.fc-purple .fc-act { background: #fff; }
+.fam-body .home-sec-head { margin-bottom: 12px; }
+.fam-body.home-bench { padding: 0; } /* 白卡自己有左右内距；原来那份 32rpx 是旧家人正文（单独一块）时代的 */
+
+/* ── 把本领做成动作（E7 E①–E④）── */
+/* E① 本领那列上面一颗紫色小胶囊：和下面的圆钮同一条中线 */
+.hc-make {
+  align-self: center; display: inline-flex; align-items: center; gap: 3px; margin-top: 2px;
+  height: 22px; padding: 0 9px; border-radius: 11px;
+  background: linear-gradient(135deg, #B9A0E6, #A587DA); box-shadow: 0 4px 10px rgba(135,93,206,.24);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.hc-make:active { transform: scale(var(--press-btn)); }
+.hc-make-ic { width: 11px; height: 11px; }
+.hc-make text { font-size: 10px; font-weight: var(--fw-medium); color: #fff; white-space: nowrap; }
+/* E③ 在学：外圈一道淡紫的圈转着（只动 transform） */
+.hc-act-btn { position: relative; }
+.hc-act.is-learning .hc-act-btn::after {
+  content: ''; position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px; border-radius: 50%;
+  border: 2px solid rgba(172,143,218,.18); border-top-color: var(--primary);
+  animation: hcLearn 1.4s linear infinite;
+}
+@keyframes hcLearn { to { transform: rotate(360deg); } }
+/* E④ 新学会的：右上角一颗品牌淡紫小点（点过一次就收起） */
+.hc-act-new { position: absolute; right: -1px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); border: 1.5px solid #fff; }
+.mk-off { opacity: .45; }
+.mk-foot { display: block; margin-top: 10px; text-align: center; font-size: 11.5px; color: var(--ink-faint); }
+
+/* 「＋ 加个常用的」：网格下面一条细虚线行（放进网格会和数据卡一样高、像个空洞） */
+.bench-addrow {
+  margin-top: 10px; height: 44px; border-radius: 14px; border: 1px dashed rgba(172,143,218,.34);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; color: var(--ink-soft); transition: transform var(--dur-press) var(--ease-out);
+}
+.bench-addrow:active { transform: scale(var(--press-card)); }
+
+
+.top-toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 13;
+  padding: 9px 16px; border-radius: 12px; background: rgba(46,33,80,.86); color: #fff;
+  font-size: 12.5px; white-space: nowrap; animation: topToastIn .26s var(--ease-out) both;
+}
+@keyframes topToastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/*
+   左上角头像 + 名字 ▾ + 铃铛（跟舞台一起滑）· 名字旁「已挂牌」· 没挂牌点「做成动作」的半屏 */
+.hc-top-own { pointer-events: none; }
+.own-row { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+.own-pill {
+  display: flex; align-items: center; gap: 6px; height: 34px; max-width: 46vw; padding: 0 10px 0 4px; box-sizing: border-box;
+  border-radius: 17px; background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.own-pill:active { transform: scale(var(--press-btn)); }
+.own-ava { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #F1E9F7; }
+.own-name { min-width: 0; font-size: 15px; font-weight: var(--fw-medium); color: var(--ink-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.own-chev { flex: none; width: 12px; height: 12px; opacity: .7; }
+.own-bell {
+  position: relative; flex: none; width: 34px; height: 34px; box-sizing: border-box; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #FFFCF8; border: 1px solid rgba(219,189,154,.34); box-shadow: 0 6px 16px rgba(122,96,168,.10);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.own-bell:active { transform: scale(var(--press-btn)); }
+.own-bell-ic { width: 17px; height: 17px; opacity: .8; }
+/* 有新的问候：品牌淡紫小圆点，不做红色、不显示数字（问候页规矩③ · 07-19「红点永久不做」） */
+.own-bell-dot { position: absolute; right: 4px; top: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); border: 1.5px solid #FFFCF8; }
+/* 用户自己传的照片背景：这一排换成半透明白，和照片舞台上的其它控件一个材质 */
+.home-cover:not(.hc-soft) .own-pill, .home-cover:not(.hc-soft) .own-bell { background: rgba(255,255,255,.82); border-color: rgba(255,255,255,.7); }
+
+/* 「已挂牌」：名字右边 8px，一颗小勾 + 三个字；只提一档色，不抢名字 */
+.hc-tagged {
+  flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 8px 0 6px;
+  border-radius: var(--r-pill); background: rgba(172,143,218,.16); color: var(--primary-dark); font-size: 11px; font-weight: var(--fw-medium);
+}
+.hc-tagged-ic { width: 11px; height: 11px; }
+.home-cover:not(.hc-soft) .hc-tagged { background: rgba(255,255,255,.22); color: #fff; }
+
+/* 没挂牌点「做成动作」：挂上身份牌就送（和入场券说明页同一对按钮） */
+.tb-sheet { text-align: center; }
+.tb-gifts { display: flex; gap: 10px; margin-top: 18px; }
+.tb-gift { flex: 1; min-width: 0; padding: 10px 4px 9px; border-radius: 14px; background: rgba(172,143,218,.10); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tb-gift-i { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tb-gift-pic { width: 44px; height: 44px; }
+.tb-gift-ic { width: 20px; height: 20px; opacity: .78; }
+.tb-gift-t { margin-top: 2px; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--ink-deep); }
+.tb-gift-s { font-size: 10.5px; color: var(--ink-soft); }
+.tb-p { display: block; margin-top: 16px; font-size: 12.5px; line-height: 1.65; color: var(--ink); }
+.tb-btn {
+  margin-top: 16px; height: 50px; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 16px; font-weight: var(--fw-medium); color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary2));
+  box-shadow: 0 12px 26px rgba(135,93,206,.24); transition: transform var(--dur-press) var(--ease-out);
+}
+.tb-btn:active { transform: scale(var(--press-btn)); }
+.tb-btn-ic { width: 18px; height: 18px; }
+.tb-ghost {
+  margin-top: 10px; height: 48px; border-radius: var(--r-pill); display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 15px; font-weight: var(--fw-medium); color: var(--primary-dark); background: #fff; border: 1px solid rgba(172,143,218,.55);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.tb-ghost:active { transform: scale(var(--press-btn)); }
+
+/* 「接下来」（首页 F2）：7 天内那件整条紫色 + 下面一张小列表（最多三件，都带日期） */
+.nx-due {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 12px 13px; border-radius: 16px;
+  background: linear-gradient(135deg, #B9A0E6 0%, #A587DA 100%); transition: transform var(--dur-press) var(--ease-out);
+}
+.nx-due:active { transform: scale(var(--press-card)); }
+.nx-due-ic { flex: none; width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; }
+.nx-due-i { width: 15px; height: 15px; }
+.nx-due-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nx-due-t { font-size: 15px; color: #fff; line-height: 1.3; }
+.nx-due-s { margin-top: 2px; font-size: 11.5px; color: rgba(255,255,255,.88); }
+.nx-due-act { flex: none; height: 28px; padding: 0 13px; border-radius: var(--r-pill); background: #fff; color: var(--primary-dark); font-size: 12px; font-weight: var(--fw-medium); display: flex; align-items: center; }
+.nx-card { margin: 0 0 10px; padding: 12px 13px 4px; border-radius: 16px; background: rgba(122,96,168,.06); }
+.nx-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.nx-hd-ic { flex: none; width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(172,143,218,.13); }
+.nx-hd-i { width: 15px; height: 15px; opacity: .82; }
+.nx-hd-t { flex: 1; font-size: 15px; color: var(--ink-deep); }
+.nx-add { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid rgba(172,143,218,.35); display: flex; align-items: center; justify-content: center; color: var(--primary-dark); font-size: 16px; line-height: 1; }
+.nx-add:active { transform: scale(var(--press-btn)); }
+.nx-all { flex: none; margin-left: 4px; font-size: 12.5px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+.nx-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid rgba(150,120,200,.12); }
+.nx-hd + .nx-row { border-top: 0; }
+.nx-row.is-fresh { margin: 2px -6px; padding: 10px 8px; border-radius: 12px; border-top-color: transparent; background: rgba(172,143,218,.16); }
+.nx-a { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nx-n { display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--ink-deep); }
+.nx-new { font-size: 10px; line-height: 16px; padding: 0 6px; border-radius: var(--r-pill); background: var(--primary); color: #fff; }
+.nx-s { margin-top: 2px; font-size: 11px; color: #9A8FC0; }
+.nx-z { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.nx-d { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.nx-w { margin-top: 2px; font-size: 11px; color: var(--primary-dark); }
+.nx-empty { padding: 12px 2px 10px; font-size: 12.5px; color: var(--ink-soft); }
+
+/* 走丢时「有人在 X 附近看到了 TA」（2026-10-19）：紧贴走失条，白卡 + 主色字，不再加一块暖红（暖红留给走失条本身） */
+.home-sight { margin-top: 8px; padding: 11px 13px; display: flex; align-items: center; gap: 10px; border-radius: 14px;
+  background: #fff; border: 1px solid rgba(150,120,200,.18); transition: transform var(--dur-press) var(--ease-out); }
+.home-sight:active { transform: scale(var(--press-card)); }
+.hs-ic { width: 18px; height: 18px; flex: none; }
+.hs-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hs-b { font-size: 13px; font-weight: var(--fw-medium); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-s { margin-top: 2px; font-size: 11px; color: var(--ink-soft); }
+.hs-go { flex: none; font-size: 12px; font-weight: var(--fw-medium); color: var(--primary-dark); }
+

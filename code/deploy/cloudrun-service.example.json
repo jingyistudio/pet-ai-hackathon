@@ -1,0 +1,31 @@
+{
+  "_comment": "微信云托管服务配置参考（非官方schema，仅作控制台/CLI填写对照）。两个服务。真实env值见 .env.cloud.example，用密钥机制存。",
+  "services": [
+    {
+      "name": "moodmold-api",
+      "role": "Node API 容器（本仓库 server.js）",
+      "dockerfile": "./Dockerfile",
+      "buildContext": ".",
+      "buildPlatform": "linux/amd64",
+      "containerPort": 80,
+      "healthCheck": { "type": "http", "path": "/healthz", "port": 80, "initialDelaySeconds": 8, "timeoutSeconds": 3, "periodSeconds": 10 },
+      "scaling": { "minInstances": 1, "maxInstances": 8, "cpu": "0.5", "memory": "1Gi", "containerConcurrency": 30 },
+      "envRef": ".env.cloud.example",
+      "egressAllow": ["ark.cn-beijing.volces.com", "api.weixin.qq.com", "api.mch.weixin.qq.com", "<COS/TOS endpoint>", "<境内Postgres host>"],
+      "note": "IMAGE_REMBG_URL 指向 moodmold-birefnet 内网地址；DATA_RESIDENCY=cn 最后再开（见部署文档§5）。"
+    },
+    {
+      "name": "moodmold-birefnet",
+      "role": "BiRefNet 抠图服务（deploy/birefnet/）",
+      "dockerfile": "deploy/birefnet/Dockerfile",
+      "buildContext": "deploy/birefnet",
+      "buildPlatform": "linux/amd64",
+      "buildArgs": { "BIREFNET_MODEL_URL": "https://<境内COS/TOS>/birefnet-general.onnx" },
+      "containerPort": 8080,
+      "healthCheck": { "type": "http", "path": "/", "port": 8080, "initialDelaySeconds": 45, "timeoutSeconds": 3, "periodSeconds": 10, "_note": "server.py 启动时同步预热 ~0.95GB 模型再 listen，冷启动可能 >30s，故 initialDelay 放宽到 45s。" },
+      "scaling": { "minInstances": 1, "maxInstances": 3, "cpu": "1", "memory": "3Gi", "containerConcurrency": 2 },
+      "env": { "PORT": "8080", "IMAGE_REMBG_SECRET": "<与API容器同一个>", "BIREFNET_MODEL_PATH": "/root/.u2net/birefnet-general.onnx" },
+      "note": "模型~0.95GB常驻内存，故高内存低并发 + minInstances=1 藏冷启动。"
+    }
+  ]
+}

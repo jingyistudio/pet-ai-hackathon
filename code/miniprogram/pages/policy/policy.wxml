@@ -1,0 +1,18 @@
+<!-- 用户协议 / 服务协议 正式页（提审必修#3）。隐私政策走 wx.openPrivacyContract -->
+<view class="screen policy-screen" style="padding-top:{{safeTop}}px;">
+  <view class="policy-top">
+    <view class="policy-back" bindtap="onBack">‹</view>
+    <view class="policy-title">用户协议</view>
+    <view class="policy-pad"></view>
+  </view>
+  <scroll-view scroll-y class="policy-body">
+    <view class="policy-h1">{{title}}</view>
+    <view class="policy-date">更新日期：{{date}}</view>
+    <view class="policy-sec" wx:for="{{sections}}" wx:key="h">
+      <view class="policy-h2">{{item.h}}</view>
+      <view class="policy-p" wx:for="{{item.ps}}" wx:for-item="p" wx:key="*this">{{p}}</view>
+    </view>
+    <view class="policy-privacy" bindtap="onOpenPrivacy">查看《隐私政策》 ›</view>
+    <view class="policy-foot">本协议自发布之日起生效 · 宠小传moodmold</view>
+  </scroll-view>
+</view>

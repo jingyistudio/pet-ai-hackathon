@@ -1,0 +1,15 @@
+<!-- 单独同意半屏：文案是服务端下发的，按版本号固定。2026-10-20 晚起正常流程不再先弹它（改成按钮上方一行勾），
+     它只用来：① 点《隐私说明》《说明》只读看全文（只有「知道了」，decline 为空就不摆）② 订单详情改地址时后台回 428 的少见兜底。 -->
+<view wx:if="{{show}}" class="cns-mask" catchtap="noop" catchtouchmove="noop">
+  <view class="cns-sheet" catchtap="noop">
+    <view class="cns-grip"></view>
+    <view class="cns-title">{{title}}</view>
+    <view class="cns-paras">
+      <view class="cns-p" wx:for="{{paras}}" wx:key="index">{{item}}</view>
+    </view>
+    <view wx:if="{{link}}" class="cns-link" catchtap="onLink">{{link}} ›</view>
+    <view class="cns-cta {{busy ? 'busy' : ''}}" catchtap="onAgree">{{agree}}</view>
+    <view wx:if="{{decline}}" class="cns-decline" catchtap="onDecline">{{decline}}</view>
+    <view class="cns-safe"></view>
+  </view>
+</view>
