@@ -1,0 +1,9 @@
+{
+  "name": "walk-agent-shared",
+  "private": true,
+  "type": "module",
+  "description": "与平台无关的共享层：接口客户端、业务规则、展示格式、平台适配接口。浏览器直接按 ES 模块加载，迁移小程序时用 esbuild 转 CommonJS。",
+  "scripts": {
+    "test": "node --test --test-timeout=10000"
+  }
+}

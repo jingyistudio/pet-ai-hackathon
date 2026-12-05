@@ -1,0 +1,13 @@
+{
+  "name": "walk-agent-backend",
+  "private": true,
+  "type": "module",
+  "description": "比赛演示用的 Node 小后端：接口写法对齐 code/api（一个文件一个处理函数 + 路由表），同源托管 prototype/、shared/、mock/。不存数据，不依赖第三方包。",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test --test-timeout=10000"
+  }
+}
