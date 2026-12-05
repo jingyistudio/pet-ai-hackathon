@@ -46,7 +46,8 @@ function StepCard({ view, latest }: { view: BackstageView; latest: boolean }) {
         {view.tools.length > 0 && (
           <ul className="flex flex-wrap gap-1.5">
             {view.tools.map((t, i) => (
-              <li key={`${t.name}-${i}`} className="rounded-full bg-cream px-2.5 py-1 text-[12px] font-bold">
+              <li key={`${t.name}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-[12px] font-bold">
+                {view.toolsAreSample && <Badge text="示例" />}
                 {t.label || t.name}
                 {typeof t.ms === 'number' ? ` · ${t.ms}ms` : ''}
                 {t.ok === false ? ' · 失败' : ''}

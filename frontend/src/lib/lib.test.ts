@@ -87,7 +87,14 @@ describe('幕后面板', () => {
 
   it('mock 时明说没有真调用 Agent；有 tool_calls 就照实列', () => {
     const mock = deriveBackstage({ step: 'outbound', origin: 'mock', fallbackReason: 'not_found', ms: 3, data: outbound });
-    expect(mock.toolNote).toBe('示例数据，这一步没有真调用 Agent');
+    expect(mock.tools.map((t) => t.label)).toEqual(['查公共数据', '查路线']);
+    expect(mock.toolsAreSample).toBe(true);
+    expect(mock.toolNote).toBe('以上是示例，这一步没有真调用 Agent');
+    const noTools = deriveBackstage({ step: 'after', origin: 'mock', fallbackReason: null, ms: 1, data: after });
+    expect(noTools.toolNote).toBe('示例数据，这一步没有真调用 Agent');
+    const unlabeled = deriveBackstage({ step: 'outbound', origin: 'api', fallbackReason: null, ms: 1, data: { tool_calls: [{ name: 'query_routes' }, { bad: 1 }] } });
+    expect(unlabeled.tools).toEqual([{ name: 'query_routes', label: '查路线', ok: undefined, ms: undefined }]);
+    expect(unlabeled.toolsAreSample).toBe(false);
     expect(mock.originText).toContain('接口还没就绪');
     const pub = deriveBackstage({ step: 'trips', origin: 'mock', fallbackReason: null, ms: 3, data: trips });
     expect(pub.originText).toBe('示例数据（公开版只读 mock）');

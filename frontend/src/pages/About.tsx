@@ -9,7 +9,7 @@ import type { Source } from '../lib/types';
 const DATA_SOURCES: Source[] = [
   { type: 'regulation', name: '《杭州市限制养犬规定》第十一条', provider: '维基文库（2004 年修正本全文）', url: 'https://zh.wikisource.org/wiki/%E6%9D%AD%E5%B7%9E%E5%B8%82%E9%99%90%E5%88%B6%E5%85%BB%E7%8A%AC%E8%A7%84%E5%AE%9A' },
   { type: 'public_data', name: '遗址公园游客出入园信息', provider: '杭州良渚遗址管理区管委会', date: '2023', url: 'https://hzdata.coze.site/api/tables/auEzu%2F20210423180953886215' },
-  { type: 'web', name: '杭州市犬伤门诊一览（余杭区公开名单）', provider: '本地宝', date: '2025', url: 'https://m.hz.bendibao.com/health/163573.shtm' },
+  { type: 'web', name: '杭州市犬伤门诊汇总（余杭区）', provider: '杭州本地宝，作者栏杭州疾控', date: '2026-03-09', url: 'http://m.hz.bendibao.com/news/151708.shtm' },
   { type: 'amap', name: '高德天气·余杭区实况', provider: '高德开放平台', url: 'https://lbs.amap.com/api/webservice/guide/api/weatherinfo' },
   { type: 'regulation', name: '良渚博物院官网提示：遗址公园禁止携带宠物', provider: '良渚博物院', url: 'https://www.lzmuseum.cn/LiangBoXinWen/2026275098279.html' },
 ];

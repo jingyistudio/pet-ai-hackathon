@@ -31,6 +31,8 @@ export interface BackstageView {
   originText: string;
   publicData: FormattedSource[];
   tools: ToolCall[];
+  /** mock 里写的 tool_calls 是示例，页面要标出来，不能当成真调用 */
+  toolsAreSample: boolean;
   toolNote: string | null;
   sources: FormattedSource[];
   labeled: LabeledItem[];
@@ -55,6 +57,12 @@ const FALLBACK_TEXT: Record<string, string> = {
   timeout: '接口超时',
   not_configured: '后端没配密钥',
   upstream_failed: '上游服务失败',
+};
+
+/** docs/API.md：name 只有这两个；接口没给 label 时用这里的中文。 */
+const TOOL_LABELS: Record<string, string> = {
+  query_public_data: '查公共数据',
+  query_routes: '查路线',
 };
 
 type Obj = Record<string, unknown>;
@@ -110,10 +118,17 @@ export function collectLabeled(data: unknown): LabeledItem[] {
 export function deriveBackstage(call: CallInfo): BackstageView {
   const data = isObj(call.data) ? call.data : {};
   const all = collectSources(data);
-  const tools = Array.isArray(data.tool_calls) ? (data.tool_calls.filter(isObj) as unknown as ToolCall[]) : [];
+  const tools = (Array.isArray(data.tool_calls) ? data.tool_calls.filter(isObj) : [])
+    .filter((t) => typeof t.name === 'string')
+    .map((t): ToolCall => ({
+      name: String(t.name),
+      label: typeof t.label === 'string' && t.label ? t.label : TOOL_LABELS[String(t.name)] ?? String(t.name),
+      ok: typeof t.ok === 'boolean' ? t.ok : undefined,
+      ms: typeof t.ms === 'number' ? t.ms : undefined,
+    }));
   const isAgent = call.step === 'outbound' || call.step === 'departure' || call.step === 'after';
   let toolNote: string | null = null;
-  if (isAgent && call.origin === 'mock') toolNote = '示例数据，这一步没有真调用 Agent';
+  if (isAgent && call.origin === 'mock') toolNote = tools.length ? '以上是示例，这一步没有真调用 Agent' : '示例数据，这一步没有真调用 Agent';
   else if (isAgent && data.fallback === true) toolNote = '大模型没答上，这次是写好的兜底文案';
   else if (isAgent && tools.length === 0) toolNote = '接口没返回工具调用记录';
   const reason = call.fallbackReason ? FALLBACK_TEXT[call.fallbackReason] ?? call.fallbackReason : null;
@@ -122,6 +137,7 @@ export function deriveBackstage(call: CallInfo): BackstageView {
     originText: call.origin === 'api' ? `本机接口，${call.ms} 毫秒` : reason ? `示例数据（${reason}，退回 mock）` : '示例数据（公开版只读 mock）',
     publicData: format(all.filter((s) => PUBLIC_TYPES.has(s.type))),
     tools,
+    toolsAreSample: call.origin === 'mock',
     toolNote,
     sources: format(all),
     labeled: collectLabeled(data),
