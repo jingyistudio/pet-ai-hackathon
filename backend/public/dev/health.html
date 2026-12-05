@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>开发自测：接口客户端</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 390px; margin: 16px auto; padding: 0 12px; }
+    button { display: block; width: 100%; margin: 8px 0; padding: 10px; }
+    pre { background: #f5f1ea; padding: 8px; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>开发自测</h1>
+  <p>通过 shared/ 的接口客户端和网页版平台适配调用本机后端。</p>
+  <button id="health">调健康检查</button>
+  <button id="missing">调一个不存在的接口（看统一错误格式）</button>
+  <button id="storage">写入并读回本地存储</button>
+  <pre id="out">（结果显示在这里）</pre>
+
+  <script type="module">
+    import { createApiClient } from '/shared/api/client.js';
+    import { createH5Platform } from '/shared/platform/h5.js';
+
+    const platform = createH5Platform();
+    const client = createApiClient({ request: platform.request, headers: { 'x-demo-user': 'demo' } });
+    const out = document.getElementById('out');
+    const show = (v) => { out.textContent = JSON.stringify(v, null, 2); };
+
+    document.getElementById('health').onclick = async () => {
+      try { show(await client.get('/api/health')); } catch (e) { show({ code: e.code, error: e.message }); }
+    };
+    document.getElementById('missing').onclick = async () => {
+      try { show(await client.get('/api/nope')); } catch (e) { show({ name: e.name, code: e.code, status: e.status, error: e.message }); }
+    };
+    document.getElementById('storage').onclick = () => {
+      platform.storage.set('dev:check', { savedAt: new Date().toISOString() });
+      show({ readBack: platform.storage.get('dev:check') });
+    };
+  </script>
+</body>
+</html>
