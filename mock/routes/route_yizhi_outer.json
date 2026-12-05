@@ -1,0 +1,23 @@
+{
+  "sample": true,
+  "id": "route_yizhi_outer",
+  "name": "遗址公园外围绿道",
+  "walk_distance": "long",
+  "distance_m": 4500,
+  "duration_min": 60,
+  "water": false,
+  "save_effort": false,
+  "path": [
+    [120.0040, 30.3352], [120.0070, 30.3400], [120.0110, 30.3450], [120.0160, 30.3490], [120.0210, 30.3500],
+    [120.0230, 30.3460], [120.0190, 30.3420], [120.0130, 30.3390], [120.0080, 30.3365], [120.0040, 30.3352]
+  ],
+  "path_source": "sketch",
+  "waypoints": [
+    { "name": "出发点（示意）", "lng": 120.0040, "lat": 30.3352 },
+    { "name": "遗址公园外围绿道", "lng": 120.0160, "lat": 30.3490 }
+  ],
+  "notices": ["良渚古城遗址公园本体禁止携带宠物，只走外围绿道"],
+  "sources": [
+    { "type": "regulation", "name": "良渚博物院官网提示：遗址公园禁止携带宠物", "provider": "良渚博物院", "url": "https://www.lzmuseum.cn/LiangBoXinWen/2026275098279.html" }
+  ]
+}

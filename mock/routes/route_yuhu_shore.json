@@ -1,0 +1,28 @@
+{
+  "sample": true,
+  "id": "route_yuhu_shore",
+  "name": "玉湖公园湖岸",
+  "walk_distance": "mid",
+  "distance_m": 2000,
+  "duration_min": 30,
+  "water": true,
+  "save_effort": true,
+  "path": [
+    [120.0260, 30.3280], [120.0285, 30.3292], [120.0310, 30.3290], [120.0330, 30.3275], [120.0325, 30.3255],
+    [120.0300, 30.3245], [120.0275, 30.3250], [120.0260, 30.3265], [120.0260, 30.3280]
+  ],
+  "path_source": "sketch",
+  "waypoints": [
+    { "name": "湖岸入口（示意）", "lng": 120.0260, "lat": 30.3280 },
+    { "name": "近岸草坪（示意）", "lng": 120.0300, "lat": 30.3245 }
+  ],
+  "notices": [
+    "是否允许下水以现场告示为准",
+    "湖边有深水区，全程牵绳",
+    "限养区内的公园按规定不可携犬进入；这里是否属于限养区，以政府公告为准"
+  ],
+  "sources": [
+    { "type": "web", "name": "玉湖公园介绍（城北公园类报道）" },
+    { "type": "web", "name": "蓝藻与宠物安全提示", "provider": "Summerfield 兽医诊所", "url": "https://www.vetsummerfield.com/blog/the-dangers-of-blue-green-algae-pet-safety-tips" }
+  ]
+}

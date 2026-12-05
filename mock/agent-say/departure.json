@@ -1,0 +1,62 @@
+{
+  "sample": true,
+  "moment": "departure",
+  "route_id": "route_bailu",
+  "cards": [
+    {
+      "id": "card_1",
+      "kind": "time_reminder",
+      "title": "还没到 19:00",
+      "text": "还差 10 分钟到 19 点。咱先在楼下闻闻，等一等再出发。",
+      "trigger_at_m": 0,
+      "sources": [
+        { "type": "regulation", "name": "《杭州市限制养犬规定》第十一条", "provider": "维基文库（2004 年修正本全文）", "url": "https://zh.wikisource.org/wiki/%E6%9D%AD%E5%B7%9E%E5%B8%82%E9%99%90%E5%88%B6%E5%85%BB%E7%8A%AC%E8%A7%84%E5%AE%9A" }
+      ]
+    },
+    {
+      "id": "card_2",
+      "kind": "scent_note",
+      "title": "气味留言",
+      "text": "这根电线杆上有隔壁小黄留的味道：今天草地湿，别打滚。",
+      "trigger_at_m": 300,
+      "simulated": true,
+      "sources": []
+    },
+    {
+      "id": "card_3",
+      "kind": "avoid_alert",
+      "title": "避雷预警",
+      "text": "前面猜会有大狗狗，咱绕右边小路走，只远远看一眼。",
+      "trigger_at_m": 550,
+      "simulated": true,
+      "sources": [
+        { "type": "web", "name": "Westgarth 2010：牵引下狗与狗的互动", "provider": "PMC", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7132425" }
+      ]
+    },
+    {
+      "id": "card_4",
+      "kind": "clinic_nearby",
+      "title": "犬伤门诊就在附近",
+      "text": "良渚街道社区卫生服务中心有犬伤门诊。用不上最好，知道在哪就安心。",
+      "trigger_at_m": 800,
+      "sources": [
+        { "type": "web", "name": "杭州市犬伤门诊一览（余杭区公开名单）", "provider": "本地宝", "date": "2025", "url": "https://m.hz.bendibao.com/health/163573.shtm" }
+      ]
+    },
+    {
+      "id": "card_5",
+      "kind": "same_route",
+      "title": "同路缘分",
+      "text": "那只柯基也常在这个点走这条路，咱隔远点打个招呼？",
+      "trigger_at_m": 1000,
+      "simulated": true,
+      "sources": []
+    }
+  ],
+  "sources": [
+    { "type": "regulation", "name": "《杭州市限制养犬规定》第十一条", "provider": "维基文库（2004 年修正本全文）", "url": "https://zh.wikisource.org/wiki/%E6%9D%AD%E5%B7%9E%E5%B8%82%E9%99%90%E5%88%B6%E5%85%BB%E7%8A%AC%E8%A7%84%E5%AE%9A" },
+    { "type": "web", "name": "Westgarth 2010：牵引下狗与狗的互动", "provider": "PMC", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7132425" },
+    { "type": "web", "name": "杭州市犬伤门诊一览（余杭区公开名单）", "provider": "本地宝", "date": "2025", "url": "https://m.hz.bendibao.com/health/163573.shtm" }
+  ],
+  "fallback": false
+}

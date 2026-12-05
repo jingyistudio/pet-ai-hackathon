@@ -1,0 +1,24 @@
+{
+  "sample": true,
+  "id": "route_bailu",
+  "name": "白鹭公园周边短线",
+  "walk_distance": "short",
+  "distance_m": 1200,
+  "duration_min": 20,
+  "water": false,
+  "save_effort": true,
+  "path": [
+    [120.0040, 30.3352], [120.0048, 30.3361], [120.0059, 30.3368], [120.0071, 30.3371], [120.0079, 30.3364],
+    [120.0076, 30.3353], [120.0063, 30.3347], [120.0050, 30.3346], [120.0040, 30.3352]
+  ],
+  "path_source": "sketch",
+  "waypoints": [
+    { "name": "出发点（示意）", "lng": 120.0040, "lat": 30.3352 },
+    { "name": "白鹭公园", "lng": 120.0060, "lat": 30.3360 }
+  ],
+  "notices": ["限养区内的公园按规定不可携犬进入；这里是否属于限养区，以政府公告为准"],
+  "sources": [
+    { "type": "web", "name": "良渚文化村白鹭公园介绍", "provider": "搜狐", "url": "https://www.sohu.com/a/750013208_121627717" },
+    { "type": "regulation", "name": "《杭州市限制养犬规定》第十一条", "provider": "维基文库（2004 年修正本全文）", "url": "https://zh.wikisource.org/wiki/%E6%9D%AD%E5%B7%9E%E5%B8%82%E9%99%90%E5%88%B6%E5%85%BB%E7%8A%AC%E8%A7%84%E5%AE%9A" }
+  ]
+}

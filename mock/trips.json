@@ -1,0 +1,110 @@
+{
+  "sample": true,
+  "items": [
+    {
+      "id": "trip_qingshan",
+      "name": "余杭·青山村",
+      "kind": "hike",
+      "area": "余杭",
+      "drive_time": "良渚出发约 30–40 分钟",
+      "pet_rules": "整村对宠物开放，村口可领「宠物游客手册」（转述，待核）",
+      "facilities": ["村落步道", "溪流"],
+      "water": true,
+      "notices": ["是否允许下水以现场告示为准", "尊重村规，全程牵绳"],
+      "sources": [{ "type": "web", "name": "余杭青山村宠物友好介绍", "provider": "搜索聚合，未核官方链接" }],
+      "sample": true
+    },
+    {
+      "id": "trip_senbo",
+      "name": "杭州开元森泊度假酒店",
+      "kind": "hotel",
+      "area": "萧山",
+      "drive_time": "车程未核",
+      "pet_rules": "明确欢迎小狗；木屋清洁费约 200 元/晚/只，以酒店确认为准",
+      "facilities": ["度假园区"],
+      "water": false,
+      "notices": ["入住前向酒店确认体型和费用"],
+      "sources": [{ "type": "web", "name": "开元森泊宠物政策", "provider": "搜索聚合，可在 OTA 核对" }],
+      "sample": true
+    },
+    {
+      "id": "trip_chongshangtian",
+      "name": "临安·温泉物语「宠上天」民宿",
+      "kind": "hotel",
+      "area": "临安",
+      "drive_time": "约 1 小时",
+      "pet_rules": "限制未标，需预订时确认",
+      "facilities": ["宠物入住礼包", "大草坪", "宠物洗护"],
+      "water": false,
+      "notices": ["预订时确认体型、数量和费用"],
+      "sources": [{ "type": "web", "name": "宠上天民宿介绍", "provider": "搜索聚合" }],
+      "sample": true
+    },
+    {
+      "id": "trip_chongzheli",
+      "name": "宠这里·时光餐厅",
+      "kind": "food",
+      "area": "上城·高德置地",
+      "drive_time": "车程未核",
+      "pet_rules": "人宠同餐；商场可租宠物推车",
+      "facilities": ["宠物推车", "宠物专属电梯"],
+      "water": false,
+      "notices": ["进店前确认当天规则"],
+      "sources": [{ "type": "web", "name": "宠这里宠物文化街区介绍", "provider": "公开报道，未附链接" }],
+      "sample": true
+    },
+    {
+      "id": "trip_whoohoo",
+      "name": "whoohoo 宠物餐厅",
+      "kind": "food",
+      "area": "滨江·隆和国际",
+      "drive_time": "车程未核",
+      "pet_rules": "猫狗可进店同座",
+      "facilities": [],
+      "water": false,
+      "notices": ["进店前确认当天规则"],
+      "sources": [{ "type": "web", "name": "whoohoo 宠物餐厅探店", "provider": "携程", "url": "https://hk.trip.com/moments/detail/hangzhou-14-147563642" }],
+      "sample": true
+    },
+    {
+      "id": "trip_gudun",
+      "name": "古墩印象城",
+      "kind": "food",
+      "area": "城西",
+      "drive_time": "车程未核",
+      "pet_rules": "落地要戴嘴套、牵绳；2 楼可免费租推车（押金 99 元）",
+      "facilities": ["宠物推车"],
+      "water": false,
+      "notices": ["进商场前确认当天规则"],
+      "sources": [{ "type": "web", "name": "古墩印象城宠物规则", "provider": "搜索聚合" }],
+      "sample": true
+    },
+    {
+      "id": "trip_anji",
+      "name": "安吉营地（野欢原、小杭坑、松林湖）",
+      "kind": "hike",
+      "area": "安吉",
+      "drive_time": "约 1.5–2 小时",
+      "pet_rules": "各营地政策不同，需确认；食宿自理",
+      "facilities": ["营地草坪"],
+      "water": false,
+      "notices": ["出发前逐个营地确认宠物政策"],
+      "sources": [{ "type": "web", "name": "携宠露营地推荐", "provider": "知乎", "url": "https://zhuanlan.zhihu.com/p/429718814" }],
+      "sample": true
+    },
+    {
+      "id": "trip_jiuxi",
+      "name": "九溪十八涧",
+      "kind": "water",
+      "area": "西湖区",
+      "drive_time": "约 30–40 分钟",
+      "pet_rules": "热门亲子点，人多时牵绳避让",
+      "facilities": ["浅溪"],
+      "water": true,
+      "notices": ["是否允许下水以现场告示为准", "青苔石头滑，注意脚下"],
+      "sources": [{ "type": "web", "name": "九溪十八涧玩水介绍", "provider": "搜索聚合" }],
+      "sample": true
+    }
+  ],
+  "notices": ["出发前电话确认宠物政策和费用", "景区核心区多数禁止携带宠物，只走古道、绿道和营地"]
+}

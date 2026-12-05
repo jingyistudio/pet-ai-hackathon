@@ -1,0 +1,13 @@
+{
+  "sample": true,
+  "moment": "after",
+  "report": {
+    "title": "今晚：白鹭公园周边短线",
+    "text": "今天走了 24 分钟，闻了好多根电线杆。遇到大狗狗那会儿咱绕开了，我一点没慌。下回还走这条吧？",
+    "highlights": ["绕开了一次大狗狗", "收到一条气味留言（模拟）", "走了 1.25 公里"]
+  },
+  "sources": [
+    { "type": "walk_record", "name": "12-06 白鹭公园周边短线", "record_id": "walk_007" }
+  ],
+  "fallback": false
+}

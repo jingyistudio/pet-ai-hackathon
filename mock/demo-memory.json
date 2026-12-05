@@ -1,0 +1,26 @@
+{
+  "sample": true,
+  "profile": {
+    "name": "团子",
+    "size": "small",
+    "age_stage": "adult",
+    "energy": "high",
+    "social_battery": "low",
+    "avoid_tags": ["large_dogs", "crowds"],
+    "mbti_type": "INFP",
+    "voice": "我闻东西慢，你别催我哦。"
+  },
+  "walks": [
+    { "id": "walk_001", "route_id": "route_bailu", "route_name": "白鹭公园周边短线", "started_at": "2026-11-29T19:10:00+08:00", "duration_min": 22, "distance_m": 1200, "rating": "good", "simulated": true },
+    { "id": "walk_002", "route_id": "route_yuniaoji", "route_name": "玉鸟集和文化村街巷", "started_at": "2026-11-30T19:30:00+08:00", "duration_min": 38, "distance_m": 2600, "rating": "bad", "note": "人太多，一直在躲", "simulated": true },
+    { "id": "walk_003", "route_id": "route_bailu", "route_name": "白鹭公园周边短线", "started_at": "2026-12-01T19:05:00+08:00", "duration_min": 20, "distance_m": 1150, "rating": "good", "simulated": true },
+    { "id": "walk_004", "route_id": "route_yizhi_outer", "route_name": "遗址公园外围绿道", "started_at": "2026-12-02T20:40:00+08:00", "duration_min": 55, "distance_m": 4300, "rating": "good", "note": "闻得很开心", "simulated": true },
+    { "id": "walk_005", "route_id": "route_yuhu_shore", "route_name": "玉湖公园湖岸", "started_at": "2026-12-04T19:15:00+08:00", "duration_min": 30, "distance_m": 2000, "rating": "bad", "note": "狗太多，一直紧绷", "simulated": true },
+    { "id": "walk_006", "route_id": "route_bailu", "route_name": "白鹭公园周边短线", "started_at": "2026-12-05T19:08:00+08:00", "duration_min": 21, "distance_m": 1200, "rating": "good", "simulated": true }
+  ],
+  "preferences": {
+    "usual_time_slot": "19:00-20:00",
+    "liked_route_ids": ["route_bailu", "route_yizhi_outer"],
+    "avoid_route_ids": ["route_yuniaoji", "route_yuhu_shore"]
+  }
+}
