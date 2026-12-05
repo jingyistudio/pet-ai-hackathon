@@ -1,15 +1,14 @@
 /**
- * 出处展示格式。出处对象的字段先在这里定一版，工单 02 写 docs/API.md 时以此为准；
- * API.md 若改了类型或字段，这里同步改：
+ * 出处展示格式。字段以 docs/API.md 第一节「出处对象」为准，那边改了这里同步改：
  *
- * @typedef {'public_data' | 'amap' | 'walk_record' | 'regulation' | 'route_post'} SourceType
+ * @typedef {'public_data' | 'amap' | 'walk_record' | 'regulation' | 'route_post' | 'web'} SourceType
  * @typedef {{
  *   type: SourceType,
  *   name: string,
  *   provider?: string,
  *   date?: string,
  *   url?: string,
- *   recordId?: string,
+ *   record_id?: string,
  * }} Source
  */
 
@@ -20,6 +19,7 @@ const TYPE_NAMES = {
   walk_record: '遛狗记录',
   regulation: '规定',
   route_post: '路线帖',
+  web: '网页资料',
 };
 
 /**
