@@ -64,5 +64,6 @@
     { "type": "walk_record", "name": "12-04 玉湖公园湖岸", "record_id": "walk_005" },
     { "type": "web", "name": "玉湖公园介绍（城北公园类报道）" }
   ],
-  "fallback": false
+  "fallback": false,
+  "tool_calls": [{"name": "query_public_data", "label": "查公共数据", "ok": true, "ms": 450}, {"name": "query_routes", "label": "查路线", "ok": true, "ms": 290}]
 }

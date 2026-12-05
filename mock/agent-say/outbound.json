@@ -89,5 +89,6 @@
     { "type": "regulation", "name": "良渚博物院官网提示：遗址公园禁止携带宠物", "provider": "良渚博物院", "url": "https://www.lzmuseum.cn/LiangBoXinWen/2026275098279.html" },
     { "type": "walk_record", "name": "12-02 遗址公园外围绿道", "record_id": "walk_004" }
   ],
-  "fallback": false
+  "fallback": false,
+  "tool_calls": [{"name": "query_public_data", "label": "查公共数据", "ok": true, "ms": 420}, {"name": "query_routes", "label": "查路线", "ok": true, "ms": 310}]
 }

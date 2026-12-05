@@ -9,5 +9,6 @@
   "sources": [
     { "type": "walk_record", "name": "12-06 白鹭公园周边短线", "record_id": "walk_007" }
   ],
-  "fallback": false
+  "fallback": false,
+  "tool_calls": []
 }

@@ -58,5 +58,6 @@
     { "type": "web", "name": "Westgarth 2010：牵引下狗与狗的互动", "provider": "PMC", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7132425" },
     { "type": "web", "name": "杭州市犬伤门诊一览（余杭区公开名单）", "provider": "本地宝", "date": "2025", "url": "https://m.hz.bendibao.com/health/163573.shtm" }
   ],
-  "fallback": false
+  "fallback": false,
+  "tool_calls": [{"name": "query_public_data", "label": "查公共数据", "ok": true, "ms": 380}]
 }
