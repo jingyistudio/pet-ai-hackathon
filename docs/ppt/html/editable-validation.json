@@ -1,6 +1,6 @@
 {
   "pages": 14,
-  "nativeTextLayers": 266,
+  "nativeTextLayers": 295,
   "editText": true,
   "changeFontSize": true,
   "autoSaveAndReload": true,
@@ -19,6 +19,10 @@
   "fivePostersHaveStandardImageSources": true,
   "legacyImageVariablesMigrated": true,
   "saveDataUnderFiveMB": true,
+  "merchantPhoneInMain": true,
+  "visitorPhoneInMain": true,
+  "nativePhoneCopyEditableAndPersists": true,
+  "unmodifiedPagesEditsPreservedFromV3": true,
   "marketYearNo2024": true,
   "browserUiVerified": false,
   "domErrors": []
