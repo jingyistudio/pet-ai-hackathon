@@ -290,3 +290,17 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+.walk-progress-card { border: 1px solid var(--color-sand); background: var(--color-cream); }
+.walk-progress-card .tabular-nums { line-height: 1.55; }
+.walk-progress-fill { background-color: #7554bb; }
+.walk-event-card { border-radius: 24px; box-shadow: 0 8px 24px rgb(75 46 31 / 13%); }
+.walk-event-card .btn-ghost:last-child { background: var(--color-btn); }
+
+.walk-report-ticket dl { padding-block: 14px; border-block: 1px dashed #d6d4c4; }
+.walk-report-ticket dl > div + div { padding-inline-start: 10px; border-inline-start: 1px solid var(--color-sand); }
+.walk-report-ticket dd { font-size: clamp(24px, 8vw, 36px); }
+.local-pet-card { border: 1px solid var(--color-sand); }
+.local-pet-card button[aria-expanded=true] { color: #32543c; background: #e3efdf; }
+.merchant-ticket { border: 1px solid #e4d6b8; }
+.merchant-ticket [role=status] { border: 1px dashed #c9ac74; background: #fff3d6; }

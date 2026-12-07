@@ -37,7 +37,7 @@ export function VisitConceptPage() {
         <p className="px-1 text-[15px] font-bold text-ink-2">到一个陌生城市，跟一只本地狗走它熟悉的路，认识这片街区。</p>
         <ConceptNote>远期概念：只展示候选卡和它的地图，不能预约、付款或接狗；照片是概念图，地点只写到街道。</ConceptNote>
         {DOGS.map((d) => (
-          <article key={d.name} className="card overflow-hidden">
+          <article key={d.name} className="local-pet-card card overflow-hidden">
             <div className="flex gap-3 p-3">
               <img src={d.photo} alt={`${d.kind}概念图`} className="h-28 w-24 shrink-0 rounded-2xl object-cover" />
               <div className="min-w-0 flex-1">
@@ -71,7 +71,7 @@ export function MerchantConceptPage() {
       <div className="flex flex-col gap-3 px-4 pb-4">
         <img src={samoyed} alt="宠物友好小店门口的概念图" className="h-44 w-full rounded-[24px] object-cover" />
         <ConceptNote>示例与广告概念：没有商家后台、真实领取和核销；安全提示和路线不能购买，福利点不会把路线引向危险路段。</ConceptNote>
-        <section className="card px-5 py-4" aria-label="示例任务">
+        <section className="merchant-ticket card px-5 py-4" aria-label="示例任务">
           <p className="flex items-center gap-2 text-[17px] font-black">示例宠物店 <Badge text="广告" /> <Badge text="示例" /></p>
           <dl className="mt-3 grid grid-cols-2 gap-2 text-[14px]">
             {[

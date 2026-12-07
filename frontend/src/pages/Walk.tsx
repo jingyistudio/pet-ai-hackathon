@@ -117,7 +117,7 @@ export function WalkPage({ routeId }: { routeId: string }) {
     <div className="relative flex min-h-0 flex-1 flex-col">
       {back}
       {modes}
-      <div className="mx-4 overflow-hidden rounded-[28px] bg-cream-2 shadow-[var(--shadow-soft)]">
+      <div className="walk-progress-card mx-4 overflow-hidden rounded-[28px] bg-cream-2 shadow-[var(--shadow-soft)]">
         <RouteMap route={route} progress={progressOf(state)} markers={markers} height={300} />
         <div className="flex items-center justify-between gap-2 px-4 py-2.5">
           <div>
@@ -134,7 +134,7 @@ export function WalkPage({ routeId }: { routeId: string }) {
           )}
         </div>
         <div className="h-1.5 bg-sand">
-          <div className="h-full bg-olive-deep" style={{ width: `${progressOf(state) * 100}%` }} />
+          <div className="walk-progress-fill h-full" style={{ width: `${progressOf(state) * 100}%` }} />
         </div>
       </div>
       <div className="scroll-area mt-3 flex-1 px-4 pb-4">

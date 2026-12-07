@@ -1,3 +1,5 @@
+import { ExplorationVeil } from './ExplorationVeil';
+import { FlagSticker, CupSticker, ChestSticker, Pill } from './MapArt';
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pathUntil, pointAtFraction } from '../../../shared/walk/playback.js';
 import dog from '../assets/design/dog-short.webp';
@@ -137,6 +139,11 @@ function Scene({ features, routeId, view, litIds, width, height, progress, trimM
       data-map-source="openstreetmap" data-map-view={view}>
       <rect width={width} height={height} fill={view === 'share' ? '#F8F6EF' : '#F1F4E9'} />
       <Basemap features={context} project={project} width={width} height={height} showNames={view !== 'detail' && view !== 'share'} />
+      {(view === 'walk' || view === 'overview') && <ExplorationVeil width={width} height={height} corridors={[
+        ...routes.filter(({ feature }) => litIds?.has(feature.properties.route_id!)).map(({ path }) => drawLine(path.map(project))),
+        ...(trail?.length ? [drawLine(trail.map(project))] : []),
+        ...(track?.length ? [drawLine(track.map(project))] : []),
+      ]} />}
       {routes.map(({ feature: f, path }) => {
         const id = f.properties.route_id!;
         const selected = view !== 'overview' || id === routeId || litIds?.has(id);
@@ -150,11 +157,14 @@ function Scene({ features, routeId, view, litIds, width, height, progress, trimM
       })}
       {track && track.length > 1 && view !== 'share' && <path data-layer="own-track" d={drawLine(track.map(project))} fill="none" stroke="#C38738" strokeWidth="5" strokeDasharray="1 0" strokeLinecap="round" strokeLinejoin="round"><title>定位记录的实走轨迹（只存本机）</title></path>}
       {live && view !== 'share' && (() => { const [x, y] = project(live); return <circle data-layer="live" cx={x} cy={y} r="7" fill="#3A7BD5" stroke="#FFFFFF" strokeWidth="3"><title>当前定位</title></circle>; })()}
-      {trail && <path d={drawLine(trail.map(project))} fill="none" stroke="#C38738" strokeWidth="5.8" strokeLinecap="round" strokeLinejoin="round" />}
-      {start && <g transform={`translate(${start[0]} ${start[1]})`}>
-        <circle r="5" fill={palette.route} stroke="#FFFCF5" strokeWidth="2.5" />
-        <path d="M0 -5v-19q5 -4 9 -1t10 0l-3 7q-3 2 -8 0t-8 1" fill="#FFE9A8" stroke={palette.route} strokeWidth="1.7" strokeLinejoin="round" />
-      </g>}
+      {trail && <path d={drawLine(trail.map(project))} fill="none" stroke="#7554bb" strokeWidth="5.8" strokeLinecap="round" strokeLinejoin="round" />}
+      {start && <FlagSticker x={start[0]} y={start[1]} />}
+      {active && (view === 'today' || animated) && <>
+        <CupSticker x={width * .8} y={height * .32} />
+        <Pill x={width * .8} y={height * .32 + 22} text="咖啡馆 · 示例" maxWidth={width} />
+        <ChestSticker x={width * .2} y={height * .65} />
+        <Pill x={width * .2} y={height * .65 + 22} text="宝箱 · 示例" maxWidth={width} />
+      </>}
       {position && <g transform={`translate(${position[0]} ${position[1]})`} data-layer="simulated-progress">
         <title>模拟进度</title><circle r="16.5" fill="#FFF9ED" stroke="#6B513A" strokeWidth="1.5" />
         <clipPath id={'cursor' + uid}><circle r="14" /></clipPath>

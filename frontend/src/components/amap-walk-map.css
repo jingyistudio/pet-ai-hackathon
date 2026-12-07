@@ -142,3 +142,9 @@
 .liuliu-amap[data-map-view="today"] .amap-copyright { bottom: 66px !important; }
 .liuliu-amap[data-map-view="today"] .amap-scalecontrol { bottom: 110px !important; }
 .liuliu-amap[data-map-view="today"] .amap-toolbar { bottom: 120px !important; }
+
+.liuliu-sticker-art { width: 42px; height: 44px; object-fit: contain; }
+.liuliu-sticker:not(.liuliu-sticker-flag):not(:has(.liuliu-pill-lilac)) .liuliu-sticker-art { filter: saturate(.35) drop-shadow(0 2px 2px #49392326); }
+.liuliu-pill { border: 1px solid #ded7c5; }
+.liuliu-pill-lilac { background: #edf9ef; color: #246443; border-color: #a2d8ac; }
+.liuliu-sticker-flag .liuliu-pill { background: #7554bb; border-color: #fff; color: #fff; }

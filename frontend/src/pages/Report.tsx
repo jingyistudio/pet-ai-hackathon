@@ -108,7 +108,7 @@ export function ReportPage({ walkId }: { walkId: string }) {
             )}
             {gain && gain.gainPct > 0 && <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-honey px-5 py-1.5 text-[16px] font-black shadow">新亮起 {gain.gainPct}%</span>}
           </div>
-          <article className="rounded-[34px] bg-cream px-6 pb-6 pt-6 shadow-[0_10px_30px_rgb(75_46_31/0.1)]">
+          <article className="walk-report-ticket rounded-[34px] bg-cream px-6 pb-6 pt-6 shadow-[0_10px_30px_rgb(75_46_31/0.1)]">
             <h2 className="text-[24px] font-black leading-tight">{gain?.isNewRoute ? '今晚走了一条新路' : after?.report.title ?? walk.route_name}</h2>
             {gain?.isNewRoute && <p className="text-[14px] font-bold text-ink-3">{walk.route_name}</p>}
             <dl className="mt-4 grid grid-cols-3 gap-2">

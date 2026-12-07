@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dog from '../assets/design/dog-short.webp';
-import { pointAtFraction } from '../../../shared/walk/playback.js';
+import { pathUntil, pointAtFraction } from '../../../shared/walk/playback.js';
 import { bboxToGcj02, wgs84ToGcj02 } from '../../../shared/walk/gcj02.js';
 import { pathLength } from '../../../shared/walk/track.js';
 import { amapSearchUrl, areas, findArea, liangzhuViewport, loadStreetSdk, MAP_ZOOMS, mustReloadMapPage, readMapConfig, regionBounds,
@@ -65,6 +65,7 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
   const redrawFog = useRef<(() => void) | null>(null);
   const strokeOnFog = useRef(false);
   /** 实走轨迹（GCJ-02），在雾层画布上用真蜂蜜色重描，压在路线上面 */
+  const replayCorridor = useRef<LngLat[]>([]);
   const fogTrack = useRef<LngLat[]>([]);
 
   /** 团队 OSM 步道（WGS84）和区域边界，换成高德坐标 */
@@ -128,14 +129,14 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
                 }
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 ctx.clearRect(0, 0, w, h);
-                if (!clearPaths.current.length) return;
+
                 ctx.globalCompositeOperation = 'source-over';
                 ctx.fillStyle = 'rgba(247, 249, 244, 0.6)';
                 ctx.fillRect(0, 0, w, h);
                 ctx.globalCompositeOperation = 'destination-out';
                 const width = fogCorridorPx(activeMap.getResolution?.() ?? Number.NaN);
                 Object.assign(ctx, { lineCap: 'round', lineJoin: 'round', lineWidth: width, strokeStyle: '#000', shadowColor: '#000', shadowBlur: width * 0.6 });
-                for (const line of clearPaths.current) {
+                for (const line of [...clearPaths.current, replayCorridor.current, fogTrack.current]) {
                   ctx.beginPath();
                   line.forEach((point, i) => {
                     const px = activeMap.lngLatToContainer!(point);
@@ -160,6 +161,10 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
                 for (const [color, lineWidth] of [['#FFFCF5', 12], ['#4B2E1F', 7]] as const) {
                   Object.assign(ctx, { strokeStyle: color, lineWidth, lineCap: 'round', lineJoin: 'round' });
                   for (const line of clearPaths.current) strokeLine(line);
+                }
+                if (replayCorridor.current.length > 1) {
+                  Object.assign(ctx, { strokeStyle: '#7554bb', lineWidth: 6 });
+                  strokeLine(replayCorridor.current);
                 }
                 if (fogTrack.current.length > 1) {
                   for (const [color, lineWidth] of [['#FFFCF5', 11], ['#C38738', 6]] as const) {
@@ -281,11 +286,11 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
       }
       const route = drawTeamRoute(area.id);
       if (route) {
-        setClear([route.gcj, ...litPaths]);
+        setClear(view === 'walk' ? litPaths : [route.gcj, ...litPaths]);
         sticker(route.gcj[0], stickerElement('flag', '出发'), '出发');
-        if (view === 'today') {
+        if (view === 'today' || view === 'walk') {
           // 设计图：狗头像放在路线上；两张示例贴纸在雾里
-          sticker(pointAtFraction(route.gcj, 0.62) as LngLat, avatarElement(mascotUrl, '这只狗今天的路线'), '这只狗今天的路线', 'center');
+          if (view === 'today') sticker(pointAtFraction(route.gcj, 0.62) as LngLat, avatarElement(mascotUrl, '这只狗今天的路线'), '这只狗今天的路线', 'center');
           for (const spot of sampleSpots(route.gcj)) sticker(spot.at, stickerElement(spot.kind, spot.label), spot.label);
         }
         setPath(route.gcj);
@@ -323,6 +328,8 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
     return () => { marker.setMap(null); dogMarker.current = null; };
   }, [load, path, showSimulatedDog]);
   useEffect(() => {
+    replayCorridor.current = path && progress !== undefined ? pathUntil(path, progress) : [];
+    redrawFog.current?.();
     if (dogMarker.current && path && progress !== undefined) {
       dogMarker.current.setPosition(pointAtFraction(path, Math.max(0, Math.min(1, progress))));
     }
