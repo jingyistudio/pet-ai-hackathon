@@ -9,6 +9,9 @@ import { requestAmapWalk } from '../lib/amap-walk';
 import { useGeographicMap } from '../lib/geography';
 import type { LngLat } from '../lib/types';
 import { Icon } from './Icon';
+import { mascotUrl } from './bits';
+import { avatarElement, stickerElement } from './amap-stickers';
+import { fogCorridorPx, sampleSpots } from '../lib/map-fog';
 import './amap-walk-map.css';
 
 interface Props {
@@ -57,6 +60,12 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
   const [layerAttempt, setLayerAttempt] = useState(0);
   const [canRetryLayer, setCanRetryLayer] = useState(false);
   const { map: geo } = useGeographicMap();
+  /** 雾层要擦清的路线（GCJ-02）和重画函数 */
+  const clearPaths = useRef<LngLat[][]>([]);
+  const redrawFog = useRef<(() => void) | null>(null);
+  const strokeOnFog = useRef(false);
+  /** 实走轨迹（GCJ-02），在雾层画布上用真蜂蜜色重描，压在路线上面 */
+  const fogTrack = useRef<LngLat[]>([]);
 
   /** 团队 OSM 步道（WGS84）和区域边界，换成高德坐标 */
   const team = useMemo(() => {
@@ -103,6 +112,68 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
               activeMap.addControl?.(new sdk.ToolBar({position: 'RB', offset: [10, 56]}));
             });
           } catch { /* 控件可选 */ }
+          // 「走到才亮」雾层：单独一块画布，铺白雾，沿推荐路线和走过的路线擦出柔边清晰带；平移缩放时重画
+          try {
+            if (sdk.CustomLayer && activeMap.lngLatToContainer && activeMap.add) {
+              const canvas = document.createElement('canvas');
+              canvas.className = 'liuliu-fog';
+              const draw = () => {
+                const w = host.current?.clientWidth ?? 0, h = host.current?.clientHeight ?? 0;
+                const ctx = canvas.getContext('2d');
+                if (!w || !h || !ctx) return;
+                const dpr = window.devicePixelRatio || 1;
+                if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+                  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+                }
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, w, h);
+                if (!clearPaths.current.length) return;
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.fillStyle = 'rgba(247, 249, 244, 0.6)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.globalCompositeOperation = 'destination-out';
+                const width = fogCorridorPx(activeMap.getResolution?.() ?? Number.NaN);
+                Object.assign(ctx, { lineCap: 'round', lineJoin: 'round', lineWidth: width, strokeStyle: '#000', shadowColor: '#000', shadowBlur: width * 0.6 });
+                for (const line of clearPaths.current) {
+                  ctx.beginPath();
+                  line.forEach((point, i) => {
+                    const px = activeMap.lngLatToContainer!(point);
+                    const x = px.x ?? px.getX?.() ?? 0, y = px.y ?? px.getY?.() ?? 0;
+                    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+                  });
+                  ctx.stroke();
+                }
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.shadowBlur = 0;
+                // 底图画布加了调色滤镜，路线在这块不调色的画布上用真深棕重描一遍（散步页不重描，免得盖住实走轨迹）
+                if (!strokeOnFog.current) return;
+                const strokeLine = (line: LngLat[]) => {
+                  ctx.beginPath();
+                  line.forEach((point, i) => {
+                    const px = activeMap.lngLatToContainer!(point);
+                    const x = px.x ?? px.getX?.() ?? 0, y = px.y ?? px.getY?.() ?? 0;
+                    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+                  });
+                  ctx.stroke();
+                };
+                for (const [color, lineWidth] of [['#FFFCF5', 12], ['#4B2E1F', 7]] as const) {
+                  Object.assign(ctx, { strokeStyle: color, lineWidth, lineCap: 'round', lineJoin: 'round' });
+                  for (const line of clearPaths.current) strokeLine(line);
+                }
+                if (fogTrack.current.length > 1) {
+                  for (const [color, lineWidth] of [['#FFFCF5', 11], ['#C38738', 6]] as const) {
+                    Object.assign(ctx, { strokeStyle: color, lineWidth, lineCap: 'round', lineJoin: 'round' });
+                    strokeLine(fogTrack.current);
+                  }
+                }
+              };
+              const fog = new sdk.CustomLayer(canvas, {zIndex: 12, alwaysRender: true, zooms: MAP_ZOOMS});
+              fog.render = draw;
+              activeMap.add(fog);
+              redrawFog.current = draw;
+            }
+          } catch { /* 没有自定义图层时不画雾 */ }
           setLoad({kind: 'ready', sdk, map: activeMap, config});
         };
         failed = () => {
@@ -153,13 +224,25 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
         ...(dashed ? {strokeColor: '#8D8777', strokeWeight: 4, strokeStyle: 'dashed', strokeDasharray: [8, 6]} : {})}));
       return route;
     };
+    const sticker = (position: LngLat, element: HTMLElement, title: string, anchor = 'bottom-center') => {
+      overlays.push(new sdk.Marker({position, content: element, map, anchor, title}));
+    };
+    const focusView = view === 'today' || view === 'detail' || view === 'walk';
+    /** 总览用名称胶囊；单个区域时把找到的地点画成水碗贴纸：走过是「已解锁」，没走过是「走到就解锁」 */
     const showArea = async (item: typeof areas[number], focus: boolean) => {
       const position = await findArea(sdk, item, signal, team.bounds.get(item.id));
       if (!position || signal.aborted) return false;
-      mark(position, item.name);
+      if (focusView) {
+        const lit = litIds?.has(item.id) ?? false;
+        sticker(position, stickerElement('bowl', `${item.name} · ${lit ? '已解锁' : '走到就解锁'}`, lit ? 'lilac' : 'cream'), item.name);
+      } else mark(position, item.name);
       if (focus) map.setZoomAndCenter(16, position, true);
       return true;
     };
+    // 雾里要擦清的路线：今天推荐的这条和走过的路线
+    const setClear = (paths: LngLat[][]) => { clearPaths.current = paths; strokeOnFog.current = true; redrawFog.current?.(); };
+    const litPaths = [...team.routes.entries()].filter(([id]) => litIds?.has(id)).map(([, r]) => r.gcj);
+    setClear(litPaths);
     async function renderArea() {
       if (!area) {
         if (view === 'overview') {
@@ -198,7 +281,13 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
       }
       const route = drawTeamRoute(area.id);
       if (route) {
-        mark(route.gcj[0], '出发', 'liuliu-amap-start');
+        setClear([route.gcj, ...litPaths]);
+        sticker(route.gcj[0], stickerElement('flag', '出发'), '出发');
+        if (view === 'today') {
+          // 设计图：狗头像放在路线上；两张示例贴纸在雾里
+          sticker(pointAtFraction(route.gcj, 0.62) as LngLat, avatarElement(mascotUrl, '这只狗今天的路线'), '这只狗今天的路线', 'center');
+          for (const spot of sampleSpots(route.gcj)) sticker(spot.at, stickerElement(spot.kind, spot.label), spot.label);
+        }
         setPath(route.gcj);
         map.setFitView(overlays, true, [56, 32, 64, 32], 17);
       }
@@ -216,6 +305,8 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
     return () => {
       controller.abort();
       overlays.forEach(overlay => overlay.setMap(null));
+      clearPaths.current = [];
+      redrawFog.current?.();
     };
   }, [load, area, view, layerAttempt, team, litIds]);
 
@@ -257,12 +348,16 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
   useEffect(() => {
     if (load.kind !== 'ready') return;
     if (trackLine.current && track) trackLine.current.setPath?.(track.map(p => wgs84ToGcj02(p) as LngLat));
+    fogTrack.current = track ? track.map(p => wgs84ToGcj02(p) as LngLat) : [];
+    redrawFog.current?.();
     if (liveMarker.current) {
       if (live) {
         const at = wgs84ToGcj02(live) as LngLat;
         liveMarker.current.setPosition(at);
         liveMarker.current.setMap(load.map);
+        // 记录时地图跟着人走：第一下放大到 17 级，之后中心跟随当前位置
         if (track && track.length <= 1) load.map.setZoomAndCenter(17, at, true);
+        else if (track) load.map.setCenter?.(at, true);
       } else liveMarker.current.setMap(null);
     }
   }, [load, track, live]);

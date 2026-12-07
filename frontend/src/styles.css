@@ -223,8 +223,8 @@ body {
 }
 
 .today-map-stage.today-street-map {
-  min-height: 200px;
-  height: min(53dvh, calc(100dvh - 405px));
+  min-height: 320px;
+  height: min(60dvh, calc(100dvh - 330px));
 }
 
 @media (max-width: 379px) {

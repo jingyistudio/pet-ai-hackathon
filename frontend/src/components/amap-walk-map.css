@@ -95,3 +95,50 @@
   border: 3px solid #ffffff;
   box-shadow: 0 0 0 8px rgb(58 123 213 / 0.22), 0 1px 4px rgb(0 0 0 / 0.25);
 }
+
+/* —— 12-07 定稿：高德底图往设计图色调靠（官方「草色青」上加轻滤镜：去黄、提亮、偏薄荷绿） —— */
+.liuliu-amap canvas.amap-layer { filter: saturate(0.62) brightness(1.07) hue-rotate(14deg); }
+.liuliu-fog { pointer-events: none; }
+
+/* 贴纸：白底描边小插画，下方奶白或浅蓝胶囊 */
+.liuliu-sticker { display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
+.liuliu-sticker-art { display: block; line-height: 0; filter: drop-shadow(0 2px 3px rgb(75 46 31 / 0.2)); }
+.liuliu-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fbf9f4;
+  color: #4b2e1f;
+  font: 800 12px/1.4 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(75 46 31 / 0.14);
+}
+.liuliu-pill-lilac { background: #c8d5f2; }
+
+/* 路线上的狗头像：白色圆框 */
+.liuliu-avatar {
+  display: block;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  overflow: hidden;
+  background: #f3f6ef;
+  box-shadow: 0 4px 10px rgb(75 46 31 / 0.22);
+}
+.liuliu-avatar img { width: 100%; height: 130%; object-fit: cover; object-position: center 18%; }
+
+/* 首页：路线卡压在地图下沿，状态说明、比例尺和高德标志挪到卡片上方，不被盖住 */
+.liuliu-amap[data-map-view="today"] .liuliu-amap-info {
+  top: auto;
+  right: auto;
+  left: 8px;
+  bottom: 84px;
+  max-width: 78%;
+  font-size: 11px;
+  opacity: 0.94;
+}
+.liuliu-amap[data-map-view="today"] .amap-logo,
+.liuliu-amap[data-map-view="today"] .amap-copyright { bottom: 66px !important; }
+.liuliu-amap[data-map-view="today"] .amap-scalecontrol { bottom: 110px !important; }
+.liuliu-amap[data-map-view="today"] .amap-toolbar { bottom: 120px !important; }

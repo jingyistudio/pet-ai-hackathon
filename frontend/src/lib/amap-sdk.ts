@@ -12,6 +12,11 @@ interface Overlay {
 export interface StreetMap {
   addControl?(control: unknown): void;
   setLimitBounds?(bounds: unknown): void;
+  setCenter?(position: LngLat, immediately?: boolean): void;
+  add?(layer: unknown): void;
+  lngLatToContainer?(point: LngLat): { x?: number; y?: number; getX?(): number; getY?(): number };
+  /** 当前比例尺，米/像素 */
+  getResolution?(): number;
   on(event: string, handler: () => void): void;
   off(event: string, handler: () => void): void;
   destroy(): void;
@@ -37,6 +42,7 @@ export interface StreetSdk extends Omit<AmapWalkingSdk, 'plugin'> {
     zooms?: [number, number];
   }) => StreetMap;
   Bounds?: new (southWest: LngLat, northEast: LngLat) => unknown;
+  CustomLayer?: new (canvas: HTMLCanvasElement, options: {zIndex: number; alwaysRender: boolean; zooms: [number, number]}) => { render?: () => void };
   Marker: new (options: { position: LngLat; content: HTMLElement; anchor: string; title: string; map: StreetMap }) =>
     Overlay & { setPosition(position: LngLat): void };
   Polyline: new (options: {

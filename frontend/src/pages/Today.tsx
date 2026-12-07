@@ -99,11 +99,11 @@ export function TodayPage() {
             <div className="flex h-full items-center justify-center"><Spinner text="在铺地图…" /></div>
           )}
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-4 pt-4">
-            {lit && (IS_PUBLIC || main) && <span title="本机模拟完成里程占可体验步道总长" className="rounded-full bg-cream px-3 py-2 text-[13px] font-extrabold shadow-[var(--shadow-soft)]">已探索 {lit.exploredPct}% · 模拟</span>}
-            {IS_PUBLIC && route && <span className="rounded-full bg-honey px-4 py-2 text-[14px] font-extrabold shadow-[var(--shadow-soft)]">任务点 {fogTaskCount(route, true)} 个（示例）</span>}
+            {lit && (IS_PUBLIC || main) && <span title="这台设备上走过的推荐步道占可体验步道总长（模拟回放和定位实走都算）" className="rounded-full bg-cream px-4 py-2 text-[14px] font-extrabold shadow-[var(--shadow-soft)]">已探索 {lit.exploredPct}%（示意）</span>}
+            {route && main && <span title="雾里的咖啡杯和宝箱是设计示意，不对应真实店铺或奖励" className="rounded-full bg-honey px-4 py-2 text-[14px] font-extrabold shadow-[var(--shadow-soft)]">任务点 {IS_PUBLIC ? fogTaskCount(route, true) : 2} 个（示例）</span>}
           </div>
         </section>
-        <section className={`today-route-ticket relative z-10 mx-3 ${IS_PUBLIC ? '-mt-20' : 'mt-2'} rounded-[34px] bg-cream px-5 pb-5 pt-5 text-center shadow-[0_10px_30px_rgb(75_46_31/0.12)]`} aria-label="今天推荐">
+        <section className={`today-route-ticket relative z-10 mx-3 -mt-16 rounded-[34px] bg-cream px-5 pb-5 pt-5 text-center shadow-[0_10px_30px_rgb(75_46_31/0.12)]`} aria-label="今天推荐">
           <span className="inline-block rounded-full px-3 py-1 text-[13px] font-black" style={{ background: style.color }} title={style.why}>{profile.name} · {style.name}</span>
           {main ? (
             <>
