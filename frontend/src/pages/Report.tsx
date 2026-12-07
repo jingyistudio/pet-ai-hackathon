@@ -192,7 +192,7 @@ export function ReportPage({ walkId }: { walkId: string }) {
           </>
         )}
       </section>
-      {route && matchingGeometry && profile && <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} petName={profile.name} route={route} startedAt={walk.started_at} />}
+      {shareOpen && route && matchingGeometry && profile && <ShareSheet open onClose={() => setShareOpen(false)} petName={profile.name} route={route} startedAt={walk.started_at} />}
     </>
   );
 }

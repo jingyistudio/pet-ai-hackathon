@@ -16,6 +16,8 @@ import { HoldToTalk } from './today/HoldToTalk';
 import { AlternateCard, RouteCard } from './today/RouteCard';
 import { WhyCard } from './today/WhyCard';
 import { FogMap, fogTaskCount } from '../components/FogMap';
+import { Sheet } from '../components/Sheet';
+import { formatDistance } from '../lib/format';
 import { GeographicMap } from '../components/GeographicMap';
 import { PublicRecords } from '../components/PublicRecords';
 import { WalkConditionsAndExplanation } from '../components/WalkConditionsAndExplanation';
@@ -58,6 +60,7 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
 export function TodayPage() {
   const { profile, filters, outbound, outboundStatus, outboundError, askToday } = useApp();
   const { routes, error: routeError, retry: retryRoutes } = useAllRoutes();
+  const [compareId, setCompareId] = useState<string | null>(null);
   const [askOpen, setAskOpen] = useState(false);
   const [askNote, setAskNote] = useState<string | null>(null);
 
@@ -70,6 +73,9 @@ export function TodayPage() {
   const route = routes?.find((r) => r.id === main?.id);
   const noRecommendation = outboundStatus === 'ready' && !main;
   const alternates = outbound?.routes.filter((r) => r !== main) ?? [];
+  const choices = main ? [main, ...alternates] : [];
+  const compared = choices.find(r => r.id === compareId) ?? main;
+  const comparedGeometry = routes?.find(r => r.id === compared?.id);
   const go = (routeId: string) => navigate({ name: 'walk', routeId });
   const lit = routes ? litState(repo.listWalks(), routes) : null;
   const style = routeStyle(profile);
@@ -113,6 +119,7 @@ export function TodayPage() {
               <button type="button" className="btn-primary mt-4 w-full" onClick={() => go(main.id)}>
                 开始遛 <span aria-hidden="true">→</span>
               </button>
+              <button className="route-compare-link" type="button" aria-haspopup="dialog" onClick={() => setCompareId(main.id)}>{alternates.length ? `比较路线（${choices.length}）` : '查看路线详情'}</button>
             </>
           ) : outboundError || noRecommendation ? (
             <p className="mt-3 text-[15px]" role="status">{outboundError ? '暂时未取到今天的推荐。' : '当前条件下还没有合适路线，可调整下方条件。'}</p>
@@ -169,6 +176,23 @@ export function TodayPage() {
         </div>
         <Disclaimer />
       </div>
+      <Sheet open={compareId !== null && !!compared} title={alternates.length ? '比较路线' : '路线详情'} onClose={() => setCompareId(null)}>
+        {compared && <>
+          {alternates.length > 0 && <div className="route-choices" role="group" aria-label="选一条路线">
+            {choices.map((r, i) => <button type="button" key={r.id} aria-pressed={r.id === compared.id} className="chip" onClick={() => setCompareId(r.id)}>{i === 0 ? '首选' : '备选 ' + i}</button>)}
+          </div>}
+          <div className="route-compare-map" key={compared.id}>
+            {!IS_PUBLIC ? <GeographicMap view="detail" routeId={compared.id} expectedVersion={comparedGeometry?.geometry_version} /> :
+              comparedGeometry ? <FogMap routes={[comparedGeometry]} litIds={lit?.litIds ?? new Set()} focusId={compared.id} mode="focus" /> :
+              <p role="status">路线图暂未就绪</p>}
+          </div>
+          <div aria-live="polite" className="route-compare-copy"><h3>{compared.name}</h3>
+            <b>{formatDistance(compared.distance_m)} · 约 {compared.duration_min} 分钟</b><p>{compared.why}</p>
+          </div>
+          <Notices notices={compared.notices} />
+          <button type="button" className="btn-primary mt-3 w-full" onClick={() => go(compared.id)}>选这条，开始遛</button>
+        </>}
+      </Sheet>
       <AskSheet open={askOpen} onClose={() => setAskOpen(false)} note={askNote} />
     </>
   );

@@ -312,3 +312,12 @@ body {
     to { opacity: 1; transform: none; }
   }
 }
+
+.route-compare-link { min-height: 44px; padding-inline: 14px; color: var(--color-ink-2); font-size: 14px; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+.route-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.route-choices .chip { border: 1px solid var(--color-sand); }
+.route-compare-map { height: clamp(150px, 27dvh, 240px); overflow: hidden; border-radius: 18px; background: var(--color-map); }
+.route-compare-copy { padding: 14px 2px 6px; }
+.route-compare-copy h3 { font-size: 20px; font-weight: 850; overflow-wrap: anywhere; }
+.route-compare-copy b { display: block; margin-block: 4px; font-variant-numeric: tabular-nums; }
+.route-compare-copy p { font-size: 14px; line-height: 1.55; color: var(--color-ink-2); }

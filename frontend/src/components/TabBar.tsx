@@ -1,4 +1,4 @@
-/** 底部导航（照 12-07 定稿）：悬浮的奶白圆角条，四个图标，不写字；读屏用 aria-label。 */
+/** 底部导航（照 12-07 定稿）：悬浮的奶白圆角条，图标与文字并排提供导航语义。 */
 import { hrefOf, type Route } from '../lib/router';
 import { Icon, type IconName } from './Icon';
 
@@ -22,9 +22,10 @@ export function TabBar({ current }: { current: Route['name'] }) {
               aria-label={t.label}
               title={t.label}
               aria-current={active ? 'page' : undefined}
-              className={`flex size-14 items-center justify-center rounded-full transition-colors ${active ? 'bg-btn text-ink' : 'text-ink'}`}
+              className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 transition-colors ${active ? 'bg-btn text-ink' : 'text-ink'}`}
             >
-              <Icon name={t.icon} size={26} strokeWidth={2.2} />
+              <Icon name={t.icon} size={21} strokeWidth={2.2} />
+              <span className="text-[11px] font-bold leading-tight">{t.label}</span>
             </a>
           );
         })}
