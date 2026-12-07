@@ -3,7 +3,6 @@
  * 点卡片「停一下」暂停，方便讲解。走完点「看战报」。整段是模拟，不用真实定位。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { createPlayback, dismissCard, progressOf, tick, togglePause, type PlaybackState } from '../../../shared/walk/playback.js';
 import { Icon } from '../components/Icon';
 import { Badge, Notices, PageHeader, Spinner } from '../components/bits';
@@ -112,6 +111,8 @@ export function WalkPage({ routeId }: { routeId: string }) {
   const active = departure.cards.find((c) => c.id === state.activeCardId) ?? null;
   const seen = departure.cards.filter((c) => state.shownIds.includes(c.id) && c.id !== state.activeCardId);
   const walked = progressOf(state) * route.distance_m;
+  const nextEvent = departure.cards.filter(c => !state.shownIds.includes(c.id) && c.trigger_at_m >= walked)
+    .reduce<(typeof departure.cards)[number] | undefined>((first, c) => !first || c.trigger_at_m < first.trigger_at_m ? c : first, undefined);
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -121,7 +122,8 @@ export function WalkPage({ routeId }: { routeId: string }) {
         <RouteMap route={route} progress={progressOf(state)} markers={markers} height={300} />
         <div className="flex items-center justify-between gap-2 px-4 py-2.5">
           <div>
-            <p className="text-[15px] font-black">{route.name}</p>
+            <p className="text-[12px] font-bold text-ink-3">{route.name}</p>
+            <p className="text-[18px] font-black">{active?.title ?? (nextEvent ? '下一站 · ' + nextEvent.title : state.done ? '抵达终点' : '前往终点')}</p>
             <p className="text-[13px] font-bold tabular-nums text-ink-2">
               模拟进度 {formatDistance(walked)} / {formatDistance(route.distance_m)}
               {route.path_source === 'sketch' && ' · 路线形状为示意'}
@@ -147,34 +149,27 @@ export function WalkPage({ routeId }: { routeId: string }) {
         {state.done && <div className="h-44" aria-hidden="true" />}
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-4" aria-live="polite">
-        <AnimatePresence>
+
           {state.done && (
-            <motion.div key="done" className="card pointer-events-auto p-5 text-center" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="walk-action-panel card pointer-events-auto p-5 text-center">
               <p className="text-[22px] font-black">这段走完啦</p>
               <p className="mt-1 text-[14px] font-bold text-ink-2">路上遇到 {state.shownIds.length} 件事</p>
               <button type="button" className="btn-primary mt-4 w-full" onClick={finish}>
                 看战报
               </button>
-            </motion.div>
+            </div>
           )}
           {active && (
-            <motion.div
-              key={active.id}
-              className="pointer-events-auto"
-              initial={{ y: 140, opacity: 0, rotate: -2 }}
-              animate={{ y: 0, opacity: 1, rotate: 0 }}
-              exit={{ y: 60, opacity: 0, scale: 0.92 }}
-              transition={{ type: 'spring', damping: 22, stiffness: 260 }}
-            >
+            <div key={active.id} className="walk-action-panel pointer-events-auto">
               <EventCardView
                 card={active}
                 paused={state.paused}
                 onToggle={() => setState((s) => (s ? togglePause(s) : s))}
                 onDismiss={() => setState((s) => (s ? dismissCard(s) : s))}
               />
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+
       </div>
     </div>
   );

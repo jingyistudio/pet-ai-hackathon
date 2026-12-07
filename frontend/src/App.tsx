@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { Shell } from './components/Shell';
 import { TabBar } from './components/TabBar';
 import { AppStateProvider, useApp } from './lib/state';
@@ -51,19 +51,10 @@ function Screens() {
   if (!route || blocked) return null;
   return (
     <>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.main
-          key={hrefOf(route)}
-          className="flex min-h-0 flex-1 flex-col"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-        >
-          <Page route={route} />
-          {TAB_PAGES.includes(route.name) && <div className="h-[92px] shrink-0" aria-hidden="true" />}
-        </motion.main>
-      </AnimatePresence>
+      <main key={hrefOf(route)} className="walk-screen flex min-h-0 flex-1 flex-col">
+        <Page route={route} />
+        {TAB_PAGES.includes(route.name) && <div className="h-[92px] shrink-0" aria-hidden="true" />}
+      </main>
       {TAB_PAGES.includes(route.name) && <TabBar current={route.name} />}
     </>
   );

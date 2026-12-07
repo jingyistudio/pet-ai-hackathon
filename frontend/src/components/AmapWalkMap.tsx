@@ -294,11 +294,11 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
           for (const spot of sampleSpots(route.gcj)) sticker(spot.at, stickerElement(spot.kind, spot.label), spot.label);
         }
         setPath(route.gcj);
-        map.setFitView(overlays, true, [56, 32, 64, 32], 17);
+        map.setFitView(overlays, true, [56, 64, 64, 64], 17);
       }
       const found = await showArea(area, !route);
       if (signal.aborted) return;
-      if (route) map.setFitView(overlays, true, [56, 32, 64, 32], 17);
+      if (route) map.setFitView(overlays, true, [56, 64, 64, 64], 17);
       const teamText = route ? `${area.name} · 团队步道 ${metres(route.lengthM)}（OSM，已转高德坐标）${found ? '' : ' · 地点检索未命中'}${route.eligible ? '' : ' · 仅供查看'}` : '';
       const placeText = found ? '区域地图 · 步行线待核' : '良渚区域 · 暂未找到该地点';
       setDetail(walkFailed ? '步行规划暂不可用' + (route ? ' · 改显示' + teamText : '') : route ? teamText : placeText);
@@ -327,9 +327,13 @@ export function AmapWalkMap({ view, routeId, height, progress, offlinePreview, l
     dogMarker.current = marker;
     return () => { marker.setMap(null); dogMarker.current = null; };
   }, [load, path, showSimulatedDog]);
+  // Advance the cleared area in small steps while the avatar keeps its smooth playback.
+  const revealStep = progress === undefined ? undefined : Math.floor(progress * 200) / 200;
   useEffect(() => {
-    replayCorridor.current = path && progress !== undefined ? pathUntil(path, progress) : [];
+    replayCorridor.current = path && revealStep !== undefined ? pathUntil(path, revealStep) : [];
     redrawFog.current?.();
+  }, [path, revealStep]);
+  useEffect(() => {
     if (dogMarker.current && path && progress !== undefined) {
       dogMarker.current.setPosition(pointAtFraction(path, Math.max(0, Math.min(1, progress))));
     }

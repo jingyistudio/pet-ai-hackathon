@@ -304,3 +304,11 @@ body {
 .local-pet-card button[aria-expanded=true] { color: #32543c; background: #e3efdf; }
 .merchant-ticket { border: 1px solid #e4d6b8; }
 .merchant-ticket [role=status] { border: 1px dashed #c9ac74; background: #fff3d6; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .walk-screen, .walk-action-panel { animation: walk-panel-enter 180ms var(--ease-out-soft); }
+  @keyframes walk-panel-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
