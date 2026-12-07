@@ -10,6 +10,7 @@ import { QuizPage } from './pages/Quiz';
 import { PersonaPage } from './pages/Persona';
 import { TodayPage } from './pages/Today';
 import { MapPage } from './pages/MapPage';
+import { BoardPage } from './pages/Board';
 import { MerchantConceptPage, VisitConceptPage } from './pages/Concepts';
 import { WalkPage } from './pages/Walk';
 import { ReportPage } from './pages/Report';
@@ -29,6 +30,7 @@ function Page({ route }: { route: Route }) {
     case 'persona': return <PersonaPage />;
     case 'today': return <TodayPage />;
     case 'map': return <MapPage />;
+    case 'board': return <BoardPage />;
     case 'visit': return <VisitConceptPage />;
     case 'merchant': return <MerchantConceptPage />;
     case 'walk': return <WalkPage routeId={route.routeId} />;

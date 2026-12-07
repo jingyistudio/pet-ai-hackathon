@@ -94,33 +94,34 @@ function IllustratedFogMap({ routes, litIds, focusId, mode, samples = false, wid
         const lit = litIds.has(r.id);
         const dash = lit || (featured && mode === 'focus') ? undefined : featured ? '7 7' : '2 7';
         return <g key={r.id} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {(featured || lit) && <path d={d} stroke="#FFFEF8" strokeWidth={mode === 'focus' ? 12 : 8} />}
-          <path d={d} stroke={featured || lit ? '#4B2E1F' : '#9D8C7D'} strokeWidth={mode === 'focus' ? 6 : featured || lit ? 4 : 3} strokeDasharray={dash} />
+          {(featured || lit) && <path d={d} stroke="#FFFFFF" strokeWidth={mode === 'focus' ? 11.5 : 8} />}
+          <path d={d} stroke={featured || lit ? '#7B5CE0' : '#9D8C7D'} strokeWidth={mode === 'focus' ? 6 : featured || lit ? 4.2 : 3} strokeDasharray={dash} />
         </g>;
       })}
 
       {pins.map(({ key, name, lit, pos: [x, y] }) => {
-        const status = lit ? '已解锁' : '走到就解锁';
+        const status = lit ? '水碗 · 已解锁' : '水碗 · 待探索';
         const sticker = mode === 'focus' || lit;
         return <g key={key}>
           <title>{name} · {status}</title>
           {sticker ? <BowlSticker x={x} y={y} /> : <circle cx={x} cy={y} r="5" fill="#FBF9F4" stroke="#79695C" strokeWidth="2" />}
-          <Pill x={x} y={y + (sticker ? 21 : 9)} text={mode === 'focus' ? status : name} tone={lit ? 'lilac' : 'white'} maxWidth={width} />
+          <Pill x={x} y={y + (sticker ? 22 : 9)} text={mode === 'focus' ? status : name} tone={lit ? 'unlocked' : 'white'} maxWidth={width} />
         </g>;
       })}
 
       {samples && focus && <>
         <CupSticker x={cup[0]} y={cup[1]} />
-        <Pill x={cup[0]} y={cup[1] + 23} text="雾里 · 示例" maxWidth={width} />
+        <Pill x={cup[0]} y={cup[1] + 23} text="咖啡馆 · 待探索" maxWidth={width} />
         <ChestSticker x={chest[0]} y={chest[1]} />
-        <Pill x={chest[0]} y={chest[1] + 23} text="走到才亮 · 示例" maxWidth={width} />
+        <Pill x={chest[0]} y={chest[1] + 23} text="宝箱 · 待探索" maxWidth={width} />
       </>}
       {flag && <g>
         <FlagSticker x={flag[0]} y={flag[1]} />
-        <Pill x={flag[0]} y={flag[1] + 5} text="出发" maxWidth={width} />
+        <Pill x={flag[0]} y={flag[1] + 5} text="出发" tone="violet" maxWidth={width} />
       </g>}
       {dog && <g transform={`translate(${dog[0]} ${dog[1]})`} className="map-sticker">
-        <circle r="25" fill="white" />
+        <circle r="29" fill="#7B5CE0" opacity="0.2" />
+        <circle r="24" fill="white" />
         <g clipPath={`url(#dog-${uid})`}>
           <circle r="20" fill="#F5E8D9" />
           <image href={dogAvatar} x="-25" y="-18" width="50" height="67" />

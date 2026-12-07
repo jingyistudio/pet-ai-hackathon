@@ -1,6 +1,8 @@
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pathUntil, pointAtFraction } from '../../../shared/walk/playback.js';
-import dog from '../assets/design/dog-short.webp';
+import mascot from '../assets/mascot-v1-720.jpg';
+import { ExplorationVeil } from './ExplorationVeil';
+import { BowlSticker, ChestSticker, CupSticker, FlagSticker, Pill } from './MapArt';
 import { sharedOutline, useGeographicMap, type Geometry, type MapFeature } from '../lib/geography';
 import { AmapWalkMap } from './AmapWalkMap';
 import type { LngLat } from '../lib/types';
@@ -130,35 +132,96 @@ function Scene({ features, routeId, view, litIds, width, height, progress, trimM
   const animated = active && progress !== undefined;
   const trail = animated ? pathUntil(active.geometry.coordinates, progress) : null;
   const position = animated ? project(pointAtFraction(active.geometry.coordinates, progress)) : null;
-  const start = active && routeId && view === 'today' ? project(active.geometry.coordinates[0]) : null;
+  const start = active && routeId && (view === 'today' || view === 'walk') ? project(active.geometry.coordinates[0]) : null;
+  const bowlPt = active && routeId && (view === 'today' || view === 'walk') ? project(pointAtFraction(active.geometry.coordinates, 0.44)) : null;
+  const showVeil = view === 'walk' || view === 'overview' || view === 'today';
+  const corridors = showVeil ? [
+    ...routes.filter(({ feature }) => litIds?.has(feature.properties.route_id!) || ((view === 'today' || view === 'overview') && feature.properties.route_id === routeId)).map(({ path }) => drawLine(path.map(project))),
+    ...(trail && trail.length > 1 ? [drawLine(trail.map(project))] : []),
+    ...(track && track.length > 1 ? [drawLine(track.map(project))] : []),
+  ] : [];
   return <>
     <svg viewBox={`0 0 ${width} ${height}`} className="block h-full w-full"
       aria-label={view === 'share' ? '裁剪后的公开路网轮廓' : view === 'walk' ? '公开地图上的模拟散步进度' : '良渚公开地理数据地图'} role="img"
       data-map-source="openstreetmap" data-map-view={view}>
-      <rect width={width} height={height} fill={view === 'share' ? '#F8F6EF' : '#F1F4E9'} />
+      <rect width={width} height={height} fill={view === 'share' ? '#EAF2E2' : '#EEF3E7'} />
+      {view === 'share' && (
+        <g aria-hidden="true" opacity="0.72">
+          <circle cx={width * 0.16} cy={height * 0.24} r={width * 0.24} fill="#D5E8C8" />
+          <circle cx={width * 0.84} cy={height * 0.78} r={width * 0.26} fill="#C7E4E8" />
+          <path d={`M0 ${height * 0.74} Q ${width * 0.35} ${height * 0.58} ${width * 0.62} ${height * 0.76} T ${width} ${height * 0.62}`} fill="none" stroke="#FFFDF5" strokeWidth="6" strokeLinecap="round" opacity="0.65" />
+          <path d={`M${width * 0.18} 0 Q ${width * 0.28} ${height * 0.45} ${width * 0.12} ${height}`} fill="none" stroke="#FFFDF5" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
+        </g>
+      )}
       <Basemap features={context} project={project} width={width} height={height} showNames={view !== 'detail' && view !== 'share'} />
+      {(showVeil || view === 'share') && (
+        <ExplorationVeil
+          width={width}
+          height={height}
+          corridors={view === 'share' ? routes.map(({ path }) => drawLine(path.map(project))) : corridors}
+          opacity={view === 'share' ? 0.44 : view === 'overview' ? 0.36 : 0.58}
+        />
+      )}
       {routes.map(({ feature: f, path }) => {
         const id = f.properties.route_id!;
         const selected = view !== 'overview' || id === routeId || litIds?.has(id);
         const d = drawLine(path.map(project));
+        const routeStroke = view === 'share'
+          ? '#7B5CE0'
+          : selected
+            ? (litIds?.has(id) || view === 'today' ? '#7B5CE0' : palette.route)
+            : '#9A9486';
         return <g key={id} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={d} stroke="#FFFCF5" strokeWidth={view === 'overview' ? 6.5 : 8.5} />
+          {view === 'share' && <path d={d} stroke="#7B5CE0" strokeWidth="18" opacity="0.18" />}
+          <path d={d} stroke="#FFFCF5" strokeWidth={view === 'overview' ? 7 : view === 'share' ? 11 : 9} />
           <path data-layer="route" data-route-id={id} data-osm-id={view === 'share' ? undefined : f.properties.osm_way_ids?.join(',') ?? f.properties.osm_id}
-            d={d} stroke={selected ? palette.route : '#8D8777'} strokeWidth={view === 'overview' ? 3.2 : 4.2}
-            strokeDasharray={view === 'overview' && !litIds?.has(id) ? '5 4' : undefined} />
+            d={d} stroke={routeStroke} strokeWidth={view === 'overview' ? 3.4 : view === 'share' ? 6 : 4.5}
+            strokeDasharray={view === 'overview' && !litIds?.has(id) ? '6 5' : view === 'walk' ? '6 6' : undefined} />
         </g>;
       })}
-      {track && track.length > 1 && view !== 'share' && <path data-layer="own-track" d={drawLine(track.map(project))} fill="none" stroke="#C38738" strokeWidth="5" strokeDasharray="1 0" strokeLinecap="round" strokeLinejoin="round"><title>定位记录的实走轨迹（只存本机）</title></path>}
+      {view === 'share' && routes[0] && (() => {
+        const pts = routes[0].path.map(project);
+        const mid = pts[Math.floor(pts.length * 0.5)];
+        const head = pts[0];
+        const tail = pts[pts.length - 1];
+        return (
+          <g aria-hidden="true">
+            {head && <FlagSticker x={head[0]} y={head[1]} />}
+            {mid && <BowlSticker x={mid[0]} y={mid[1]} />}
+            {tail && <ChestSticker x={tail[0]} y={tail[1]} />}
+          </g>
+        );
+      })()}
+      {track && track.length > 1 && view !== 'share' && <path data-layer="own-track" d={drawLine(track.map(project))} fill="none" stroke="#7B5CE0" strokeWidth="5.5" strokeDasharray="1 0" strokeLinecap="round" strokeLinejoin="round"><title>定位记录的实走轨迹（只存本机）</title></path>}
       {live && view !== 'share' && (() => { const [x, y] = project(live); return <circle data-layer="live" cx={x} cy={y} r="7" fill="#3A7BD5" stroke="#FFFFFF" strokeWidth="3"><title>当前定位</title></circle>; })()}
-      {trail && <path d={drawLine(trail.map(project))} fill="none" stroke="#C38738" strokeWidth="5.8" strokeLinecap="round" strokeLinejoin="round" />}
-      {start && <g transform={`translate(${start[0]} ${start[1]})`}>
-        <circle r="5" fill={palette.route} stroke="#FFFCF5" strokeWidth="2.5" />
-        <path d="M0 -5v-19q5 -4 9 -1t10 0l-3 7q-3 2 -8 0t-8 1" fill="#FFE9A8" stroke={palette.route} strokeWidth="1.7" strokeLinejoin="round" />
+      {trail && trail.length > 1 && <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={drawLine(trail.map(project))} stroke="#FFFFFF" strokeWidth="10.5" />
+        <path d={drawLine(trail.map(project))} stroke="#7B5CE0" strokeWidth="6" />
+      </g>}
+      {(view === 'today' || view === 'walk') && active && <>
+        <g opacity={progress && progress > 0.55 ? 1 : 0.78}>
+          <CupSticker x={width * 0.80} y={height * 0.34} />
+          <Pill x={width * 0.80} y={height * 0.34 + 22} text={progress && progress > 0.55 ? '咖啡馆 · 已解锁' : '咖啡馆 · 待探索'} tone={progress && progress > 0.55 ? 'unlocked' : 'white'} maxWidth={width} />
+        </g>
+        <g opacity={progress && progress > 0.9 ? 1 : 0.78}>
+          <ChestSticker x={width * 0.22} y={height * 0.62} />
+          <Pill x={width * 0.22} y={height * 0.62 + 22} text={progress && progress > 0.9 ? '宝箱 · 已解锁' : '宝箱 · 待探索'} tone={progress && progress > 0.9 ? 'unlocked' : 'white'} maxWidth={width} />
+        </g>
+      </>}
+      {bowlPt && <g>
+        <BowlSticker x={bowlPt[0]} y={bowlPt[1]} />
+        <Pill x={bowlPt[0]} y={bowlPt[1] + 22} text="水碗 · 已解锁" tone="unlocked" maxWidth={width} />
+      </g>}
+      {start && <g>
+        <FlagSticker x={start[0]} y={start[1]} />
+        <Pill x={start[0]} y={start[1] + 5} text="出发" tone="violet" maxWidth={width} />
       </g>}
       {position && <g transform={`translate(${position[0]} ${position[1]})`} data-layer="simulated-progress">
-        <title>模拟进度</title><circle r="16.5" fill="#FFF9ED" stroke="#6B513A" strokeWidth="1.5" />
-        <clipPath id={'cursor' + uid}><circle r="14" /></clipPath>
-        <image href={dog} x="-16" y="-12" width="32" height="42" clipPath={'url(#cursor' + uid + ')'} />
+        <title>模拟进度</title>
+        <circle r="27" fill="#7B5CE0" opacity="0.2" />
+        <circle r="22" fill="#FFFFFF" stroke="#E8E2FB" strokeWidth="1.5" />
+        <clipPath id={'cursor' + uid}><circle r="18.5" /></clipPath>
+        <image href={mascot} x="-19" y="-19" width="38" height="38" preserveAspectRatio="xMidYMid slice" clipPath={'url(#cursor' + uid + ')'} />
       </g>}
     </svg>
     {!routes.length && view !== 'today' && <p className="absolute bottom-12 left-3 rounded-xl bg-cream px-3 py-2 text-[13px] font-bold shadow-sm">公开底图 · 暂无已核对的步行线</p>}

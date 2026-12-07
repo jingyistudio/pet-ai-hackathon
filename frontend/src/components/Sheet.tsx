@@ -24,7 +24,7 @@ export function Sheet({ open, title, onClose, children, tall = false }: SheetPro
   return (
     <AnimatePresence>
       {open && (
-        <div className="absolute inset-0 z-40 flex flex-col justify-end">
+        <div className="absolute inset-0 z-40 flex flex-col justify-end overflow-hidden">
           <motion.button
             type="button"
             aria-label="关闭"
@@ -33,6 +33,7 @@ export function Sheet({ open, title, onClose, children, tall = false }: SheetPro
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
           />
           <motion.div
             ref={panel}
@@ -43,7 +44,7 @@ export function Sheet({ open, title, onClose, children, tall = false }: SheetPro
             className={`relative flex flex-col rounded-t-[28px] bg-cream-2 shadow-2xl outline-none ${tall ? 'h-[88%]' : 'max-h-[88%]'}`}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
-            exit={{ y: '100%' }}
+            exit={{ y: '100%', transition: { duration: 0.16 } }}
             transition={{ type: 'spring', damping: 30, stiffness: 320 }}
           >
             <div className="flex items-center justify-between px-5 pb-2 pt-4">

@@ -8,6 +8,7 @@ export type Route =
   | { name: 'persona' }
   | { name: 'today' }
   | { name: 'map' }
+  | { name: 'board' }
   | { name: 'visit' }
   | { name: 'merchant' }
   | { name: 'walk'; routeId: string }
@@ -16,7 +17,7 @@ export type Route =
   | { name: 'me' }
   | { name: 'about' };
 
-const SIMPLE = ['start', 'profile', 'quiz', 'persona', 'today', 'map', 'visit', 'merchant', 'trips', 'me', 'about'] as const;
+const SIMPLE = ['start', 'profile', 'quiz', 'persona', 'today', 'map', 'board', 'visit', 'merchant', 'trips', 'me', 'about'] as const;
 const ID = /^[A-Za-z0-9_]{1,64}$/;
 
 export function parseHash(hash: string): Route | null {
