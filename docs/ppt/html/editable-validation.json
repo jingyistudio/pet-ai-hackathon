@@ -1,0 +1,29 @@
+{
+  "pages": 14,
+  "nativeTextLayers": 295,
+  "editText": true,
+  "changeFontSize": true,
+  "autoSaveAndReload": true,
+  "liveEightPageMode": true,
+  "downloadPreservesChanges": true,
+  "exportHasIndependentSaveKey": true,
+  "cleanModeWithoutEditable": true,
+  "arrowAndSpaceAfterButtonFocus": true,
+  "legacyEditsPreservedWithTargetedSourcePatches": true,
+  "mainScenesOnPages": [
+    1,
+    7,
+    8,
+    11
+  ],
+  "fivePostersHaveStandardImageSources": true,
+  "legacyImageVariablesMigrated": true,
+  "saveDataUnderFiveMB": true,
+  "merchantPhoneInMain": true,
+  "visitorPhoneInMain": true,
+  "nativePhoneCopyEditableAndPersists": true,
+  "unmodifiedPagesEditsPreservedFromV3": true,
+  "marketYearNo2024": true,
+  "browserUiVerified": false,
+  "domErrors": []
+}

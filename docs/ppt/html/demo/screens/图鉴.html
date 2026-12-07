@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>性格图鉴 · 宠物小号</title>
+<style>
+:root{--bg:#A6AB7C;--card:#F5F1EA;--light:#FAF7F2;--soft:#E9E3D6;--ink:#5B3220;--sub:#6B4430;--muted:#8A6F5C;--action:#C9CBF7;--line:rgba(91,50,32,.18);--gray:#E7E5E2}*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}.app{width:min(100%,390px);min-height:100dvh;margin:auto;padding:18px 16px 30px}.top{display:flex;justify-content:space-between;align-items:center;min-height:42px;font-size:13px;font-weight:800;letter-spacing:.08em}.sample{border:1px solid var(--ink);border-radius:99px;padding:5px 9px;font-size:11px}.intro{margin:18px 0 20px;padding:24px 22px;border-radius:30px 27px 33px 26px;background:var(--card)}.eyebrow{font-size:12px;font-weight:800;color:var(--muted)}h1{margin:7px 0 8px;font-size:31px;line-height:1.2}p{margin:0;line-height:1.55}.intro p{font-size:13px;color:var(--sub)}.legend{display:flex;gap:15px;margin:0 4px 12px;font-size:11px;font-weight:800}.dot{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:var(--action)}.dot.off{background:#AAA7A3}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.type{position:relative;min-height:139px;width:100%;padding:16px 14px;text-align:left;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 0 rgba(91,50,32,.08)}.type.unmet{background:var(--gray);color:#77716C;box-shadow:none}.type.unmet .mark{background:#D0CECA;color:#77716C}.mark{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:34px;padding:0 7px;border-radius:11px;background:var(--action);color:var(--ink);font-size:12px;font-weight:900;letter-spacing:.04em}.type strong{display:block;margin-top:16px;font-size:17px;line-height:1.3}.type small{display:block;margin-top:6px;font-size:11px;font-weight:750}.type:focus-visible,.close:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.footer{margin-top:23px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;line-height:1.55;color:var(--sub)}dialog{width:min(calc(100vw - 32px),358px);max-height:calc(100dvh - 40px);padding:0;border:0;border-radius:26px;background:var(--light);color:var(--ink);box-shadow:0 20px 60px rgba(40,30,18,.28)}dialog::backdrop{background:rgba(39,39,29,.48)}.dialog-body{padding:24px}.dialog-top{display:flex;justify-content:space-between;align-items:start}.dialog-top h2{margin:13px 0 8px;font-size:25px}.dialog-body p{font-size:15px}.dialog-note{margin-top:15px!important;color:var(--sub);font-size:12px!important}.close{width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:21px;cursor:pointer}
+</style>
+</head>
+<body>
+<main class="app"><div class="top"><span>宠物小号 · 性格图鉴</span><span class="sample">全部模拟</span></div>
+<section class="intro"><div class="eyebrow">8 种性格，点开看看</div><h1>遇见不同的小狗</h1><p>已遇到的类型点亮，其他类型暂时灰着。所有相遇状态都是演示数据。</p></section>
+<div class="legend" aria-label="图鉴状态"><span><i class="dot"></i>已遇到 · 模拟</span><span><i class="dot off"></i>未遇到 · 模拟</span></div>
+<section class="grid" id="grid" aria-label="8 种模拟性格类型"></section>
+<footer class="footer">性格描述仅为趣味示例，不代表对真实宠物行为的判断。</footer></main>
+<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-body"><div class="dialog-top"><span class="mark" id="detail-code"></span><button class="close" id="close" type="button" aria-label="关闭详情">×</button></div><h2 id="detail-title"></h2><p id="detail-description"></p><p class="dialog-note" id="detail-status"></p></div></dialog>
+<script>
+// 页面内示例对象。接入时可用 mock/ 的同结构 JSON 替换；不读取或保存用户信息。
+const typeData=[
+ {code:'ENFP',name:'社交小太阳',met:true,description:'爱和熟悉的狗友打招呼，散步时总想多看看热闹。'},
+ {code:'INFJ',name:'温柔守护者',met:true,description:'喜欢安静地陪伴，面对新朋友会先观察一会儿。'},
+ {code:'ESTP',name:'拆家冒险家',met:false,description:'对新鲜路线很好奇，总想走近看看有什么变化。'},
+ {code:'ISFJ',name:'暖心管家',met:true,description:'习惯熟悉的节奏，和信任的人一起走最安心。'},
+ {code:'ENTP',name:'鬼点子大王',met:false,description:'遇到新气味会停下来研究，散步总有自己的主意。'},
+ {code:'INFP',name:'敏感小诗人',met:false,description:'偏爱安静角落，给它一点时间就能慢慢放松。'},
+ {code:'ENFJ',name:'团宠领袖',met:false,description:'见到熟悉的伙伴会很开心，也愿意跟着大家行动。'},
+ {code:'ISTP',name:'高冷酷盖',met:false,description:'喜欢自己探索周围，保持一点距离也很自在。'}
+];
+const grid=document.getElementById('grid'),dialog=document.getElementById('detail');
+for(const item of typeData){const button=document.createElement('button');button.type='button';button.className=`type ${item.met?'':'unmet'}`;button.dataset.code=item.code;const mark=document.createElement('span');mark.className='mark';mark.textContent=item.code;const name=document.createElement('strong');name.textContent=item.name;const status=document.createElement('small');status.textContent=item.met?'已遇到 · 模拟':'未遇到 · 模拟';button.append(mark,name,status);grid.append(button)}
+grid.addEventListener('click',event=>{const button=event.target.closest('button[data-code]');if(!button)return;const item=typeData.find(row=>row.code===button.dataset.code);document.getElementById('detail-code').textContent=item.code;document.getElementById('detail-title').textContent=item.name;document.getElementById('detail-description').textContent=item.description;document.getElementById('detail-status').textContent=`${item.met?'已遇到':'未遇到'} · 全部模拟 · 趣味性格描述`;dialog.showModal()});document.getElementById('close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+</script>
+</body>
+</html>
