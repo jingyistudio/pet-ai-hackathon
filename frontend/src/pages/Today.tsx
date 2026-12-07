@@ -13,7 +13,7 @@ import { useApp, type Filters } from '../lib/state';
 import { AskSheet } from './today/AskSheet';
 import { FactList } from './today/FactList';
 import { HoldToTalk } from './today/HoldToTalk';
-import { AlternateCard, RouteCard } from './today/RouteCard';
+import { AlternateCard, RouteCard, RoutePreviewMap } from './today/RouteCard';
 import { WhyCard } from './today/WhyCard';
 import { FogMap, fogTaskCount } from '../components/FogMap';
 import { Sheet } from '../components/Sheet';
@@ -181,10 +181,10 @@ export function TodayPage() {
           {alternates.length > 0 && <div className="route-choices" role="group" aria-label="选一条路线">
             {choices.map((r, i) => <button type="button" key={r.id} aria-pressed={r.id === compared.id} className="chip" onClick={() => setCompareId(r.id)}>{i === 0 ? '首选' : '备选 ' + i}</button>)}
           </div>}
-          <div className="route-compare-map" key={compared.id}>
-            {!IS_PUBLIC ? <GeographicMap view="detail" routeId={compared.id} expectedVersion={comparedGeometry?.geometry_version} /> :
-              comparedGeometry ? <FogMap routes={[comparedGeometry]} litIds={lit?.litIds ?? new Set()} focusId={compared.id} mode="focus" /> :
-              <p role="status">路线图暂未就绪</p>}
+          <div key={compared.id} className="card overflow-hidden">
+            {comparedGeometry ? <RoutePreviewMap detail={comparedGeometry} /> :
+              routeError ? <button type="button" className="btn-ghost" onClick={retryRoutes}>重新读取路线图</button> :
+              <Spinner text="在铺地图…" />}
           </div>
           <div aria-live="polite" className="route-compare-copy"><h3>{compared.name}</h3>
             <b>{formatDistance(compared.distance_m)} · 约 {compared.duration_min} 分钟</b><p>{compared.why}</p>

@@ -33,16 +33,22 @@ function Tag({ icon, text }: { icon: 'water' | 'bench'; text: string }) {
   );
 }
 
+export function RoutePreviewMap({ detail }: { detail?: RouteDetail | null }) {
+  return (
+    <div className="relative bg-cream-2">
+      {detail ? <RouteMap route={detail} compact height={170} /> : <div className="h-[146px] animate-pulse bg-sand/60" />}
+      {detail?.path_source === 'sketch' && (
+        <span className="absolute bottom-2 left-3 rounded-full bg-cream/90 px-2 py-0.5 text-[11px] font-extrabold text-ink-2">路线形状为示意</span>
+      )}
+    </div>
+  );
+}
+
 export function RouteCard({ route, onGo }: { route: RouteSummary; onGo: () => void }) {
   const detail = useRouteDetail(route.id);
   return (
     <article className="card overflow-hidden">
-      <div className="relative bg-cream-2">
-        {detail ? <RouteMap route={detail} compact height={170} /> : <div className="h-[146px] animate-pulse bg-sand/60" />}
-        {detail?.path_source === 'sketch' && (
-          <span className="absolute bottom-2 left-3 rounded-full bg-cream/90 px-2 py-0.5 text-[11px] font-extrabold text-ink-2">路线形状为示意</span>
-        )}
-      </div>
+      <RoutePreviewMap detail={detail} />
       <div className="px-5 pb-5 pt-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-[20px] font-black leading-tight">{route.name}</h3>
