@@ -14,6 +14,15 @@ import { AskSheet } from './today/AskSheet';
 import { FactList } from './today/FactList';
 import { HoldToTalk } from './today/HoldToTalk';
 import { AlternateCard, RouteCard } from './today/RouteCard';
+import { WhyCard } from './today/WhyCard';
+import { FogMap, fogTaskCount } from '../components/FogMap';
+import { GeographicMap } from '../components/GeographicMap';
+import { PublicRecords } from '../components/PublicRecords';
+import { WalkConditionsAndExplanation } from '../components/WalkConditionsAndExplanation';
+import { litState } from '../lib/lit';
+import { constraintLine, routeStyle } from '../lib/route-style';
+import { repo } from '../lib/services';
+import { useAllRoutes } from '../lib/use-routes';
 
 function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filters) => void }) {
   return (
@@ -48,6 +57,7 @@ function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filt
 
 export function TodayPage() {
   const { profile, filters, outbound, outboundStatus, outboundError, askToday } = useApp();
+  const { routes, error: routeError, retry: retryRoutes } = useAllRoutes();
   const [askOpen, setAskOpen] = useState(false);
   const [askNote, setAskNote] = useState<string | null>(null);
 
@@ -57,8 +67,15 @@ export function TodayPage() {
 
   if (!profile) return null;
   const main = outbound?.routes.find((r) => !r.alternate) ?? outbound?.routes[0];
+  const route = routes?.find((r) => r.id === main?.id);
+  const noRecommendation = outboundStatus === 'ready' && !main;
   const alternates = outbound?.routes.filter((r) => r !== main) ?? [];
   const go = (routeId: string) => navigate({ name: 'walk', routeId });
+  const lit = routes ? litState(repo.listWalks(), routes) : null;
+  const style = routeStyle(profile);
+  const reasons = main?.why.split('；') ?? [];
+  const reason = reasons.filter((r) => !r.includes('在你选的距离里')).pop() ?? reasons[0] ?? '';
+  const beforeSeven = outbound?.facts.some((f) => f.kind === 'rule') ?? false;
 
   const openAsk = (note: string | null) => {
     setAskNote(note);
@@ -68,20 +85,52 @@ export function TodayPage() {
   return (
     <>
       <div className="scroll-area flex-1">
-        <header className="px-5 pb-2 pt-5">
-          <p className="text-[13px] font-extrabold text-ink/75">良渚街道某住宅小区附近</p>
-          <h1 className="text-[28px] font-black">今天怎么遛</h1>
-        </header>
-        <div className="flex flex-col gap-4 px-4 pb-4">
+        <section className={`today-map-stage ${IS_PUBLIC ? '' : 'today-street-map'} relative overflow-hidden bg-map`} aria-label="今天的路线地图">
+          {!IS_PUBLIC ? <GeographicMap routeId={main?.id} expectedVersion={route?.geometry_version} litIds={lit?.litIds} view="today" /> : routes && route && lit && main ? (
+            <FogMap routes={routes} litIds={lit.litIds} focusId={main.id} mode="focus" samples label={`今天推荐${main.name}，路线形状为示意`} />
+          ) : routeError ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2" role="status">
+              <p>暂时未取到路线图。</p>
+              <button type="button" className="btn-ghost min-h-11" onClick={retryRoutes}>重新读取路线</button>
+            </div>
+          ) : noRecommendation || outboundError || (main && routes && !route) ? (
+            <p className="flex h-full items-center justify-center text-[15px] font-bold">暂无可展示的路线图</p>
+          ) : (
+            <div className="flex h-full items-center justify-center"><Spinner text="在铺地图…" /></div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-4 pt-4">
+            {lit && (IS_PUBLIC || main) && <span title="本机模拟完成里程占可体验步道总长" className="rounded-full bg-cream px-3 py-2 text-[13px] font-extrabold shadow-[var(--shadow-soft)]">已探索 {lit.exploredPct}% · 模拟</span>}
+            {IS_PUBLIC && route && <span className="rounded-full bg-honey px-4 py-2 text-[14px] font-extrabold shadow-[var(--shadow-soft)]">任务点 {fogTaskCount(route, true)} 个（示例）</span>}
+          </div>
+        </section>
+        <section className={`today-route-ticket relative z-10 mx-3 ${IS_PUBLIC ? '-mt-20' : 'mt-2'} rounded-[34px] bg-cream px-5 pb-5 pt-5 text-center shadow-[0_10px_30px_rgb(75_46_31/0.12)]`} aria-label="今天推荐">
+          <span className="inline-block rounded-full px-3 py-1 text-[13px] font-black" style={{ background: style.color }} title={style.why}>{profile.name} · {style.name}</span>
+          {main ? (
+            <>
+              <h1 className="mt-2 text-[24px] font-black leading-tight">{main.name} · {main.duration_min} 分钟</h1>
+              {reason && <p className="mt-2 text-[15px] font-bold text-ink-2">{reason}</p>}
+              <p className="mt-1 text-[14px] font-bold text-ink-3">{constraintLine(profile, beforeSeven)}</p>
+              <button type="button" className="btn-primary mt-4 w-full" onClick={() => go(main.id)}>
+                开始遛 <span aria-hidden="true">→</span>
+              </button>
+            </>
+          ) : outboundError || noRecommendation ? (
+            <p className="mt-3 text-[15px]" role="status">{outboundError ? '暂时未取到今天的推荐。' : '当前条件下还没有合适路线，可调整下方条件。'}</p>
+          ) : (
+            <div className="py-4"><Spinner text="小号在挑路线…" /></div>
+          )}
+        </section>
+        <div className="flex flex-col gap-4 px-4 pb-4 pt-4">
+          <PublicRecords />
           <AnimatePresence mode="wait">
             <motion.div key={outbound?.reply ?? outboundStatus} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               {outboundStatus === 'loading' && !outbound ? (
-                <Speech name={profile.name}><Spinner text="在查天气、规定和上次的记录…" /></Speech>
+                <Speech name={profile.name}><Spinner text="正在按档案与散步记录选路…" /></Speech>
               ) : outbound ? (
                 <Speech name={profile.name}>
                   {outbound.reply}
                   <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <Labels item={outbound} extra={outbound.fallback ? ['兜底文案'] : []} />
+                    <Labels item={outbound} extra={outbound.fallback ? ['兜底文案'] : outbound.writer === 'rules' ? ['规则生成'] : []} />
                   </span>
                 </Speech>
               ) : (
@@ -96,27 +145,29 @@ export function TodayPage() {
           <FilterBar filters={filters} onChange={(f) => void askToday(undefined, f)} />
           {outbound && <Notices notices={outbound.notices} />}
           {main && <RouteCard route={main} onGo={() => go(main.id)} />}
+          {outbound && <WhyCard trace={outbound.trace} writer={outbound.writer} />}
+          {!IS_PUBLIC && <WalkConditionsAndExplanation route={outboundStatus === 'ready' ? main : undefined} />}
           {alternates.map((r) => (
             <AlternateCard key={r.id} route={r} onGo={() => go(r.id)} />
           ))}
           {outbound && <FactList facts={outbound.facts} />}
+          <div className="flex gap-2">
+            {IS_PUBLIC ? (
+              <button type="button" className="btn-ghost min-h-14 flex-1 bg-cream" onClick={() => openAsk(null)}>
+                <Icon name="send" />
+                问问{profile.name}
+              </button>
+            ) : (
+              <>
+                <HoldToTalk onText={(t) => { openAsk(null); void askToday(t); }} onUnavailable={openAsk} />
+                <button type="button" aria-label="打字问" className="btn-ghost min-h-14 w-14 shrink-0 bg-cream px-0" onClick={() => openAsk(null)}>
+                  <Icon name="send" />
+                </button>
+              </>
+            )}
+          </div>
         </div>
         <Disclaimer />
-      </div>
-      <div className="flex shrink-0 gap-2 bg-gradient-to-t from-olive via-olive to-olive/0 px-4 pb-3 pt-2">
-        {IS_PUBLIC ? (
-          <button type="button" className="btn-primary flex-1" onClick={() => openAsk(null)}>
-            <Icon name="send" />
-            问问{profile.name}
-          </button>
-        ) : (
-          <>
-            <HoldToTalk onText={(t) => { openAsk(null); void askToday(t); }} onUnavailable={openAsk} />
-            <button type="button" aria-label="打字问" className="btn-ghost min-h-14 w-14 shrink-0 bg-cream px-0" onClick={() => openAsk(null)}>
-              <Icon name="send" />
-            </button>
-          </>
-        )}
       </div>
       <AskSheet open={askOpen} onClose={() => setAskOpen(false)} note={askNote} />
     </>

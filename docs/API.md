@@ -19,7 +19,7 @@ mock 的路径和接口一一对应：`/api/routes/route_bailu` 对应 `/mock/ro
 - **出错**：返回 `{ "error": "给人看的一句话", "code": "给程序判断的代码" }`，加 HTTP 状态码。代码表见第七节。
 - **超时**：前端统一 10 秒（`shared/api/client.js`）。小号说话由后端控制总时长：从收到请求起 8 秒内一定返回，包括退回普通对话和兜底文案在内，不会撞上前端的 10 秒超时。
 - **时间**：ISO 8601，带北京时区，例：`2026-12-06T18:50:00+08:00`。
-- **坐标**：高德坐标系 GCJ-02，写成 `[经度, 纬度]`，例：`[120.008, 30.337]`。
+- **坐标**：团队步道与 OSM 快照使用 WGS84 的 `[经度, 纬度]`。高德地图及其步行规划使用 GCJ-02。旧静态演示包沿用原示意坐标。
 - **请求体**：不超过 1 MB。
 - **演示用户**：可选请求头 `x-demo-user`（字母数字、下划线、横线，1–32 位），不带就是 `demo`。后端不存数据，档案和遛狗记录都存在浏览器本地，每次请求带上。
 
@@ -91,6 +91,7 @@ mock 的路径和接口一一对应：`/api/routes/route_bailu` 对应 `/mock/ro
 | `moment` | 和请求一样 |
 | `sources` | 本次回答用到的全部出处（去重），给页面底部的「出处」列表 |
 | `fallback` | `true` 表示这次是兜底文案 |
+| `writer` | 可选。`rules` 表示回话由后端规则模板拼出，没有调大模型；页面标「规则生成」。12-07 起本机后端都返回 `rules` |
 | `tool_calls` | 可选。Agent 这次实际调了哪些工具：`[{ name, label, ok, ms }]`。`name` 取 `query_public_data`（查公共数据）或 `query_routes`（查路线），`label` 是给人看的中文名，`ok` 是否成功，`ms` 耗时毫秒。兜底时为空数组。页面「幕后面板」读它；没有这个字段时显示「示例数据，这一步没有真调用 Agent」 |
 
 ### 1. 出门前 `outbound`：今天怎么遛
@@ -153,6 +154,10 @@ mock 的路径和接口一一对应：`/api/routes/route_bailu` 对应 `/mock/ro
 | `facts` | 公共数据简报，每条 `{ kind, text, sources }`，可带标签字段。`kind`：`weather` 天气、`crowd` 人流、`clinic` 犬伤门诊、`rule` 规定、`safety` 安全提示（如下水）、`memory` 上次遛狗 |
 | `routes` | 推荐路线 1–2 条，每条 `{ id, name, walk_distance, distance_m, duration_min, water, save_effort, alternate, why, notices, sources }`。`alternate: true` 是备选，可能不在所选距离档里，`why` 说明原因。坐标点用 `GET /api/routes/:id` 取 |
 | `notices` | 必须显示的提醒。选了水边一定有「是否允许下水以现场告示为准」 |
+| `trace` | 选路过程，每步 `{ input, field, rule, effect }`：哪个输入 → 哪个字段 → 命中哪条规则（docs/23 编号）→ 路线怎么变。页面「为什么推荐这条」读它 |
+| `evidence` | 取证用：`now`、门诊提醒用了哪条记录（`clinic.used`、`clinic.matched`）、出户时段规则（`leash_hours`）。页面不显示 |
+
+实现（12-07）：`backend/api/agent-say.js`，选路 `backend/lib/walk-agent/recommend.js`，提醒 `backend/lib/walk-agent/reminders.js`，路线属性 `data/route-traits.json`。门诊来自 `data/yuhang-dog-bite-clinics.json`（杭州本地宝 2026-03-09 余杭名单页，作者栏杭州疾控），出户时段来自《杭州市限制养犬规定》第十一条。
 
 ### 2. 出发时 `departure`：路上的事件卡
 
@@ -214,7 +219,7 @@ mock 的路径和接口一一对应：`/api/routes/route_bailu` 对应 `/mock/ro
 
 ## 三、录音转文字 `POST /api/asr`
 
-浏览器录 16kHz 单声道 WAV，转成 base64 上传。豆包语音不收 WebM。
+浏览器录 16 kHz 单声道 PCM16 WAV，转成 base64 上传。比赛后端使用本机 faster-whisper。
 
 ```json
 { "format": "wav", "sample_rate": 16000, "audio_base64": "UklGR..." }
@@ -227,7 +232,7 @@ mock 的路径和接口一一对应：`/api/routes/route_bailu` 对应 `/mock/ro
 ```
 
 - 录音不超过 20 秒。16kHz 单声道 WAV 转 base64 约每秒 43 KB，20 秒约 0.85 MB，再长会超过后端请求体上限（`backend/lib/http.js` 的 `MAX_BODY_BYTES`，1 MB），返回 413。
-- 后端没配豆包语音的凭证，返回 503 `not_configured`。识别失败返回 502 `upstream_failed`。两种情况页面都切回文字输入。
+- 本机缺少模型或运行环境时返回 503 `not_configured`，识别失败返回 502 `upstream_failed`，无可识别语音返回 422 `no_speech`。用户可改用文字输入。
 
 ## 四、路线 `GET /api/routes/:id`
 
@@ -244,13 +249,14 @@ GET /api/routes/route_bailu
 | `distance_m` / `duration_min` | 距离、大约时长 |
 | `water` | 是不是水边路线 |
 | `save_effort` | 是否适合主人省力（平路、少台阶） |
-| `path` | 坐标点数组 `[[经度, 纬度], ...]`，GCJ-02 |
-| `path_source` | `sketch` 手画示意 / `amap` 高德步行路线。`sketch` 时页面写「路线形状为示意」 |
+| `path` | 在线版沿已映射人行路段依次列出的 WGS84 坐标点 `[[经度, 纬度], ...]` |
+| `path_source` / `geometry_version` | 在线版为 `openstreetmap`，内容版本随路线线形变化；历史静态演示为 `sketch` |
+| `osm_way_ids` | 可回查到该路线沿用的 OSM 原始道路编号 |
 | `waypoints` | 途经点 `{ name, lng, lat }` |
 | `notices` | 必须显示的提醒。水边路线一定有「是否允许下水以现场告示为准」；经过公园的写限养规定 |
 | `sources` | 出处 |
 
-现有 4 条：`route_bailu` 白鹭公园周边短线、`route_yuniaoji` 玉鸟集和文化村街巷、`route_yizhi_outer` 遗址公园外围绿道、`route_yuhu_shore` 玉湖公园湖岸（水边）。地点来自 `docs/20` 和 `docs/25`；坐标现在是手画示意，工单 10 接高德后换成真实步行路线。
+地点候选来自 `docs/20` 和 `docs/25`。在线版 `GET /api/map-data` 提供地物和有来源的路径，`GET /api/routes` 提供这些线的距离、估时和用途。只有已匹配的几何才有路线详情。仅供查看的路段可以在地图上核对，携犬推荐另行筛选。旧的四条手绘路线保留在独立静态样例里。
 
 不存在的编号返回 404 `not_found`。
 
@@ -274,18 +280,18 @@ GET /api/routes/route_bailu
 
 **高德「宠物友好」关键词试搜的返回字段：待补。** 要先有高德 Web 服务 key（工单 12 做）。按 `docs/22`，POI 常用字段是 `name`、`address`、`location`、`typecode`、`tel`、`distance`；试搜后在这里记实际返回，再判断能不能接真实数据。
 
-## 六、高德配置 `GET /api/amap/config`（工单 10 实现）
+## 六、高德 H5 地图配置 `GET /api/amap/config`
 
 给前端加载高德 JS API 用。安全密钥不出后端，前端拿到的是代理路径。
 
 ```json
-{ "js_key": "…", "service_host": "/_AMapService" }
+{ "enabled": true, "key": "<JS Key>", "serviceHost": "/_AMapService", "mapStyle": "amap://styles/fresh" }
 ```
 
-- `js_key`：高德「Web 端 (JS API)」key。它本来就会出现在网页里，防滥用靠高德控制台的域名白名单（`docs/22` 第 8 节）。
-- `service_host`：后端的安全密钥代理路径，前端写进 `window._AMapSecurityConfig.serviceHost`。
-- 后端没配 key 时返回 503 `not_configured`，前端退回 SVG 示意路线。
-- 没有 mock：这个接口只在本机有意义，公开版不加载高德。
+- `enabled` 表示服务端配置是否齐全。缺任一凭证返回 HTTP 200 和 `{"enabled":false}`。此时页面显示带署名的 OSM 本地快照。
+- `key` 为浏览器使用的 JS Key，`serviceHost` 指向同源代理。安全密钥仅在后端追加，`mapStyle` 可采用已发布的样式 ID。高德实时加载成功以页面实际显示道路、厂商署名为准。
+- 可选的 `walkingRoutes` 按路线 ID 返回已核实公共起终点的 `origin` 与 `destination`。坐标顺序为高德经度、纬度。两点齐备时请求 JS SDK 的步行方案，作为单独的规划结果；推荐步道与模拟里程仍按团队路线计算。
+- 静态只读演示包使用独立示例。高德地图用于本机在线页面，战报与纪念图沿用团队步道快照。[配置和验收](高德地图接入指南.md)
 
 ## 七、错误代码
 
@@ -327,3 +333,41 @@ mock 里的天气、人流文字、事件位置是编的，都标了 `simulated:
 ## 九、改约定
 
 改字段先在群里说，再同时改这份文件、对应的 mock 和 `shared/`。档案字段以 `docs/小号档案字段.md` 为准。
+
+## 十、12 月 7 日比赛前端实际使用的接口
+
+| 接口 | 当前用途 |
+|---|---|
+| GET /api/public-data | 返回 datasets 与 route_candidates。每组资料自带来源、日期、实际取得行数与目录量，候选地点另列依据。 |
+| GET /api/map-data | OSM GeoJSON 快照。查看 features 的几何、路段与道路编号，source 提供署名、取数信息与许可。 |
+| GET /api/routes；GET /api/routes/:id | 真实路网的步行段、长度、估算时长、几何版本和是否纳入推荐。 |
+| POST /api/agent/say | 主人档案与当次选择触发规则推荐、出发提醒或战报。writer 标识规则生成。 |
+| GET /api/walk-conditions | 良渚固定区域天气，含 provider、kind、observed_at、fetched_at、forecast、advice。当前本机实际使用 Open-Meteo。 |
+| GET /api/route-explanation | 当前模型配置状态与最近一次持久化的示例调用证据；录存时间单独显示。 |
+| POST /api/route-explanation | 点「请小号解释这条路线」生成当前推荐的说明。空 JSON 对象仍运行团队 43 号的奶盖验收示例。 |
+| POST /api/asr | WAV 经本地 faster-whisper 实际转写。静音 422、超长 413、未安装模型 503。 |
+| GET /api/trips | 返回有公开出处的周末目的地，包含适用条件。 |
+
+本机版各业务请求失败后显示错误；单独构建的纯静态版本保留为明确标识的 mock 演示。[设计与运行交接](45-比赛前端设计与真实数据验收.md)
+
+### 当前路线的模型解释
+
+用 `Content-Type: application/json` 请求 `POST /api/route-explanation`。首页将规则引擎已选出的主路线 ID 和当次偏好发给后端。下面的请求解释白鹭公园短线。
+
+```json
+{
+  "route_id": "route_bailu",
+  "walk_distance": "short",
+  "prefer_water": false,
+  "save_effort": false,
+  "social_battery": "low",
+  "avoid_tags": ["large_dogs", "crowds"],
+  "age_stage": "adult"
+}
+```
+
+当前路线请求只需 `route_id`，可用 ID 从 `GET /api/routes` 取得。其余字段均可省略。距离接受 `short / mid / long`，社交电量接受 `low / mid / high`，年龄段接受 `puppy / adult / senior`。水边、省力接受布尔值。避让标签接受由 `large_dogs / strangers / crowds` 组成的数组，最多三项。未知路线、额外字段和不合法取值返回 HTTP 400。接口只读取目录中的公开路线信息与上述偏好。
+
+HTTP 200 的回答包含 `route_id`、`route_name`、`question`、`text`、`provider`、`model`、`generated_at`、`mode: "live"`、`cached`。后端为同一路线与相同有效偏好保留 15 分钟缓存，命中时返回原生成时间和 `cached: true`。同时到达的相同推理共用一次调用；推理期间若另一条路线或另一组偏好需要新推理，返回 HTTP 429 `model_busy`，稍后可重试。未配置模型返回 503 `model_unconfigured`，模型调用失败返回 502 `model_unavailable`。
+
+团队验收继续使用同一地址 `POST {}`，固定问题是「今天只有 20 分钟，想安静点，走哪？」。`GET /api/route-explanation` 返回 `live_available` 与 `recorded`。后者来自录存的奶盖示例，标识 `mode: "recorded"`，没有录存时为 `null`。

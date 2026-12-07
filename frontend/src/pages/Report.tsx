@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Icon } from '../components/Icon';
 import { Badge, Disclaimer, Labels, PageHeader, SourceToggle, Speech, Spinner } from '../components/bits';
-import { RouteMap } from '../components/RouteMap';
+import { FogMap } from '../components/FogMap';
+import { GeographicMap } from '../components/GeographicMap';
+import type { LngLat } from '../lib/types';
 import { formatDistance, formatMinutes, formatWalkTime } from '../lib/format';
 import { parseAfter, parseRoute } from '../lib/parse';
 import { navigate } from '../lib/router';
@@ -14,6 +16,8 @@ import { api, repo } from '../lib/services';
 import { useApp } from '../lib/state';
 import type { After, RouteDetail } from '../lib/types';
 import { seenCardsOf } from '../lib/walk-session';
+import { sameGeometry, walkGain } from '../lib/lit';
+import { useAllRoutes } from '../lib/use-routes';
 import { ShareSheet } from './report/ShareSheet';
 
 const NOTES = ['狗太多', '人太多', '闻得很开心', '主人走累了'] as const;
@@ -24,13 +28,20 @@ export function ReportPage({ walkId }: { walkId: string }) {
   const [after, setAfter] = useState<After | null>(null);
   const [route, setRoute] = useState<RouteDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [routeError, setRouteError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const { routes: allRoutes, error: catalogError, retry: retryCatalog } = useAllRoutes();
+  const gain = walk && allRoutes ? walkGain(repo.listWalks(), walk.id, allRoutes) : null;
+  const gpsWalk = walk as (typeof walk & { source?: string; track?: LngLat[]; coverage?: number }) | null;
+  const isGps = gpsWalk?.source === 'gps';
+  const gpsTrack = isGps ? gpsWalk?.track : undefined;
 
   useEffect(() => {
     if (!profile || !walk) return;
     let alive = true;
-    const { note: _ignored, ...plain } = walk;
+    const { note: _ignored, track: _track, ...plain } = walk as typeof walk & { track?: unknown };
     api
       .say({ moment: 'after', profile, walk: { ...plain, rating: null }, seen_card_ids: seenCardsOf(walk.id) })
       .then(({ data }) => alive && setAfter(parseAfter(data)))
@@ -41,13 +52,22 @@ export function ReportPage({ walkId }: { walkId: string }) {
     api
       .route(walk.route_id)
       .then(({ data }) => alive && setRoute(parseRoute(data)))
-      .catch((err) => console.error('[report] 路线缩略图取不到', err));
+      .catch((err) => {
+        console.error('[report] 路线缩略图取不到', err);
+        if (alive) setRouteError(true);
+      });
     return () => {
       alive = false;
     };
     // 只在进入页面时生成一次战报，评分不重新请求
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile, walkId]);
+  }, [profile, walkId, attempt]);
+
+  const retryReport = () => {
+    setRouteError(false);
+    setError(null);
+    setAttempt((n) => n + 1);
+  };
 
   if (!walk) {
     return (
@@ -62,29 +82,54 @@ export function ReportPage({ walkId }: { walkId: string }) {
     setWalk(repo.rateWalk(walk.id, rating, note ?? undefined));
     refreshToday();
   };
+  const matchingGeometry = route && sameGeometry(walk, route);
 
   return (
     <>
       <div className="scroll-area flex-1">
-        <PageHeader title="战报" onBack={() => navigate({ name: 'today' })} right={<Labels item={walk} />} />
+        <header className="flex items-start gap-2 px-4 pb-3 pt-4">
+          <button type="button" aria-label="返回" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cream" onClick={() => navigate({ name: 'today' })}>
+            <Icon name="back" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[32px] font-black leading-tight">今晚的战报</h1>
+            <p className="text-[15px] font-bold text-ink-3">{profile?.name} · {formatDistance(walk.distance_m)} · {formatMinutes(walk.duration_min)}（{isGps ? '定位实走' : walk.simulated ? '模拟数据' : formatWalkTime(walk.started_at)}）</p>
+          </div>
+          <Labels item={walk} />
+        </header>
         <div className="flex flex-col gap-4 px-4 pb-4">
-          <article className="card overflow-hidden">
-            <div className="bg-cream-2">{route ? <RouteMap route={route} compact height={180} /> : <div className="h-[156px] bg-sand/60" />}</div>
-            <div className="px-5 pb-5 pt-4">
-              <p className="text-[13px] font-extrabold text-ink-3">{formatWalkTime(walk.started_at)}</p>
-              <h2 className="text-[22px] font-black leading-tight">{after?.report.title ?? walk.route_name}</h2>
-              <dl className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-2xl bg-cream-2 px-3 py-2">
-                  <dt className="text-[12px] font-extrabold text-ink-3">时长</dt>
-                  <dd className="text-[22px] font-black">{formatMinutes(walk.duration_min)}</dd>
-                </div>
-                <div className="rounded-2xl bg-cream-2 px-3 py-2">
-                  <dt className="text-[12px] font-extrabold text-ink-3">距离</dt>
-                  <dd className="text-[22px] font-black">{formatDistance(walk.distance_m)}</dd>
-                </div>
-              </dl>
-            </div>
+          <div className="relative h-[280px] overflow-hidden rounded-[30px] bg-map shadow-[var(--shadow-soft)]">
+            {route && !matchingGeometry ? <p role="status" className="grid h-full place-content-center px-5 text-center text-[15px] font-bold">历史散步记录 · 当时的路线版本与当前地图不同</p> :
+             route && isGps ? <GeographicMap view="report" routeId={route.id} expectedVersion={route.geometry_version} track={gpsTrack} /> :
+             route ? <FogMap routes={[route]} litIds={new Set([route.id])} focusId={route.id} mode="focus" label={`这次模拟散步的${route.name}`} /> : (
+              <div className="flex h-full items-center justify-center">
+                {routeError ? <button type="button" className="btn-ghost min-h-11" onClick={retryReport}>未取到路线图，重新读取</button> : <Spinner text="在读路线图…" />}
+              </div>
+            )}
+            {gain && gain.gainPct > 0 && <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-honey px-5 py-1.5 text-[16px] font-black shadow">新亮起 {gain.gainPct}%</span>}
+          </div>
+          <article className="rounded-[34px] bg-cream px-6 pb-6 pt-6 shadow-[0_10px_30px_rgb(75_46_31/0.1)]">
+            <h2 className="text-[24px] font-black leading-tight">{gain?.isNewRoute ? '今晚走了一条新路' : after?.report.title ?? walk.route_name}</h2>
+            {gain?.isNewRoute && <p className="text-[14px] font-bold text-ink-3">{walk.route_name}</p>}
+            <dl className="mt-4 grid grid-cols-3 gap-2">
+              <div><dd className="text-[38px] font-black leading-none tabular-nums">{(walk.distance_m / 1000).toFixed(1)}</dd><dt className="mt-1 text-[14px] font-bold text-ink-3">公里</dt></div>
+              <div><dd className="text-[38px] font-black leading-none tabular-nums">{walk.duration_min}</dd><dt className="mt-1 text-[14px] font-bold text-ink-3">分钟</dt></div>
+              <div><dd className="text-[38px] font-black leading-none tabular-nums">{gain?.newlyUnlocked.length ?? '—'}</dd><dt className="mt-1 text-[14px] font-bold text-ink-3">处解锁</dt></div>
+            </dl>
+            {catalogError && <button type="button" className="btn-ghost mt-2 min-h-11" onClick={retryCatalog}>重新读取解锁记录</button>}
+            {gain && (
+              <p className="mt-4 flex flex-wrap gap-2">
+                <span className="rounded-full bg-btn px-4 py-1.5 text-[15px] font-black">探索 +{gain.gainPct}%</span>
+                <span className="rounded-full bg-honey px-4 py-1.5 text-[15px] font-black">累计探索 {gain.exploredPct}% · 本机记录</span>
+                {gain.newlyUnlocked.map((n) => <span key={n} className="rounded-full bg-lilac px-4 py-1.5 text-[15px] font-black">新解锁：{n}</span>)}
+              </p>
+            )}
+            {after && <p className="mt-3 text-[15px] font-bold text-ink-2">{after.report.text}</p>}
+            <button type="button" className="btn-primary mt-4 w-full" onClick={() => setShareOpen(true)} disabled={!matchingGeometry}>
+              生成纪念地图预览
+            </button>
           </article>
+          <p className="text-center text-[13px] font-bold text-ink-3">路线只存在你的手机里，分享时只给轮廓</p>
           {after ? (
             <>
               <Speech name={profile?.name}>
@@ -103,7 +148,7 @@ export function ReportPage({ walkId }: { walkId: string }) {
               <SourceToggle sources={after.sources} label="这份战报的出处" />
             </>
           ) : error ? (
-            <p className="text-[15px] font-bold text-alert" role="alert">{error}</p>
+            <div role="status"><p className="text-[15px] font-bold text-alert">{error}</p><button type="button" className="btn-ghost mt-2 min-h-11" onClick={retryReport}>重新生成</button></div>
           ) : (
             <Spinner text="小号在写战报…" />
           )}
@@ -119,8 +164,8 @@ export function ReportPage({ walkId }: { walkId: string }) {
               记住了，下次问「今天怎么遛」会参考这次{walk.note ? `：「${walk.note}」` : ''}。
             </p>
             <div className="mt-3 flex gap-2">
-              <button type="button" className="btn-ghost flex-1 bg-cream" onClick={() => setShareOpen(true)} disabled={!route}>
-                <Icon name="share" size={18} /> 分享路线卡
+              <button type="button" className="btn-ghost flex-1 bg-cream" onClick={() => navigate({ name: 'map' })}>
+                <Icon name="map" size={18} /> 看我的地图
               </button>
               <button type="button" className="btn-primary min-h-11 flex-1 text-[16px]" onClick={() => navigate({ name: 'today' })}>
                 回首页
@@ -147,7 +192,7 @@ export function ReportPage({ walkId }: { walkId: string }) {
           </>
         )}
       </section>
-      {route && profile && <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} petName={profile.name} route={route} startedAt={walk.started_at} />}
+      {route && matchingGeometry && profile && <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} petName={profile.name} route={route} startedAt={walk.started_at} />}
     </>
   );
 }

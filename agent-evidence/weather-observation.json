@@ -1,0 +1,25 @@
+{
+  "provider": "Open-Meteo",
+  "provider_url": "https://open-meteo.com/en/docs",
+  "kind": "网格模型估算",
+  "observed_at": "2026-12-07T13:30:00+08:00",
+  "temperature_c": 20.1,
+  "condition": "多云",
+  "forecast": [
+    {
+      "date": "2026-12-07",
+      "low_c": 13.3,
+      "high_c": 22.6,
+      "condition": "毛毛雨"
+    },
+    {
+      "date": "2026-12-08",
+      "low_c": 9.2,
+      "high_c": 13.3,
+      "condition": "有雨"
+    }
+  ],
+  "area": "杭州余杭 · 良渚",
+  "fetched_at": "2026-12-07T05:35:07.705Z",
+  "advice": "按今天的精力选路，出发前再看看现场路况。"
+}

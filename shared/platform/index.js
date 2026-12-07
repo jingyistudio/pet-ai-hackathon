@@ -14,6 +14,7 @@
  * @typedef {{
  *   start: () => Promise<void>,
  *   stop: () => Promise<{ format: 'wav' | 'mp3', base64: string }>,
+ *   cancel?: () => void,
  * }} Recorder  工单 14 实现。
  *
  * @typedef {{

@@ -9,6 +9,8 @@ import { ProfilePage } from './pages/Profile';
 import { QuizPage } from './pages/Quiz';
 import { PersonaPage } from './pages/Persona';
 import { TodayPage } from './pages/Today';
+import { MapPage } from './pages/MapPage';
+import { MerchantConceptPage, VisitConceptPage } from './pages/Concepts';
 import { WalkPage } from './pages/Walk';
 import { ReportPage } from './pages/Report';
 import { TripsPage } from './pages/Trips';
@@ -17,7 +19,7 @@ import { AboutPage } from './pages/About';
 
 /** 没建档也能看的页面。 */
 const OPEN_PAGES: ReadonlyArray<Route['name']> = ['start', 'profile', 'quiz', 'about'];
-const TAB_PAGES: ReadonlyArray<Route['name']> = ['today', 'trips', 'me'];
+const TAB_PAGES: ReadonlyArray<Route['name']> = ['today', 'map', 'trips', 'me'];
 
 function Page({ route }: { route: Route }) {
   switch (route.name) {
@@ -26,6 +28,9 @@ function Page({ route }: { route: Route }) {
     case 'quiz': return <QuizPage />;
     case 'persona': return <PersonaPage />;
     case 'today': return <TodayPage />;
+    case 'map': return <MapPage />;
+    case 'visit': return <VisitConceptPage />;
+    case 'merchant': return <MerchantConceptPage />;
     case 'walk': return <WalkPage routeId={route.routeId} />;
     case 'report': return <ReportPage walkId={route.walkId} />;
     case 'trips': return <TripsPage />;
@@ -56,6 +61,7 @@ function Screens() {
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
         >
           <Page route={route} />
+          {TAB_PAGES.includes(route.name) && <div className="h-[92px] shrink-0" aria-hidden="true" />}
         </motion.main>
       </AnimatePresence>
       {TAB_PAGES.includes(route.name) && <TabBar current={route.name} />}

@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "simulated": true,
+    "based_on": "数据开放_犬类管理信息",
+    "method": "backend/lib/public-data/simulate.js 的 simulateDogEventTable，种子 20261205",
+    "assumptions": "事件类型沿用样例里唯一出现的「市容环卫 / 犬类管理」，只模拟 7 个街道的分布；行数取目录的 4400",
+    "generated_at": "2026-12-05",
+    "note": "真实表只取到 4 行样例，用这份顶上；个人信息列在模拟时就是空的"
+  },
+  "source": {
+    "type": "public_data",
+    "name": "模拟数据，按「数据开放_犬类管理信息」字段结构生成",
+    "provider": "团队模拟",
+    "date": "2026-12-05",
+    "url": "https://hzdata.coze.site/api/tables/fmeqm%2F20221207171833079747"
+  },
+  "simulated": true,
+  "region": "钱塘区",
+  "by_type": [
+    {
+      "category": "市容环卫",
+      "subcategory": "犬类管理",
+      "count": 4400
+    }
+  ],
+  "by_street": [
+    {
+      "street": "白杨街道",
+      "count": 1336
+    },
+    {
+      "street": "下沙街道",
+      "count": 1110
+    },
+    {
+      "street": "河庄街道",
+      "count": 574
+    },
+    {
+      "street": "义蓬街道",
+      "count": 520
+    },
+    {
+      "street": "新湾街道",
+      "count": 305
+    },
+    {
+      "street": "临江街道",
+      "count": 288
+    },
+    {
+      "street": "前进街道",
+      "count": 267
+    }
+  ],
+  "rows_used": 4400,
+  "rows_total": 4400
+}

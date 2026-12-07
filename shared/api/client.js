@@ -42,15 +42,16 @@ function withTimeout(promise, ms) {
 /**
  * @param {{ request: RequestFn, baseUrl?: string, timeoutMs?: number, headers?: Record<string, string> }} options
  *   headers：每个请求都带的请求头。比赛版放演示用户 `x-demo-user`；小程序版不需要，openid 由微信注入。
- * @returns {{ get: (path: string) => Promise<unknown>, post: (path: string, body: unknown) => Promise<unknown> }}
+ * @returns {{ get: (path: string) => Promise<unknown>, post: (path: string, body: unknown, requestTimeoutMs?: number) => Promise<unknown> }}
  */
 export function createApiClient({ request, baseUrl = '', timeoutMs = DEFAULT_TIMEOUT_MS, headers = {} }) {
   /**
    * @param {string} method
    * @param {string} path
    * @param {unknown} [body]
+   * @param {number} [requestTimeoutMs]
    */
-  async function send(method, path, body) {
+  async function send(method, path, body, requestTimeoutMs = timeoutMs) {
     /** @type {RequestInput} */
     const input = { method, url: baseUrl + path, headers: { ...headers } };
     if (body !== undefined) {
@@ -59,7 +60,7 @@ export function createApiClient({ request, baseUrl = '', timeoutMs = DEFAULT_TIM
     }
     let res;
     try {
-      res = await withTimeout(Promise.resolve().then(() => request(input)), timeoutMs);
+      res = await withTimeout(Promise.resolve().then(() => request(input)), requestTimeoutMs);
     } catch (err) {
       if (err instanceof ApiError) throw err;
       throw new ApiError('network', err instanceof Error ? err.message : '网络请求失败');
@@ -75,7 +76,8 @@ export function createApiClient({ request, baseUrl = '', timeoutMs = DEFAULT_TIM
     /**
      * @param {string} path
      * @param {unknown} body
+     * @param {number} [requestTimeoutMs]
      */
-    post: (path, body) => send('POST', path, body),
+    post: (path, body, requestTimeoutMs) => send('POST', path, body, requestTimeoutMs),
   };
 }

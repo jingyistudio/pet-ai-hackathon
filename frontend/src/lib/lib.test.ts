@@ -10,6 +10,30 @@ import { ParseError, WATER_NOTICE, parseAfter, parseAsrText, parseDeparture, par
 import { collectLabeled, collectSources, deriveBackstage } from './backstage';
 import { avoidText, coarseTime, formatDistance, formatMinutes, formatWalkTime } from './format';
 import { hrefOf, parseHash } from './router';
+import { parsePublicDatasets } from './public-data';
+import { filtersForQuestion } from './question-filters';
+
+it('语音和键盘输入的明确水边、省力偏好同样影响下一次推荐', () => {
+  const base = { walk_distance: 'short' as const, prefer_water: false, save_effort: false };
+  expect(filtersForQuestion('我今天有點累，想去水邊', base)).toMatchObject({ prefer_water: true, save_effort: true });
+  expect(filtersForQuestion('不要去水边', { ...base, prefer_water: true }).prefer_water).toBe(false);
+  expect(filtersForQuestion('水边的规定是什么', base)).toEqual(base);
+});
+
+it('公共资料区区分空结果和错误响应，拒绝模拟数据与缺少来源的行', () => {
+  const attribution = '参赛团队整理';
+  expect(parsePublicDatasets({ attribution, datasets: [] }).datasets).toEqual([]);
+  const list = {
+    id: 'clinics', title: '人用犬伤门诊', area: '余杭', scope: 'published_list',
+    record_count: 1, catalog_total: null, fetched_at: '2026-12-07', platform: '部门官网', note: '公开名单',
+    source: { name: '名单', provider: '来源单位', url: 'https://example.org/list', date: '2025-12-19' },
+    rows: [{ label: '公开机构', value: '机构信息' }],
+  };
+  expect(parsePublicDatasets({ attribution, datasets: [list] }).datasets[0].record_count).toBe(1);
+  for (const invalid of [{ scope: 'simulated' }, { source: {} }, { rows: [{ label: '缺少值' }] }]) {
+    expect(() => parsePublicDatasets({ attribution, datasets: [{ ...list, ...invalid }] })).toThrow();
+  }
+});
 
 describe('parse：mock 全部能解析', () => {
   it('出门前：回答、事实、路线、标签都在', () => {

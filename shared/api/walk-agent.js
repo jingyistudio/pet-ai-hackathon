@@ -55,15 +55,16 @@ export function mockFileForSay(body) {
 
 /**
  * @param {{
- *   client: { get: (path: string) => Promise<unknown>, post: (path: string, body: unknown) => Promise<unknown> },
+ *   client: { get: (path: string) => Promise<unknown>, post: (path: string, body: unknown, requestTimeoutMs?: number) => Promise<unknown> },
  *   mode: DataMode,
  *   mockBase?: string,
+ *   allowMockFallback?: boolean,
  *   onCall?: (record: CallRecord) => void,
  *   clock?: () => number,
  * }} options
  *   mockBase：本机版是 '/mock'，公开版是 './mock'（相对页面地址，放哪个静态托管都能用）。
  */
-export function createWalkAgentApi({ client, mode, mockBase = '/mock', onCall = () => {}, clock = () => Date.now() }) {
+export function createWalkAgentApi({ client, mode, mockBase = '/mock', allowMockFallback = true, onCall = () => {}, clock = () => Date.now() }) {
   if (mode !== 'api' && mode !== 'mock') throw new TypeError(`数据源只能是 api 或 mock：${mode}`);
 
   /**
@@ -84,7 +85,7 @@ export function createWalkAgentApi({ client, mode, mockBase = '/mock', onCall = 
       try {
         result = { data: await live(), origin: 'api', fallback_reason: null };
       } catch (err) {
-        if (!mock || !shouldFallBack(err)) throw err;
+        if (!allowMockFallback || !mock || !shouldFallBack(err)) throw err;
         result = { data: await mock(), origin: 'mock', fallback_reason: /** @type {ApiError} */ (err).code };
       }
     }
@@ -110,7 +111,7 @@ export function createWalkAgentApi({ client, mode, mockBase = '/mock', onCall = 
      * @param {{ format: 'wav', sample_rate: 16000, audio_base64: string }} body
      */
     asr(body) {
-      return call('asr', () => client.post('/api/asr', body), null, { format: body.format, sample_rate: body.sample_rate });
+      return call('asr', () => client.post('/api/asr', body, 60000), null, { format: body.format, sample_rate: body.sample_rate });
     },
 
     /** @param {string} id */

@@ -26,11 +26,11 @@ export function StartPage() {
   return (
     <div className="scroll-area flex flex-1 flex-col">
       <div className="relative mx-4 mt-4 overflow-hidden rounded-[32px]">
-        <img src={mascotUrl} alt="宠物小号吉祥物：一只奶白色小狗趴在卡片上" className="block w-full" />
+        <img src={mascotUrl} alt="遛遛的奶白色小狗趴在卡片上" className="block w-full" />
         <div className="absolute inset-x-0 bottom-0 top-[56%] flex flex-col justify-center px-9">
-          <p className="text-[14px] font-extrabold text-ink-3">宠物小号 · 遛狗路线</p>
-          <h1 className="mt-1 text-[27px] font-black leading-tight">按狗的性格和精力，<br />给你省力又安全的路线</h1>
-          <p className="mt-2 text-[14px] font-bold leading-relaxed text-ink-2">每条建议都写明用了哪份公共数据。</p>
+          <p className="text-[14px] font-extrabold text-ink-3">遛遛 · 街区散步</p>
+          <h1 className="mt-1 text-[27px] font-black leading-tight">按它今天的状态选路，<br />每走一次，地图亮一点</h1>
+          <p className="mt-2 text-[14px] font-bold leading-relaxed text-ink-2">建个小号，看适合它的路线，走完留下一张纪念地图。</p>
         </div>
       </div>
       <div className="mt-5 flex flex-col gap-3 px-6">
@@ -48,6 +48,7 @@ export function StartPage() {
           </button>
         )}
         {error && <p className="text-center text-[14px] font-bold text-alert" role="alert">{error}</p>}
+        <a href={`${import.meta.env.BASE_URL}liuliu/index.html`} className="text-center text-[13px] font-extrabold text-ink/80 underline">游客带狗散步的交互样稿（远期概念，另一个入口）</a>
         <p className="text-center text-[12px] leading-relaxed text-ink/80">
           {IS_PUBLIC ? '公开版只用示例宠物，不收集任何信息。' : '档案和遛狗记录只存在这台电脑的浏览器里。'}
           <a href="#/about" className="ml-1 font-extrabold underline">数据和位置说明</a>

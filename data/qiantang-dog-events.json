@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "dataset": "数据开放_犬类管理信息",
+    "provider": "钱塘区政府办公室",
+    "platform": "赛事数据目录（hzdata.coze.site）",
+    "source_code": "fmeqm/20221207171833079747",
+    "source_url": "https://hzdata.coze.site/api/tables/fmeqm%2F20221207171833079747",
+    "fetched_at": "2026-12-07",
+    "verification": "样例接口，匿名 GET",
+    "rows": "样例 4 行；目录记 4400 行",
+    "catalog_total": 4400,
+    "open_type": "无条件开放（A 类）",
+    "usage": "仅用于本次赛事，按赛事协议和来源平台当期要求",
+    "region": "钱塘区",
+    "note": "只存事件类型和街道计数；上报人、事件地址、事件描述、社区从不读取"
+  },
+  "source": {
+    "type": "public_data",
+    "name": "数据开放_犬类管理信息",
+    "provider": "钱塘区政府办公室",
+    "date": "2026-12-07",
+    "url": "https://hzdata.coze.site/api/tables/fmeqm%2F20221207171833079747"
+  },
+  "region": "钱塘区",
+  "by_type": [
+    {
+      "category": "市容环卫",
+      "subcategory": "犬类管理",
+      "count": 4
+    }
+  ],
+  "by_street": [
+    {
+      "street": "未填",
+      "count": 4
+    }
+  ],
+  "rows_used": 4,
+  "rows_total": 4400
+}

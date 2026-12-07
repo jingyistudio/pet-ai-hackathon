@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "what": "四条示意路线的环境属性，给选路规则用（docs/23-性格到路线规则表.md）",
+    "basis": "团队按 docs/20 路线候选库和 docs/25 水边资料标注，没有实地核验；比赛演示标「示意」",
+    "fields": {
+      "lawn_gathering": "途经草坪，傍晚常有多只狗聚集（含大型犬）",
+      "crowded": "商圈或游客多的路段",
+      "narrow": "街巷窄、迎面不好侧让",
+      "quiet": "人少的支路或公园外围"
+    }
+  },
+  "routes": {
+    "route_bailu": { "lawn_gathering": false, "crowded": false, "narrow": false, "quiet": true, "label": "白鹭公园外围，人少" },
+    "route_yuniaoji": { "lawn_gathering": false, "crowded": true, "narrow": true, "quiet": false, "label": "玉鸟集商圈和文化村街巷，人多、巷子窄" },
+    "route_yizhi_outer": { "lawn_gathering": false, "crowded": false, "narrow": false, "quiet": true, "label": "遗址公园外围绿道，路宽、人少" },
+    "route_yuhu_shore": { "lawn_gathering": true, "crowded": false, "narrow": false, "quiet": false, "label": "玉湖近岸草坪，傍晚狗多" }
+  }
+}

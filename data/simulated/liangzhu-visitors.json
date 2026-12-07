@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "simulated": true,
+    "based_on": "余杭区良渚古城遗址公园综合管控系统-游客出入园信息",
+    "method": "backend/lib/public-data/simulate.js 的 simulateVisitorTable，种子 20261205",
+    "assumptions": "9–16 点入园、10–17 点出园，周末约 2.2 倍，春秋多、夏冬少；19–22 点只有次日预约",
+    "generated_at": "2026-12-05",
+    "note": "真实表只取到 4 行样例，用这份顶上；拿到全量后查询自动改用 data/liangzhu-visitors.json"
+  },
+  "source": {
+    "type": "public_data",
+    "name": "模拟数据，按「余杭区良渚古城遗址公园综合管控系统-游客出入园信息」字段结构生成",
+    "provider": "团队模拟",
+    "date": "2026-12-05",
+    "url": "https://hzdata.coze.site/api/tables/auEzu%2F20210423180953886215"
+  },
+  "simulated": true,
+  "place": "良渚古城遗址公园",
+  "date_range": {
+    "from": "2023-01-01",
+    "to": "2023-12-31"
+  },
+  "by_hour": [
+    {
+      "hour": 0,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 1,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 2,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 3,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 4,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 5,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 6,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 7,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 8,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 9,
+      "reserved_avg": 0,
+      "entered_avg": 159.2,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 10,
+      "reserved_avg": 0,
+      "entered_avg": 348.6,
+      "exited_avg": 39.9,
+      "samples": 365
+    },
+    {
+      "hour": 11,
+      "reserved_avg": 0,
+      "entered_avg": 318.1,
+      "exited_avg": 121,
+      "samples": 365
+    },
+    {
+      "hour": 12,
+      "reserved_avg": 0,
+      "entered_avg": 201.9,
+      "exited_avg": 213.1,
+      "samples": 365
+    },
+    {
+      "hour": 13,
+      "reserved_avg": 0,
+      "entered_avg": 227.5,
+      "exited_avg": 199.7,
+      "samples": 365
+    },
+    {
+      "hour": 14,
+      "reserved_avg": 0,
+      "entered_avg": 270.4,
+      "exited_avg": 226.6,
+      "samples": 365
+    },
+    {
+      "hour": 15,
+      "reserved_avg": 0,
+      "entered_avg": 190.4,
+      "exited_avg": 296.5,
+      "samples": 365
+    },
+    {
+      "hour": 16,
+      "reserved_avg": 0,
+      "entered_avg": 78.7,
+      "exited_avg": 333.7,
+      "samples": 365
+    },
+    {
+      "hour": 17,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 225.9,
+      "samples": 365
+    },
+    {
+      "hour": 18,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 19,
+      "reserved_avg": 4,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 20,
+      "reserved_avg": 10.7,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 21,
+      "reserved_avg": 20,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 22,
+      "reserved_avg": 8.1,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    },
+    {
+      "hour": 23,
+      "reserved_avg": 0,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 365
+    }
+  ],
+  "rows_used": 8760,
+  "rows_total": 8760
+}

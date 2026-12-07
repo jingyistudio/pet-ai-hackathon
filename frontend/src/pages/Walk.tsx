@@ -16,17 +16,18 @@ import { useApp } from '../lib/state';
 import type { Departure, RouteDetail } from '../lib/types';
 import { rememberSeenCards } from '../lib/walk-session';
 import { CardChip, EventCardView } from './walk/EventCardView';
+import { GpsWalk } from './walk/GpsWalk';
 
 const DURATION_MS = 60000;
 const HOLD_MS = 4000;
 
-function usePlayback(route: RouteDetail | null, departure: Departure | null, speed: number) {
+function usePlayback(route: RouteDetail | null, departure: Departure | null, speed: number, enabled = true) {
   const [state, setState] = useState<PlaybackState | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
 
   useEffect(() => {
-    if (!route || !departure) return;
+    if (!enabled || !route || !departure || route.recommendation_eligible === false) return;
     setState(createPlayback({ distanceM: route.distance_m, cards: departure.cards, durationMs: DURATION_MS, holdMs: HOLD_MS }));
     let last = performance.now();
     let raf = 0;
@@ -38,7 +39,7 @@ function usePlayback(route: RouteDetail | null, departure: Departure | null, spe
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [route, departure]);
+  }, [route, departure, enabled]);
 
   return [state, setState] as const;
 }
@@ -48,16 +49,23 @@ export function WalkPage({ routeId }: { routeId: string }) {
   const [route, setRoute] = useState<RouteDetail | null>(null);
   const [departure, setDeparture] = useState<Departure | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [state, setState] = usePlayback(route, departure, speed);
+  const [mode, setMode] = useState<'sim' | 'gps'>('sim');
+  const [state, setState] = usePlayback(route, departure, speed, mode === 'sim');
 
   useEffect(() => {
     if (!profile) return;
     let alive = true;
-    Promise.all([api.route(routeId), api.say({ moment: 'departure', profile, route_id: routeId })])
-      .then(([r, d]) => {
+    setError(null);
+    setRoute(null);
+    setDeparture(null);
+    api.route(routeId)
+      .then(async ({ data }) => {
         if (!alive) return;
-        setRoute(parseRoute(r.data));
-        setDeparture(parseDeparture(d.data));
+        const detail = parseRoute(data);
+        setRoute(detail);
+        if (detail.recommendation_eligible === false) return;
+        const d = await api.say({ moment: 'departure', profile, route_id: routeId });
+        if (alive) setDeparture(parseDeparture(d.data));
       })
       .catch((err) => {
         console.error('[walk] 出发数据取不到', err);
@@ -80,14 +88,26 @@ export function WalkPage({ routeId }: { routeId: string }) {
 
   const finish = () => {
     if (!route || !state) return;
-    const walk = repo.saveWalk({ route_id: route.id, route_name: route.name, duration_min: route.duration_min, distance_m: route.distance_m, simulated: true });
+    const walk = repo.saveWalk({ route_id: route.id, route_name: route.name, geometry_version: route.geometry_version, duration_min: route.duration_min, distance_m: route.distance_m, simulated: true });
     rememberSeenCards(walk.id, state.shownIds);
     navigate({ name: 'report', walkId: walk.id });
   };
 
-  const back = <PageHeader title="模拟遛狗" onBack={() => navigate({ name: 'today' })} right={<Badge text="模拟" />} />;
+  const back = <PageHeader title={mode === 'gps' ? '定位记录散步' : '模拟遛狗'} onBack={() => navigate({ name: 'today' })} right={<Badge text={mode === 'gps' ? '实走' : '模拟'} />} />;
+  const modes = (
+    <div className="mx-4 mb-3 flex gap-1 rounded-full bg-cream-2 p-1" role="group" aria-label="散步方式">
+      {([['sim', '模拟回放'], ['gps', '定位记录（实走）']] as const).map(([value, text]) => (
+        <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className="chip min-h-11 flex-1 justify-center bg-transparent aria-pressed:bg-btn">{text}</button>
+      ))}
+    </div>
+  );
   if (error) return <>{back}<p className="px-6 text-[16px] font-bold" role="alert">{error}</p></>;
-  if (!route || !departure || !state) return <>{back}<div className="px-6"><Spinner text="小号在系牵引绳…" /></div></>;
+  if (route?.recommendation_eligible === false) return <>{back}<div className="px-6 py-4">
+    <p className="text-[16px] font-bold">此处仅供地图查看</p><p className="mt-2 text-[14px]">{route.access_note || '携犬准入尚待确认。'}</p>
+    <button className="btn-ghost mt-3" onClick={() => navigate({ name: 'map' })}>回我的地图</button>
+  </div></>;
+  if (route && mode === 'gps') return <div className="relative flex min-h-0 flex-1 flex-col">{back}{modes}<GpsWalk route={route} /></div>;
+  if (!route || !departure || !state) return <>{back}{route && modes}<div className="px-6"><Spinner text="小号在系牵引绳…" /></div></>;
 
   const active = departure.cards.find((c) => c.id === state.activeCardId) ?? null;
   const seen = departure.cards.filter((c) => state.shownIds.includes(c.id) && c.id !== state.activeCardId);
@@ -96,13 +116,14 @@ export function WalkPage({ routeId }: { routeId: string }) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       {back}
+      {modes}
       <div className="mx-4 overflow-hidden rounded-[28px] bg-cream-2 shadow-[var(--shadow-soft)]">
         <RouteMap route={route} progress={progressOf(state)} markers={markers} height={300} />
         <div className="flex items-center justify-between gap-2 px-4 py-2.5">
           <div>
             <p className="text-[15px] font-black">{route.name}</p>
             <p className="text-[13px] font-bold tabular-nums text-ink-2">
-              已走 {formatDistance(walked)} / {formatDistance(route.distance_m)}
+              模拟进度 {formatDistance(walked)} / {formatDistance(route.distance_m)}
               {route.path_source === 'sketch' && ' · 路线形状为示意'}
             </p>
           </div>
@@ -129,7 +150,7 @@ export function WalkPage({ routeId }: { routeId: string }) {
         <AnimatePresence>
           {state.done && (
             <motion.div key="done" className="card pointer-events-auto p-5 text-center" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}>
-              <p className="text-[22px] font-black">到家啦</p>
+              <p className="text-[22px] font-black">这段走完啦</p>
               <p className="mt-1 text-[14px] font-bold text-ink-2">路上遇到 {state.shownIds.length} 件事</p>
               <button type="button" className="btn-primary mt-4 w-full" onClick={finish}>
                 看战报

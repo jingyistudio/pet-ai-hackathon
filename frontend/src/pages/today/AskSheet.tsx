@@ -15,7 +15,7 @@ interface AskSheetProps {
 }
 
 export function AskSheet({ open, onClose, note }: AskSheetProps) {
-  const { profile, exchanges, askToday, outboundStatus, outbound, filters } = useApp();
+  const { profile, exchanges, askToday, outboundStatus, outbound } = useApp();
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -31,8 +31,7 @@ export function AskSheet({ open, onClose, note }: AskSheetProps) {
     const question = q.trim();
     if (!question || outboundStatus === 'loading') return;
     setText('');
-    const next = question.includes('水边') ? { ...filters, prefer_water: true } : question.includes('累') ? { ...filters, save_effort: true } : filters;
-    void askToday(question, next);
+    void askToday(question);
   };
 
   const submit = (e: FormEvent) => {

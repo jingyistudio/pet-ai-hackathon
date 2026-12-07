@@ -3,7 +3,7 @@
  * 整体结构不对时抛 ParseError；单条事实、路线、卡片缺字段时丢掉那一条（没有出处名称的出处也丢掉）。
  */
 import type {
-  After, Departure, EventCard, Fact, Flags, LngLat, Outbound, RouteDetail, RouteSummary, Source, ToolCall, Trip, Trips, WalkDistance,
+  After, Departure, EventCard, Fact, Flags, LngLat, Outbound, RouteDetail, RouteSummary, Source, ToolCall, TraceStep, Trip, Trips, WalkDistance,
 } from './types';
 
 export class ParseError extends Error {
@@ -56,7 +56,19 @@ function parseToolCalls(v: unknown): ToolCall[] | undefined {
 }
 
 function sayBase(o: Obj) {
-  return { ...flags(o), sources: parseSources(o.sources), fallback: o.fallback === true, tool_calls: parseToolCalls(o.tool_calls) };
+  return {
+    ...flags(o),
+    sources: parseSources(o.sources),
+    fallback: o.fallback === true,
+    tool_calls: parseToolCalls(o.tool_calls),
+    ...(typeof o.writer === 'string' && o.writer ? { writer: o.writer } : {}),
+  };
+}
+
+function parseTrace(v: unknown): TraceStep[] {
+  return list(v)
+    .filter((t) => str(t.input) && str(t.effect))
+    .map((t) => ({ input: str(t.input), field: str(t.field), rule: str(t.rule), effect: str(t.effect) }));
 }
 
 function parseFact(f: Obj): Fact | null {
@@ -104,6 +116,7 @@ export function parseOutbound(data: unknown, preferWater = false): Outbound {
     facts: list(o.facts).map(parseFact).filter(notNull),
     routes,
     notices: withWaterNotice(strings(o.notices), preferWater || routes.some((r) => r.water)),
+    trace: parseTrace(o.trace),
   };
 }
 
@@ -157,6 +170,9 @@ export function parseRoute(data: unknown): RouteDetail {
     save_effort: o.save_effort === true,
     path,
     path_source: str(o.path_source, 'sketch'),
+    geometry_version: typeof o.geometry_version === 'string' ? o.geometry_version : undefined,
+    recommendation_eligible: typeof o.recommendation_eligible === 'boolean' ? o.recommendation_eligible : undefined,
+    access_note: typeof o.access_note === 'string' ? o.access_note : undefined,
     waypoints: list(o.waypoints)
       .filter((w) => str(w.name) && typeof w.lng === 'number' && typeof w.lat === 'number')
       .map((w) => ({ name: str(w.name), lng: w.lng as number, lat: w.lat as number })),

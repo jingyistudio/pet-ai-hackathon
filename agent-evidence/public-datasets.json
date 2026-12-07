@@ -1,0 +1,231 @@
+{
+  "datasets": [
+    {
+      "id": "yuhang_clinics",
+      "title": "杭州市犬伤门诊一览表",
+      "area": "杭州市余杭区",
+      "scope": "published_list",
+      "record_count": 11,
+      "catalog_total": 74,
+      "fetched_at": "2026-12-07",
+      "source": {
+        "type": "web",
+        "name": "杭州市犬伤门诊一览表",
+        "provider": "杭州市卫生健康委员会",
+        "date": "2025-12-19",
+        "url": "https://wsjkw.hangzhou.gov.cn/col/col1229808120/art/2025/art_bf7e2db956d54cd9b45367473cc87e99.html"
+      },
+      "platform": "杭州市卫生健康委员会官网",
+      "note": "取市卫健委全市名单中的余杭机构。人用犬伤门诊，接诊时间以机构最新公告为准。",
+      "rows": [
+        {
+          "label": "余杭区第三人民医院",
+          "value": "余杭区瓶窑镇羊山湾街8号 · 名单标注 24小时"
+        },
+        {
+          "label": "仓前街道社区卫生服务中心",
+          "value": "余杭区仓前街道绿汀北路19号 · 名单标注 24小时"
+        },
+        {
+          "label": "黄湖镇社区卫生服务中心",
+          "value": "余杭区黄湖镇清波村万寿寺2号 · 名单标注 24小时"
+        },
+        {
+          "label": "径山镇社区卫生服务中心",
+          "value": "余杭区径山镇龙皇路30号 · 名单标注 24小时"
+        },
+        {
+          "label": "良渚街道社区卫生服务中心",
+          "value": "余杭区良渚街道玉琮路151号 · 名单标注 24小时"
+        },
+        {
+          "label": "仁和街道社区卫生服务中心",
+          "value": "余杭区仁和街道獐山路8号 · 名单标注 24小时"
+        },
+        {
+          "label": "闲林街道社区卫生服务中心",
+          "value": "余杭区闲林街道闲兴路3号 · 名单标注 24小时"
+        },
+        {
+          "label": "余杭街道社区卫生服务中心",
+          "value": "余杭区余杭街道凤新东路358号 · 名单标注 24小时"
+        },
+        {
+          "label": "杭州余杭毓舫花城诊所",
+          "value": "余杭区五常街道西溪花城45号一层 · 名单标注 24小时"
+        },
+        {
+          "label": "杭州余杭毓舫未来城诊所",
+          "value": "余杭区仓前街道舒心路359号正元智慧大厦A座102室 · 名单标注 24小时"
+        },
+        {
+          "label": "杭州余杭卫林鲲鹏诊所",
+          "value": "余杭区良渚街道金家渡路112号7幢103/105/109室 · 名单标注 9:00—21:00"
+        }
+      ]
+    },
+    {
+      "id": "hangzhou_clinics",
+      "title": "杭州市犬伤门诊信息",
+      "area": "杭州 · 拱墅区样本",
+      "scope": "platform_preview",
+      "record_count": 4,
+      "catalog_total": 71,
+      "fetched_at": "2026-12-07",
+      "source": {
+        "type": "public_data",
+        "name": "杭州市犬伤门诊信息",
+        "provider": "杭州市卫生健康委",
+        "date": "2026-12-07",
+        "url": "https://hzdata.coze.site/api/tables/eeiYN%2F2024031517004413298"
+      },
+      "platform": "浙江省数据开放平台 · 赛事目录预览",
+      "note": "比赛预览返回的机构。目录总量覆盖杭州市，与市卫健委网页名单属不同版本。",
+      "rows": [
+        {
+          "label": "杭州市职业病防治院",
+          "value": "拱墅区朝晖二区五幢 · 名单标注 8:00-20:00"
+        },
+        {
+          "label": "杭州市红十字会医院",
+          "value": "拱墅区环城东路208号 · 名单标注 24小时"
+        },
+        {
+          "label": "杭州师范大学附属医院（市二医院）",
+          "value": "拱墅区温州路126号 · 名单标注 24小时"
+        },
+        {
+          "label": "浙江省新华医院（浙中医大二院）",
+          "value": "拱墅区潮王路318号 · 名单标注 24小时"
+        }
+      ]
+    },
+    {
+      "id": "liangzhu_visitors",
+      "title": "余杭区良渚古城遗址公园综合管控系统-游客出入园信息",
+      "area": "良渚古城遗址公园",
+      "scope": "platform_preview",
+      "record_count": 4,
+      "catalog_total": 83020,
+      "fetched_at": "2026-12-07",
+      "source": {
+        "type": "public_data",
+        "name": "余杭区良渚古城遗址公园综合管控系统-游客出入园信息",
+        "provider": "杭州良渚遗址管理区管理委员会",
+        "date": "2026-12-07",
+        "url": "https://hzdata.coze.site/api/tables/auEzu%2F20210423180953886215"
+      },
+      "platform": "浙江省数据开放平台 · 赛事目录预览",
+      "note": "2023-03-31 至 2023-03-31 的样例按小时求平均，仅作历史参考。",
+      "rows": [
+        {
+          "label": "19:00",
+          "value": "平均预约 1 人 · 入园 0 人 · 出园 0 人"
+        },
+        {
+          "label": "20:00",
+          "value": "平均预约 6 人 · 入园 0 人 · 出园 0 人"
+        },
+        {
+          "label": "21:00",
+          "value": "平均预约 18 人 · 入园 0 人 · 出园 0 人"
+        },
+        {
+          "label": "22:00",
+          "value": "平均预约 5 人 · 入园 0 人 · 出园 0 人"
+        }
+      ]
+    },
+    {
+      "id": "qiantang_dog_events",
+      "title": "数据开放_犬类管理信息",
+      "area": "钱塘区",
+      "scope": "platform_preview",
+      "record_count": 4,
+      "catalog_total": 4400,
+      "fetched_at": "2026-12-07",
+      "source": {
+        "type": "public_data",
+        "name": "数据开放_犬类管理信息",
+        "provider": "钱塘区政府办公室",
+        "date": "2026-12-07",
+        "url": "https://hzdata.coze.site/api/tables/fmeqm%2F20221207171833079747"
+      },
+      "platform": "浙江省数据开放平台 · 赛事目录预览",
+      "note": "按事件类别汇总预览记录，仅反映样例构成，无法判断良渚路段风险。",
+      "rows": [
+        {
+          "label": "市容环卫 · 犬类管理",
+          "value": "4 条样例记录"
+        }
+      ]
+    }
+  ],
+  "route_candidates": [
+    {
+      "id": 1,
+      "name": "白鹭公园（社区短线）",
+      "source_title": "搜狐·良渚文化村遛狗帖",
+      "source_url": "https://www.sohu.com/a/750013208_121627717",
+      "status": "linked_reference",
+      "note": "2024 年记者在白鹭公园观察到居民遛狗。当前准入时段和路线仍需现场核对。"
+    },
+    {
+      "id": 2,
+      "name": "玉鸟集＋文化村街巷（社交中线）",
+      "source_title": "报道·玉鸟集宠物友好",
+      "source_url": "https://orstyle.net/article-b0078",
+      "status": "linked_reference",
+      "note": "2024 年街区报道记录有人带狗到访玉鸟集。各商户的准入条件需逐家确认。"
+    },
+    {
+      "id": 3,
+      "name": "良渚文明探索步道外围绿道（长线）",
+      "source_title": "良渚博物院官网（禁宠提示）",
+      "source_url": "https://www.lzmuseum.cn/LiangBoXinWen/2026275098277.html",
+      "status": "linked_reference",
+      "note": "本次访问博物院原链接返回 403。馆内须知也不能代替外围绿道的现场核路。"
+    },
+    {
+      "id": 4,
+      "name": "玉湖公园（周末大草坪线）",
+      "source_title": "城北公园类报道",
+      "source_url": null,
+      "status": "missing_reference",
+      "note": "团队候选库仅记录资料名称，缺原文链接。当前未据此提供导航。"
+    },
+    {
+      "id": 5,
+      "name": "禹上生态公园（湿地人少段）",
+      "source_title": "杭州最美绿道报道",
+      "source_url": null,
+      "status": "missing_reference",
+      "note": "团队候选库仅记录资料名称，缺原文链接。当前未据此提供导航。"
+    },
+    {
+      "id": 6,
+      "name": "余杭塘河绿道（长距离）",
+      "source_title": "市级最美绿道报道",
+      "source_url": null,
+      "status": "missing_reference",
+      "note": "团队候选库仅记录资料名称，缺原文链接。当前未据此提供导航。"
+    },
+    {
+      "id": 7,
+      "name": "余杭公共遛犬区（官方·临平）",
+      "source_title": "杭州网·首批公共遛犬区",
+      "source_url": "https://hznews.hangzhou.com.cn/chengshi/content/2019-04/21/content_7180698_2.htm",
+      "status": "linked_reference",
+      "note": "2019 年公共遛犬区试点报道。人民大道点位属历史参考，现行时段需向场地方确认。"
+    },
+    {
+      "id": 8,
+      "name": "杭州首个宠物友好园区",
+      "source_title": "杭州网 2026-04",
+      "source_url": "https://hznews.hangzhou.com.cn/chengshi/content/2026-04/27/content_9212929.htm",
+      "status": "linked_reference",
+      "note": "报道中的园区为凤凰里创意园，与周末去处的凤凰里是同一地点。当前开放条件请向园方确认。"
+    }
+  ],
+  "attribution": "参赛团队独立整理分析，仅供本次赛事使用。"
+}

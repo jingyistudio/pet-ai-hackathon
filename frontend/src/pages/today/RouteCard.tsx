@@ -50,7 +50,7 @@ export function RouteCard({ route, onGo }: { route: RouteSummary; onGo: () => vo
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-2xl bg-cream-2 px-3 py-2">
-            <dt className="text-[12px] font-extrabold text-ink-3">距离</dt>
+            <dt className="text-[12px] font-extrabold text-ink-3">推荐步道里程</dt>
             <dd className="text-[19px] font-black">{formatDistance(route.distance_m)}</dd>
           </div>
           <div className="rounded-2xl bg-cream-2 px-3 py-2">

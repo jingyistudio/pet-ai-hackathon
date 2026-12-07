@@ -9,6 +9,7 @@
  *   id: string,
  *   route_id: string,
  *   route_name: string,
+ *   geometry_version?: string,
  *   started_at: string,
  *   duration_min: number,
  *   distance_m: number,

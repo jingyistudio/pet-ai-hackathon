@@ -1,0 +1,12 @@
+{
+  "text": "选择白鹭公园周边步道，估计全程 20 分钟。依据：1.2 公里，在你选的距离里、团队暂列为安静候选，现场人流待确认。",
+  "model": "Qwen2.5-0.5B-Instruct",
+  "provider": "本机推理",
+  "mode": "live",
+  "question": "今天只有 20 分钟，想安静点，走哪？",
+  "route_id": "route_bailu",
+  "route_name": "白鹭公园周边步道",
+  "geometry_version": "044698244010",
+  "generated_at": "2026-12-07T05:55:37.804Z",
+  "cached": false
+}

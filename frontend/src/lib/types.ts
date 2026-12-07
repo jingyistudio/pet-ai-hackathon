@@ -44,6 +44,16 @@ export interface SayBase extends Flags {
   sources: Source[];
   fallback: boolean;
   tool_calls?: ToolCall[];
+  /** 'rules'：后端按规则模板写的话，没调大模型 */
+  writer?: string;
+}
+
+/** 选路过程的一步：哪个输入 → 哪个字段 → 命中哪条规则 → 路线怎么变 */
+export interface TraceStep {
+  input: string;
+  field: string;
+  rule: string;
+  effect: string;
 }
 
 export interface Outbound extends SayBase {
@@ -52,6 +62,7 @@ export interface Outbound extends SayBase {
   facts: Fact[];
   routes: RouteSummary[];
   notices: string[];
+  trace: TraceStep[];
 }
 
 export type CardKind = 'same_route' | 'avoid_alert' | 'scent_note' | 'clinic_nearby' | 'time_reminder';
@@ -88,6 +99,9 @@ export interface RouteDetail extends Flags {
   save_effort: boolean;
   path: LngLat[];
   path_source: 'sketch' | 'amap' | string;
+  geometry_version?: string;
+  recommendation_eligible?: boolean;
+  access_note?: string;
   waypoints: { name: string; lng: number; lat: number }[];
   notices: string[];
   sources: Source[];

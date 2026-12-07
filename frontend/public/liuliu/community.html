@@ -1,0 +1,498 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f4e9"><title>遛遛 · 我的社区</title><style>.park-dog {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.park-dog .pkd-neck { transform-origin: 62px 33px; }
+.park-dog .pkd-tail { transform-origin: 23px 32px; }
+.park-dog .pkd-ear { transform-origin: 66px 20px; }
+.park-dog .pkd-body { transform-origin: 43px 48px; }
+.park-dog .pkd-ball { transform-origin: 87px 59px; }
+.park-dog .pkd-mark { transform-origin: 11px 56px; }
+
+.pkd-walk .pkd-limb-0, .pkd-walk .pkd-limb-3 { animation: pkd-stride-a .9s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-walk .pkd-limb-1, .pkd-walk .pkd-limb-2 { animation: pkd-stride-b .9s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-walk .pkd-body { animation: pkd-trot .45s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-walk .pkd-ear { animation: pkd-ear-swing .45s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-walk .pkd-tail { animation: pkd-tail-tip .9s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-sniff .pkd-neck { animation: pkd-nose-work 2.1s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-sniff .pkd-ear { animation: pkd-ear-swing 2.1s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-sniff .pkd-scent { animation: pkd-scent-waft 2.1s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-pee .pkd-limb-2 { animation: pkd-balance 3s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-pee .pkd-neck { animation: pkd-lookout 3s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-pee .pkd-mark { animation: pkd-drop 2.8s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-play .pkd-tail, .pkd-greet .pkd-tail { animation: pkd-wag .54s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-play .pkd-body { animation: pkd-bow 1.8s ease-in-out var(--pkd-delay, 0s) infinite; transform-origin: 28px 59px; }
+.pkd-play .pkd-ball { animation: pkd-ball-roll 1.8s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-play .pkd-limb-3 { animation: pkd-paw-reach 1.8s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-greet .pkd-limb-3 { animation: pkd-paw-hi 1.2s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-greet .pkd-neck { animation: pkd-ear-up 1.9s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-tense .pkd-neck { animation: pkd-hold 3.2s ease-in-out var(--pkd-delay, 0s) infinite; }
+.pkd-rest .pkd-body { animation: pkd-breathe 3.8s ease-in-out var(--pkd-delay, 0s) infinite; transform-origin: 43px 59px; }
+.pkd-rest .pkd-ear { animation: pkd-twitch 4.6s ease-in-out var(--pkd-delay, 0s) infinite; }
+
+@keyframes pkd-stride-a {
+  0%, 100% { transform: rotate(-7deg); }
+  45% { transform: rotate(32deg); }
+  70% { transform: translateY(-2.2px) rotate(20deg); }
+}
+@keyframes pkd-stride-b {
+  0%, 100% { transform: rotate(7deg); }
+  43% { transform: translateY(-2.2px) rotate(-31deg); }
+  74% { transform: rotate(-17deg); }
+}
+@keyframes pkd-trot { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.15px); } }
+@keyframes pkd-ear-swing { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(8deg); } }
+@keyframes pkd-tail-tip { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(8deg); } }
+@keyframes pkd-nose-work {
+  0%, 73%, 100% { transform: rotate(-5deg); }
+  20%, 52% { transform: translate(.6px,.6px) rotate(5deg); }
+  35% { transform: rotate(0); }
+}
+@keyframes pkd-scent-waft { 0%,100% { transform: translate(1px,1px); opacity:.45; } 55% { transform: translate(-2px,-1px); opacity:.95; } }
+@keyframes pkd-balance { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } }
+@keyframes pkd-lookout { 0%,100% { transform: rotate(1deg); } 55% { transform: rotate(-5deg); } }
+@keyframes pkd-drop { 0%,100% { opacity:.55; transform: translateY(-.8px); } 65% { opacity:1; transform: translateY(1.3px); } }
+@keyframes pkd-wag { 0%,100% { transform: rotate(-9deg) scaleX(.86); } 50% { transform: rotate(9deg) scaleX(1.03); } }
+@keyframes pkd-bow { 0%,100% { transform: rotate(-3deg); } 55% { transform: rotate(1deg); } }
+@keyframes pkd-ball-roll { 0%,100% { transform: translateX(-1px) rotate(-12deg); } 64% { transform: translateX(2.6px) rotate(30deg); } }
+@keyframes pkd-paw-reach { 0%,100% { transform: rotate(9deg); } 52% { transform: rotate(-7deg); } }
+@keyframes pkd-paw-hi { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-11deg); } }
+@keyframes pkd-ear-up { 0%,100% { transform: rotate(2deg); } 55% { transform: rotate(-2deg); } }
+@keyframes pkd-hold { 0%,45%,100% { transform: translateX(0); } 70%,85% { transform: translateX(1.3px); } }
+@keyframes pkd-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.018); } }
+@keyframes pkd-twitch { 0%,74%,90%,100% { transform: rotate(0); } 79% { transform: rotate(-6deg); } 84% { transform: rotate(2deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .park-dog g { animation: none !important; }
+}
+
+:root{--paper:#f7f4e9;--surface:#fffdf5;--soft:#eeefe1;--ink:#263e32;--sub:#59685a;--line:#d4d8c8;--green:#28553f;--green-text:#fffdf1;--mint:#e3ebd7;--yellow:#ffdc81;--shade:rgba(38,55,42,.24);--outline:#9aaa96;color-scheme:light;font-family:Inter,"PingFang SC","Microsoft YaHei UI","Noto Sans SC",system-ui,sans-serif;font-synthesis:none;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100vh;height:100dvh;background:#e9e9dd}button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}svg{display:block;flex:none}button:focus-visible,[role=button]:focus-visible,textarea:focus-visible{outline:3px solid #447b61;outline-offset:2px}button:active{filter:brightness(.95)}h1,h2,h3,p{margin:0}i{font-style:normal}button:disabled{opacity:.5;cursor:default}
+body.dim{--paper:#d8d9c8;--surface:#e3e3d3;--soft:#cbd2bd;--ink:#233c31;--sub:#4c5d50;--line:#aab6a4;--mint:#c6d3b8;--yellow:#dfc27c;--outline:#839780;background:#555f51}
+.dim .ground{filter:brightness(.81) saturate(.83)}
+#app{position:relative;width:100%;max-width:460px;height:100%;overflow:hidden;background:var(--surface);isolation:isolate}.base{display:flex;flex-flow:column;height:100%;min-height:0}body,.sheet{scrollbar-color:#a4ada0 transparent}.brandbar{display:flex;align-items:center;gap:10px;min-height:60px;padding:max(8px,env(safe-area-inset-top)) 15px 8px 17px;border-bottom:1px solid var(--line);background:var(--surface);z-index:2;flex:none}.brand{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:790;letter-spacing:-.045em;color:var(--ink)}.mark{width:29px;height:30px;border:1.5px solid #38533c;border-radius:9px 10px 8px 11px;background:var(--yellow);color:#294632;display:grid;place-items:center;transform:rotate(-6deg);box-shadow:0 1px 0 #566c53}.mark svg{transform:rotate(6deg)}.divider{height:15px;width:1px;background:#b9c1ae}.context{font-size:13px;font-weight:600;color:var(--sub)}.headbutton,.round{display:grid;place-items:center;height:44px;min-width:44px;border-radius:50%}.headbutton{margin-left:auto}.round{background:var(--soft);height:40px;min-width:40px}
+nav{flex:none;display:flex;align-items:stretch;justify-content:space-around;border-top:1px solid var(--line);background:var(--surface);padding:5px 10px max(7px,env(safe-area-inset-bottom));z-index:2}.navitem{min-height:50px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--sub);width:30%}.navitem i{display:grid;place-items:center;width:43px;height:25px;border-radius:18px}.navitem.current{color:var(--green)}.navitem.current i{background:var(--mint)}.navitem.current svg{stroke-width:2}
+.mapPage{display:flex;min-height:0;flex:1;flex-direction:column;background:var(--surface)}.mapArea{position:relative;min-height:0;flex:1;overflow:hidden;background:#dce5c5}.mapArea #parkView{display:block;position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none}.actor{cursor:pointer;outline:none}.actor:focus-visible .touchDog{stroke:#305740;stroke-width:2;stroke-dasharray:4 3}.mapArea .walkTrace{display:none}.isWalking .walkTrace{display:inline}.locator,.reportbtn{position:absolute;display:flex;align-items:center;gap:5px;border:1px solid var(--outline);font-weight:650;color:var(--ink);box-shadow:0 1px 2px #34412a13}.locator{top:12px;left:13px;padding:6px 9px;border-radius:20px;background:var(--surface);font-size:12px}.locator small{color:var(--sub);font-size:10px}.locator i{width:1px;height:11px;background:var(--line)}.reportbtn{right:13px;bottom:15px;min-height:43px;padding:0 11px;background:var(--yellow);border-color:#87967a;border-radius:15px;font-size:12px;box-shadow:0 2px 0 #687f5933}
+.walkDock{background:var(--surface);border-top:1px solid var(--line);padding:12px 16px}.dogLine{display:flex;align-items:center;gap:9px;margin-bottom:10px}.dogLine strong,.dogLine small,.helperName h3,.helperName p{display:block}.dogLine strong{font-size:17px;font-weight:715;line-height:1.3}.dogLine small{font-size:11px;color:var(--sub);margin-top:2px}.dogLine time{margin-left:auto;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.primary,.smallPrimary{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--green);color:var(--green-text);font-weight:650}.primary{min-height:46px;width:100%;border-radius:12px;font-size:15px;letter-spacing:.025em}.smallPrimary{min-height:42px;padding:0 14px;border-radius:11px;font-size:13px}
+.avatar{width:49px;height:49px;display:inline-grid;place-items:center;flex:none;background:#e6e9d5;border-radius:17px;overflow:hidden}.avatar svg{width:94%;height:94%}.avatar.shiba{background:#efdfb9}.avatar.collie{background:#dce6d0}.avatar.corgi{background:#efe1cb}.avatar.poodle{background:#e5dfd7}.avatar.mini{width:34px;height:34px;border-radius:11px}.avatar.sm{width:35px;height:35px;border-radius:11px}.avatar.big{width:62px;height:62px;border-radius:20px}.avatar.hero{width:64px;height:64px;border-radius:21px}
+.scrollPage{padding:21px 21px 27px;flex:1;min-height:0;overflow:auto;background:var(--surface)}.pageTitle{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin-bottom:15px}.pageTitle h1{font-size:29px;letter-spacing:-.055em;font-weight:760;line-height:1.3}.pageTitle small,.sub,.attribution,.note,.pageTitle .round,.field,.scrollPage h2 small{color:var(--sub)}.pageTitle small{font-size:12px}.pageTitle .round{background:transparent}.ownStatus{display:flex;gap:8px;align-items:center;padding:12px 0;border-block:1px solid var(--line);width:100%;font-size:13px;min-height:48px}.ownStatus span{margin-right:auto}.ownStatus b{font-size:12px;color:var(--sub);font-weight:550}.scrollPage h2{display:flex;align-items:baseline;gap:8px;justify-content:space-between;font-size:17px;letter-spacing:-.035em;margin:25px 0 12px;font-weight:715}.scrollPage h2 small{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:450;letter-spacing:0}.helper{background:#edf1e2;border:1px solid #ccd7c1;border-radius:16px;padding:14px 15px 10px}.dim .helper,.dim .pending{background:var(--soft);border-color:var(--line)}.helperName,.dogHero{display:flex;align-items:center;gap:12px}.helperName h3,.dogHero h2{font-size:21px;letter-spacing:-.04em}.helperName p,.dogHero p{font-size:12px;color:var(--sub);margin-top:3px}.shift{display:flex;justify-content:space-between;gap:5px;align-items:center;margin-top:10px;border-top:1px solid #cdd8c3;padding-top:8px}.shift>span,.chatState,.intent{display:flex;align-items:center;gap:5px;font-size:12px}.stateDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#50805f;flex:none}.sep{color:var(--sub)}.rosterRow{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);min-height:67px}.rosterRow>svg{margin-left:auto;color:#748171}.rosterRow b,.rosterRow small{display:block}.rosterRow b{font-weight:635;font-size:16px}.rosterRow small{font-size:12px;color:var(--sub);margin-top:2px}
+.petID{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:14px 17px 12px 20px;min-height:143px;border:1px solid #c8cfb4;border-radius:14px;background:#e6ebd5}.dim .petID{background:#cbd6b9}.petID small{font-size:11px;font-weight:580;color:#50644f}.petID h3{font-size:34px;line-height:1.2;margin:7px 0 4px;letter-spacing:-.065em}.petID p{display:flex;align-items:center;gap:7px;font-size:13px;color:#475b49}.petID p i,.thin{display:inline-block;width:1px;height:12px;background:#afbc9d}.avatar.idArt{width:115px;height:115px;background:transparent;border-radius:0;transform:rotate(2deg)}.avatar.idArt svg{width:100%;height:100%}.personality{display:flex;align-items:center;gap:10px}.personality b{font:640 27px/1.25 "Segoe UI",Inter,sans-serif;letter-spacing:.01em;color:var(--green)}.personality strong{font-size:15px;font-weight:620}.note,.dogTip{font-size:14px;line-height:1.65;margin-top:6px}.care{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}.care strong{flex:none;min-width:44px;font-size:12px;font-weight:620;color:var(--sub)}.profile .note{color:var(--ink)}
+.shade{position:absolute;inset:0;background:var(--shade);z-index:4}.sheet{position:absolute;z-index:5;bottom:0;left:0;right:0;max-height:88%;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;border:1px solid var(--line);padding:9px 21px max(22px,env(safe-area-inset-bottom));box-shadow:0 -5px 25px #283c2820}.sheet .handle{display:block;width:34px;height:3px;background:#c5ccba;border-radius:4px;margin:0 auto 16px}.sheet>.round{position:absolute;right:14px;top:15px}.sheet>h2{font-size:23px;letter-spacing:-.055em;margin:7px 40px 15px 0}.sheet .primary{margin-top:14px}.sheet .dogHero{padding-right:29px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:15px}.sheet .dogHero h2{font-size:24px}.attribution{font-size:11px;margin-top:2px}.dogTip{margin:9px 0 8px}.intent{gap:7px;color:var(--green);font-weight:580}.options{display:flex;gap:7px;margin:9px 0 13px}.options.stack{flex-flow:column}.options button{border:1px solid var(--line);border-radius:10px;min-height:44px;text-align:left;background:var(--paper);padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}.options button.chosen{background:var(--mint);border-color:#779480;font-weight:625}.options.stack button{justify-content:space-between}.sub{font-size:13px;line-height:1.6}.zoomLine{display:flex;align-items:center;gap:8px;font-size:13px}.zoomLine button:first-of-type{margin-left:auto}.endDog{display:flex;align-items:center;gap:14px;color:var(--sub);font-size:13px}.endDog strong{font-size:19px;color:var(--ink)}.field{display:block;font-size:13px;margin-top:11px}.field textarea,.composer textarea{display:block;width:100%;font:inherit;color:var(--ink);line-height:1.6;resize:vertical;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:8px}.field textarea{margin-top:4px}.sharedNotes{font-size:15px;line-height:1.8}
+.chatPage{height:100%;display:flex;flex-direction:column;background:var(--paper)}.chatHead{display:flex;align-items:center;gap:9px;min-height:61px;padding:6px 14px 6px 8px;background:var(--surface);border-bottom:1px solid var(--line)}.chatHead .round{background:transparent}.chatHead h3{font-size:17px}.chatHead small{font-size:11px;color:var(--sub)}.chatBody{flex:1;min-height:0;overflow:auto;padding:12px 17px 18px}.chatState{justify-content:center;gap:6px;color:var(--sub);margin:0 auto 18px;font-size:12px}.date{text-align:center;font-size:11px;color:var(--sub);margin:12px 0}.message{display:flex;align-items:flex-start;gap:8px;margin:11px 0}.message p{max-width:75%;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:3px 13px 13px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}.message.sent{justify-content:flex-end}.message.sent p{background:var(--mint);border-radius:13px 3px 13px 13px}.pending{margin-top:15px;border-left:3px solid #709378;padding:9px 12px;background:#ecf0e3;font-size:13px}.pending b{display:flex;align-items:center;gap:5px}.pending p{line-height:1.6}.textbtn{min-height:38px;color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:12px}.composer{background:var(--surface);border-top:1px solid var(--line);padding:13px 16px max(16px,env(safe-area-inset-bottom))}.composer label{font-size:12px;color:var(--sub);font-weight:600}.composer textarea{margin:6px 0;resize:none;padding:10px 12px;font-size:15px;line-height:1.5}.composer>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.composer small{color:var(--sub);font-size:11px}#toast{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:max(85px,env(safe-area-inset-bottom));border-radius:12px;background:#294536;color:#fffdf3;font-size:13px;padding:8px 13px;max-width:90vw;pointer-events:none}#toast:empty{display:none}
+@media(min-width:600px){#app{max-width:420px;height:min(900px,100dvh);box-shadow:0 0 0 1px #b7c0ac,0 11px 45px #324a3020}}
+@media(max-height:650px){.brandbar{min-height:50px}.walkDock{padding:8px 13px}.dogLine{margin-bottom:6px}.dogLine .mini{width:29px;height:29px}.dogLine strong{font-size:15px}.scrollPage{padding:13px 16px 18px}.scrollPage h2{margin-top:18px}.pageTitle{margin-bottom:8px}nav{padding-top:3px;padding-bottom:max(4px,env(safe-area-inset-bottom))}.navitem{min-height:44px}.sheet{max-height:92%}}
+.helperName{width:100%;text-align:left;padding:0}
+.homeLink{display:inline-flex;align-items:center;gap:3px;flex:none;margin-left:auto;min-height:44px;padding:0 4px;color:var(--green);font-size:13px;font-weight:650;text-decoration:none}.homeLink:focus-visible{outline:2px solid var(--green)}.headbutton{margin-left:0}.brandbar{gap:8px}.context{white-space:nowrap}.reportTag{pointer-events:none}.privateCopy{margin:5px 0 0;font-size:12px;color:var(--sub)}.warnBubble{border:1px solid #c6aa68;background:#fff0c9;color:#5f4c23}.snap p{margin:6px 0 0}.snap time{font-size:11px;opacity:.7}.sharedBadge{border-radius:12px;background:var(--mint);padding:10px 12px}.demoList{font-size:12px;color:var(--sub)}.ownMapLink{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:42px;font-size:14px;color:var(--green);font-weight:600;text-decoration:none}@media(max-width:345px){.brandbar{gap:5px;padding-left:10px;padding-right:8px}.homeLink{font-size:12px}.brand{font-size:19px}.context{font-size:12px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style></head><body><main id="app" aria-label="遛遛"></main><div id="toast" aria-live="polite" role="status"></div><script>// Small park actors. All coordinates share the same artboard, with the ground at y=59.
+const dogDrawing = (() => {
+  const ink = "#303938";
+  const paper = "#fff4dc";
+  const p = (d, fill, stroke = "", width = 1.15) =>
+    '<path d="' + d + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + width + '"' : "") + '/>';
+  const line = (d, color, width = 1.1) => p(d, "none", color, width);
+  const dot = (x, y, r, color) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '"/>';
+  const layer = (className, children, transform = "") =>
+    '<g class="' + className + '"' + (transform ? ' transform="' + transform + '"' : "") + '>' + children + '</g>';
+
+  const breeds = {
+    corgi: {
+      coat: "#db8c3d", light: "#fff1d5", far: "#a56436", collar: "#357c78",
+      hip: 29, chest: 61, shoulder: 42, ankle: 59, scale: "translate(0 6) scale(1 .90)",
+      body: "M18 34Q21 26 32 27C42 29 52 28 60 24Q70 22 72 32C75 42 65 50 55 50Q45 47 33 50C23 52 16 45 18 34Z",
+      markings: p("M56 27Q62 29 65 24L71 30Q76 44 60 50L55 48Q62 43 62 38Q56 40 57 35L53 35Z", paper) +
+        p("M21 34Q24 29 32 29Q39 29 45 30Q36 34 29 32Z", "#ecab5c"),
+      tail: p("M24 36C16 35 11 30 12 23Q9 19 13 17Q21 20 24 29L29 31Z", "#d68a40", ink) +
+        p("M12 23Q9 19 13 17Q18 19 19 22L16 21L16 25Z", paper),
+      head: p("M59 27Q58 22 61 16L57 5Q57 2 60 4Q67 7 69 13L75 12L81 5Q84 4 83 9L82 18Q85 21 85 25L92 27Q95 28 92 32Q88 37 78 38Q72 44 63 40L60 42L61 37L57 37Z", "#e19a4e", ink) +
+        p("M61 26Q67 23 68 31L73 33Q75 28 80 28L86 25L92 27L93 30Q88 38 77 38Q72 43 64 39L60 41L62 35L58 35Z", paper) +
+        p("M72 14L75 13Q73 20 79 25L76 28Q72 25 71 20Z", paper) +
+        p("M60 8L66 15L62 18Z", "#aa6453") + p("M79 14L81 9L80 17Z", "#aa6453"),
+      face: [78, 23, 91, 28]
+    },
+    poodle: {
+      coat: "#b66e45", light: "#dd9c66", far: "#85563e", collar: "#5d8790",
+      hip: 28, chest: 60, shoulder: 38, ankle: 59,
+      body: "M18 33Q16 28 21 27Q20 22 26 23Q30 19 35 24Q44 29 54 25Q55 18 61 20Q65 15 69 21Q76 20 75 26Q79 30 74 34Q76 39 71 41Q69 46 63 44Q58 48 53 43Q43 38 33 42Q29 47 24 44Q18 46 17 40Q13 37 18 33Z",
+      markings: p("M22 27Q25 22 30 25Q36 25 36 30Q31 28 29 31Q25 28 21 32Z", "#d69865") +
+        p("M56 29Q55 25 60 24Q63 20 67 24Q73 23 73 28Q70 26 66 29Q61 26 58 31Z", "#dc9f6c") +
+        line("M56 39Q59 42 62 39M21 38Q23 41 26 39", "#945d42"),
+      tail: p("M23 36Q15 33 12 21L15 19Q18 28 25 29Z", "#a66a48", ink) +
+        p("M9 23Q4 22 6 18Q3 15 7 12Q8 8 12 10Q16 8 18 12Q22 15 18 19Q19 23 14 23Q12 26 9 23Z", "#c98654", ink) +
+        line("M8 16Q8 13 12 13", "#ebae79", 1.8),
+      head: p("M63 30Q62 22 67 16C73 11 82 15 83 23Q86 27 92 27Q95 27 94 30Q91 35 83 34L77 37Q70 39 65 35Z", "#ce895b", ink) +
+        p("M76 26Q78 23 82 25Q86 28 93 28L91 32L81 34L76 32Z", "#df9e6d") +
+        p("M60 21Q55 19 59 15Q57 10 62 9Q64 4 69 7Q74 3 78 8Q84 7 84 13Q89 17 83 21Q80 22 76 20Q72 22 69 20Q65 23 60 21Z", "#c98859", ink) +
+        line("M62 14Q63 11 66 12M70 10Q73 8 75 11", "#e8aa75", 1.6),
+      ear: p("M65 19Q72 17 74 23Q76 33 70 38Q64 41 61 36Q56 36 58 31Q56 27 60 25Q59 21 65 19Z", "#aa6747", ink) +
+        line("M62 26Q64 22 67 23M61 32Q62 35 65 34", "#d49264", 1.3),
+      face: [79, 23.8, 92, 28.1]
+    },
+    beagle: {
+      coat: "#ac6a40", light: "#fff0d5", far: "#926747", collar: "#447d75",
+      hip: 28, chest: 60, shoulder: 40, ankle: 59,
+      body: "M18 32Q21 25 30 26C41 28 51 28 60 21Q67 17 71 26Q77 36 68 44L61 48Q54 46 47 44Q40 43 33 47C23 49 15 43 18 32Z",
+      markings: p("M21 30Q26 24 34 27Q46 30 57 24Q61 23 61 27Q56 30 53 36Q50 43 40 40Q34 37 29 39Q24 40 23 35Z", "#39413e") +
+        p("M62 24Q68 21 71 26Q78 36 67 44L60 48Q54 46 49 45Q61 44 63 36Q65 30 62 24Z", paper),
+      tail: p("M23 34Q14 32 11 25Q8 17 8 11Q9 7 11 11L17 22Q20 26 28 28Z", "#9a633c", ink) +
+        p("M9 12Q9 8 11 11L16 21L12 21Z", paper),
+      head: p("M60 30Q59 20 66 15Q73 10 80 16Q84 19 84 24L91 25Q95 25 94 29Q93 35 84 35L79 38Q69 41 63 35Z", "#b87949", ink) +
+        p("M75 15Q80 16 81 21Q80 25 85 25L92 25Q95 28 92 32Q87 36 80 35L76 32Q79 27 77 23Z", paper),
+      ear: p("M64 16Q71 15 74 21Q74 27 69 35Q66 40 61 38Q57 37 58 32L60 23Q59 18 64 16Z", "#945736", ink) +
+        line("M64 20Q62 23 62 27M64 35Q68 33 69 28", "#b9784b", 1.35),
+      face: [79.6, 22.4, 92.2, 26.3]
+    },
+    collie: {
+      coat: "#3b4649", light: "#f5f1df", far: "#283437", collar: "#cb8e49",
+      hip: 28, chest: 59, shoulder: 38.5, ankle: 59,
+      body: "M15 38L18 33Q18 26 27 24Q38 23 47 25Q54 25 63 17L70 23L73 34L68 41L63 44L58 48L55 43Q45 42 36 43L28 48L28 44L19 47L21 42Z",
+      markings: p("M52 26Q61 21 63 17L69 22L74 33L68 41L63 44L58 48L57 43L55 44L57 37L52 38L55 34L51 35L55 30Z", "#f9f5e6") +
+        p("M23 30Q30 24 40 28L47 28L41 31L43 32L29 31L24 33Z", "#526166"),
+      tail: p("M25 31Q19 28 12 33Q7 37 2 33Q2 40 9 42L6 43Q15 47 22 38L28 36Z", "#384547", ink) +
+        p("M2 34Q8 37 13 34L11 38L15 37Q12 43 7 42L9 41Q3 40 2 34Z", paper),
+      head: p("M58 31L62 25L61 14L60 7Q60 4 63 6L70 13Q75 12 78 14L81 7Q83 4 84 9L83 18L85 22L94 26Q96 27 93 30L81 35L76 39L69 36L63 41L64 36L59 38L61 33Z", "#354144", ink) +
+        p("M72 14L75 14Q74 19 81 24L85 23L94 26L94 28L81 34L75 35L78 32L73 32L77 28Q73 24 71 21Z", "#fff8e7") +
+        p("M62 9L67 14L64 18Z", "#9b7772") + p("M81 14L82 10L82 16Z", "#a5867d") +
+        line("M74 22L77 21", "#d8af81", 1.3),
+      face: [79.5, 23.1, 93, 26.7]
+    },
+    shiba: {
+      coat: "#c87e40", light: "#ffe7bc", far: "#a16335", collar: "#476a79",
+      hip: 29, chest: 61, shoulder: 40, ankle: 59,
+      body: "M20 30Q23 24 33 25Q48 28 58 21Q64 18 68 23Q75 30 70 40L64 46L57 47Q52 43 47 43Q39 44 34 47C23 50 16 41 20 30Z",
+      markings: p("M59 29Q63 24 69 25Q75 33 69 41L63 46L58 47Q54 44 50 44Q58 42 61 36L58 36Z", "#fbe3b9") +
+        p("M24 31Q29 26 36 28L47 28Q41 32 32 32Z", "#de9a55"),
+      tail: p("M25 35C15 35 9 29 10 22C11 15 18 12 24 15Q32 19 28 25Q25 29 19 26Q15 22 20 20Q17 19 16 23Q16 28 23 29L30 28Z", "#dc9853", ink) +
+        p("M11 22Q13 15 20 15Q27 15 28 21Q24 17 21 19Q15 18 15 24Z", "#ffe7bb"),
+      head: p("M59 29L60 23L61 10Q62 6 64 9L70 15Q74 13 77 15L82 9Q84 7 84 12L83 21L86 25L92 26Q95 27 92 31L82 36L78 40L71 38L65 40L65 36L59 36L61 32Z", "#d48c4a", ink) +
+        p("M60 28Q65 25 70 31Q75 34 79 30L84 26L92 27L93 29L82 36L78 39L71 37L66 39L66 35L60 35L62 32Z", "#ffe6bd") +
+        p("M63 13L67 17L63 20Z", "#ac6c58") + p("M81 16L83 12L82 18Z", "#ac6c58") + line("M77 21L79 20", "#ffe4b6", 1.9),
+      face: [79.3, 24, 91.5, 27.5]
+    },
+    terrier: {
+      coat: "#e6d9b8", light: "#fff5d9", far: "#ab9b82", collar: "#ac5e51",
+      hip: 28, chest: 60, shoulder: 40.5, ankle: 59, scale: "translate(6 4) scale(.89 .92)",
+      body: "M17 34L20 32Q21 25 27 25L27 23L34 26Q44 28 53 25L58 20L59 23L65 18L70 24L73 32L69 38L70 40L63 43L60 48L56 44Q48 45 42 43L36 46L35 44L28 49L28 46L23 48L23 44L17 44L19 40L15 41Z",
+      markings: p("M21 32Q23 24 29 25L32 25L35 28L34 31L37 32L33 34L32 38L28 37L24 40L25 36L21 37Z", "#aa754e") +
+        p("M58 26L64 20L69 25L71 32L67 39L61 42L60 47L56 43L58 37L54 38L59 32L56 33Z", paper),
+      tail: p("M23 36Q17 35 14 29L10 15Q9 10 12 13L19 23L22 24L22 27L28 29Z", "#c0a98a", ink) +
+        p("M10 15Q10 11 12 13L17 20L13 20Z", paper),
+      head: p("M59 30L61 23L59 17L61 17L61 10L68 14Q73 13 77 16L81 12L83 18L83 24L86 26L92 24L91 27L95 26L93 31L94 32L87 35L87 38L82 37L80 41L76 37L71 39L71 36L65 39L65 36L59 37L61 33Z", "#f0e3c4", ink) +
+        p("M70 16L76 16L80 20L82 25L78 28L75 26L72 28L73 24L70 23Z", "#967153") +
+        p("M77 30L82 26L88 26L92 24L91 27L94 27L92 31L93 32L86 35L86 37L82 36L80 40L78 36L74 36L77 33L73 34Z", paper),
+      ear: p("M60 14Q64 12 70 16L69 20L63 26L61 24L58 16Z", "#987355", ink) +
+        line("M61 17L64 21", "#b39271", 1.3),
+      face: [78.5, 23.7, 91.5, 27.4]
+    }
+  };
+
+  // Endpoints describe where each paw meets the ground. Rotating the trunk around the hip
+  // and converting each paw back into trunk space keeps the feet planted through a bow.
+  const poses = {
+    walk:  { tilt: -2, head: -3, dy: 0, tail: 0, paws: [[9,0],[-8,0],[-6,-2],[8,0]] },
+    sniff: { tilt: 8, head: 43, dy: 4, tail: -10, paws: [[3,0],[12,0],[-4,0],[3,0]] },
+    pee:   { tilt: 0, head: -5, dy: 0, tail: 15, paws: [[0,0],[1,0],[-14,-18],[5,0]] },
+    play:  { tilt: 17, head: 8, dy: 0, tail: 15, paws: [[-3,0],[15,-1],[-11,0],[17,0]] },
+    tense: { tilt: 3, head: 9, dy: 0, tail: 24, paws: [[-3,0],[0,0],[-12,0],[10,0]] },
+    rest:  { tilt: -15, head: 5, dy: 2, tail: -19, paws: [[7,0],[0,0],[9,0],[1,0]] },
+    greet: { tilt: -4, head: -10, dy: 2, tail: 4, paws: [[2,0],[1,0],[-3,0],[7,-6]] }
+  };
+
+  function leg(b, s, pose, i) {
+    const hind = i % 2 === 0, near = i >= 2;
+    const x = (hind ? b.hip : b.chest) + (near ? 0 : 3);
+    const y = b.shoulder;
+    const [dx, dy] = s.paws[i];
+    const worldX = x + dx, worldY = b.ankle + dy - (near ? 0 : 1.5);
+    const torsoY = pose === "rest" ? 8 : 0;
+    const theta = -s.tilt * Math.PI / 180;
+    const vx = worldX - 28, vy = worldY - 32 - torsoY;
+    const fx = 28 + vx * Math.cos(theta) - vy * Math.sin(theta);
+    const fy = 32 + vx * Math.sin(theta) + vy * Math.cos(theta);
+    const kx = x + (fx-x)*.53 + (hind ? -3 : 0);
+    const ky = y + (fy-y)*.56 + (hind ? 1.3 : 0);
+    const fur = near ? b.coat : b.far;
+    const paletteSock = near ? b.light : b.far;
+    let art;
+    if (pose === "pee" && i === 2) {
+      art = p("M24 35Q31 33 34 39Q35 44 30 45Q26 45 21 41L17 39L14 44Q13 47 10 46Q8 45 9 43L14 35Q15 33 18 34L24 36Z", fur, ink)
+        + p("M10 42Q12 40 15 41L13 45Q12 46 10 45Z", b.light)
+        + line("M19 37Q22 37 25 40", b.far, 1.05);
+    } else if (pose === "rest" && hind) {
+      art = p(`M${x-5} ${y-5}Q${x+5} ${y-8} ${x+9} ${y+1}Q${x+13} ${y+8} ${fx+2} ${fy-2}Q${fx+8} ${fy-2} ${fx+8} ${fy+1}L${fx-5} ${fy+1}Q${x-11} ${fy-2} ${x-7} ${y}Z`,fur,ink);
+    } else {
+      const w = hind ? 5 : 3.8;
+      art = p(`M${x-w} ${y-3}Q${x-w} ${ky-4} ${kx-2.3} ${ky}L${fx-2.4} ${fy-1}Q${fx-3} ${fy+1.3} ${fx} ${fy+1.3}L${fx+5} ${fy+1.3}Q${fx+8} ${fy+.7} ${fx+5.5} ${fy-1.7}L${fx+2.1} ${fy-2.7}L${kx+2.7} ${ky+.7}Q${x+w} ${y+2} ${x+w} ${y-2}Z`,fur,ink);
+      if (near) art += p(`M${fx-1.7} ${fy-2.8}L${fx+.7} ${fy-4}L${fx+2} ${fy-2.2}L${fx+4.8} ${fy-1.3}Q${fx+6.5} ${fy} ${fx+4.7} ${fy+.6}L${fx} ${fy+.6}Q${fx-2.3} ${fy+.6} ${fx-1.7} ${fy-2.8}Z`,paletteSock);
+    }
+    return '<g class="pkd-limb pkd-limb-'+i+'" style="transform-origin:'+x+'px '+y+'px">'+art+'</g>';
+  }
+
+  function detail(pose) {
+    if (pose === "play") return layer("pkd-ball",dot(87,58.8,4.4,"#d88457") + line("M84 56Q88 56 88 63M89 55.5L91 57.5","#fff2c9",1.15));
+    if (pose === "sniff") return layer("pkd-scent",line("M84 62Q86 59.5 88 61M89 64Q92 61 95 62","#578c79",1.35));
+    if (pose === "pee") return layer("pkd-mark",p("M11 50Q8 55 10 55Q13 56 11 50Z","#dda548") + line("M7 58Q10 59 13 58","#b7a364",1));
+    return "";
+  }
+
+  return function dogDrawing(breed, pose, opts = {}) {
+    const b = Object.hasOwn(breeds,breed) ? breeds[breed] : breeds.terrier;
+    if (!Object.hasOwn(poses,pose)) pose = "rest";
+    const s = poses[pose];
+    const [ex,ey,nx,ny] = b.face;
+    const eye = dot(ex,ey,1.38,ink) + dot(ex+.33,ey-.42,.35,"#fff8e7");
+    const muzzle = p(`M${nx-2} ${ny-.7}Q${nx-.2} ${ny-1.8} ${nx+1.7} ${ny-.7}Q${nx+2.6} ${ny+.5} ${nx+.4} ${ny+1.9}Q${nx-1.3} ${ny+1.3} ${nx-2} ${ny-.7}Z`,ink)
+      + line(`M${nx-.25} ${ny+1.7}Q${nx-.6} ${ny+4.1} ${nx-5.9} ${ny+4.1}`, ink, .95);
+    const brow = pose === "tense" ? line(`M${ex-3.1} ${ey-3.2}L${ex+.7} ${ey-1.5}`,ink,1.4) : "";
+    const head = layer("pkd-neck-pose",layer("pkd-neck",b.head + layer("pkd-ear", b.ear || "") + eye + muzzle + brow),
+      'translate('+(pose==="tense"?2:0)+' '+s.dy+') rotate('+s.head+' 62 33)');
+    const tail = layer("pkd-tail-pose",layer("pkd-tail",b.tail),'rotate('+s.tail+' 23 32)');
+    const collar = line("M58 27Q60 32 66 34", b.collar, 2.9) + dot(62,33.5,1.3,"#d5a352");
+    const outline = p(b.body,b.coat,ink,1.45);
+    const trunk = leg(b,s,pose,0) + leg(b,s,pose,1) + tail + outline + b.markings +
+      leg(b,s,pose,2) + leg(b,s,pose,3) +
+      // Covers only the proximal joints, preserving the paws against the map at small sizes.
+      p(`M${b.hip-5.3} ${b.shoulder-4}Q${b.hip} ${b.shoulder-6} ${b.hip+5.2} ${b.shoulder-3}L${b.hip+4.7} ${b.shoulder+.8}Q${b.hip} ${b.shoulder-1} ${b.hip-4.8} ${b.shoulder+1.8}Z`,b.coat) +
+      p(`M${b.chest-4} ${b.shoulder-4}Q${b.chest} ${b.shoulder-6} ${b.chest+4} ${b.shoulder-3}L${b.chest+3.1} ${b.shoulder+1}Q${b.chest} ${b.shoulder} ${b.chest-3.2} ${b.shoulder+2}Z`,b.light) +
+      collar + head;
+    const pivot = pose === "rest" ? "translate(3 8) " : "";
+    const body = layer("pkd-body", layer("pkd-trunk-pose",trunk,pivot+'rotate('+s.tilt+' 28 32)'));
+    const shadow = '<ellipse cx="50" cy="61" rx="32" ry="3.2" fill="#42584e" opacity=".14"/>';
+    const delay = Number.isFinite(opts.delay) ? opts.delay : 0;
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="park-dog pkd-'+pose+'" viewBox="0 0 100 70" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round" style="--pkd-delay:'+delay+'s">'+
+      layer("pkd-direction",layer("pkd-shape",shadow+body+detail(pose),b.scale || ""),opts.flip?"translate(100 0) scale(-1 1)":"")+'</svg>';
+  };
+})();
+
+// Four individual pen-and-flat-colour portraits; the surrounding card supplies the paper.
+const portrait = (() => {
+  const drawings = {
+    shiba: `
+      <g stroke="#604d37" stroke-width="1.85">
+        <path fill="#d59a5e" d="M27 85c3-8 5-16 5-26l36 2c-1 9 3 18 8 23-9 7-38 8-49 1Z"/>
+        <path fill="#fff0ce" stroke="none" d="M37 66c2 6 6 10 13 12 6-4 11-9 14-15l1 10-5 14c-6 2-15 2-22-1l-3-11Z"/>
+        <path fill="#d89150" d="M22 42c0-6 0-19 4-28 1-3 3-4 5-2l11 12c5-2 12-2 18 0 4-4 10-10 15-12 2-1 3 1 4 4 1 9 0 18-1 25 4 6 5 13 3 21l3 1-7 7c-7 9-16 13-26 13-11 0-21-5-29-14l-5-5 3-2c-2-8-1-15 2-20Z"/>
+        <path fill="#b87855" stroke="none" d="M26 34c0-6 1-13 3-17 4 3 7 8 9 12-4 0-8 3-12 5Zm38-5 11-12c1 6 0 12-1 17-3-3-6-4-10-5Z"/>
+        <path fill="#f9e8c4" stroke="none" d="M20 53c3 5 9 8 15 7 7-1 8-10 15-10 7-1 11 8 16 9 6 1 11-2 15-6 1 7-3 15-9 19-7 6-14 9-21 9-12 0-25-7-30-16l4 1Z"/>
+        <path fill="#f9e8c4" stroke="none" d="M31 41q3-5 8-4 3 1 2 3-5 3-10 1Zm28-3q4-3 9 2 0 2-3 2l-6-2Z"/>
+        <path fill="none" d="M29 49q4-4 9 0m21 0q4-4 9 0"/>
+        <path fill="#514637" stroke-width="1.1" d="M45 54q5-2 11 0 0 4-5 6-5-2-6-6Z"/>
+        <path fill="none" stroke-width="1.45" d="M51 59v4m-7-2q3 6 7 2 4 3 8-2"/>
+        <path fill="#52745c" d="M30 75q19 12 39-1l1 5q-19 13-40 1Z"/>
+        <circle cx="53" cy="84" r="3.6" fill="#e6c878" stroke-width="1.3"/>
+      </g>`,
+    collie: `
+      <g stroke="#49483e" stroke-width="1.8">
+        <path fill="#555a51" d="m29 68 37-8c0 10 6 17 12 23l-7-1 2 4-10-1q-13 6-33 2l-8-4 6-3-5-1Z"/>
+        <path fill="#faf2db" stroke="none" d="m32 67 24 1 9-5c-1 9-3 15-8 20l-2-3-5 7-5-3-6 2-2-6-7-8Z"/>
+        <path fill="#50554e" d="M27 40 18 26c-2-5-2-8 1-9l12 1 9 7c7-4 16-4 22-2 4-5 8-11 13-13 6 2 10 11 12 18l-4 12-8-6c0 8 0 13-4 20l2 5-6 4-7 11q-3 6-10 6c-6 0-9-4-13-11l-10-8-5-1 3-5-5-2Z"/>
+        <path fill="#778170" stroke="none" d="m19 20 12 1 8 7-8-3-3 10Zm47 3 9-10q4 2 7 9l-7-4-5 10Z"/>
+        <path fill="#f9f1db" stroke="none" d="M46 25q5 1 10-1l-2 12 2 9-1 7c2 6 8 8 12 5-2 5-5 11-10 17-3 5-9 5-12 1l-8-12c3 1 6-1 8-4l3-7-2-11 2-8Z"/>
+        <path fill="#e1c3a0" stroke="none" d="M28 48q4-5 8-2l-1 2-7 2Zm33-3q5-4 9-1l-3 2-6 1Z"/>
+        <ellipse fill="#302f2b" cx="36" cy="52" rx="2.65" ry="3.25"/><ellipse fill="#302f2b" cx="63" cy="49" rx="2.55" ry="3.2"/>
+        <circle fill="#fffbee" stroke="none" cx="36.8" cy="51" r="1"/><circle fill="#fffbee" stroke="none" cx="63.8" cy="48.1" r=".95"/>
+        <path fill="#383c35" d="M46 64q5-3 10-1 1 4-4 7-5-1-6-6Z"/>
+        <path fill="#cd8c7b" stroke-width="1.3" d="M50 72q4 1 8-3l-1 5c-1 5-7 5-7 1Z"/>
+        <path fill="none" stroke-width="1.5" d="M52 70v2m-6-1q3 4 6 1 4 1 8-4"/>
+      </g>`,
+    corgi: `
+      <g stroke="#68503a" stroke-width="1.8">
+        <path fill="#e5ae68" d="M27 84q7-9 8-19l29-1q1 11 10 19c-10 7-37 8-47 1Z"/>
+        <path fill="#f1bf7d" d="M24 44C13 39 6 27 7 16c0-4 2-7 6-6 9 1 21 11 26 20 6-2 14-2 19-1 6-10 19-18 29-18 4 1 5 3 4 7-2 13-9 22-17 28 6 5 9 12 7 20l4 2c-4 4-9 6-14 8-6 5-15 8-23 8s-16-4-21-8c-5-2-9-4-14-9l4-2c-1-8 2-15 7-21Z"/>
+        <path fill="#d49576" stroke="none" d="M13 15c8 2 15 9 20 17l-8 7c-7-6-11-15-12-24Zm52 16c6-8 14-14 21-15-1 8-6 17-14 24Z"/>
+        <path fill="#fff2d4" stroke="none" d="m47 31 6-1 1 11-2 9 4 8q5 6 11 5 9-1 14-8l-1 12 3 1q-8 5-13 7-13 10-24 7-11-1-19-7l-10-6 3-2-2-10q8 10 18 8 9-2 11-12l-2-10Z"/>
+        <path fill="#fbebcc" stroke="none" d="M33 77q16 8 30-1l-3 9q-13 6-26 0Z"/>
+        <path fill="#fff2d4" stroke="none" d="M26 48q5-5 10-3l-1 2-8 3Zm34-4q6-2 10 4l-7-1Z"/>
+        <ellipse fill="#4d4234" cx="34.5" cy="54" rx="2.8" ry="3.9"/><ellipse fill="#4d4234" cx="63" cy="53.3" rx="2.8" ry="3.7"/>
+        <circle fill="#fffbee" stroke="none" cx="35.4" cy="52.9" r="1"/><circle fill="#fffbee" stroke="none" cx="63.8" cy="52.2" r="1"/>
+        <path fill="#584334" d="M44 62q5-3 11 0-1 5-5 6-4-1-6-6Z"/>
+        <path fill="none" stroke-width="1.55" d="M50 68v3m-9-3q4 7 9 3 5 3 10-4"/>
+      </g>`,
+    poodle: `
+      <g stroke="#654a38" stroke-width="1.8">
+        <path fill="#b78562" d="M27 85q4-10 10-13l25-1q7 3 11 11c4 1 4 5 1 6l-6-1q-5 3-9 0-8 4-15 1-7 2-11-1-7 2-8-1Z"/>
+        <path fill="#926648" d="M30 37c-7-3-14 3-14 9-5 3-6 10-3 14-5 7-2 14 3 15 1 6 8 9 13 5 6 2 10-5 9-9l-2-29Zm38 0c8-3 15 2 16 8 6 2 7 8 5 12 5 5 4 12 0 15 0 6-5 9-9 8-6 4-10 1-12-4-6-1-8-8-6-13Z"/>
+        <path fill="#c2916b" d="M25 37c-2-7 4-13 10-14 0-7 7-10 13-8 4-5 11-5 15-1 7-2 14 3 14 9 6 2 9 8 7 14l-6 9c1 10-2 20-7 25s-13 8-20 8c-10 0-18-4-22-12-4-7-5-15-4-22Z"/>
+        <path fill="#dec09a" stroke="none" d="M35 61q2-9 12-9 4 0 6 2c7-5 15-3 18 2q3 7-2 13c-2 6-10 9-16 8-9 1-16-4-18-9Z"/>
+        <path fill="#bc8b65" d="M23 40c-2-8 4-14 11-14-1-6 4-11 10-11 4-5 12-5 16-1 5-4 13-1 15 5 6 0 11 7 9 13 3 5-2 11-7 11-3 4-8 5-12 2-4 4-9 4-13 0-5 5-11 4-15 1-5 3-10 0-10-4Z"/>
+        <path fill="none" stroke="#a77855" stroke-width="1.6" d="M34 32q1-5 6-5m19-4q4-2 7 1M17 57q0-4 3-6m61 14q3-2 2-6"/>
+        <ellipse fill="#463a2f" cx="39" cy="52" rx="2.8" ry="3.4"/><ellipse fill="#463a2f" cx="64" cy="51" rx="2.8" ry="3.4"/>
+        <circle fill="#fff6d8" stroke="none" cx="39.9" cy="51" r=".9"/><circle fill="#fff6d8" stroke="none" cx="64.9" cy="50.1" r=".9"/>
+        <path fill="#533e30" d="M47 60q5-3 11-1 1 4-5 7-5-1-6-6Z"/>
+        <path fill="none" stroke-width="1.45" d="M53 66v4m-7-2q3 5 7 2 4 2 8-2"/>
+      </g>`
+  };
+  return id => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">' + (drawings[id] || drawings.shiba) + '</svg>';
+})();
+
+const parkMarkup="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 390 540\" role=\"img\" aria-label=\"滨河遛犬区示意底图\">\n  <defs>\n    <path id=\"pkp-park\" d=\"M-20 177C25 162 42 143 55 117S97 73 137 63C201 52 251 50 288 22L344-22H412V485C362 487 318 473 268 467S176 460 125 485L74 512C62 491 56 456 37 434S9 392-20 383Z\"/>\n    <path id=\"pkp-bank\" d=\"M346-12C336 35 354 71 345 111S317 185 319 230 346 299 332 339 309 413 325 459 339 519 324 558\"/>\n    <path id=\"pkp-channel\" d=\"M346-12C336 35 354 71 345 111S317 185 319 230 346 299 332 339 309 413 325 459 339 519 324 558H430V-12Z\"/>\n    <path id=\"pkp-weststreet\" d=\"M-23 225C15 205 51 189 70 151S101 99 147 77 235 32 246-20\"/>\n    <path id=\"pkp-lowstreet\" d=\"M-29 457C22 444 58 453 86 483S125 525 158 549\"/>\n    <path id=\"pkp-southstreet\" d=\"M75 550C95 519 126 491 164 486 207 480 242 497 288 499S353 504 403 487\"/>\n    <path id=\"pkp-highstreet\" d=\"M-20 50Q30 65 68 66T156 78\"/>\n    <path id=\"pkp-smallstreet\" d=\"M-15 132Q17 126 48 129T76 133M27 8Q36 52 48 67T77 122M71 503Q38 518-10 515\"/>\n    <path id=\"pkp-entrance\" d=\"M93 510C115 480 162 479 176 453 183 440 183 422 190 405 201 381 227 369 258 358 284 348 296 325 306 298\"/>\n    <path id=\"pkp-track\" d=\"M-10 213C9 204 22 190 47 177 65 168 83 149 105 140S151 129 175 141C207 157 236 175 246 199S254 224 235 240C212 258 170 258 145 279S119 309 105 330C89 350 85 368 102 387S146 410 168 418L183 425\"/>\n    <path id=\"pkp-promenade\" d=\"M317-10C311 8 303 20 299 36 292 67 317 95 313 120S289 179 292 212 317 274 306 298 289 335 289 368 303 424 293 456Q290 480 306 499\"/>\n    <path id=\"pkp-connection\" d=\"M246 199C266 191 281 193 292 212M105 330C82 327 62 335 42 352L19 374Q5 388-12 392M258 358Q274 365 289 368\"/>\n    <path id=\"pkp-northturn\" d=\"M165 137C182 122 196 111 223 110S290 123 313 120\"/>\n    <g id=\"pkp-sycamore\">\n      <ellipse cx=\"3.5\" cy=\"9\" rx=\"11\" ry=\"3.5\" fill=\"#9aad7c\" opacity=\".28\"/>\n      <path d=\"M0 7v6\" fill=\"none\" stroke=\"#898962\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n      <path d=\"M-2-10C-6-12-10-9-10-5-14-2-12 4-8 6-6 9-2 9 0 7 4 9 8 7 9 3 13 .5 11-5 8-6 7-10 3-12-2-10Z\" fill=\"#b8ce96\" stroke=\"#9cb580\" stroke-width=\"1.05\"/>\n      <path d=\"M-6-6q1.5-2.8 4-2M-5 5q3.4-1.2 5-4m0 6V-1m.5 3 3.8-3\" fill=\"none\" stroke=\"#8fa675\" stroke-width=\".75\" stroke-linecap=\"round\"/>\n      <path d=\"M-10-2q2-5 6-5\" fill=\"none\" stroke=\"#d8e4b7\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>\n    </g>\n    <g id=\"pkp-willow\">\n      <ellipse cx=\"4\" cy=\"9\" rx=\"9\" ry=\"3.6\" fill=\"#879d75\" opacity=\".23\"/>\n      <path d=\"M0 6v6\" fill=\"none\" stroke=\"#848460\" stroke-width=\"1.8\"/>\n      <path d=\"M-7 4q-2-6 2-11 2-6 5-6 6-1 8 8l1 7-3-1-1 6-3-4-3 5-1-5-3 3Z\" fill=\"#afc795\" stroke=\"#94ae80\" stroke-width=\"1\"/>\n      <path d=\"m-4 0 2-6m4 8V-5m3 5L4-6\" fill=\"none\" stroke=\"#93ae7d\" stroke-width=\".8\" stroke-linecap=\"round\"/>\n    </g>\n    <g id=\"pkp-bench\">\n      <path d=\"M-8 0h16v4H-8z\" fill=\"#b9956f\" stroke=\"#89785f\" stroke-width=\".8\"/><path d=\"M-8-.5H8M-7.5-3.6H7.5M-5.5 4v2m11-2v2\" fill=\"none\" stroke=\"#816f57\" stroke-width=\"1.35\" stroke-linecap=\"round\"/>\n    </g>\n    <g id=\"pkp-sprig\" fill=\"none\" stroke=\"#a6bb85\" stroke-width=\"1.1\" stroke-linecap=\"round\"><path d=\"m-4 1 1-3m1.5 3 2-4.3M2 1l1-2.7\"/></g>\n    <pattern id=\"pkp-watermarks\" width=\"43\" height=\"74\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(6)\">\n      <path d=\"M5 15q3 .9 8 0m8 39q5 1 9-.3\" fill=\"none\" stroke=\"#d8ebe5\" opacity=\".68\" stroke-width=\".9\" stroke-linecap=\"round\"/>\n    </pattern>\n  </defs>\n  <rect width=\"390\" height=\"540\" fill=\"#eeeeda\"/>\n  <g fill=\"#dfd9c2\" stroke=\"#c6c1ac\" stroke-width=\"1.05\" stroke-linejoin=\"round\">\n    <path d=\"m-13-6 38-1 9 55-40-11zM41 1l27-2 2 16 14-1 6 34-22 7-12-16-9-4Z\"/>\n    <path d=\"M87-4h35l8 19-29 9-7-11zM111 30l26-7 7 21-26 9zM137-4l43 1 6 38-30 14-8-21zM197 2l29-7-10 22-14 13-5-13z\"/>\n    <path d=\"m-9 66 31 5 13 35-44 5zM41 75l19 4 9 27-15 8-6-12zM-2 150l34-9-3 20-18 16-14 6zM6 433l15-40 13 18-4 21z\"/>\n    <path d=\"M-9 470l29-4 14 6-12 31-32 5zM40 475l19 12-11 18-16-4zM-2 530l38-8 8 19H-2zM147 508l26-8 13 29-23 13zM196 509l36 3-2 26-32 3zM246 517l35 2 1 27-37-1zM295 514l29 1-4 28-23 3z\"/>\n  </g>\n  <g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <g stroke=\"#fbf8e9\" stroke-width=\"15\"><use href=\"#pkp-weststreet\"/><use href=\"#pkp-lowstreet\"/><use href=\"#pkp-southstreet\"/></g>\n    <g stroke=\"#dfd9c4\" stroke-width=\"8\"><use href=\"#pkp-weststreet\"/><use href=\"#pkp-lowstreet\"/><use href=\"#pkp-southstreet\"/></g>\n    <g stroke=\"#fffbed\" stroke-width=\"5.5\"><use href=\"#pkp-highstreet\"/><use href=\"#pkp-smallstreet\"/></g>\n  </g>\n  <use href=\"#pkp-park\" fill=\"#dce5bd\" stroke=\"#b8c49d\" stroke-width=\".8\"/>\n  <path d=\"M24 229q17-36 32-48 23-19 26-23-11 18-13 32-4 22-24 33t-20 30q-10-4-1-24ZM174 77q41-10 68-29 11-8 26-6 17 1 13 17-6 18-33 24-17 2-33 12-29 15-53 8-10-7 12-26ZM19 350q14-36 39-46 20-10 38-4-7 14-28 20-32 8-49 30Z\" fill=\"#cedbb0\"/>\n  <path d=\"M164 291c22-17 39-26 64-34s44-23 51-20c8 5 18 31 12 46s-31 36-63 44c-29 9-62 17-84 12-5-12 6-34 20-48Z\" fill=\"#d3dfb1\"/>\n  <path d=\"M184 439q27-11 43-7 28 5 48-14 7-7 15-3 12 7 5 28l-9 14q-34 1-60-2t-42 4z\" fill=\"#cfdbb0\"/>\n  <g fill=\"#c1d2a4\" opacity=\".9\"><path d=\"M3 314q-2-11 11-18t13-22q14 11-3 27t-21 13zM302 261q-11-27-3-36 6-4 9 9l9 28q-5 12-15-1zM272 397q8-3 6-9-2-11 5-16 5 17 0 21-4 8-11 4z\"/></g>\n  <use href=\"#pkp-channel\" fill=\"#b3d9d9\"/>\n  <use href=\"#pkp-channel\" fill=\"url(#pkp-watermarks)\"/>\n  <use href=\"#pkp-bank\" fill=\"none\" stroke=\"#89b6b4\" stroke-width=\"3.1\"/>\n  <use href=\"#pkp-bank\" x=\"5\" fill=\"none\" stroke=\"#d7eae3\" stroke-width=\"1.25\"/>\n  <g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M61 507q47-24 81-34t95-9\" stroke=\"#fcf8e9\" stroke-width=\"6\"/>\n    <g stroke=\"#fffbed\" stroke-width=\"10.2\"><use href=\"#pkp-entrance\"/><use href=\"#pkp-track\"/><use href=\"#pkp-promenade\"/><use href=\"#pkp-connection\"/><use href=\"#pkp-northturn\"/></g>\n    <g stroke=\"#e1d3ad\" stroke-width=\"5.4\"><use href=\"#pkp-entrance\"/><use href=\"#pkp-track\"/><use href=\"#pkp-promenade\"/><use href=\"#pkp-connection\"/><use href=\"#pkp-northturn\"/></g>\n  </g>\n  <g stroke-linejoin=\"round\">\n    <!-- Waterside reading terrace with a cedar roof, deck boards and steps to the path. -->\n    <g transform=\"translate(291 73) rotate(11)\">\n      <path d=\"m-13 0 25-5 5 17-25 5z\" fill=\"#cfb987\" stroke=\"#ab9b73\" stroke-width=\"1\"/>\n      <path d=\"m-9 4 20-4m-18 8 20-4m-19 8 21-4\" fill=\"none\" stroke=\"#e6d8b9\" stroke-width=\".9\"/>\n      <path d=\"M-10-3 4-6l3 10-15 3Z\" fill=\"#d0b493\" stroke=\"#a58b6e\" stroke-width=\".9\"/>\n      <path d=\"m-13-4 15-9 10 7-16 10z\" fill=\"#cc9b7b\" stroke=\"#aa826b\" stroke-width=\"1.15\"/>\n      <path d=\"m-10-4 12-6 7 4\" fill=\"none\" stroke=\"#e1b195\" stroke-width=\"1.1\"/>\n      <path d=\"m11 6 5 2m-4 1 5 2m-4 1 5 1\" fill=\"none\" stroke=\"#a18c68\" stroke-width=\".85\"/>\n    </g>\n    <g transform=\"translate(297 316) rotate(6)\">\n      <path d=\"M0 0h14v11H0z\" fill=\"#d4c49e\" stroke=\"#a99c7c\" stroke-width=\".8\"/>\n      <path d=\"M1 2h12M1 5h12M1 8h12\" stroke=\"#e7d8b4\" stroke-width=\".75\"/>\n    </g>\n    <use href=\"#pkp-bench\" transform=\"translate(217 175) rotate(39)\"/>\n    <use href=\"#pkp-bench\" transform=\"translate(269 342) rotate(-32)\"/>\n    <use href=\"#pkp-bench\" transform=\"translate(72 345) rotate(-28) scale(.85)\"/>\n  </g>\n  <g>\n    <use href=\"#pkp-sycamore\" transform=\"translate(83 110) scale(.92)\"/>\n    <use href=\"#pkp-sycamore\" transform=\"translate(138 87) scale(.75)\"/>\n    <use href=\"#pkp-willow\" transform=\"translate(250 65) scale(1.02)\"/>\n    <use href=\"#pkp-willow\" transform=\"translate(316 147) scale(.92)\"/>\n    <use href=\"#pkp-sycamore\" transform=\"translate(45 242) scale(1)\"/>\n    <use href=\"#pkp-sycamore\" transform=\"translate(61 233) scale(.7)\"/>\n    <use href=\"#pkp-sycamore\" transform=\"translate(144 211) scale(.84)\"/>\n    <use href=\"#pkp-sycamore\" transform=\"translate(38 383) scale(.96)\"/>\n    <use href=\"#pkp-willow\" transform=\"translate(313 384) scale(.96)\"/>\n    <use href=\"#pkp-sycamore\" transform=\"translate(240 431) scale(.9)\"/>\n    <use href=\"#pkp-sycamore\" transform=\"translate(251 424) scale(.64)\"/>\n  </g>\n  <g opacity=\".78\"><use href=\"#pkp-sprig\" x=\"193\" y=\"84\"/><use href=\"#pkp-sprig\" x=\"76\" y=\"249\"/><use href=\"#pkp-sprig\" x=\"150\" y=\"293\"/><use href=\"#pkp-sprig\" x=\"258\" y=\"272\"/><use href=\"#pkp-sprig\" x=\"263\" y=\"280\"/><use href=\"#pkp-sprig\" x=\"146\" y=\"348\"/><use href=\"#pkp-sprig\" x=\"132\" y=\"424\"/><use href=\"#pkp-sprig\" x=\"236\" y=\"395\"/></g>\n  <!-- Only these two short sections of the gravel path carry activity. -->\n  <g fill=\"none\" stroke-linecap=\"round\"><path d=\"M244 194q5 10 6 17\" stroke=\"#bc8167\" stroke-width=\"3.2\"/><path d=\"M246 230q-2 4-6 7\" stroke=\"#cd9276\" stroke-width=\"3.2\"/></g>\n  <g class=\"walkTrace\"><path d=\"M119 487c19-11 46-17 57-34 7-13 7-31 14-48\" fill=\"none\" stroke=\"#49785c\" stroke-width=\"2.9\" stroke-dasharray=\"1 5\" stroke-linecap=\"round\"/></g>\n  <g transform=\"translate(266 159)\">\n    <path d=\"M0 8-2 11l-2-3\" fill=\"#fffbef\" stroke=\"#80a6a5\" stroke-width=\".9\"/>\n    <rect x=\"-10\" y=\"-11\" width=\"20\" height=\"20\" rx=\"7\" fill=\"#fffcf0\" stroke=\"#91ac9c\" stroke-width=\"1.1\"/>\n    <path d=\"M0-6c-.7 1.7-3.3 4.3-3.3 6.3a3.3 3.3 0 0 0 6.6 0C3.3-1.7.9-4.3 0-6Z\" fill=\"#91c7cd\" stroke=\"#4d7f88\" stroke-width=\"1.2\"/>\n  </g>\n  <g font-family=\"Noto Sans SC,Microsoft YaHei UI,sans-serif\" text-anchor=\"middle\" fill=\"#53634c\" font-weight=\"550\" paint-order=\"stroke\" stroke=\"#e0e7c5\" stroke-width=\"2.25\" stroke-linejoin=\"round\">\n    <text x=\"266\" y=\"185\" font-size=\"9.3\">饮水点</text>\n    <text x=\"216\" y=\"300\" font-size=\"11\" letter-spacing=\"1.15\">河湾草坪</text>\n    <text transform=\"translate(292 273) rotate(68)\" font-size=\"9.3\" letter-spacing=\".3\">沿河步道</text>\n    <text x=\"143\" y=\"461\" font-size=\"9.8\">南入口</text>\n  </g>\n</svg>\n";
+const $=s=>document.querySelector(s);
+const icons={
+ paw:'M12 11c-2.5 0-3.3 2.4-5.2 4.3-1.2 1.2-1.1 3 .3 3.9 1.5 1 3.2-.1 4.9-.1s3.4 1.1 4.9.1c1.4-.9 1.5-2.7.3-3.9-1.9-1.9-2.7-4.3-5.2-4.3ZM5.8 8.7c1.5.6 2.3 3 1.2 3.6-1.3.8-3.4-1.1-3.4-2.6 0-1 1.1-1.5 2.2-1Zm4-5c1.3.2 2.2 3.1 1.2 4.1-1.2 1.1-3-1-3-2.7 0-.8.6-1.5 1.8-1.4Zm4.4 0c-1.3.2-2.2 3.1-1.2 4.1 1.2 1.1 3-1 3-2.7 0-.8-.6-1.5-1.8-1.4Zm4 5c-1.5.6-2.3 3-1.2 3.6 1.3.8 3.4-1.1 3.4-2.6 0-1-1.1-1.5-2.2-1Z',
+ map:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16',friends:'M14.4 19v-1.6c0-2.3-2.1-3.9-5.3-3.9s-5.3 1.6-5.3 3.9V19M12.5 7.8a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0Zm3.6-2.7a3 3 0 0 1 0 5.6m.3 3.1c2.8.4 4.4 1.7 4.4 4.1V19',
+ profile:'M6 3.5h12a2 2 0 0 1 2 2v15H7a3 3 0 0 1-3-3v-11a3 3 0 0 1 2-3Zm-2 14a3 3 0 0 1 3-3h13M8 7h7m-7 3h5',settings:'M3 7h8m5 0h5M3 17h3m5 0h10M13.5 4.5v5m-5 5v5',
+ pin:'M19 10c0 4-7 10-7 10S5 14 5 10a7 7 0 1 1 14 0Zm-5 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',flag:'M5 21V4q3-2 7 0t7 0v9q-3 2-7 0t-7 0',next:'m9 5 7 7-7 7',back:'m15 5-7 7 7 7',close:'m6 6 12 12M18 6 6 18',chat:'M20 5H4v12h4v4l5-4h7Zm-12 5h8',time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l3 2',lock:'M5 10h14v11H5Zm3 0V7a4 4 0 0 1 8 0v3',edit:'m4 16-.5 4.5 4.5-.5L20 8l-4-4Zm9-9 4 4',leaf:'M4 16C5 7 13 4 20 4c0 9-5 15-13 14m-3 3L15 10',send:'m3 4 18 8-18 8 3-8Zm3 8h13',check:'m4 12 5 5L20 6',moon:'M20 15A8.6 8.6 0 0 1 9 4a8.7 8.7 0 1 0 11 11Z',sun:'M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2',water:'M12 2C9 7 5 12 5 15a7 7 0 0 0 14 0c0-3-4-8-7-13Z'};
+function ico(name,size=20){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>'}
+const safe=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const data={
+ collie:{name:'可乐',human:'阿棠',breed:'边境牧羊犬',mbti:'ENFP',trait:'好奇的玩伴',tip:'喜欢追球。第一次见面，先并排走一段。',pose:'play',action:'玩球',mood:'愿意结伴',time:'21:30',last:'下次走南门就喊我，我家离得近。'},
+ corgi:{name:'奶盖',human:'江江',breed:'柯基',mbti:'ESFJ',trait:'爱热闹的邻居',tip:'打招呼之前，先让它看清你。',pose:'walk',action:'散步',mood:'愿意结伴',last:'今天奶盖走了一小圈就回家了。'},
+ poodle:{name:'栗子',human:'阿闻',breed:'贵宾犬',mbti:'ISFP',trait:'慢慢探索',tip:'喜欢在树边闻一会儿，初见时请留点距离。',pose:'sniff',action:'嗅闻',mood:'今天想自己走',last:'今天走河边那条小路，挺安静的。'},
+ shiba:{name:'团子',breed:'柴犬',mbti:'ISFP',trait:'慢热观察家',tip:'见面先并排走，熟了才愿意凑近。',pose:'walk',action:'散步'}};
+const tabsAllowed = ['map', 'friends', 'profile'];
+const initialTab = new URLSearchParams(location.search).get('tab');
+let tab = tabsAllowed.includes(initialTab) ? initialTab : 'map';
+let panel = '', current = 'collie', chat = false, backTab = 'friends';
+let walking = false, since = 0, available = '', dim = false, tags = {}, report = '', stopping = 0;
+let focusBefore = null, timer = 0, sharing = null;
+let profileNotes = ['穿胸背，扣环在背上。', '遇到大狗，请拉开一点距离。'];
+const threads = {};
+const storeKey = 'liuliu-community-v1';
+const tonight = new Date().toDateString();
+let openedAt = Date.now();
+const threadIDs = ['collie', 'corgi', 'poodle'];
+const getThread = id => threads[id] ??= {
+  draft: '', composeKind: 'chat', messages: [], requestIndex: -1, status: '', shared: false
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
+  if (Array.isArray(saved.notes) && saved.notes.length === 2 && saved.notes.every(x => typeof x === 'string')) profileNotes = saved.notes;
+  if (Number.isFinite(saved.since) && saved.since > 0 && saved.since <= Date.now()) {since = saved.since; walking = true;}
+  if (saved.night === tonight) {
+    if (Number.isFinite(saved.openedAt) && saved.openedAt <= Date.now()) openedAt = saved.openedAt;
+    if (typeof saved.available === 'string') available = saved.available;
+    if (typeof saved.reported === 'string') tags.reported = saved.reported;
+  }
+  for (const id of threadIDs) {
+    const t = saved.threads?.[id];
+    if (t && Array.isArray(t.messages)) Object.assign(getThread(id), t);
+  }
+  dim = saved.dim === true;
+} catch {}
+function persist() {
+  try {
+    localStorage.setItem(storeKey, JSON.stringify({notes:profileNotes, since:walking ? since : 0,
+      available, openedAt, night:tonight, reported:tags.reported || '', threads, dim}));
+  } catch {}
+}
+const demoMinute = () => 20 * 60 + 6 + Math.floor((Date.now() - openedAt) / 60000);
+function stillAvailable(end) {
+  if (!end) return false;
+  const [h,m] = end.split(':').map(Number);
+  return demoMinute() < h * 60 + m;
+}
+if (!stillAvailable(available)) available = '';
+let peerShift = stillAvailable(data.collie.time);
+function setTab(name) {
+  if (!tabsAllowed.includes(name)) return;
+  tab = name;
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('tab', name);
+    history.replaceState(null, '', url.href);
+  } catch {}
+}
+
+const coords={corgi:[105,140],collie:[235,240],poodle:[105,330],shiba:[190,405]};
+const hero=(id,cls='')=>'<span class="avatar '+id+' '+cls+'">'+portrait(id)+'</span>';
+const btn=(label,act,cls='',extra='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
+const closeButton=()=>btn(ico('close',18),'close','round','aria-label="关闭"');
+const primary=(label,act,icon='')=>btn((icon?ico(icon,17):'')+label,act,'primary');
+const timeSince=()=>{let n=Math.floor(Math.max(0,(Date.now()-since))/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+const pages={map:'我的散步',friends:'狗友',profile:'我的狗'};
+function header(){return '<header class="brandbar"><div class="brand"><span class="mark">'+ico('paw',22)+'</span>遛遛</div><span class="divider"></span><span class="context">'+pages[tab]+'</span><a class="homeLink" href="index.html" aria-label="回到遛遛地图，查看附近可约的散步">'+ico('map',15)+'附近可约</a>'+btn(ico('settings',22),'settings','headbutton','aria-label="显示设置"')+'</header>'}
+function tabs(){return '<nav aria-label="我的社区">'+Object.entries({map:'地图',friends:'狗友',profile:'档案'}).map(([key,t])=>btn('<i>'+ico(key,22)+'</i>'+t,'tab:'+key,'navitem'+(tab===key?' current':''),(key==='map'?'aria-label="我的散步地图" ':'')+(tab===key?'aria-current="page"':''))).join('')+'</nav>'}
+function dogLayer(){
+ return Object.entries(coords).map(([id,[x,y]])=>{const d=data[id],w=id==='collie'?64:id==='shiba'?57:50;
+ return '<g transform="translate('+x+' '+y+')" role="button" tabindex="0" aria-label="'+d.name+'，'+d.action+'" data-act="dog:'+id+'" class="actor"><title>'+d.name+'</title><rect class="touchDog" x="-29" y="-29" width="58" height="60" rx="12" fill="transparent"/>'+(id==='shiba'?'<ellipse cy="10" rx="20" ry="6" fill="#6f9d77" opacity=".26"/>':'')+'<svg x="'+(-w/2)+'" y="'+(-w*.43)+'" width="'+w+'" height="'+(w*.7)+'" viewBox="0 0 100 70" overflow="visible" pointer-events="none">'+dogDrawing(id,d.pose,{flip:id==='corgi',delay:x/150})+'</svg>'+(id==='collie'||id==='shiba'?'<g class="dogtag" pointer-events="none" transform="translate(0,22)"><rect x="-24" y="-8" width="48" height="15" rx="6" fill="'+(id==='shiba'?'#fff0bd':'#fffdf3')+'" stroke="'+(id==='shiba'?'#ac965e':'#96a988')+'" stroke-width=".9"/><text text-anchor="middle" y="2.7" fill="#294536" font-size="9.3" font-weight="650">'+(id==='shiba'?'我 · 团子':'可乐 · 玩球')+'</text></g>':'')+'</g>'}).join('');
+}
+let zoom=1,pan={x:0,y:0};
+function reportedMarker() {
+  if (!tags.reported) return '';
+  return '<g class="reportTag" transform="translate(144 450)" aria-label="我的上报，待核实"><circle r="6" fill="#cb8633" stroke="#fffdf5" stroke-width="2"/><path d="M0 6v6" stroke="#83571d"/><rect x="10" y="-9" width="60" height="15" rx="6" fill="#fff2c9" stroke="#ac965e"/><text x="40" y="1.5" text-anchor="middle" fill="#624b27" font-size="8" font-weight="700">上报 · 待核实</text></g>';
+}
+function setView(){const svg=$('#parkView');if(svg){const w=390/zoom,h=540/zoom;pan.x=Math.max(0,Math.min(390-w,pan.x));pan.y=Math.max(0,Math.min(540-h,pan.y));svg.setAttribute('viewBox',[pan.x,pan.y,w,h].join(' '))}}
+function home(){return '<section class="mapPage '+(walking?'isWalking':'')+'"><div class="mapArea"><svg id="parkView" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" viewBox="0 0 390 540" role="group" aria-label="滨河遛犬区模拟地图"><g class="ground">'+parkMarkup+'</g>'+dogLayer()+reportedMarker()+'</svg><div class="locator">'+ico('pin',14)+'滨河遛犬区<i></i><small>示例</small></div>'+btn(ico('flag',16)+'报路况','report','reportbtn')+'</div><div class="walkDock"><div class="dogLine">'+hero('shiba','mini')+'<div><strong>'+(walking?'散步中':'团子的散步')+'</strong><small>'+(walking?'从南入口出发':'滨河步道 · 南入口')+'</small></div>'+(walking?'<time id="elapsed">'+timeSince()+'</time>':'')+'</div>'+primary(walking?'结束散步':'开始散步',walking?'end':'start',walking?'check':'paw')+'</div></section>'}
+function friendRow(id){const d=data[id];return btn(hero(id)+'<span><b>'+d.human+'</b><small>'+d.name+'的主人</small></span>'+ico('next',16),'chat:'+id,'rosterRow')}
+function friends(){return '<section class="scrollPage"><header class="pageTitle"><h1>我的狗友</h1><small>3 位 · 本机示例</small></header>'+btn('<span>我的帮遛状态</span><b>'+(available?'可帮遛至 '+available:'暂不帮遛')+'</b>'+ico('next',14),'availability','ownStatus')+(peerShift?'<h2>今晚能搭把手</h2><div class="helper"><button class="helperName" data-act="chat:collie" aria-label="私聊阿棠">'+hero('collie','big')+'<div><h3>阿棠</h3><p>可乐的主人</p></div></button><div class="shift"><span><i class="stateDot"></i>今晚可帮遛<span class="sep">·</span>至 21:30</span>'+btn('问问帮遛'+ico('chat',15),'ask','smallPrimary')+'</div></div><h2>其他狗友</h2>':'<h2>社区里的朋友</h2>'+friendRow('collie'))+friendRow('corgi')+friendRow('poodle')+'</section>'}
+function profile(){return '<section class="scrollPage profile"><header class="pageTitle"><h1>团子的档案</h1>'+btn(ico('edit',17),'edit','round','aria-label="编辑帮遛便签"')+'</header><div class="petID"><div><small>我家狗狗</small><h3>团子</h3><p>柴犬 <i></i> 4 岁</p></div>'+hero('shiba','idArt')+'</div><h2>它的性格 <small>主人填写</small></h2><div class="personality"><b>ISFP</b><strong>慢热观察家</strong></div><p class="note">'+data.shiba.tip+'</p><h2>帮遛便签 <small>'+ico('lock',13)+'按次分享</small></h2><p class="privateCopy">仅自己可见，确认后分享给本次帮遛的狗友。</p>'+profileNotes.map((s,i)=>'<div class="care"><strong>'+(i?'路上':'出门前')+'</strong><span>'+safe(s)+'</span></div>').join('')+'</section>'}
+function sentMessage(m) {
+  return '<div class="message sent"><p>'+safe(m)+'</p>'+hero('shiba','sm')+'</div>';
+}
+function renderMessage(m) {
+  if (typeof m === 'string') return sentMessage(m);
+  if (m?.kind === 'notes' && Array.isArray(m.notes)) {
+    return '<div class="message sent snap"><div class="sharedBadge"><b>已分享本次便签</b>'+
+      m.notes.map((n,i)=>'<p><strong>'+(i?'路上':'出门前')+'</strong>　'+safe(n)+'</p>').join('')+
+      '</div>'+hero('shiba','sm')+'</div>';
+  }
+  return '';
+}
+const askDraft='阿棠，今晚八点半方便帮我遛团子吗？二十分钟就好。';
+function startAsk(){const t=getThread('collie');if(!t.status){t.draft=t.draft||askDraft;t.composeKind='ask'}}
+function chatUI(){const d=data[current],t=getThread(current);return '<section class="chatPage"><header class="chatHead">'+btn(ico('back',20),'back','round','aria-label="返回"')+hero(current,'mini')+'<div><h3>'+d.human+'</h3><small>'+d.name+'的主人</small></div></header><div class="chatBody">'+(stillAvailable(d.time)?'<p class="chatState"><i class="stateDot"></i>今晚可帮遛 · 至 '+d.time+'</p>':'')+'<div class="date">上次聊天</div><div class="message">'+hero(current,'sm')+'<p>'+d.last+'</p></div>'+(current==='collie'?'<div class="message sent fixture"><p>好，下回从南门走就喊你。</p>'+hero('shiba','sm')+'</div>':'')+t.messages.map(renderMessage).join('')+(t.status==='pending'?'<div class="pending"><b>等待'+d.human+'回复</b><div>'+btn('模拟对方接受','accept','textbtn')+btn('撤回询问','withdraw','textbtn')+'</div></div>':t.status==='accepted'?'<div class="pending"><b>'+ico('check',16)+' 已约好这次帮遛</b>'+(t.shared?'<p>已保存本次分享的内容。</p>'+(peerShift?btn('另约一次','againAsk','textbtn'):''):btn('分享团子的帮遛便签','share','textbtn'))+'</div>':'')+'</div><div class="composer"><label for="draft">'+(t.composeKind==='ask'?'帮遛询问 · 可编辑':'给'+d.human+'发消息')+'</label><textarea id="draft" maxlength="250" rows="2" placeholder="说点什么…">'+safe(t.draft)+'</textarea><div><small>本机演示</small>'+(peerShift&&current==='collie'&&t.composeKind==='chat'&&!t.status&&!t.draft?btn('问问帮遛','quickAsk','textbtn'):'')+btn('发送'+ico('send',15),'send','smallPrimary')+'</div></div></section>'}
+function panelHTML(){let title='',content='';
+ if(panel==='dog'){const d=data[current];title=d.name;content='<div class="dogHero">'+hero(current,'hero')+'<div><h2 id="sheetTitle">'+d.name+'</h2><p>'+d.breed+' · '+d.human+'的狗</p></div></div><div class="personality"><b>'+d.mbti+'</b><strong>'+d.trait+'</strong></div><p class="attribution">性格标签由主人填写</p><p class="dogTip">'+d.tip+'</p><p class="intent"><i class="stateDot"></i>正在'+d.action+'<i class="thin"></i>'+d.mood+'</p>'+primary('私聊'+d.human,'chat:'+current,'chat')}
+ if(panel==='settings'){title='显示设置';content='<p class="sub">地图外观</p><div class="options">'+[['paper','社区暖白','sun'],['dim','夜遛柔光','moon']].map(([k,n,i])=>btn(ico(i,17)+n,'theme:'+k,(dim===(k==='dim')?'chosen':''),'aria-pressed="'+(dim===(k==='dim'))+'"')).join('')+'</div><div class="zoomLine">地图缩放 '+btn('−','zoom:-1','round','aria-label="缩小地图"')+'<b>'+Math.round(zoom*100)+'%</b>'+btn('+','zoom:1','round','aria-label="放大地图"')+'</div>'+primary('好了','close')}
+ if(panel==='report'){title='这段路怎么了？';content='<p class="sub">选你看到的情况，记录在本机示例里。</p><div class="options stack">'+['路面有异物','草边有虫','通行受阻'].map(a=>btn(a,'reportType:'+a,'', '')).join('')+'</div>'+(tags.reported?'<p class="note">我的上报 · '+tags.reported+'（待核实）</p>':'')}
+ if(panel==='reportConfirm'){title='上报'+report;content='<p class="note">位置记在南入口附近。单条上报会标为待核实。</p>'+primary('确认上报','publish','flag')}
+ if(panel==='availability'){title='什么时候能帮遛？';content='<p class="sub">只有已添加的狗友能看到。以下用本晚的示例时间。</p><div class="options stack">'+['21:00','21:30','22:00',''].filter(a=>!a||stillAvailable(a)).map(a=>btn((a?'今晚至 '+a:'暂不帮遛')+(available===a?ico('check',15):''),'avail:'+a,available===a?'chosen':'')).join('')+'</div>'}
+ if(panel==='edit'){title='团子的帮遛便签';content=profileNotes.map((n,i)=>'<label class="field">'+(i?'路上':'出门前')+'<textarea id="n'+i+'" maxlength="80">'+safe(n)+'</textarea></label>').join('')+primary('保存便签','save','check')}
+ if(panel==='summary'){title='散步结束了';content='<div class="endDog">'+hero('shiba','hero')+'<p><strong>'+Math.floor(stopping/60)+' 分 '+(stopping%60)+' 秒</strong><br>本次散步时长</p></div>'+primary('回到地图','close')}
+ if(panel==='shared'&&sharing){title='这次分享给'+data[sharing.to].human;content='<div class="sharedNotes">'+sharing.notes.map(x=>'<p>'+safe(x)+'</p>').join('')+'</div>'+primary('确认分享','shareConfirm','check')}
+ return '<div class="shade" data-act="close"></div><section role="dialog" aria-modal="true" aria-labelledby="sheetTitle" class="sheet"><i class="handle"></i>'+closeButton()+(panel==='dog'?'':'<h2 id="sheetTitle">'+title+'</h2>')+content+'</section>';
+}
+function draw(){document.body.classList.toggle('dim',dim);$('#app').innerHTML='<div class="base" '+(panel?'inert':'')+'>'+(chat?chatUI():header()+(tab==='friends'?friends():tab==='profile'?profile():home())+tabs())+'</div>'+(panel?panelHTML():'');setView();if(chat&&!panel){const list=$('.chatBody');list.scrollTop=list.scrollHeight}}
+function toast(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',1800)}
+function close(){panel='';sharing=null;draw();if(focusBefore)[...document.querySelectorAll('[data-act]')].find(x=>x.dataset.act===focusBefore)?.focus({preventScroll:true})}
+function show(p){focusBefore=document.activeElement?.dataset?.act;panel=p;draw();$('.sheet .round')?.focus({preventScroll:true})}
+function act(action){const [key,...argument]=action.split(':'),val=argument.join(':');switch(key){
+ case 'tab':setTab(val);chat=false;panel='';break;
+ case 'dog':current=val;if(val==='shiba'){setTab('profile');break}return show('dog');
+ case 'close':return close();
+ case 'settings':case 'report':case 'availability':case 'edit':return show(key);
+ case 'theme':dim=val==='dim';break;
+ case 'zoom':zoom=Math.max(1,Math.min(2,zoom+Number(val)*.25));pan.x=(390-390/zoom)/2;pan.y=(540-540/zoom)/2;break;
+ case 'start':if(walking)return;walking=true;since=Date.now();toast('开始记录本次散步时长');break;
+ case 'end':if(!walking)return;stopping=Math.floor((Date.now()-since)/1000);walking=false;persist();return show('summary');
+ case 'ask':backTab=tab;current='collie';if(peerShift)startAsk();chat=true;panel='';break;
+ case 'chat':backTab=tab;current=val;chat=true;panel='';break;
+ case 'quickAsk':if(peerShift&&current==='collie')startAsk();break;
+ case 'againAsk':{const t=getThread(current);if(!peerShift||current!=='collie'||!t.shared)return;t.status='';t.shared=false;t.requestIndex=-1;startAsk();break}
+ case 'back':chat=false;setTab(backTab);break;
+ case 'avail':available=stillAvailable(val)?val:'';panel='';break;
+ case 'reportType':report=val;return show('reportConfirm');
+ case 'publish':panel='';tags.reported=report;toast('已记录在本机，待核实');break;
+ case 'save':profileNotes=profileNotes.map((n,i)=>$('#n'+i).value.trim()||n);panel='';toast('便签已保存');break;
+ case 'send':{const t=getThread(current),v=t.draft.trim();if(!v){$('#draft').focus();return}t.messages.push(v);t.draft='';if(!t.status&&t.composeKind==='ask'){t.status='pending';t.requestIndex=t.messages.length-1}t.composeKind='chat';break}
+ case 'accept':{const t=getThread(current);if(t.status==='pending')t.status='accepted';break}
+ case 'withdraw':{const t=getThread(current);if(t.status==='pending'){t.status='';t.draft=t.messages.splice(t.requestIndex,1)[0]||'';t.requestIndex=-1;t.composeKind='ask'}break}
+ case 'share': {
+   const t = getThread(current);
+   if (!chat || t.status !== 'accepted' || t.shared) return;
+   sharing = {to:current, notes:[...profileNotes]};
+   return show('shared');
+ }
+ case 'shareConfirm': {
+   const t = getThread(current);
+   if (!chat || panel !== 'shared' || sharing?.to !== current || t.status !== 'accepted' || t.shared) return;
+   t.messages.push({kind:'notes', notes:[...sharing.notes]});
+   t.shared = true; sharing = null; panel = ''; break;
+ }
+ default:return}
+ persist();draw()}
+document.addEventListener('input',e=>{if(e.target.id==='draft'){getThread(current).draft=e.target.value;persist()}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)act(el.dataset.act)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(panel)close();else if(chat)act('back')}if(e.target.matches('g.actor')&&['Enter',' '].includes(e.key)){e.preventDefault();act(e.target.dataset.act)}if(panel&&e.key==='Tab'){const list=[...document.querySelectorAll('.sheet button,.sheet textarea')];if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0]?.focus()}}});
+let drag=null;
+document.addEventListener('pointerdown',e=>{if(!panel&&zoom>1&&e.target.closest('#parkView')&&!e.target.closest('.actor')){const box=$('#parkView').getBoundingClientRect();drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,k:Math.max(box.width/390,box.height/540)*zoom};$('#parkView').setPointerCapture(e.pointerId)}});
+document.addEventListener('pointermove',e=>{if(drag){pan.x=drag.px-(e.clientX-drag.x)/drag.k;pan.y=drag.py-(e.clientY-drag.y)/drag.k;setView()}});
+document.addEventListener('pointerup',()=>drag=null);document.addEventListener('pointercancel',()=>drag=null);
+setInterval(()=>{
+ if(walking&&$('#elapsed'))$('#elapsed').textContent=timeSince();
+ if(available&&!stillAvailable(available)){available='';persist();if(!chat)draw()}
+ if(peerShift&&!stillAvailable(data.collie.time)){peerShift=false;data.collie.time='';if(!chat || (!getThread(current).draft&&!panel))draw();else{ $('.chatState')?.remove();document.querySelector('[data-act="quickAsk"]')?.remove() }}
+},1000);
+
+draw();
+</script></body></html>

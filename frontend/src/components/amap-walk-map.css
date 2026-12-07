@@ -1,0 +1,97 @@
+.liuliu-amap {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  overflow: hidden;
+  background: #f3f6ef;
+  color: #4b2e1f;
+}
+.liuliu-amap-canvas, .liuliu-amap-status { position: absolute; inset: 0; }
+.liuliu-amap-status {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  padding: 12px;
+  background: #f3f6ef;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.liuliu-amap-status > svg { width: 22px; height: 22px; color: #6d7863; }
+.liuliu-amap-status > div { display: flex; gap: 16px; }
+.liuliu-amap-link, .liuliu-amap-info button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 5px;
+  color: #493a28;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.liuliu-amap :focus-visible { outline: 2px solid #4e6755; outline-offset: -2px; }
+.liuliu-offline-map { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.liuliu-offline-map > * { max-height: 100%; }
+.liuliu-amap-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 12px;
+  background: #fbf9f4;
+  border-top: 1px solid #dbd7ca;
+  color: #645343;
+  font-size: 12px;
+  font-weight: 650;
+}
+.liuliu-amap-footer > div { display: flex; gap: 6px; }
+.liuliu-amap-select, .liuliu-amap-info {
+  position: absolute;
+  top: 8px;
+  border: 1px solid #d9d3c5;
+  background: #fbf9f4;
+  color: #4b2e1f;
+  font: 700 12px/1.4 system-ui, sans-serif;
+  box-shadow: 0 1px 4px #40332916;
+}
+.liuliu-amap-select { left: 8px; min-height: 44px; max-width: 54%; padding: 4px 8px; border-radius: 14px; }
+.liuliu-amap-info { right: 8px; display: flex; align-items: center; gap: 5px; max-width: 61%; border-radius: 14px; padding: 5px 8px; }
+.liuliu-amap-info:has(button) { padding-block: 0; }
+.liuliu-amap-info button { flex-shrink: 0; }
+.liuliu-amap-select + .liuliu-amap-info { top: 59px; }
+.liuliu-amap-marker {
+  display: inline-block;
+  white-space: nowrap;
+  background: #fffcf5;
+  color: #4b2e1f;
+  border: 1.5px solid #77694f;
+  border-radius: 12px 12px 12px 1px;
+  padding: 3px 8px;
+  font: 700 12px/1.45 system-ui, sans-serif;
+}
+.liuliu-amap-dog {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #fffcf5;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #f6e3a6;
+  box-shadow: 0 1px 4px #4b2e1f55;
+}
+.liuliu-amap-start { background: #fff3cf; }
+/* 当前定位：蓝点加一圈半透明，只在用户同意定位记录后出现 */
+.liuliu-amap-live {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #3a7bd5;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 8px rgb(58 123 213 / 0.22), 0 1px 4px rgb(0 0 0 / 0.25);
+}

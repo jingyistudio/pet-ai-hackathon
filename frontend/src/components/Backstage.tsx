@@ -97,7 +97,7 @@ export function Backstage() {
       <div className="flex items-center justify-between gap-2 pb-3">
         <div>
           <h2 className="text-[20px] font-black">幕后</h2>
-          <p className="text-[12px] font-bold text-ink-3">{DATA_MODE === 'api' ? '本机版：先走 /api，没就绪的退回示例' : '公开版：只用写死的示例'}</p>
+          <p className="text-[12px] font-bold text-ink-3">{DATA_MODE === 'api' ? '本机版使用同源 API，接口不可用时显示错误。' : '静态演示使用随包示例。'}</p>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-cream-2 p-1" role="group" aria-label="模拟遛狗速度">
           {([1, 2] as const).map((s) => (

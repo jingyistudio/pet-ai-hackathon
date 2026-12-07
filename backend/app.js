@@ -52,11 +52,12 @@ export function createApp({ routes = ROUTES, mounts = DEFAULT_MOUNTS } = {}) {
     decorateRes(res);
     try {
       const { pathname } = new URL(req.url || '/', 'http://localhost');
-      if (!pathname.startsWith('/api/')) {
+      if (!pathname.startsWith('/api/') && !pathname.startsWith('/_AMapService/')) {
         if (await serveStatic(req, res, pathname)) return;
         throw httpError(404, 'not_found', '没有这个文件');
       }
-      const target = Object.prototype.hasOwnProperty.call(routes, pathname) ? routes[pathname] : null;
+      const prefix = Object.keys(routes).find((k) => k.endsWith('/') && pathname.startsWith(k) && pathname.length > k.length);
+      const target = Object.prototype.hasOwnProperty.call(routes, pathname) ? routes[pathname] : prefix ? routes[prefix] : null;
       if (!target) throw httpError(404, 'not_found', `没有这个接口：${pathname}`);
       const handler = await loadHandler(target);
       await handler(req, res);

@@ -1,20 +1,33 @@
 @import "tailwindcss";
 
-/* 团队配色（DECISIONS 12-05 晚）：橄榄绿底、奶油卡、深棕字、浅蓝紫按钮。不用粉色和紫色。 */
+/*
+ * 配色取自 12-07 定稿设计图（地图屏、战报屏、性格配路线海报）：浅鼠尾草底、奶白卡、深棕字、浅蓝按钮、蜂蜜黄胶囊。
+ * 变量名沿用旧的（olive 现在是页面底色），这样页面代码不用逐个改。
+ */
 @theme {
-  --color-olive: #a6ab7c;
-  --color-olive-deep: #6f7448;
-  --color-olive-soft: #c9cca8;
-  --color-cream: #f5f1ea;
-  --color-cream-2: #faf7f2;
-  --color-sand: #e9e3d6;
-  --color-ink: #5b3220;
-  --color-ink-2: #6b4430;
-  --color-ink-3: #8a6f5c;
-  --color-btn: #c9cbf7;
-  --color-btn-edge: #a9abdc;
+  --color-olive: #f3f6ef;
+  --color-olive-deep: #5f7a4f;
+  --color-olive-soft: #c2e3d2;
+  --color-cream: #fbf9f4;
+  --color-cream-2: #f1f0e8;
+  --color-sand: #e4e8dc;
+  --color-ink: #4b2e1f;
+  --color-ink-2: #5e4232;
+  --color-ink-3: #7a6a5e;
+  --color-btn: #c8d5f2;
+  --color-btn-edge: #a9b9de;
+  --color-honey: #f6e3a6;
+  --color-lilac: #d9def5;
+  --color-map: #f0f4ec;
+  --color-park: #c2e3d2;
+  --color-river: #b6dde4;
+  --color-road: #fffef1;
+  --color-p-sun: #f5d38b;
+  --color-p-coral: #f9946d;
+  --color-p-sky: #97caf3;
+  --color-p-mint: #a3dec5;
   --color-alert: #b5562f;
-  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --radius-card: 24px;
   --shadow-soft: 0 6px 20px rgb(91 50 32 / 0.1);
   --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
@@ -34,11 +47,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
+@layer base {
+  button, input, textarea {
+    font: inherit;
+    color: inherit;
+  }
 }
 
 :focus-visible {
@@ -53,7 +66,6 @@ textarea {
     box-shadow: var(--shadow-soft);
   }
 
-  /* 主按钮：浅蓝紫配深棕字，底边加深一圈做按压感 */
   .btn-primary {
     display: inline-flex;
     align-items: center;
@@ -66,11 +78,11 @@ textarea {
     color: var(--color-ink);
     font-size: 18px;
     font-weight: 900;
-    box-shadow: 0 4px 0 var(--color-btn-edge);
+    box-shadow: inset 0 -1px 0 rgb(75 46 31 / 8%);
     transition: transform 0.12s var(--ease-out-soft), box-shadow 0.12s var(--ease-out-soft);
   }
   .btn-primary:active:not(:disabled) {
-    transform: translateY(3px);
+    transform: translateY(1px);
     box-shadow: 0 1px 0 var(--color-btn-edge);
   }
   .btn-primary:disabled {
@@ -114,6 +126,120 @@ textarea {
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
+
+  .map-sticker {
+    filter: drop-shadow(0 2px 2px rgb(75 46 31 / 18%));
+  }
+
+  .map-label {
+    filter: drop-shadow(0 1px 2px rgb(75 46 31 / 12%));
+  }
+
+  .persona-examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .persona-example {
+    overflow: hidden;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 1px rgb(75 46 31 / 7%);
+  }
+
+  .persona-art {
+    position: relative;
+    overflow: hidden;
+    height: clamp(128px, 38vw, 152px);
+  }
+
+  .persona-art img {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: auto;
+    height: 92%;
+    object-fit: contain;
+  }
+
+  .persona-path {
+    position: absolute;
+    inset: auto 8px 7px auto;
+    width: 46%;
+    max-width: 78px;
+    height: 36%;
+    border: 1px solid rgb(255 255 255 / 68%);
+    border-radius: 11px;
+    background: rgb(255 255 255 / 36%);
+    backdrop-filter: blur(5px);
+  }
+
+  .persona-example figcaption {
+    display: grid;
+    gap: 2px;
+    padding: 10px 10px 12px;
+    background: var(--color-cream);
+    font-size: 13px;
+  }
+
+  .persona-example figcaption span { color: var(--color-ink-3); }
+
+  .source-rail {
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    align-items: center;
+    padding-inline: 16px;
+    background: var(--color-olive);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .source-trigger {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 5px;
+    padding-inline: 12px;
+    color: var(--color-ink-3);
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .mobile-shell:has(nav[aria-label="主导航"]) .source-rail {
+    padding-bottom: calc(72px + max(12px, env(safe-area-inset-bottom)));
+  }
+  .mobile-shell:has(nav[aria-label="主导航"]) main > div[aria-hidden="true"]:last-child {
+    display: none;
+  }
+}
+
+.today-map-stage {
+  min-height: 245px;
+  height: min(65dvh, calc(100dvh - 295px));
+  max-height: 584px;
+}
+
+.today-route-ticket {
+  border: 1px solid rgb(75 46 31 / 6%);
+}
+
+.today-map-stage.today-street-map {
+  min-height: 200px;
+  height: min(53dvh, calc(100dvh - 405px));
+}
+
+@media (max-width: 379px) {
+  .today-map-stage > .absolute > span {
+    white-space: nowrap;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .today-map-stage { height: min(54dvh, calc(100dvh - 312px)); }
+  .today-route-ticket {
+    padding: 14px;
+    border-radius: 26px;
+  }
+  .today-route-ticket h1 { font-size: 20px; }
+  .today-route-ticket .btn-primary { min-height: 48px; margin-top: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

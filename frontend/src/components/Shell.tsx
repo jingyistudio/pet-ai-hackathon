@@ -29,16 +29,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
   if (!desktop) {
     return (
-      <div className="relative mx-auto flex h-dvh max-w-[520px] flex-col overflow-hidden bg-olive">
+      <div className="mobile-shell relative mx-auto flex h-dvh max-w-[520px] flex-col overflow-hidden bg-olive">
         {children}
-        <button
-          type="button"
-          onClick={() => setPanelOpen(true)}
-          className="absolute right-3 top-14 z-30 inline-flex min-h-9 items-center gap-1 rounded-full bg-cream/95 px-3 text-[13px] font-extrabold shadow-[var(--shadow-soft)]"
-        >
-          <Icon name="info" size={16} />
-          看出处
-        </button>
+        <div className="source-rail">
+          <button type="button" onClick={() => setPanelOpen(true)} className="source-trigger" aria-haspopup="dialog">
+            <Icon name="info" size={15} /> 看出处
+          </button>
+        </div>
         <Sheet open={panelOpen} title="出处和数据" onClose={() => setPanelOpen(false)} tall>
           <Backstage />
         </Sheet>

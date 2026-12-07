@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import type { Profile } from '../../../shared/memory/profile.js';
 import { api, repo } from './services';
 import { parseOutbound } from './parse';
+import { filtersForQuestion } from './question-filters';
 import type { Outbound, WalkDistance } from './types';
 
 export interface Filters {
@@ -68,6 +69,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const saveProfile = useCallback((input: Profile) => {
     const saved = repo.saveProfile(input);
+    requestSeq.current++;
+    setStatus('idle');
+    setError(null);
     setProfile(saved);
     setOutbound(null);
     setExchanges([]);
@@ -77,6 +81,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const loadDemo = useCallback(async () => {
     const demo = (await api.demoMemory()) as { profile: unknown; walks: unknown };
     const { profile: p } = repo.loadDemo(demo);
+    requestSeq.current++;
+    setStatus('idle');
+    setError(null);
     setProfile(p);
     setOutbound(null);
     setExchanges([]);
@@ -84,6 +91,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(() => {
     repo.clear();
+    requestSeq.current++;
+    setStatus('idle');
+    setError(null);
     setProfile(null);
     setDraft(null);
     setOutbound(null);
@@ -92,12 +102,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const askToday = useCallback(
-    async (question?: string, next: Filters = filters) => {
+    async (question?: string, selected: Filters = filters) => {
       const current = repo.getProfile();
       if (!current) return;
+      const next = question ? filtersForQuestion(question, selected) : selected;
       const seq = ++requestSeq.current;
       if (next !== filters) setFilters(next);
       setStatus('loading');
+      setOutbound(null);
       setError(null);
       try {
         const body = {
@@ -105,7 +117,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           profile: current,
           ...next,
           ...(question ? { question } : {}),
-          recent_walks: repo.listWalks(),
+          // 定位轨迹只留在本机：发给后端前去掉 track
+          recent_walks: repo.listWalks().map((w) => { const { track: _track, ...rest } = w as typeof w & { track?: unknown }; return rest; }),
           preferences: repo.preferences(),
         };
         const { data } = await api.say(body);

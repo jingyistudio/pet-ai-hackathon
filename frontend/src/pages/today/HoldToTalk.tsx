@@ -2,21 +2,22 @@
  * 按住说话（Q10）：录 16kHz 单声道 WAV（平台适配层 recorder，工单 14），转文字后当问题问小号。
  * 录音能力没接好、麦克风被拒、识别失败时，交给 onUnavailable 切回文字输入。
  */
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MAX_RECORD_MS } from '../../../../shared/platform/h5-recorder.js';
 import { Icon } from '../../components/Icon';
 import { parseAsrText } from '../../lib/parse';
 import { api, platform } from '../../lib/services';
 
-const MAX_RECORD_MS = 20000;
-
-type Phase = 'idle' | 'recording' | 'recognizing';
+type Phase = 'idle' | 'opening' | 'recording' | 'recognizing';
 
 export function voiceErrorText(err: unknown): string {
   const e = err as { code?: string; name?: string } | null;
   if (e?.name === 'NotAllowedError') return '麦克风没打开，先打字问吧。';
   switch (e?.code) {
     case 'unsupported':
-      return '语音还没接好，先打字问吧。';
+      return '当前浏览器无法录音，可以打字问。';
+    case 'no_speech':
+      return '录音太短或没有听清，可以打字问。';
     case 'body_too_large':
       return '说得有点长，短一点再试。';
     case 'not_configured':
@@ -34,53 +35,83 @@ interface HoldToTalkProps {
 
 export function HoldToTalk({ onText, onUnavailable }: HoldToTalkProps) {
   const [phase, setPhase] = useState<Phase>('idle');
+  const phaseRef = useRef<Phase>('idle');
   const timer = useRef<number | null>(null);
-  const active = useRef(false);
-
-  const fail = (err: unknown) => {
-    console.warn('[voice] 语音不可用，切回文字输入', err);
-    active.current = false;
-    setPhase('idle');
-    onUnavailable(voiceErrorText(err));
+  const generation = useRef(0);
+  const transition = (value: Phase) => { phaseRef.current = value; setPhase(value); };
+  const clearTimer = () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
   };
+  const cancel = useCallback(() => {
+    generation.current++;
+    clearTimer();
+    platform.recorder.cancel?.();
+    phaseRef.current = 'idle';
+  }, []);
+  const abandon = useCallback(() => { cancel(); setPhase('idle'); }, [cancel]);
+  useEffect(() => {
+    const hidden = () => { if (document.hidden) abandon(); };
+    window.addEventListener('blur', abandon);
+    window.addEventListener('pagehide', abandon);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('blur', abandon);
+      window.removeEventListener('pagehide', abandon);
+      document.removeEventListener('visibilitychange', hidden);
+      cancel();
+    };
+  }, [abandon, cancel]);
 
   const stop = async () => {
-    if (!active.current) return;
-    active.current = false;
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    setPhase('recognizing');
+    if (phaseRef.current === 'opening') { abandon(); return; }
+    if (phaseRef.current !== 'recording') return;
+    const take = generation.current;
+    clearTimer();
+    transition('recognizing');
     try {
       const audio = await platform.recorder.stop();
+      if (take !== generation.current) return;
       const { data } = await api.asr({ format: 'wav', sample_rate: 16000, audio_base64: audio.base64 });
-      setPhase('idle');
+      if (take !== generation.current) return;
+      transition('idle');
       onText(parseAsrText(data));
     } catch (err) {
-      fail(err);
+      if (take !== generation.current) return;
+      abandon();
+      onUnavailable(voiceErrorText(err));
     }
   };
 
   const start = async () => {
-    if (phase !== 'idle') return;
+    if (phaseRef.current !== 'idle') return;
+    const take = ++generation.current;
+    transition('opening');
     try {
-      await Promise.resolve().then(() => platform.recorder.start());
-      active.current = true;
-      setPhase('recording');
-      timer.current = window.setTimeout(stop, MAX_RECORD_MS);
+      await platform.recorder.start();
+      if (take !== generation.current) return;
+      transition('recording');
+      timer.current = window.setTimeout(() => void stop(), MAX_RECORD_MS);
     } catch (err) {
-      fail(err);
+      if (take !== generation.current) return;
+      abandon();
+      onUnavailable(voiceErrorText(err));
     }
   };
 
-  const label = phase === 'recording' ? '松开就问' : phase === 'recognizing' ? '在听…' : '按住说话';
+  const label = { idle: '按住说话', opening: '打开麦克风…', recording: '松开就问', recognizing: '识别中…' }[phase];
   return (
     <button
       type="button"
       onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         void start();
       }}
-      onPointerUp={() => void stop()}
-      onPointerCancel={() => void stop()}
+      onPointerUp={(e) => { if (e.isPrimary) void stop(); }}
+      onPointerCancel={abandon}
+      onLostPointerCapture={() => { if (phaseRef.current === 'opening' || phaseRef.current === 'recording') abandon(); }}
+      onBlur={() => { if (phaseRef.current === 'opening' || phaseRef.current === 'recording') abandon(); }}
       onKeyDown={(e) => {
         if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
           e.preventDefault();

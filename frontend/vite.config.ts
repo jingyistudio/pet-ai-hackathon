@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
-const BACKEND = 'http://localhost:8787';
+const BACKEND = process.env.LIULIU_BACKEND_URL || 'http://localhost:8787';
 
 /** 公开版是纯静态：把 mock/ 原样复制进产物，页面用相对路径 ./mock/... 读。 */
 function copyMock(outDir: string): Plugin {
@@ -21,7 +21,7 @@ function copyMock(outDir: string): Plugin {
 
 /**
  * 两种构建（Q3）：
- * - 默认（本机版）：base /app/，由 backend 托管 frontend/dist；数据先走 /api，接口没就绪时退回 /mock。
+ * - 默认（本机版）：base /app/，由 backend 托管 frontend/dist；业务接口失败时页面显示失败并支持重试。
  * - --mode public（公开版）：base ./，只读 mock，产物在 dist-public，可放任何静态托管。
  */
 export default defineConfig(({ command, mode }) => {
@@ -41,6 +41,7 @@ export default defineConfig(({ command, mode }) => {
       fs: { allow: ['..'] },
       proxy: {
         '/api': BACKEND,
+        '/_AMapService': BACKEND,
         '/mock': BACKEND,
       },
     },

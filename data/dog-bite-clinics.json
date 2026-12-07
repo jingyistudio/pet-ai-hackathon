@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "dataset": "杭州市犬伤门诊信息",
+    "provider": "杭州市卫生健康委",
+    "platform": "赛事数据目录（hzdata.coze.site）",
+    "source_code": "eeiYN/2024031517004413298",
+    "source_url": "https://hzdata.coze.site/api/tables/eeiYN%2F2024031517004413298",
+    "fetched_at": "2026-12-07",
+    "verification": "样例接口，匿名 GET",
+    "rows": "样例 4 行；目录记 71 行",
+    "catalog_total": 71,
+    "open_type": "无条件开放（A 类）",
+    "usage": "仅用于本次赛事，按赛事协议和来源平台当期要求",
+    "region": "杭州市；样例行全是拱墅区，余杭行要下载全量"
+  },
+  "source": {
+    "type": "public_data",
+    "name": "杭州市犬伤门诊信息",
+    "provider": "杭州市卫生健康委",
+    "date": "2026-12-07",
+    "url": "https://hzdata.coze.site/api/tables/eeiYN%2F2024031517004413298"
+  },
+  "records": [
+    {
+      "name": "杭州市职业病防治院",
+      "district": "拱墅区",
+      "address": "拱墅区朝晖二区五幢",
+      "hours": "8:00-20:00",
+      "phone": "85177252"
+    },
+    {
+      "name": "杭州市红十字会医院",
+      "district": "拱墅区",
+      "address": "拱墅区环城东路208号",
+      "hours": "24小时",
+      "phone": "56108600"
+    },
+    {
+      "name": "杭州师范大学附属医院（市二医院）",
+      "district": "拱墅区",
+      "address": "拱墅区温州路126号",
+      "hours": "24小时",
+      "phone": "88303575"
+    },
+    {
+      "name": "浙江省新华医院（浙中医大二院）",
+      "district": "拱墅区",
+      "address": "拱墅区潮王路318号",
+      "hours": "24小时",
+      "phone": "85267119"
+    }
+  ]
+}

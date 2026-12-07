@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "dataset": "余杭区良渚古城遗址公园综合管控系统-游客出入园信息",
+    "provider": "杭州良渚遗址管理区管理委员会",
+    "platform": "赛事数据目录（hzdata.coze.site）",
+    "source_code": "auEzu/20210423180953886215",
+    "source_url": "https://hzdata.coze.site/api/tables/auEzu%2F20210423180953886215",
+    "fetched_at": "2026-12-07",
+    "verification": "样例接口，匿名 GET",
+    "rows": "样例 4 行；目录记 83020 行",
+    "catalog_total": 83020,
+    "open_type": "无条件开放（A 类）",
+    "usage": "仅用于本次赛事，按赛事协议和来源平台当期要求",
+    "region": "余杭区良渚古城遗址公园",
+    "note": "年更存量，不是实时；只保留按小时的平均值，不存原始行"
+  },
+  "source": {
+    "type": "public_data",
+    "name": "余杭区良渚古城遗址公园综合管控系统-游客出入园信息",
+    "provider": "杭州良渚遗址管理区管理委员会",
+    "date": "2026-12-07",
+    "url": "https://hzdata.coze.site/api/tables/auEzu%2F20210423180953886215"
+  },
+  "place": "良渚古城遗址公园",
+  "date_range": {
+    "from": "2023-03-31",
+    "to": "2023-03-31"
+  },
+  "by_hour": [
+    {
+      "hour": 19,
+      "reserved_avg": 1,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 1
+    },
+    {
+      "hour": 20,
+      "reserved_avg": 6,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 1
+    },
+    {
+      "hour": 21,
+      "reserved_avg": 18,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 1
+    },
+    {
+      "hour": 22,
+      "reserved_avg": 5,
+      "entered_avg": 0,
+      "exited_avg": 0,
+      "samples": 1
+    }
+  ],
+  "rows_used": 4,
+  "rows_total": 83020
+}

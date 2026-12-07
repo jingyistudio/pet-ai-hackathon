@@ -1,0 +1,108 @@
+{
+  "verified_at": "2026-12-07T05:55:05.393Z",
+  "source": "https://api.openstreetmap.org/api/0.6",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "https://www.openstreetmap.org/copyright",
+  "feature_count": 632,
+  "routes": [
+    {
+      "id": "route_bailu",
+      "name": "白鹭公园周边步道",
+      "distance_m": 1175,
+      "vertices": 122,
+      "matched_edges": 121,
+      "ways": [
+        {
+          "id": 443595529,
+          "version": 4,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/443595529/history/4"
+        },
+        {
+          "id": 443595531,
+          "version": 2,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/443595531/history/2"
+        },
+        {
+          "id": 443595536,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/443595536/history/1"
+        },
+        {
+          "id": 443595535,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/443595535/history/1"
+        },
+        {
+          "id": 443595534,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/443595534/history/1"
+        },
+        {
+          "id": 443595537,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/443595537/history/1"
+        }
+      ]
+    },
+    {
+      "id": "route_yizhi_outer",
+      "name": "遗址公园南侧访客区步道",
+      "distance_m": 397,
+      "vertices": 34,
+      "matched_edges": 33,
+      "ways": [
+        {
+          "id": 639634272,
+          "version": 3,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/639634272/history/3"
+        },
+        {
+          "id": 639634237,
+          "version": 4,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/639634237/history/4"
+        }
+      ]
+    },
+    {
+      "id": "route_yuhu_shore",
+      "name": "玉湖公园近岸步道",
+      "distance_m": 800,
+      "vertices": 36,
+      "matched_edges": 35,
+      "ways": [
+        {
+          "id": 1420670681,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/1420670681/history/1"
+        },
+        {
+          "id": 1420670680,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/1420670680/history/1"
+        },
+        {
+          "id": 1420670682,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/1420670682/history/1"
+        },
+        {
+          "id": 1526311905,
+          "version": 1,
+          "highway": "footway",
+          "url": "https://www.openstreetmap.org/way/1526311905/history/1"
+        }
+      ]
+    }
+  ]
+}

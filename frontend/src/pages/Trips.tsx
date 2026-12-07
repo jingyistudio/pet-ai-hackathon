@@ -6,7 +6,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { Disclaimer, Labels, Notices, SourceToggle, Spinner } from '../components/bits';
 import { Sheet } from '../components/Sheet';
 import { parseTrips } from '../lib/parse';
-import { api } from '../lib/services';
+import { api, IS_PUBLIC } from '../lib/services';
 import type { Trip, Trips } from '../lib/types';
 
 const KIND: Record<string, { icon: IconName; text: string; bg: string }> = {
@@ -41,7 +41,7 @@ function TripDetail({ trip }: { trip: Trip }) {
     <div className="flex flex-col gap-3">
       <Labels item={trip} />
       <dl className="grid gap-2 text-[15px]">
-        <div><dt className="text-[12px] font-extrabold text-ink-3">在哪</dt><dd className="font-bold">{trip.area}，{trip.drive_time}</dd></div>
+        <div><dt className="text-[12px] font-extrabold text-ink-3">在哪</dt><dd className="font-bold">{[trip.area, trip.drive_time].filter(Boolean).join('，')}</dd></div>
         <div><dt className="text-[12px] font-extrabold text-ink-3">对狗的规矩</dt><dd className="font-bold">{trip.pet_rules}</dd></div>
         {trip.facilities.length > 0 && (
           <div><dt className="text-[12px] font-extrabold text-ink-3">狗能用的</dt><dd className="font-bold">{trip.facilities.join('、')}</dd></div>
@@ -57,6 +57,7 @@ export function TripsPage() {
   const [trips, setTrips] = useState<Trips | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Trip | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -70,7 +71,7 @@ export function TripsPage() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
 
   const cols: [Trip[], Trip[]] = [[], []];
   trips?.items.forEach((t, i) => cols[i % 2].push(t));
@@ -80,14 +81,15 @@ export function TripsPage() {
       <div className="scroll-area flex-1">
         <header className="px-5 pb-3 pt-5">
           <h1 className="text-[28px] font-black">周末远行</h1>
-          <p className="text-[14px] font-bold text-ink/80">人工整理的示例去处，出发前电话确认宠物政策。</p>
+          <p className="text-[14px] font-bold text-ink/80">{IS_PUBLIC ? '示例目的地' : '杭州目的地资料'} · 出发前向场地方确认携犬时段和准入条件。</p>
         </header>
         <div className="px-4">
-          {error && <p className="font-bold text-alert" role="alert">{error}</p>}
+          {error && <div role="status"><p className="font-bold text-alert">{error}</p><button type="button" className="btn-ghost mt-2 min-h-11" onClick={() => { setError(null); setAttempt((n) => n + 1); }}>重新读取</button></div>}
           {!trips && !error && <Spinner text="在翻周末去处…" />}
           {trips && (
             <>
               <Notices notices={trips.notices} />
+              {trips.items.length === 0 && <p className="py-4">暂无可展示的目的地。</p>}
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {cols.map((col, c) => (
                   <div key={c}>

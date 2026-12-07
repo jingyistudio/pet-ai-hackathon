@@ -1,13 +1,14 @@
 /** 数据来源与位置保护说明：给评委看「建议是靠哪几份公开数据算的」「位置怎么保护」。 */
 import type { ReactNode } from 'react';
 import { Badge, Disclaimer, PageHeader, SourceList } from '../components/bits';
+import { PublicRecords } from '../components/PublicRecords';
 import { navigate } from '../lib/router';
 import { IS_PUBLIC } from '../lib/services';
 import type { Source } from '../lib/types';
 
 /** 出处名称和链接与 mock/ 里的一致（来自 docs/15、17、20、23、25）。 */
 const DATA_SOURCES: Source[] = [
-  { type: 'regulation', name: '《杭州市限制养犬规定》第十一条', provider: '维基文库（2004 年修正本全文）', url: 'https://zh.wikisource.org/wiki/%E6%9D%AD%E5%B7%9E%E5%B8%82%E9%99%90%E5%88%B6%E5%85%BB%E7%8A%AC%E8%A7%84%E5%AE%9A' },
+  { type: 'regulation', name: '《杭州市限制养犬规定》第十一条', provider: '杭州市人大公报（国家法律法规数据库）', url: 'https://wb.flk.npc.gov.cn/dfxfg/PDF/cdc84fa6dca24ee2871db0dd2670f9a4.pdf#page=2' },
   { type: 'public_data', name: '遗址公园游客出入园信息', provider: '杭州良渚遗址管理区管委会', date: '2023', url: 'https://hzdata.coze.site/api/tables/auEzu%2F20210423180953886215' },
   { type: 'web', name: '杭州市犬伤门诊汇总（余杭区）', provider: '杭州本地宝，作者栏杭州疾控', date: '2026-03-09', url: 'http://m.hz.bendibao.com/news/151708.shtm' },
   { type: 'amap', name: '高德天气·余杭区实况', provider: '高德开放平台', url: 'https://lbs.amap.com/api/webservice/guide/api/weatherinfo' },
@@ -26,22 +27,22 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function AboutPage() {
   return (
     <div className="scroll-area flex-1">
-      <PageHeader title="数据和位置" onBack={() => (history.length > 1 ? history.back() : navigate({ name: 'today' }))} />
+      <PageHeader title="遛遛 · 数据和位置" onBack={() => (history.length > 1 ? history.back() : navigate({ name: 'today' }))} />
       <div className="flex flex-col gap-4 px-4">
-        <Section title="建议靠这些公开数据">
-          <p className="mb-2 text-ink-2">小号说的每一条建议都带出处，没有出处的不展示。良渚出入园记录是 2023 年的存量，页面标「历史统计」。</p>
+        {IS_PUBLIC ? <Section title="静态示例的资料出处">
+          <p className="mb-2 text-ink-2">此版本只读随包示例。历史统计保留资料所属年份。</p>
           <SourceList sources={DATA_SOURCES} />
-          {IS_PUBLIC && <p className="mt-2 text-[13px] text-ink-3">公开版里的回答全部是写死的示例，不调用 Agent。</p>}
-        </Section>
+        </Section> : <PublicRecords />}
         <Section title="哪些是模拟">
           <p className="flex flex-wrap items-center gap-1.5">
             标 <Badge text="模拟" /> 的是写死的演示内容：同路缘分、偶遇、气味留言、演示用的历史遛狗记录。
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            标 <Badge text="示例" /> 的来自人工整理的示例数据（接口没就绪时也会用它）。
+            标 <Badge text="示例" /> 的来自演示材料。本机版业务接口失败时会显示错误。
           </p>
           <p className="mt-1.5 text-ink-2">社交电量和想避开是 3 道场景题的估算值，不是生理数据或行为诊断。</p>
         </Section>
+        <a href={`${import.meta.env.BASE_URL}liuliu/index.html`} className="btn-ghost min-h-12">历史游客交互样稿</a>
         <Section title="位置怎么保护">
           <ul className="list-disc pl-5 text-ink-2">
             <li>这个版本不申请定位，模拟遛狗不用真实位置。</li>

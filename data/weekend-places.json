@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "trip_fenghuangli",
+      "name": "凤凰里创意园",
+      "kind": "hike",
+      "area": "杭州市上城区",
+      "drive_time": "行程依实际出发点而定",
+      "pet_rules": "报道记录园区设置宠物活动空间，入店前请查看店门准入标识。",
+      "facilities": [
+        "饮水点",
+        "牵引绳挂钩",
+        "宠物休息区"
+      ],
+      "water": false,
+      "notices": [
+        "先向园区核对开放时段和携犬条件。"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "name": "杭州首个宠物友好园区开园",
+          "provider": "每日商报",
+          "date": "2026-04-27",
+          "url": "https://mdaily.hangzhou.com.cn/mrsb/2026/04/27/article_detail_3_20260427A035.html"
+        }
+      ]
+    },
+    {
+      "id": "trip_xiecun",
+      "name": "大运河滨水空间谢村段公园",
+      "kind": "water",
+      "area": "杭州市拱墅区康桥街道",
+      "drive_time": "行程依实际出发点而定",
+      "pet_rules": "报道记录谢村段设置人宠活动空间。带狗前请向场地方确认当前开放的区域。",
+      "facilities": [
+        "下沉广场",
+        "训练圈"
+      ],
+      "water": true,
+      "notices": [
+        "滨水不等于允许下水，请遵守现场标识。"
+      ],
+      "sources": [
+        {
+          "type": "web",
+          "name": "杭州市首届城市宠物π活动启幕",
+          "provider": "杭州网、杭州通客户端",
+          "date": "2026-05-24",
+          "url": "https://ori.hangzhou.com.cn/ornews/content/2026-05/24/content_9227929.htm"
+        }
+      ]
+    }
+  ],
+  "notices": [
+    "根据杭州本地公开报道整理，场地现行准入和设施情况请在出发前核实。"
+  ]
+}

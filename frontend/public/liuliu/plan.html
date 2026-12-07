@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>遛遛 · 最终产品方案</title><style>
+:root{color-scheme:light;--ink:#223b30;--sub:#495d51;--cream:#f7f4e9;--paper:#fffdf5;--green:#28553f;--edge:#d7ddce}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.8 'Microsoft YaHei','PingFang SC',system-ui,sans-serif}a{color:var(--green);text-underline-offset:4px}a:focus-visible,div:focus-visible{outline:3px solid #927129;outline-offset:3px}
+header{border-bottom:1px solid var(--edge);background:var(--paper)}.top,main{max-width:1120px;margin:auto;padding:0 26px}.top{min-height:66px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:23px;font-weight:750;letter-spacing:.03em}.act{background:var(--green);color:white;text-decoration:none;font-size:15px;border-radius:9px;padding:8px 17px}.hero{padding:44px 0 22px;border-bottom:1px solid var(--edge)}h1{margin:0;font-size:clamp(30px,4vw,48px);line-height:1.3;letter-spacing:-.045em}.hero p{margin:8px 0;font-size:19px}.hero .meta{font-size:14px;color:var(--sub)}.col{display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px;margin:26px 0 80px}nav{position:sticky;top:15px;align-self:start;display:grid;gap:3px}nav a{padding:6px 4px;text-decoration:none;font-size:14px}h2{font-size:25px;line-height:1.4;margin:36px 0 12px;letter-spacing:-.035em}p{margin:10px 0}article>p:first-child{margin-top:0}li{margin:8px 0}.table-scroll{overflow-x:auto;border-radius:9px;border:1px solid var(--edge);background:var(--paper);margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65}th{background:#e7eddd}th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--edge)}tr:last-child td{border-bottom:0}td:first-child{min-width:95px;font-weight:600}strong{font-weight:680}footer{border-top:1px solid var(--edge);padding:26px 0}.hero p strong{font-weight:520}
+@media(max-width:760px){.top,main{padding:0 16px}.hero{padding:23px 0 14px}.hero p{font-size:16px}.col{display:block;margin-top:12px}nav{position:static;display:flex;overflow:auto;gap:10px;margin:0 0 16px;white-space:nowrap}nav a{padding:8px 2px}.table-scroll table{min-width:540px}h2{font-size:22px}.brand{font-size:21px}}@media print{header,nav,footer{display:none}.col{display:block}.table-scroll{overflow:visible}body{background:white;font-size:11pt}h2{break-after:avoid}tr{break-inside:avoid}}
+</style><header><div class="top"><span class="brand">遛遛</span><a class="act" href="index.html">打开交互原型</a></div></header><main><div class="hero"><h1>遛遛 · 最终产品方案</h1><p><strong>跟本地小狗逛一圈，把今天走过的街区带回家。</strong></p><p class="meta">2026 年 12 月 7 日 · 手机产品设计定稿与首个社区试点方案</p></div><div class="col"><nav aria-label="章节"><a href="#s1">1. 谁会用，为什么愿意出门</a><a href="#s2">2. 只押一个能被记住的瞬间</a><a href="#s3">3. 从进首页到带走地图</a><a href="#s4">4. 养狗的人为什么还会回来</a><a href="#s5">5. 三个交付阶段</a><a href="#s6">6. 怎么赚钱，怎样不影响散步</a><a href="#s7">7. 两个周末怎样验证传播</a><a href="#s8">8. 工程与数据交接</a></nav><article>
+
+
+<p>品牌统一用水旁的 <strong>遛遛</strong>。产品名、地图、狗友、档案、邀请和纪念卡共用这个名字；按钮「马上开遛」用遛狗的「遛」。产品同时服务没有狗的人和养狗家庭。首页先回答一件事：<strong>我今晚能和谁一起出门？</strong> <a href="index.html">打开交互设计</a></p>
+<h2 id="s1">1. 谁会用，为什么愿意出门</h2>
+<div aria-label="横向滑动可查看完整表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>人</th>
+<th>当下的念头</th>
+<th>遛遛交付的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>暂时养不了狗的年轻人</td>
+<td>下班后想见只喜欢的狗，又怕约陌生人麻烦、自己照顾不好</td>
+<td>先看到实名核验后开放的场次、首次是否由主人陪同、公共集合点、到场时间和整场价格，选好就知道怎么赴约。核验是正式运营要求。</td>
+</tr>
+<tr>
+<td>独自或结伴到访的旅行者</td>
+<td>还有半小时，想逛到地图攻略之外的一段街区</td>
+<td>跟一只认识这条路的小狗和主人走一段，留下有名字、有地方、有当天走法的纪念地图。</td>
+</tr>
+<tr>
+<td>当地犬主</td>
+<td>本来就要下楼，偶尔愿意和人同行；赶不回来时需要熟人帮忙</td>
+<td>空闲时只放自己能兑现的场次。第一次由主人陪同，之后在公共点把牵绳交给游客。平时直接遛自己的狗，临时换人时才向已有狗友分享一次便签。</td>
+</tr>
+</tbody>
+</table></div>
+<p>杭州已有付费陪狗散步的个案。余杭一位主人完成过 26.8 元两小时的体验，西湖区另一位选择陪同的主人一个月接过三单。另有记者实约后因天气和档期两次调整，最后前往六公里外集合。它们支持「有人愿意买」和「约得准很重要」，仍不能证明本项目的付费率、复购或规模。<a href="https://mdaily.hangzhou.com.cn/mrsb/2026/06/24/article_detail_3_20260624A106.html">《每日商报》杭州采访</a> · <a href="https://www.thepaper.cn/newsDetail_forward_33381918">氢商业预约实测</a></p>
+<h2 id="s2">2. 只押一个能被记住的瞬间</h2>
+<p><strong>到一个岔口，让小狗决定今天的明信片。</strong> 主人事前走过两条短路，确认都允许携犬、可在约定时间折返。团子想拐向河边，大家就沿河走；它想进树荫，地图便留下另一条线。主人始终握绳，在路口作最终判断。遇到拥堵、狗想休息或需要提前结束，按实际走过的部分收尾。</p>
+<p>这给三个时刻各一个明确的价值。</p>
+<ol>
+<li><strong>点进来的理由。</strong> 朋友发来「今天团子带我走了河边」，图上有狗的名字和一段弯弯的路。接收人点一下就能看同主题下一场，省掉搜地点、问人、重新解释的步骤。</li>
+<li><strong>真去的理由。</strong> 照片让人喜欢这只狗。附近确有一位确认会来的主人、一个走得到的集合点、一笔看得懂的总价，才让人穿鞋出门。默认按可到达的时段与距离排列；无供给就如实显示。</li>
+<li><strong>愿意留下的理由。</strong> 相册里的一张狗照留住了它的样子，遛遛的明信片还能记得「我在哪座城市认识它，它那天带我选了哪条路」。卡默认私存。别人点开分享看到公共场次，不能看到家庭路线或私人便签。</li>
+</ol>
+<p>汪步展示附近可约犬只，成熟地图产品可以检索宠物地点，微信也能约朋友。遛遛争取的是三件事连在一起的体验：<strong>这一场真能去、这一圈有意外的小发现、这张图能约到下一场。</strong> 积累得最慢、最值得维护的资产是愿意反复带客的主人，以及他们实际核过、知道什么情况下要改走的路段。纪念卡能否带来新增的真实散步，要由试点检验。</p>
+<h2 id="s3">3. 从进首页到带走地图</h2>
+<div aria-label="横向滑动可查看完整表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>界面上最重要的信息</th>
+<th>用户要做的动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收到朋友的卡</td>
+<td>狗名、公共街区、这类散步下一次何时可约</td>
+<td>点开看场次。无需有狗，也无需先建档。</td>
+</tr>
+<tr>
+<td>地图首页</td>
+<td>地图上的公共地点，下面是最近可约的两场。真狗照片、时间、总时长、预计步行到集合点的时间、整场总价与主人同行并列。</td>
+<td>点一只想见的狗。自己有狗时可直接进「遛自己的狗」。</td>
+</tr>
+<tr>
+<td>确认场次</td>
+<td>一句真实习惯、公共会合点、谁牵绳、总价、取消和提前结束约定</td>
+<td>决定是否约这场。场次已满或过期时，正式版显示下一场。</td>
+</tr>
+<tr>
+<td>见面</td>
+<td>主人和狗的识别信息、集合点、确认状态</td>
+<td>首次双方碰面，之后在公共点当面交接牵绳，再「马上开遛」。游客想安静走也可以，途中无签到任务。</td>
+</tr>
+<tr>
+<td>岔口</td>
+<td>狗选的一条支路和公共地标；需要时可看回程</td>
+<td>原型自动模拟探索，允许查看或对比走法。真实试点由牵绳人确认，不要求一直盯屏。</td>
+</tr>
+<tr>
+<td>告别</td>
+<td>本次实际经过的公共路段、狗名、地标和提前结束状态</td>
+<td>保存纪念地图，可另行分享对应的公共体验入口。未定位时可留双方确认的公共地标，路线留空。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>首发视觉。</strong> 地图保留步道、入口、河岸、饮水点和少数活跃的狗，建筑只作方向参照。场次用经授权的真狗照片，地图和明信片用同一只狗的插画。暖白底、松绿主按钮、浅绿选中状态，暖黄用于路况或需留意的局部信息。犬只性格和 MBTI 点开再看。底部只设「地图／狗友／档案」，每屏保留一个当前主动作；夜间可选较柔和的外观。</p>
+<h2 id="s4">4. 养狗的人为什么还会回来</h2>
+<p><strong>自己遛。</strong> 从社区地图点「开始散步」，即使没有约人也能计时、看饮水点、反馈路面，结束后回到地图。主人对狗的了解比性格标签优先。扩展选路时，怕迎面遇犬要看路宽、视野、侧让处；老年犬看坡、台阶、路面与折返；精力旺的狗在主人有时间时才加新路段，主人累时保留短线与嗅闻停留。</p>
+<p><strong>熟人临时帮遛。</strong> 狗友页显示谁自愿开放、能帮到几点。主人先私聊，约好才确认分享「出门前／路上」的便签；只给本次指定接收人。以后修改便签，不改已经分享的快照。付费单独遛与熟人帮遛靠不同的信任来源，数据权限及完成条件也不同，预约游客不会自动成为狗友。归还确认、经双方同意的轨迹、照看者对狗心情的观察，以及熟人半日或一日照看，留待双端试点。</p>
+<p><strong>收起手机也能走。</strong> 后续在获得本次授权的前提下，久停只问一次「常来玩耍／休息／跳过」。约 100 米内的相似狗友只在双方愿意、时效与隐私条件允许时提供粗略线索。大型犬回避是个人偏好。疑似有害物、虫咬或通行障碍需显示上报时间和待核状态，避免整片社区被永久涂红。精细热度只用获准聚合的数据，近期与历史同时段分开。手机位置本身不能判断狗在饮水、排泄、焦虑或吠叫。</p>
+<h2 id="s5">5. 三个交付阶段</h2>
+<div aria-label="横向滑动可查看完整表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>交付</th>
+<th>放行条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本次可点设计</td>
+<td>游客发现与预约、模拟碰面、狗选岔路、提前结束或走完、保存纪念卡、公共场次入口；另有自家狗地图、狗友、档案与熟人便签。</td>
+<td>可在手机尺寸从两个入口走完。模拟价格、位置、计时推演与接受动作清晰标记。能导出的图片、能打开的链接分别实测。</td>
+</tr>
+<tr>
+<td>首个付费试点</td>
+<td>一个获准街区，主人发布并确认少量真实时段，双端会合、完单、取消退款、反馈和异常联系。收款前完成身份及场地核验、责任与保障说明。</td>
+<td>主人与游客首次能在公共点按时碰面；之后的单独遛能按时交接、送回并双方确认。主人能随时停走或撤场，游客按事前明示规则退出。已满场次、已撤销邀请均不可继续预订。</td>
+</tr>
+<tr>
+<td>已证明有人复用以后</td>
+<td>再扩一个街区，试实际路况更新、可选原生后台提醒、一家顺路门店补给活动。家庭日托、多犬协作和城市图鉴是后续选择。</td>
+<td>新街区有持续供给、核路成本可承担。跨设备、锁屏送达、通知关闭与低电量场景分别验收。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s6">6. 怎么赚钱，怎样不影响散步</h2>
+<p>第一笔收入来自<strong>已履约的单场体验</strong>。参与者看到单人整场总价，主人看到到手金额。原型中团子 25 分钟 23 元、可乐 30 分钟 29 元均为测试展示。试点另行与犬主谈成本并取得真实付款。每场记录实收、退款、主人报酬、支付费用、获客与现场支持，算出贡献；同时计入主人等候、步行、接待和收尾时间，观察他们是否愿意再开场。</p>
+<p>第二类收入来自经过核验且本就顺路的门店。活动标明赞助、准入条件、库存和有效期，用户主动领券，按真实核销或品牌实际派样结算，退款冲回。沿路广告与宠物用品活动不能改变主人选的安全路线。门店只接触活动汇总。试点先看散步订单能否成立，再检验商家续投。</p>
+<h2 id="s7">7. 两个周末怎样验证传播</h2>
+<p><strong>建议规模为一个杭州街区、两条备选短路、三位自愿开放的主人、两个周末。</strong> 先让主人各放出本来就愿意走的时段。通过当地住处、社区或朋友分享招募，游客与本地无宠居民分开记录。路况、天气和犬只当天状态每次出发前复核。狗想停就停。首次由主人陪同并处理突发情况，之后只走主人核过的公共路段、按时送回；意外和责任怎么担，付款前写清。</p>
+<div aria-label="横向滑动可查看完整表格" class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>决策</th>
+<th>看什么，分母是什么</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>场次有没有解决出门的犹豫</td>
+<td>在见到至少一场可到达场次的人里，有多少看详情、付款、按时到场；另列无供给、改约、退款和取消原因。</td>
+<td>若多数人卡在时间或距离，先修确认和集合安排。</td>
+</tr>
+<tr>
+<td>岔口有没有变成值得说的故事</td>
+<td>对完成者问一句「你还记得它在什么地方选了哪边吗？」同时记录安全改道、主动保存人数和完成场次数。</td>
+<td>没人记住岔口时，改善实走路线和故事呈现。不得为完成地图而要求犬只表演。</td>
+</tr>
+<tr>
+<td>地图有没有带来真实传播</td>
+<td>在同一归因窗口内，按每 10 场已完成散步记录自愿分享数、去重收卡人、由分享带来的<strong>新增付费完单数</strong>。自分享、取消、团队邀请和奖励流量另列。</td>
+<td>分享多、无人能约时查供给；成行但无人分享时访谈卡上缺少的记忆。付费推广前先做无奖励测试。</td>
+</tr>
+<tr>
+<td>能否继续供给并赚钱</td>
+<td>能再开场的主人中有多少在第二周主动发布、已确认场次中有多少准时履约；每单贡献和每周现场人时各是多少。</td>
+<td>建议在至少 10 场真实完单、主人有再开机会后再复盘。若无人愿意再开，或持续每单亏损且无可信改善办法，暂缓扩城。这是试点决策建议，尚无实测结果。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s8">8. 工程与数据交接</h2>
+<ul>
+<li><strong>入口与素材。</strong> 两个可互相跳转的手机页面分别承载游客体验与社区养狗体验。示例犬照按原始授权使用，虚构场次和狗状态做醒目标注。原有前端可复用 React、TypeScript、Vite、路由、档案、步道显示与分享裁切。正式发布需替换为该场实际犬只的授权照片。</li>
+<li><strong>最小业务记录。</strong> 狗、主人、公共步道、可选路段、场次、预约、散步、纪念卡分别有独立 ID。场次记录人数与可约状态；预约记录参与人、确认、撤销、退款和完单；散步记录实际路段及提前结束；纪念卡只引用允许公开的派生内容。重复扣款、预约超卖、旧邀请和过期会面码需在服务端防重并校验权限。</li>
+<li><strong>隐私和数据来源。</strong> 公开地图和邀请使用公共地标，排除家庭住址、私人便签和完整进出路径。试点真机定位按次同意，未授权保留基本体验。赛事目录、杭州城市可信数据空间和浙江省数据开放平台的目录、样例、正式文件与已测业务接口分别标识；沿用既有台账中的出处、实际下载日与团队分析声明。赛事授权范围与正式商业素材分别核权。</li>
+<li><strong>试点前置。</strong> 核对试点场地、当地养犬要求、业务主体与保障范围、紧急联系人、当天可通行条件。官网有场地名、获得地图坐标或主人同意，均不能单独证明场地准入。面向游客的正式体验不提供护卫承诺。</li>
+</ul>
+<p><strong>这版最重要的验证问题：一个原本只打算待在酒店或家里的人，会不会因为一只今晚确实约得到的狗而出门；回来后，他的纪念地图能不能再带一个人出门？</strong></p>
+</article></div><footer><a href="index.html">体验遛遛手机设计</a></footer></main></html>

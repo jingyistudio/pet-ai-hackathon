@@ -1,0 +1,25 @@
+{
+  "request": {
+    "route_id": "route_bailu",
+    "walk_distance": "short",
+    "prefer_water": false,
+    "save_effort": false,
+    "social_battery": "low",
+    "avoid_tags": [
+      "large_dogs",
+      "crowds"
+    ],
+    "age_stage": "adult"
+  },
+  "response": {
+    "text": "今天推荐白鹭公园周边短线，因为白鹭公园外围人少，预计20分钟，1200米，适合社交电量低，年龄成年犬，希望避开大型犬、多狗聚集、人多的线路。",
+    "model": "Qwen2.5-0.5B-Instruct",
+    "provider": "本机推理",
+    "mode": "live",
+    "question": "今天为什么推荐白鹭公园周边短线？",
+    "route_id": "route_bailu",
+    "route_name": "白鹭公园周边短线",
+    "generated_at": "2026-12-07T05:39:21.389Z",
+    "cached": false
+  }
+}

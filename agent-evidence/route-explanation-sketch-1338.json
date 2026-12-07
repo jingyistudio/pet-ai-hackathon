@@ -1,0 +1,11 @@
+{
+  "text": "选择白鹭公园周边短遛，预计20分钟，注意安全。",
+  "model": "Qwen2.5-0.5B-Instruct",
+  "provider": "本机推理",
+  "mode": "live",
+  "question": "今天只有 20 分钟，想安静点，走哪？",
+  "route_id": "route_bailu",
+  "route_name": "白鹭公园周边短线",
+  "generated_at": "2026-12-07T05:38:05.386Z",
+  "cached": false
+}

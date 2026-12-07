@@ -62,12 +62,28 @@ test('请求本身写错（400）不退回 mock，照常报错', async () => {
   assert.equal(shouldFallBack(new ApiError('timeout', 'x')), true);
 });
 
+test('严格接口模式在服务不可用时只报告真实错误', async () => {
+  const client = fakeClient({ '/mock/trips.json': { items: [{ name: '旧示例' }] } });
+  const api = createWalkAgentApi({ client, mode: 'api', allowMockFallback: false });
+  await assert.rejects(api.trips(), (err) => err.code === 'not_found');
+  assert.deepEqual(client.calls.map((call) => call.path), ['/api/trips']);
+});
+
 test('录音转文字失败不退回 mock 文字', async () => {
   const client = fakeClient({ '/mock/asr.json': { text: '今天怎么遛？' } });
   const api = createWalkAgentApi({ client, mode: 'api' });
   await assert.rejects(api.asr({ format: 'wav', sample_rate: 16000, audio_base64: 'UklG' }), (e) => e.code === 'not_found');
   const pub = createWalkAgentApi({ client, mode: 'mock' });
   await assert.rejects(pub.asr({ format: 'wav', sample_rate: 16000, audio_base64: 'UklG' }), (e) => e.code === 'unsupported');
+});
+
+test('录音转文字单独为本地模型预留一分钟，其他请求保持默认超时', async () => {
+  const times = [];
+  const client = { get: async () => ({}), post: async (path, _body, timeout) => { times.push([path, timeout]); return {}; } };
+  const api = createWalkAgentApi({ client, mode: 'api', allowMockFallback: false });
+  await api.asr({ format: 'wav', sample_rate: 16000, audio_base64: 'UklG' });
+  await api.say({ moment: 'outbound' });
+  assert.deepEqual(times, [['/api/asr', 60000], ['/api/agent/say', undefined]]);
 });
 
 test('公开版：只读 mock，不发 /api 请求，路径相对页面', async () => {

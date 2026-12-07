@@ -3,6 +3,7 @@
  * 比赛后迁小程序时，换成同接口的小程序实现，业务模块不改。
  */
 import { definePlatform, unsupported } from './index.js';
+import { createH5Recorder } from './h5-recorder.js';
 
 /**
  * @param {Response} res
@@ -46,7 +47,7 @@ export function createH5Platform({ fetchImpl = globalThis.fetch.bind(globalThis)
         storageImpl.removeItem(key);
       },
     },
-    recorder: { start: unsupported('recorder.start'), stop: unsupported('recorder.stop') },
+    recorder: createH5Recorder(),
     location: { getFuzzy: unsupported('location.getFuzzy') },
     share: { open: unsupported('share.open') },
   });
