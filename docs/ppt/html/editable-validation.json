@@ -1,12 +1,16 @@
 {
   "pages": 14,
-  "nativeTextLayers": 256,
+  "nativeTextLayers": 260,
   "editText": true,
   "changeFontSize": true,
   "autoSaveAndReload": true,
   "liveEightPageMode": true,
   "downloadPreservesChanges": true,
   "exportHasIndependentSaveKey": true,
+  "cleanModeWithoutEditable": true,
+  "arrowAndSpaceAfterButtonFocus": true,
+  "legacyEditsPreservedWithTargetedSourcePatches": true,
+  "marketYearNo2024": true,
   "browserUiVerified": false,
   "domErrors": []
 }
