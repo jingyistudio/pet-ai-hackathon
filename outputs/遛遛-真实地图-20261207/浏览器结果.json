@@ -1,0 +1,35 @@
+{
+  "regions": [
+    {
+      "id": "route_bailu",
+      "name": "白鹭公园周边",
+      "roads": 88,
+      "plotted_route": true
+    },
+    {
+      "id": "route_yuniaoji",
+      "name": "玉鸟集街区",
+      "roads": 70,
+      "plotted_route": false
+    },
+    {
+      "id": "route_yizhi_outer",
+      "name": "遗址公园南侧访客区",
+      "roads": 35,
+      "plotted_route": true
+    },
+    {
+      "id": "route_yuhu_shore",
+      "name": "玉湖公园",
+      "roads": 15,
+      "plotted_route": true
+    }
+  ],
+  "failed_fetch_retry": true,
+  "checked_mobile_widths": [
+    320,
+    390,
+    430
+  ],
+  "page_errors": []
+}
