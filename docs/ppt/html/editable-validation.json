@@ -1,0 +1,12 @@
+{
+  "pages": 14,
+  "nativeTextLayers": 256,
+  "editText": true,
+  "changeFontSize": true,
+  "autoSaveAndReload": true,
+  "liveEightPageMode": true,
+  "downloadPreservesChanges": true,
+  "exportHasIndependentSaveKey": true,
+  "browserUiVerified": false,
+  "domErrors": []
+}
