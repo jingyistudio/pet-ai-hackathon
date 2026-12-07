@@ -25,21 +25,29 @@ export function StartPage() {
 
   return (
     <div className="scroll-area flex flex-1 flex-col">
-      <div className="relative mx-4 mt-4 overflow-hidden rounded-[32px]">
+      <div className="relative mx-4 mt-4 overflow-hidden rounded-[32px] border-2 border-white shadow-[0_18px_40px_rgb(75_46_31/0.14)]">
+        <span className="pointer-events-none absolute left-3.5 top-3.5 z-10 inline-flex items-center gap-1 rounded-full bg-white/92 px-3 py-1 text-[12px] font-black text-[#6B4FD3] shadow-sm backdrop-blur-xs">
+          🐾 良渚宠物探索地图
+        </span>
         <img src={mascotUrl} alt="遛遛的奶白色小狗趴在卡片上" className="block w-full" />
-        <div className="absolute inset-x-0 bottom-0 top-[56%] flex flex-col justify-center px-9">
-          <p className="text-[14px] font-extrabold text-ink-3">遛遛 · 街区散步</p>
-          <h1 className="mt-1 text-[27px] font-black leading-tight">按它今天的状态选路，<br />每走一次，地图亮一点</h1>
-          <p className="mt-2 text-[14px] font-bold leading-relaxed text-ink-2">建个小号，看适合它的路线，走完留下一张纪念地图。</p>
+        <div className="absolute inset-x-0 bottom-0 top-[60%] flex flex-col justify-center px-8">
+          <p className="text-[13px] font-extrabold tracking-wide text-ink-3">遛遛 · 街区散步</p>
+          <h1 className="mt-1 text-[25px] font-black leading-tight text-ink">按它今天的状态选路，<br />每走一次，地图亮一点</h1>
+          <p className="mt-1.5 text-[13px] font-bold leading-relaxed text-ink-2">建个小号，看适合它的路线，走完留下一张纪念地图。</p>
         </div>
       </div>
-      <div className="mt-5 flex flex-col gap-3 px-6">
+      <div className="mx-4 mt-3.5 flex items-center justify-center gap-1.5">
+        <span className="rounded-full bg-[#F4F0FC] px-2.5 py-1 text-[11px] font-black text-[#5E48B2]">🗺️ 点亮街区迷雾</span>
+        <span className="rounded-full bg-[#FFF4DA] px-2.5 py-1 text-[11px] font-black text-[#9A530B]">🧬 测汪星 MBTI</span>
+        <span className="rounded-full bg-[#E9F8EE] px-2.5 py-1 text-[11px] font-black text-[#1F7A3E]">📮 收集明信片</span>
+      </div>
+      <div className="mt-4 flex flex-col gap-3 px-6">
         <button type="button" className="btn-primary" onClick={useDemo} disabled={busy}>
-          {busy ? '载入中…' : '用示例小号「团子」'}
+          {busy ? '载入中…' : '🐾 用示例小号「团子」体验'}
         </button>
         {!IS_PUBLIC && (
-          <button type="button" className="btn-ghost min-h-12" onClick={() => navigate({ name: 'profile' })}>
-            建我自己的小号
+          <button type="button" className="btn-outline min-h-12 w-full" onClick={() => navigate({ name: 'profile' })}>
+            ✨ 建我自己的小号 & 测 MBTI
           </button>
         )}
         {IS_PUBLIC && (

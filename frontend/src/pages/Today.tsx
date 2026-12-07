@@ -1,6 +1,8 @@
 /**
- * 首页「今天怎么遛」（Q6）：吉祥物一句话、一张推荐路线卡、筛选（想走多远、水边、省力）、
- * 大的「按住说话」按钮；每条说法都能展开看出处。
+ * 首页「今天怎么遛」（国际地图产品标准重构）：
+ * 首屏聚焦「卡通点亮地图 + 单张悬浮白色推荐卡（含快捷筛选、开始遛主按钮、语音/提问入口）」，
+ * 其余 AI 选路依据、天气说明、备选路线、公共资料均通过渐进式披露（1 次点击展开）呈现，
+ * 兼顾真实宠物主的 2 秒决策效率与评委对后端规则/出处的深度查验。
  */
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -8,46 +10,69 @@ import { Icon } from '../components/Icon';
 import { Disclaimer, Labels, Notices, Speech, Spinner } from '../components/bits';
 import { DISTANCE_OPTIONS } from '../lib/format';
 import { navigate } from '../lib/router';
-import { IS_PUBLIC } from '../lib/services';
+import { IS_PUBLIC, repo } from '../lib/services';
 import { useApp, type Filters } from '../lib/state';
 import { AskSheet } from './today/AskSheet';
 import { FactList } from './today/FactList';
 import { HoldToTalk } from './today/HoldToTalk';
-import { AlternateCard, RouteCard } from './today/RouteCard';
+import { AlternateCard } from './today/RouteCard';
 import { WhyCard } from './today/WhyCard';
 import { FogMap, fogTaskCount } from '../components/FogMap';
+import { ExploreHudPill } from '../components/ExploreHud';
 import { GeographicMap } from '../components/GeographicMap';
 import { PublicRecords } from '../components/PublicRecords';
 import { WalkConditionsAndExplanation } from '../components/WalkConditionsAndExplanation';
 import { litState } from '../lib/lit';
 import { constraintLine, routeStyle } from '../lib/route-style';
-import { repo } from '../lib/services';
 import { useAllRoutes } from '../lib/use-routes';
 
-function FilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filters) => void }) {
+function CompactFilterBar({ filters, onChange }: { filters: Filters; onChange: (f: Filters) => void }) {
   return (
     <div className="flex flex-col gap-2" role="group" aria-label="筛选">
-      <div className="flex gap-1 rounded-full bg-cream/70 p-1">
-        {DISTANCE_OPTIONS.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            aria-pressed={filters.walk_distance === o.value}
-            onClick={() => onChange({ ...filters, walk_distance: o.value })}
-            className="chip min-h-11 flex-1 flex-col justify-center gap-0 bg-transparent leading-tight aria-pressed:bg-btn aria-pressed:text-ink"
-          >
-            {o.label}
-            <span className="text-[11px] font-bold opacity-75">{o.hint}</span>
-          </button>
-        ))}
+      <div className="flex gap-1 rounded-full bg-[#F3F5EE] p-1">
+        {DISTANCE_OPTIONS.map((o) => {
+          const active = filters.walk_distance === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange({ ...filters, walk_distance: o.value })}
+              className={`flex min-h-9 flex-1 items-center justify-center gap-1 rounded-full text-[13px] font-extrabold transition-colors ${
+                active ? 'bg-white text-ink shadow-[0_2px_8px_rgb(75_46_31/0.10)]' : 'text-ink-3'
+              }`}
+            >
+              <span>{o.label}</span>
+              <span className="text-[11px] font-bold opacity-70">{o.hint}</span>
+            </button>
+          );
+        })}
       </div>
       <div className="flex gap-2">
-        <button type="button" aria-pressed={filters.prefer_water} onClick={() => onChange({ ...filters, prefer_water: !filters.prefer_water })} className="chip flex-1 justify-center">
-          <Icon name="water" size={18} />
+        <button
+          type="button"
+          aria-pressed={filters.prefer_water}
+          onClick={() => onChange({ ...filters, prefer_water: !filters.prefer_water })}
+          className={`flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border text-[13px] font-extrabold transition-colors ${
+            filters.prefer_water
+              ? 'border-[#7B5CE0]/30 bg-[#F2EEFC] text-[#5E48B2]'
+              : 'border-ink/[0.06] bg-[#F7F8F3] text-ink-2'
+          }`}
+        >
+          <Icon name="water" size={16} />
           水边
         </button>
-        <button type="button" aria-pressed={filters.save_effort} onClick={() => onChange({ ...filters, save_effort: !filters.save_effort })} className="chip flex-1 justify-center">
-          <Icon name="bench" size={18} />
+        <button
+          type="button"
+          aria-pressed={filters.save_effort}
+          onClick={() => onChange({ ...filters, save_effort: !filters.save_effort })}
+          className={`flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border text-[13px] font-extrabold transition-colors ${
+            filters.save_effort
+              ? 'border-[#7B5CE0]/30 bg-[#F2EEFC] text-[#5E48B2]'
+              : 'border-ink/[0.06] bg-[#F7F8F3] text-ink-2'
+          }`}
+        >
+          <Icon name="bench" size={16} />
           我想省力
         </button>
       </div>
@@ -60,6 +85,7 @@ export function TodayPage() {
   const { routes, error: routeError, retry: retryRoutes } = useAllRoutes();
   const [askOpen, setAskOpen] = useState(false);
   const [askNote, setAskNote] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     if (!outbound && outboundStatus === 'idle') void askToday();
@@ -85,88 +111,156 @@ export function TodayPage() {
   return (
     <>
       <div className="scroll-area flex-1">
+        {/* 顶部地图画布：干净通透，右上角悬浮探索环 HUD */}
         <section className={`today-map-stage ${IS_PUBLIC ? '' : 'today-street-map'} relative overflow-hidden bg-map`} aria-label="今天的路线地图">
-          {!IS_PUBLIC ? <GeographicMap routeId={main?.id} expectedVersion={route?.geometry_version} litIds={lit?.litIds} view="today" /> : routes && route && lit && main ? (
+          {!IS_PUBLIC ? (
+            <GeographicMap routeId={main?.id} expectedVersion={route?.geometry_version} litIds={lit?.litIds} view="today" />
+          ) : routes && route && lit && main ? (
             <FogMap routes={routes} litIds={lit.litIds} focusId={main.id} mode="focus" samples label={`今天推荐${main.name}，路线形状为示意`} />
           ) : routeError ? (
             <div className="flex h-full flex-col items-center justify-center gap-2" role="status">
-              <p>暂时未取到路线图。</p>
-              <button type="button" className="btn-ghost min-h-11" onClick={retryRoutes}>重新读取路线</button>
+              <p className="text-[14px] font-bold">暂时未取到路线图。</p>
+              <button type="button" className="btn-ghost min-h-10" onClick={retryRoutes}>重新读取路线</button>
             </div>
           ) : noRecommendation || outboundError || (main && routes && !route) ? (
-            <p className="flex h-full items-center justify-center text-[15px] font-bold">暂无可展示的路线图</p>
+            <p className="flex h-full items-center justify-center text-[14px] font-bold text-ink-3">暂无可展示的路线图</p>
           ) : (
             <div className="flex h-full items-center justify-center"><Spinner text="在铺地图…" /></div>
           )}
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-4 pt-4">
-            {lit && (IS_PUBLIC || main) && <span title="这台设备上走过的推荐步道占可体验步道总长（模拟回放和定位实走都算）" className="rounded-full bg-cream px-4 py-2 text-[14px] font-extrabold shadow-[var(--shadow-soft)]">已探索 {lit.exploredPct}%（示意）</span>}
-            {route && main && <span title="雾里的咖啡杯和宝箱是设计示意，不对应真实店铺或奖励" className="rounded-full bg-honey px-4 py-2 text-[14px] font-extrabold shadow-[var(--shadow-soft)]">任务点 {IS_PUBLIC ? fogTaskCount(route, true) : 2} 个（示例）</span>}
+
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-end gap-2 px-3.5 pt-3.5">
+            {lit && (IS_PUBLIC || main) && (
+              <ExploreHudPill
+                exploredPct={lit.exploredPct}
+                doneTasks={lit.unlocked.length}
+                totalTasks={route && main ? (IS_PUBLIC ? fogTaskCount(route, true) : 3) : 0}
+                subLabel="已探索 · 示意"
+                onTasksClick={() => navigate({ name: 'map' })}
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => navigate({ name: 'board' })}
+              className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-white/95 bg-white/92 px-3 py-1.5 text-[12px] font-black text-ink shadow-[0_6px_16px_rgb(75_46_31/0.12)] backdrop-blur-md active:scale-95"
+            >
+              🏆 公园榜
+            </button>
           </div>
         </section>
-        <section className={`today-route-ticket relative z-10 mx-3 -mt-16 rounded-[34px] bg-cream px-5 pb-5 pt-5 text-center shadow-[0_10px_30px_rgb(75_46_31/0.12)]`} aria-label="今天推荐">
-          <span className="inline-block rounded-full px-3 py-1 text-[13px] font-black" style={{ background: style.color }} title={style.why}>{profile.name} · {style.name}</span>
-          {main ? (
-            <>
-              <h1 className="mt-2 text-[24px] font-black leading-tight">{main.name} · {main.duration_min} 分钟</h1>
-              {reason && <p className="mt-2 text-[15px] font-bold text-ink-2">{reason}</p>}
-              <p className="mt-1 text-[14px] font-bold text-ink-3">{constraintLine(profile, beforeSeven)}</p>
-              <button type="button" className="btn-primary mt-4 w-full" onClick={() => go(main.id)}>
-                开始遛 <span aria-hidden="true">→</span>
-              </button>
-            </>
-          ) : outboundError || noRecommendation ? (
-            <p className="mt-3 text-[15px]" role="status">{outboundError ? '暂时未取到今天的推荐。' : '当前条件下还没有合适路线，可调整下方条件。'}</p>
-          ) : (
-            <div className="py-4"><Spinner text="小号在挑路线…" /></div>
-          )}
-        </section>
-        <div className="flex flex-col gap-4 px-4 pb-4 pt-4">
-          <PublicRecords />
-          <AnimatePresence mode="wait">
-            <motion.div key={outbound?.reply ?? outboundStatus} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              {outboundStatus === 'loading' && !outbound ? (
-                <Speech name={profile.name}><Spinner text="正在按档案与散步记录选路…" /></Speech>
-              ) : outbound ? (
-                <Speech name={profile.name}>
-                  {outbound.reply}
-                  <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <Labels item={outbound} extra={outbound.fallback ? ['兜底文案'] : outbound.writer === 'rules' ? ['规则生成'] : []} />
-                  </span>
-                </Speech>
-              ) : (
-                <Speech name={profile.name}>{outboundError ?? '我在呢。'}</Speech>
-              )}
-            </motion.div>
-          </AnimatePresence>
-          {outboundError && outbound && <p className="text-center text-[14px] font-bold text-alert" role="alert">{outboundError}</p>}
-          {outboundError && !outbound && (
-            <button type="button" className="btn-ghost self-center" onClick={() => void askToday()}>再试一次</button>
-          )}
-          <FilterBar filters={filters} onChange={(f) => void askToday(undefined, f)} />
-          {outbound && <Notices notices={outbound.notices} />}
-          {main && <RouteCard route={main} onGo={() => go(main.id)} />}
-          {outbound && <WhyCard trace={outbound.trace} writer={outbound.writer} />}
-          {!IS_PUBLIC && <WalkConditionsAndExplanation route={outboundStatus === 'ready' ? main : undefined} />}
-          {alternates.map((r) => (
-            <AlternateCard key={r.id} route={r} onGo={() => go(r.id)} />
-          ))}
-          {outbound && <FactList facts={outbound.facts} />}
-          <div className="flex gap-2">
-            {IS_PUBLIC ? (
-              <button type="button" className="btn-ghost min-h-14 flex-1 bg-cream" onClick={() => openAsk(null)}>
-                <Icon name="send" />
-                问问{profile.name}
-              </button>
-            ) : (
-              <>
-                <HoldToTalk onText={(t) => { openAsk(null); void askToday(t); }} onUnavailable={openAsk} />
-                <button type="button" aria-label="打字问" className="btn-ghost min-h-14 w-14 shrink-0 bg-cream px-0" onClick={() => openAsk(null)}>
-                  <Icon name="send" />
-                </button>
-              </>
+
+        {/* 核心悬浮白卡：一屏完成「看推荐 → 调偏好 → 开始遛 / 语音提问」 */}
+        <section
+          className="today-route-ticket relative z-10 mx-3 -mt-14 rounded-[30px] border border-white/95 bg-white/96 px-4 pb-4 pt-3.5 shadow-[0_14px_36px_rgb(75_46_31/0.12)] backdrop-blur-md"
+          aria-label="今天推荐"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-black" style={{ background: style.color }} title={style.why}>
+              {profile.name} · {style.name}
+            </span>
+            {outbound && (
+              <Labels item={outbound} extra={outbound.fallback ? ['兜底文案'] : outbound.writer === 'rules' ? ['规则生成'] : []} />
             )}
           </div>
+
+          {main ? (
+            <div className="mt-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <h1 className="text-[22px] font-black leading-tight text-ink">{main.name}</h1>
+                <span className="shrink-0 text-[14px] font-black tabular-nums text-[#6B4FD3]">{main.duration_min} 分钟</span>
+              </div>
+              {reason && <p className="mt-1.5 text-[14px] font-bold leading-snug text-ink-2">{reason}</p>}
+              <p className="mt-1 text-[12px] font-bold text-ink-3">{constraintLine(profile, beforeSeven)}</p>
+            </div>
+          ) : outboundError || noRecommendation ? (
+            <div className="mt-3 text-center" role="status">
+              <p className="text-[14px] font-bold text-ink-2">{outboundError ? '暂时未取到今天的推荐。' : '当前条件下还没有合适路线，可调整下方条件。'}</p>
+              {outboundError && (
+                <button type="button" className="btn-ghost mt-2 min-h-10" onClick={() => void askToday()}>再试一次</button>
+              )}
+            </div>
+          ) : (
+            <div className="py-3"><Spinner text="小号在挑路线…" /></div>
+          )}
+
+          {/* 快捷筛选条：紧贴推荐，调节后地图与路线即时响应 */}
+          <div className="mt-2.5">
+            <CompactFilterBar filters={filters} onChange={(f) => void askToday(undefined, f)} />
+          </div>
+
+          {/* 主行动区：开始遛 + 语音/打字问小号 */}
+          <div className="mt-3 flex items-center gap-2">
+            {main && (
+              <button type="button" className="btn-primary flex-1" onClick={() => go(main.id)}>
+                开始遛 <span aria-hidden="true">→</span>
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={`问问${profile.name}`}
+              title={`问问${profile.name}`}
+              onClick={() => openAsk(null)}
+              className="flex size-[54px] shrink-0 items-center justify-center rounded-full border border-ink/10 bg-[#F7F8F3] text-ink shadow-xs transition-transform active:scale-95"
+            >
+              <Icon name="send" size={20} />
+            </button>
+          </div>
+        </section>
+
+        {/* 渐进式披露区：1 次点击展开 AI 选路依据、天气、备选路线与公共资料，默认保持界面极简 */}
+        <div className="flex flex-col gap-3 px-3 pb-4 pt-3">
+          {outboundError && outbound && (
+            <p className="text-center text-[13px] font-bold text-alert" role="alert">{outboundError}</p>
+          )}
+          {outbound && outbound.notices.length > 0 && <Notices notices={outbound.notices} />}
+
+          <section className="overflow-hidden rounded-[24px] border border-white/90 bg-white/88 shadow-[0_6px_20px_rgb(75_46_31/0.06)]">
+            <button
+              type="button"
+              aria-expanded={detailsOpen}
+              onClick={() => setDetailsOpen((v) => !v)}
+              className="flex min-h-12 w-full items-center justify-between px-4 py-3 text-left"
+            >
+              <div className="min-w-0">
+                <p className="text-[14px] font-black text-ink">选路依据、天气与备选路线</p>
+                <p className="truncate text-[12px] font-bold text-ink-3">
+                  {outbound ? `${profile.name}的话 · ${alternates.length > 0 ? `${alternates.length} 条备选 · ` : ''}数据出处与公共资料` : '展开查看完整规则与出处'}
+                </p>
+              </div>
+              <Icon name="chevron" size={18} className={`shrink-0 text-ink-3 transition-transform ${detailsOpen ? 'rotate-90' : ''}`} />
+            </button>
+
+            <AnimatePresence initial={false}>
+              {detailsOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex flex-col gap-3 border-t border-ink/[0.06] px-4 pb-4 pt-3">
+                    {!IS_PUBLIC && (
+                      <HoldToTalk onText={(t) => { openAsk(null); void askToday(t); }} onUnavailable={openAsk} />
+                    )}
+                    {outbound && (
+                      <Speech name={profile.name} size={46}>
+                        {outbound.reply}
+                      </Speech>
+                    )}
+                    {outbound && <WhyCard trace={outbound.trace} writer={outbound.writer} />}
+                    {!IS_PUBLIC && <WalkConditionsAndExplanation route={outboundStatus === 'ready' ? main : undefined} />}
+                    {alternates.map((r) => (
+                      <AlternateCard key={r.id} route={r} onGo={() => go(r.id)} />
+                    ))}
+                    {outbound && <FactList facts={outbound.facts} />}
+                    <PublicRecords />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </section>
         </div>
+
         <Disclaimer />
       </div>
       <AskSheet open={askOpen} onClose={() => setAskOpen(false)} note={askNote} />

@@ -32,8 +32,11 @@ export function ReportPage({ walkId }: { walkId: string }) {
   const [attempt, setAttempt] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const { routes: allRoutes, error: catalogError, retry: retryCatalog } = useAllRoutes();
   const gain = walk && allRoutes ? walkGain(repo.listWalks(), walk.id, allRoutes) : null;
+  const seenCount = walk ? seenCardsOf(walk.id).length : 0;
+  const unlockedCount = gain ? Math.max(gain.newlyUnlocked.length, seenCount) : (seenCount || null);
   const gpsWalk = walk as (typeof walk & { source?: string; track?: LngLat[]; coverage?: number }) | null;
   const isGps = gpsWalk?.source === 'gps';
   const gpsTrack = isGps ? gpsWalk?.track : undefined;
@@ -88,12 +91,12 @@ export function ReportPage({ walkId }: { walkId: string }) {
     <>
       <div className="scroll-area flex-1">
         <header className="flex items-start gap-2 px-4 pb-3 pt-4">
-          <button type="button" aria-label="返回" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cream" onClick={() => navigate({ name: 'today' })}>
+          <button type="button" aria-label="返回" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/95 shadow-[0_4px_12px_rgba(30,24,42,0.1)] ring-1 ring-ink/[0.05]" onClick={() => navigate({ name: 'today' })}>
             <Icon name="back" />
           </button>
           <div className="min-w-0 flex-1">
             <h1 className="text-[32px] font-black leading-tight">今晚的战报</h1>
-            <p className="text-[15px] font-bold text-ink-3">{profile?.name} · {formatDistance(walk.distance_m)} · {formatMinutes(walk.duration_min)}（{isGps ? '定位实走' : walk.simulated ? '模拟数据' : formatWalkTime(walk.started_at)}）</p>
+            <p className="text-[14px] font-bold text-ink-3">{profile?.name} · {formatDistance(walk.distance_m)} · {formatMinutes(walk.duration_min)} <span className="whitespace-nowrap">（{isGps ? '定位实走' : walk.simulated ? '模拟数据' : formatWalkTime(walk.started_at)}）</span></p>
           </div>
           <Labels item={walk} />
         </header>
@@ -106,51 +109,83 @@ export function ReportPage({ walkId }: { walkId: string }) {
                 {routeError ? <button type="button" className="btn-ghost min-h-11" onClick={retryReport}>未取到路线图，重新读取</button> : <Spinner text="在读路线图…" />}
               </div>
             )}
-            {gain && gain.gainPct > 0 && <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-honey px-5 py-1.5 text-[16px] font-black shadow">新亮起 {gain.gainPct}%</span>}
+            {gain && gain.gainPct > 0 && <span className="absolute left-3 top-3 z-10 rounded-full bg-gradient-to-b from-[#FFB84D] to-[#F59326] px-4 py-1.5 text-[14px] font-black text-white shadow-[0_6px_16px_rgb(245_147_38/0.35)]">新亮起 +{gain.gainPct}%</span>}
           </div>
-          <article className="rounded-[34px] bg-cream px-6 pb-6 pt-6 shadow-[0_10px_30px_rgb(75_46_31/0.1)]">
-            <h2 className="text-[24px] font-black leading-tight">{gain?.isNewRoute ? '今晚走了一条新路' : after?.report.title ?? walk.route_name}</h2>
-            {gain?.isNewRoute && <p className="text-[14px] font-bold text-ink-3">{walk.route_name}</p>}
+          <article className="rounded-[30px] border border-white/95 bg-white/96 px-5 pb-5 pt-5 shadow-[0_12px_32px_rgb(75_46_31/0.10)]">
+            <h2 className="text-[22px] font-black leading-tight">{gain?.isNewRoute ? '今晚走了一条新路' : after?.report.title ?? walk.route_name}</h2>
+            {gain?.isNewRoute && <p className="mt-0.5 text-[13px] font-bold text-ink-3">{walk.route_name}</p>}
             <dl className="mt-4 grid grid-cols-3 gap-2">
-              <div><dd className="text-[38px] font-black leading-none tabular-nums">{(walk.distance_m / 1000).toFixed(1)}</dd><dt className="mt-1 text-[14px] font-bold text-ink-3">公里</dt></div>
-              <div><dd className="text-[38px] font-black leading-none tabular-nums">{walk.duration_min}</dd><dt className="mt-1 text-[14px] font-bold text-ink-3">分钟</dt></div>
-              <div><dd className="text-[38px] font-black leading-none tabular-nums">{gain?.newlyUnlocked.length ?? '—'}</dd><dt className="mt-1 text-[14px] font-bold text-ink-3">处解锁</dt></div>
+              <div className="rounded-[20px] bg-[#F4F0FC] px-2.5 py-3 text-center">
+                <span className="text-[16px]" aria-hidden="true">🐾</span>
+                <dd className="mt-0.5 text-[28px] font-black leading-none tabular-nums text-[#5E48B2]">{(walk.distance_m / 1000).toFixed(1)}</dd>
+                <dt className="mt-1 text-[12px] font-extrabold text-[#6B4FD3]/80">公里</dt>
+              </div>
+              <div className="rounded-[20px] bg-[#FFF4DA] px-2.5 py-3 text-center">
+                <span className="text-[16px]" aria-hidden="true">⏱️</span>
+                <dd className="mt-0.5 text-[28px] font-black leading-none tabular-nums text-[#9A530B]">{walk.duration_min}</dd>
+                <dt className="mt-1 text-[12px] font-extrabold text-[#B45309]/80">分钟</dt>
+              </div>
+              <div className="rounded-[20px] bg-[#E9F8EE] px-2.5 py-3 text-center">
+                <span className="text-[16px]" aria-hidden="true">🎁</span>
+                <dd className="mt-0.5 text-[28px] font-black leading-none tabular-nums text-[#1F7A3E]">{unlockedCount ?? '—'}</dd>
+                <dt className="mt-1 text-[12px] font-extrabold text-[#1F7A3E]/80">处解锁</dt>
+              </div>
             </dl>
-            {catalogError && <button type="button" className="btn-ghost mt-2 min-h-11" onClick={retryCatalog}>重新读取解锁记录</button>}
+            {catalogError && <button type="button" className="btn-ghost mt-2 min-h-10" onClick={retryCatalog}>重新读取解锁记录</button>}
             {gain && (
-              <p className="mt-4 flex flex-wrap gap-2">
-                <span className="rounded-full bg-btn px-4 py-1.5 text-[15px] font-black">探索 +{gain.gainPct}%</span>
-                <span className="rounded-full bg-honey px-4 py-1.5 text-[15px] font-black">累计探索 {gain.exploredPct}% · 本机记录</span>
-                {gain.newlyUnlocked.map((n) => <span key={n} className="rounded-full bg-lilac px-4 py-1.5 text-[15px] font-black">新解锁：{n}</span>)}
+              <p className="mt-3.5 flex flex-wrap gap-1.5">
+                <span className="rounded-full bg-[#F4F0FC] px-3.5 py-1 text-[13px] font-black text-[#6B4FD0]">探索 +{gain.gainPct}%</span>
+                <span className="rounded-full bg-[#FFF0D6] px-3.5 py-1 text-[13px] font-black text-[#9A530B]">累计探索 {gain.exploredPct}%</span>
+                {gain.newlyUnlocked.map((n) => <span key={n} className="rounded-full bg-[#E9F8EE] px-3.5 py-1 text-[13px] font-black text-[#1F7A3E]">新解锁：{n}</span>)}
               </p>
             )}
-            {after && <p className="mt-3 text-[15px] font-bold text-ink-2">{after.report.text}</p>}
+            {after ? (
+              <div className="mt-4">
+                <Speech name={profile?.name} size={46}>
+                  {after.report.text}
+                  <span className="mt-1.5 flex flex-wrap gap-1.5"><Labels item={after} extra={after.fallback ? ['兜底文案'] : []} /></span>
+                </Speech>
+              </div>
+            ) : error ? (
+              <div className="mt-3" role="status">
+                <p className="text-[14px] font-bold text-alert">{error}</p>
+                <button type="button" className="btn-ghost mt-2 min-h-10" onClick={retryReport}>重新生成</button>
+              </div>
+            ) : (
+              <div className="mt-2"><Spinner text="小号在写战报…" /></div>
+            )}
             <button type="button" className="btn-primary mt-4 w-full" onClick={() => setShareOpen(true)} disabled={!matchingGeometry}>
-              生成纪念地图预览
+              🗺️ 生成纪念地图明信片
             </button>
+            <p className="mt-2.5 text-center text-[12px] font-bold text-ink-3">路线只存在本机，分享时只给裁剪后的轮廓</p>
           </article>
-          <p className="text-center text-[13px] font-bold text-ink-3">路线只存在你的手机里，分享时只给轮廓</p>
-          {after ? (
-            <>
-              <Speech name={profile?.name}>
-                {after.report.text}
-                <span className="mt-2 flex flex-wrap gap-1.5"><Labels item={after} extra={after.fallback ? ['兜底文案'] : []} /></span>
-              </Speech>
-              {after.report.highlights.length > 0 && (
-                <ul className="card flex flex-col gap-2 px-5 py-4">
-                  {after.report.highlights.map((h) => (
-                    <li key={h} className="flex items-center gap-2 text-[15px] font-bold">
-                      <Icon name="check" size={18} className="text-olive-deep" /> {h}
-                    </li>
-                  ))}
-                </ul>
+
+          {after && (
+            <section className="overflow-hidden rounded-[24px] border border-white/90 bg-white/88 shadow-[0_6px_20px_rgb(75_46_31/0.06)]">
+              <button
+                type="button"
+                aria-expanded={detailsOpen}
+                onClick={() => setDetailsOpen((v) => !v)}
+                className="flex min-h-12 w-full items-center justify-between px-4 py-3 text-left"
+              >
+                <span className="text-[14px] font-black text-ink">战报亮点与数据出处</span>
+                <Icon name="chevron" size={18} className={`text-ink-3 transition-transform ${detailsOpen ? 'rotate-90' : ''}`} />
+              </button>
+              {detailsOpen && (
+                <div className="flex flex-col gap-3 border-t border-ink/[0.06] px-4 pb-4 pt-3">
+                  {after.report.highlights.length > 0 && (
+                    <ul className="flex flex-col gap-2">
+                      {after.report.highlights.map((h) => (
+                        <li key={h} className="flex items-center gap-2 text-[14px] font-bold text-ink-2">
+                          <Icon name="check" size={17} className="shrink-0 text-olive-deep" /> {h}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <SourceToggle sources={after.sources} label="这份战报的出处" />
+                </div>
               )}
-              <SourceToggle sources={after.sources} label="这份战报的出处" />
-            </>
-          ) : error ? (
-            <div role="status"><p className="text-[15px] font-bold text-alert">{error}</p><button type="button" className="btn-ghost mt-2 min-h-11" onClick={retryReport}>重新生成</button></div>
-          ) : (
-            <Spinner text="小号在写战报…" />
+            </section>
           )}
         </div>
         <Disclaimer />
@@ -192,7 +227,18 @@ export function ReportPage({ walkId }: { walkId: string }) {
           </>
         )}
       </section>
-      {route && matchingGeometry && profile && <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} petName={profile.name} route={route} startedAt={walk.started_at} />}
+      {route && matchingGeometry && profile && (
+        <ShareSheet
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          petName={profile.name}
+          route={route}
+          startedAt={walk.started_at}
+          durationMin={walk.duration_min}
+          gainPct={gain?.gainPct}
+          unlockedCount={unlockedCount ?? 0}
+        />
+      )}
     </>
   );
 }

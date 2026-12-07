@@ -37,18 +37,30 @@
 .liuliu-offline-map { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .liuliu-offline-map > * { max-height: 100%; }
 .liuliu-amap-footer {
-  display: flex;
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 6;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 0 12px;
-  background: #fbf9f4;
-  border-top: 1px solid #dbd7ca;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(75, 46, 31, 0.08);
   color: #645343;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 11px;
+  font-weight: 700;
 }
-.liuliu-amap-footer > div { display: flex; gap: 6px; }
+.liuliu-amap-footer > div { display: inline-flex; gap: 6px; }
+.liuliu-amap-footer .liuliu-amap-link { min-height: 24px; padding: 0 2px; font-size: 11px; }
+.liuliu-amap[data-map-view='walk'] .liuliu-amap-footer,
+.liuliu-amap[data-map-view='today'] .liuliu-amap-footer,
+.liuliu-amap[data-map-view='overview'] .liuliu-amap-footer {
+  display: none;
+}
 .liuliu-amap-select, .liuliu-amap-info {
   position: absolute;
   top: 8px;
@@ -100,33 +112,59 @@
 .liuliu-amap canvas.amap-layer { filter: saturate(0.62) brightness(1.07) hue-rotate(14deg); }
 .liuliu-fog { pointer-events: none; }
 
-/* 贴纸：白底描边小插画，下方奶白或浅蓝胶囊 */
-.liuliu-sticker { display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
-.liuliu-sticker-art { display: block; line-height: 0; filter: drop-shadow(0 2px 3px rgb(75 46 31 / 0.2)); }
+/* 贴纸：白底手绘描边小插画 + 带状态圆点的悬浮胶囊 */
+.liuliu-sticker { display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
+.liuliu-sticker-art { display: block; line-height: 0; filter: drop-shadow(0 3px 5px rgb(75 46 31 / 0.22)); }
+.liuliu-sticker-cup .liuliu-sticker-art,
+.liuliu-sticker-chest .liuliu-sticker-art { opacity: 0.86; }
 .liuliu-pill {
-  display: inline-block;
-  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: #fbf9f4;
+  background: rgb(255 253 249 / 0.96);
   color: #4b2e1f;
-  font: 800 12px/1.4 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  font: 800 12px/1.35 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgb(75 46 31 / 0.14);
+  box-shadow: 0 4px 12px rgb(75 46 31 / 0.14);
 }
-.liuliu-pill-lilac { background: #c8d5f2; }
+.liuliu-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #b5aa9d;
+  flex-shrink: 0;
+}
+.liuliu-pill-violet {
+  background: linear-gradient(135deg, #8b6ce6, #6f4fd3);
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.35);
+  box-shadow: 0 5px 14px rgb(111 79 211 / 0.34);
+}
+.liuliu-pill-violet .liuliu-pill-dot { background: #fff; }
+.liuliu-pill-unlocked {
+  background: rgb(255 255 255 / 0.96);
+  color: #246844;
+  border-color: rgb(46 184 108 / 0.22);
+}
+.liuliu-pill-unlocked .liuliu-pill-dot { background: #2eb86c; box-shadow: 0 0 0 2.5px rgb(46 184 108 / 0.22); }
+.liuliu-pill-lilac { background: #e8e2fb; color: #543ea8; }
+.liuliu-pill-lilac .liuliu-pill-dot { background: #7b5ce0; }
 
-/* 路线上的狗头像：白色圆框 */
+/* 路线上的狗头像：白色圆框 + 柔和紫光环 */
 .liuliu-avatar {
   display: block;
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 4px solid #fff;
+  border: 3.5px solid #fff;
   overflow: hidden;
   background: #f3f6ef;
-  box-shadow: 0 4px 10px rgb(75 46 31 / 0.22);
+  box-shadow: 0 0 0 6px rgb(123 92 224 / 0.22), 0 6px 16px rgb(75 46 31 / 0.24);
 }
-.liuliu-avatar img { width: 100%; height: 130%; object-fit: cover; object-position: center 18%; }
+.liuliu-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 
 /* 首页：路线卡压在地图下沿，状态说明、比例尺和高德标志挪到卡片上方，不被盖住 */
 .liuliu-amap[data-map-view="today"] .liuliu-amap-info {

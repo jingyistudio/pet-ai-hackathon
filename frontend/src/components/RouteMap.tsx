@@ -19,6 +19,8 @@ interface RouteMapProps {
   width?: number;
   height?: number;
   compact?: boolean;
+  /** 填满父容器高度（用于全屏遛狗页） */
+  fill?: boolean;
 }
 
 type XY = [number, number];
@@ -41,10 +43,10 @@ export const toD = (pts: XY[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFi
 
 export function RouteMap(props: RouteMapProps) {
   if (IS_PUBLIC) return <IllustratedRoute {...props} />;
-  return <GeographicMap view={props.progress === undefined ? 'detail' : 'walk'} routeId={props.route.id} expectedVersion={props.route.geometry_version} height={props.height ?? 300} progress={props.progress} />;
+  return <GeographicMap view={props.progress === undefined ? 'detail' : 'walk'} routeId={props.route.id} expectedVersion={props.route.geometry_version} height={props.fill ? undefined : (props.height ?? 300)} progress={props.progress} />;
 }
 
-function IllustratedRoute({ route, progress, markers = [], width = 350, height = 300, compact = false }: RouteMapProps) {
+function IllustratedRoute({ route, progress, markers = [], width = 350, height = 300, compact = false, fill = false }: RouteMapProps) {
   const uid = useId().replace(/:/g, '');
   const project = useMemo(
     () => makeProjection([...route.path, ...route.waypoints.map((w): LngLat => [w.lng, w.lat])], width, height, compact ? 22 : 40),
@@ -56,7 +58,7 @@ function IllustratedRoute({ route, progress, markers = [], width = 350, height =
   const start = full[0];
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full" role="img" aria-label="路线示意图">
+    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio={fill ? 'xMidYMid slice' : undefined} className={fill ? 'block h-full w-full' : 'block h-auto w-full'} role="img" aria-label="路线示意图">
       <defs>
         <clipPath id={`dog-${uid}`}>
           <circle r="17" cx="0" cy="0" />
