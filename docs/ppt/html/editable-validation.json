@@ -1,6 +1,6 @@
 {
   "pages": 14,
-  "nativeTextLayers": 267,
+  "nativeTextLayers": 266,
   "editText": true,
   "changeFontSize": true,
   "autoSaveAndReload": true,
@@ -10,7 +10,15 @@
   "cleanModeWithoutEditable": true,
   "arrowAndSpaceAfterButtonFocus": true,
   "legacyEditsPreservedWithTargetedSourcePatches": true,
-  "mainSixPagesRebuilt": true,
+  "mainScenesOnPages": [
+    1,
+    7,
+    8,
+    11
+  ],
+  "fivePostersHaveStandardImageSources": true,
+  "legacyImageVariablesMigrated": true,
+  "saveDataUnderFiveMB": true,
   "marketYearNo2024": true,
   "browserUiVerified": false,
   "domErrors": []

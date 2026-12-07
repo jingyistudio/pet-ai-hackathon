@@ -1,0 +1,52 @@
+{
+  "posters": [
+    {
+      "page": 1,
+      "image": "poster-cover.png",
+      "size": [
+        1200,
+        1500
+      ],
+      "httpStatus": 200
+    },
+    {
+      "page": 7,
+      "image": "poster-personalities.png",
+      "size": [
+        1200,
+        1500
+      ],
+      "httpStatus": 200
+    },
+    {
+      "page": 8,
+      "image": "poster-map.png",
+      "size": [
+        1200,
+        1500
+      ],
+      "httpStatus": 200
+    },
+    {
+      "page": 8,
+      "image": "poster-report.png",
+      "size": [
+        1200,
+        1500
+      ],
+      "httpStatus": 200
+    },
+    {
+      "page": 11,
+      "image": "poster-merchant.png",
+      "size": [
+        1200,
+        1500
+      ],
+      "httpStatus": 200
+    }
+  ],
+  "servedHtmlMatchesLocal": true,
+  "oldImageCssVariablesRemoved": true,
+  "browserVisualVerified": false
+}
