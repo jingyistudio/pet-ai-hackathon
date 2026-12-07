@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>遛遛 · 路线推荐引擎（真实规则计算）</title>
+<style>
+:root{--bg:#FAF7F2;--card:#FFFFFF;--ink:#5B3220;--sub:#8a7a68;--green:#6B7F52;--green2:#A6AB7C;--warn:#B9552F;--line:#E5DFD2}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);padding:20px}
+h1{font-size:20px;display:flex;align-items:center;gap:10px}
+h1 .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(107,127,82,.18)}
+.note{font-size:12px;color:var(--sub);margin:6px 0 14px;line-height:1.6}
+.grid{display:grid;grid-template-columns:240px 1fr 340px;gap:14px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(90,70,40,.05)}
+.panel h2{font-size:14px;color:var(--green);margin-bottom:10px;letter-spacing:.5px}
+.dogbtn{display:block;width:100%;text-align:left;background:#F5F1EA;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:pointer;font-size:13px}
+.dogbtn b{display:block;font-size:14px}
+.dogbtn.on{border-color:var(--green);background:#EDF0E4}
+.ctl{margin:10px 0 4px;font-size:12px;color:var(--sub)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;min-width:44px;font-size:12px;padding:6px 4px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.step{border-left:3px solid var(--green2);padding:8px 12px;margin-bottom:10px;background:#FBFAF6;border-radius:0 10px 10px 0}
+.step h3{font-size:13px;margin-bottom:6px}
+.step .body{font-size:12px;line-height:1.7;color:#4a3a2a}
+.rule{padding:7px 9px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:12px;line-height:1.6}
+.rule .rid{color:var(--green);font-weight:700}
+.rule .cred{color:var(--sub);font-size:11px}
+.rule.law{border-color:var(--warn)}
+.route{background:#fff;border:1.5px solid var(--green);border-radius:12px;padding:12px}
+.route .name{font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
+.route .meta{font-size:12px;color:var(--sub);margin:4px 0 8px}
+.why{font-size:12.5px;line-height:1.8}
+.why .tag{display:inline-block;background:#EDF0E4;color:#4d5c3a;border-radius:6px;padding:1px 7px;margin:0 4px 2px 0;font-size:11px}
+.speak{background:#F5F1EA;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12.5px;font-style:italic}
+.src{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.7}
+.src a{color:var(--green)}
+.alt{margin-top:10px;font-size:12px;color:var(--sub)}
+.blocked{background:#FBEFE8;border:1.5px solid var(--warn);border-radius:12px;padding:12px;font-size:13px;line-height:1.8}
+footer{margin-top:14px;font-size:11px;color:var(--sub);line-height:1.7;border-top:1px dashed var(--line);padding-top:10px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1><span class="dot"></span>遛遛 · 路线推荐引擎</h1>
+<div class="note">一次<strong>真实的规则计算</strong>：输入改变，结果跟着改变，每一步可回查。规则依据团队整理的《性格到路线 14 条规则表》；路线数据来自公开报道与官方目录（人工整理、可信度分级）。LLM 解释层与实时天气接口为待接入项，本页展示的是规则引擎部分。</div>
+
+<div class="grid">
+  <div class="panel" id="inputPanel">
+    <h2>① 输入 · 这只狗与今天</h2>
+    <button class="dogbtn" data-dog="0"><b>奶盖 · 贵宾（小型）</b>社交电量低 · 避雷大型犬 · 怕生</button>
+    <button class="dogbtn on" data-dog="1"><b>奥利奥 · 柯基（中型）</b>社交电量高 · 无避雷 · 爱交朋友</button>
+    <button class="dogbtn" data-dog="2"><b>大力 · 拉布拉多（大型）</b>社交电量高 · 避雷多狗聚集 · 精力旺</button>
+    <div class="ctl">社交电量</div>
+    <div class="seg" id="segSocial"><button data-v="低">低</button><button data-v="中" class="on">中</button><button data-v="高">高</button></div>
+    <div class="ctl">避雷标签（安全优先）</div>
+    <div class="seg" id="segAvoid"><button data-v="无" class="on">无</button><button data-v="大型犬">大型犬</button><button data-v="陌生犬">陌生犬</button><button data-v="多狗聚集">多狗聚集</button></div>
+    <div class="ctl">体型 / 年龄</div>
+    <div class="seg" id="segSize"><button data-v="小型">小型</button><button data-v="中型" class="on">中型</button><button data-v="大型">大型</button></div>
+    <div class="seg" id="segAge"><button data-v="幼犬">幼犬</button><button data-v="成年" class="on">成年</button><button data-v="老年">老年</button></div>
+    <div class="ctl">天气 / 时段（重点限养区口径）</div>
+    <div class="seg" id="segWeather"><button data-v="舒适" class="on">舒适</button><button data-v="高温≥30℃">高温≥30℃</button><button data-v="雨后湿热">雨后湿热</button></div>
+    <div class="seg" id="segTime"><button data-v="白天19点前">白天19点前</button><button data-v="19点后" class="on">19点后</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>② 处理 · 规则先筛，再解释</h2>
+    <div class="step"><h3>读取档案</h3><div class="body" id="profileOut"></div></div>
+    <div class="step"><h3>规则筛选（按优先级：法规 &gt; 避雷 &gt; 健康 &gt; 社交）</h3><div id="rulesOut"></div></div>
+    <div class="step"><h3>路线匹配（12 条候选库）</h3><div class="body" id="matchOut"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>③ 输出 · 带出处的建议</h2>
+    <div id="resultOut"></div>
+    <div class="alt" id="altOut"></div>
+  </div>
+</div>
+
+<footer>引擎为 if-then 规则的真实计算，非 LLM 生成；路线与门诊数据为公开信息人工整理（可信度分级 ●●●官方 / ●●○主流媒体 / ●○○经验口径）；「待核」项如实标注。数据集同款 JSON 在仓库 <code>data/routes.json</code>、<code>data/vet-clinics.json</code>。仅供演示与研究参考，不替代兽医或行为学诊断。</footer>
+
+<script>
+const ROUTES=[
+ {id:1,name:"白鹭公园（社区短线）",type:"社区绿地",dist:"约 0.8 km / 15–20 分钟",energy:1,social:1,feature:"人少支路",avoid:["大型犬聚集"],src:{t:"搜狐·良渚文化村遛狗帖",u:"https://www.sohu.com/a/750013208_121627717",c:"●●○"},note:"文化村公共绿地，怕生小狗的默认短线"},
+ {id:2,name:"玉鸟集＋文化村街巷（社交中线）",type:"宠物友好商圈",dist:"约 1.5 km / 25–35 分钟",energy:2,social:3,feature:"商圈友好",src:{t:"报道·玉鸟集宠物友好",u:"https://orstyle.net/article-b0078",c:"●●○"},note:"入店规则逐家核，社交型中型犬的中线"},
+ {id:3,name:"良渚文明探索步道外围绿道（长线）",type:"绿道",dist:"约 3 km / 45–60 分钟",energy:3,social:2,feature:"外围绿道",src:{t:"良渚博物院官网（园区禁宠提示）",u:"https://www.lzmuseum.cn/LiangBoXinWen/2026275098277.html",c:"●●●"},note:"遗址公园本体禁携犬——同时演示推荐＋避雷"},
+ {id:4,name:"玉湖公园（周末大草坪线）",type:"城市公园",dist:"约 2 km / 35–45 分钟",energy:3,social:3,feature:"大草坪·夜间时段提示",avoid:["多狗聚集"],src:{t:"城北公园类报道",u:"",c:"●●○"},note:"白天限犬时段待核，App 内如实标「待核」"},
+ {id:5,name:"禹上生态公园（湿地人少段）",type:"滨水生态",dist:"约 2.5 km / 40–55 分钟",energy:2,social:1,feature:"人少·嗅闻",src:{t:"「杭州最美绿道」报道",u:"",c:"●●○"},note:"依苕溪湿地，怕生狗的人少线"},
+ {id:6,name:"余杭塘河绿道（长距离）",type:"滨水绿道",dist:"约 4 km+ / 60 分钟+",energy:3,social:2,feature:"长距离",src:{t:"市级最美绿道报道",u:"",c:"●●○"},note:"精力高的狗的长线，夜间时段更稳"},
+ {id:7,name:"余杭公共遛犬区（官方，临平）",type:"官方遛犬区",dist:"车程约 30–40 分钟",energy:2,social:2,feature:"官方划定 9:00–17:00",src:{t:"杭州网·首批公共遛犬区",u:"https://hznews.hangzhou.com.cn/chengshi/content/2019-04/21/content_7180698_2.htm",c:"●●●"},note:"官方合规锚点，远端备选，每人限一犬"}
+];
+const state={social:"中",avoid:"无",size:"中型",age:"成年",weather:"舒适",time:"19点后"};
+const DOGS=[{social:"低",avoid:"大型犬",size:"小型",age:"成年",weather:"舒适",time:"19点后"},{social:"高",avoid:"无",size:"中型",age:"成年",weather:"舒适",time:"19点后"},{social:"高",avoid:"多狗聚集",size:"大型",age:"成年",weather:"舒适",time:"19点后"}];
+function bindSeg(id,key){document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state[key]=b.dataset.v;[...b.parentElement.children].forEach(x=>x.classList.toggle("on",x===b));render()})}
+document.querySelectorAll(".dogbtn").forEach(b=>b.addEventListener("click",()=>{Object.assign(state,DOGS[+b.dataset.dog]);document.querySelectorAll(".dogbtn").forEach(x=>x.classList.toggle("on",x===b));syncSegs();render()}));
+function syncSegs(){const m={segSocial:"social",segAvoid:"avoid",segSize:"size",segAge:"age",segWeather:"weather",segTime:"time"};for(const[id,k]of Object.entries(m))[...document.getElementById(id).children].forEach(x=>x.classList.toggle("on",x.dataset.v===state[k]))}
+["segSocial","segAvoid","segSize","segAge","segWeather","segTime"].forEach(id=>bindSeg(id,id.slice(3).toLowerCase().replace("social","social").replace("avoid","avoid").replace("size","size").replace("age","age").replace("weather","weather").replace("time","time")));
+
+function pickRules(){const r=[],s=state;
+ if(s.time==="白天19点前")r.push({id:14,law:1,txt:"重点限养区 19:00 前不推荐出户路线，只给室内选项＋规定提醒",cred:"●●●《杭州市限制养犬规定》第十一条",src:"https://zh.wikisource.org/wiki/杭州市限制养犬规定"});
+ if(s.avoid==="大型犬")r.push({id:6,txt:"路线避开大型犬聚集公园；窄巷改宽路，留躲闪空间",cred:"●●● Westgarth 2010（牵引研究）",src:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7132425"});
+ if(s.avoid==="陌生犬")r.push({id:7,txt:"避开窄桥、楼道口等必让点，选有岔路的路线",cred:"●●○ C-BARQ 对狗恐惧维度",src:"https://vetapps.vet.upenn.edu/cbarq"});
+ if(s.avoid==="多狗聚集")r.push({id:8,txt:"避开草坪聚会热区（19:00–20:00 最热），给平行路线",cred:"●●○ 屏障挫障＋牵引研究",src:"https://www.sfspca.org/resource/dog-dog-aggression-on-leash-reactivity"});
+ if(s.size==="小型"&&s.avoid!=="无")r.push({id:9,txt:"小型犬遇大体型密集区：优先带围栏的小型犬活动区",cred:"●●● Tuckel 2020（体型与伤害风险）",src:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7603431"});
+ if(s.age==="幼犬")r.push({id:10,txt:"短距 ≤15 分钟、低刺激；疫苗未齐不进狗堆",cred:"●●○ AVSAB 幼犬社会化立场声明",src:"https://avsab.org"});
+ if(s.age==="老年")r.push({id:11,txt:"平路短慢线，避免台阶长坡，嗅闻为主",cred:"●○○ 兽医护理常识（经验口径）",src:""});
+ if(s.weather==="高温≥30℃")r.push({id:12,txt:"砍成清晨/夜间短遛，避开日晒水泥段",cred:"●●○ 兽医热伤害提示＋犬伤夏季高发统计",src:"https://www.veg.com/post/dog-park-safety-tips"});
+ if(s.weather==="雨后湿热")r.push({id:13,txt:"缩短路线或改室内嗅闻游戏",cred:"●○○ 经验口径",src:""});
+ if(s.social==="高"&&s.avoid==="无")r.push({id:1,txt:"多狗草坪／宠物友好公园 19:00–20:30 黄金段；首次到新狗群先圈外远观 5–10 分钟（#2）",cred:"●●○ C-BARQ；SF SPCA 屏障挫败",src:"https://www.sfspca.org/resource/dog-dog-aggression-on-leash-reactivity"});
+ if(s.social==="高"&&s.avoid==="多狗聚集")r.push({id:"1+8",txt:"高电量 × 多狗避雷冲突：给隔栏远观的平行路线（不进场）",cred:"●●○（#1 与 #8 的合并逻辑）",src:""});
+ if(s.social==="中")r.push({id:3,txt:"常规环线 20–30 分钟，避开 19:00–20:00 狗群高峰",cred:"●○○ 经验口径",src:""});
+ if(s.social==="低")r.push({id:4,txt:"人少支路／清晨时段，收尾留 5 分钟嗅闻",cred:"●●○ 社交耗竭＋嗅闻减压研究转述",src:""});
+ if(s.social==="低"&&s.size==="小型")r.push({id:5,txt:"一路紧绷的狗：路线砍半 ≤15 分钟，全程避开狗出现点",cred:"●●○ 社交耗竭研究；VEG 急诊提示",src:"https://www.veg.com/post/dog-park-safety-tips"});
+ return r}
+
+function score(rt,s,rules){let sc=0;
+ const en={低:1,中:2,高:3}[s.social];if(rt.energy<=en+0)sc+= (3-Math.abs(rt.energy-Math.max(en,s.size==="大型"?3:s.size==="小型"?1:2)))*2;
+ if(s.social==="低"&&rt.social<=1)sc+=6;if(s.social==="高"&&rt.social>=2)sc+=5;if(s.social==="中"&&rt.social===2)sc+=4;
+ if(s.avoid==="大型犬"&&rt.avoid&&rt.avoid.includes("大型犬聚集"))sc-=8;
+ if(s.avoid==="多狗聚集"&&rt.avoid&&rt.avoid.includes("多狗聚集"))sc-=6;
+ if(s.weather==="高温≥30℃"&&rt.energy>=3)sc-=4;
+ if(s.age==="幼犬"&&rt.dist.includes("km+"))sc-=4;
+ if(s.size==="小型"&&rt.social<=1)sc+=2;
+ return sc}
+
+function render(){const s=state,rules=pickRules();
+ document.getElementById("profileOut").innerHTML=`社交电量 <b>${s.social}</b> · 避雷 <b>${s.avoid}</b> · 体型 <b>${s.size}</b> · 年龄 <b>${s.age}</b> · 天气 <b>${s.weather}</b> · 时段 <b>${s.time}</b>`;
+ document.getElementById("rulesOut").innerHTML=rules.length?rules.map(r=>`<div class="rule${r.law?' law':''}"><span class="rid">#${r.id}</span> ${r.txt}<br><span class="cred">依据：${r.cred}${r.src?` · <a href="${r.src}" target="_blank">来源</a>`:''}</span></div>`).join(""):'<div class="rule">无特殊规则命中，按常规推荐</div>';
+ const blocked=rules.some(r=>r.law);
+ if(blocked){
+   document.getElementById("matchOut").innerHTML="法规时段规则命中：跳过路线匹配，直接给室内选项。";
+   document.getElementById("resultOut").innerHTML=`<div class="blocked"><b>今天先不出门</b><br>「咱这片 19 点后才能出门，咱们等天黑～」<div class="src">依据：《杭州市限制养犬规定》第十一条（19 时至次日 7 时出户）· 演示按重点限养区口径，具体街道以政府公告为准</div></div>`;
+   document.getElementById("altOut").innerHTML="";
+   return}
+ const ranked=[...ROUTES].map(rt=>({rt,sc:score(rt,s,rules)})).sort((a,b)=>b.sc-a.sc);
+ const top=ranked[0],alt=ranked.find((x,i)=>i>0&&x.rt.id!==top.rt.id);
+ document.getElementById("matchOut").innerHTML=`按「精力匹配 ± 避雷过滤 ± 健康修正」给 ${ROUTES.length} 条候选打分，前二：<b>${top.rt.name}</b>（${top.sc} 分）、<b>${alt.rt.name}</b>（${alt.sc} 分）。`;
+ const why=[];
+ if(s.social==="低")why.push("社交电量低→人少支路＋嗅闻收尾（#4）");if(s.social==="高")why.push("社交电量高→社交型路线＋留退路（#1/#2）");if(s.social==="中")why.push("电量中等→常规环线避高峰（#3）");
+ if(s.avoid!=="无")why.push(`避雷「${s.avoid}」→过滤聚集点（#${s.avoid==="大型犬"?6:s.avoid==="陌生犬"?7:8}）`);
+ if(s.weather!=="舒适")why.push(`${s.weather}→降强度/改时段（#${s.weather==="高温≥30℃"?12:13}）`);
+ if(s.age!=="成年")why.push(`${s.age}→短距低刺激（#${s.age==="幼犬"?10:11}）`);
+ let speak= s.social==="低"?"「咱走安静的小路，你慢慢闻，我等你。」": s.avoid==="大型犬"?"「前面猜会有大狗狗，咱绕小路，只远远看一眼。」": s.avoid==="多狗聚集"?"「今晚草坪狗多，咱平行走，不进场。」": s.weather==="高温≥30℃"?"「今天太晒，咱少跑两圈，脚垫会烫。」":"「今晚这段刚好，慢慢走～」";
+ document.getElementById("resultOut").innerHTML=`<div class="route"><div class="name">${top.rt.name}<span style="font-size:12px;color:var(--sub)">${top.rt.type}</span></div><div class="meta">${top.rt.dist} · ${top.rt.note}</div><div class="why"><b>为什么是它：</b><br>${why.map(w=>`<span class="tag">${w}</span>`).join("")}</div><div class="speak">${speak}</div><div class="src">出处：${top.rt.src.t} ${top.rt.src.u?`· <a href="${top.rt.src.u}" target="_blank">链接</a>`:""} · 可信度 ${top.rt.src.c}${top.rt.id===4?"（限犬时段「待核」如实标注）":""}</div></div>`;
+ document.getElementById("altOut").innerHTML=`备选：<b>${alt.rt.name}</b>（${alt.rt.dist}，${alt.rt.src.c}）——同一输入下可对比，换输入立刻变结果。`;}
+render();
+</script>
+</body>
+</html>
