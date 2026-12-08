@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-07T08:03:00.395Z",
+  "method": "离线DOM与源代码检查，非实际浏览器画面验收",
+  "navigationDeepLink": true,
+  "profileAndReportPreserved": true,
+  "offlineRuntimeHasNoExternalDependencies": true,
+  "originalRuleScriptUnchanged": true,
+  "embeddedCandidates": 7,
+  "packagedRoutes": 8,
+  "input0": "奶盖：低社交、小型、避雷大型犬",
+  "result0": "禹上生态公园（湿地人少段）",
+  "rank0": "按「精力匹配 ± 避雷过滤 ± 健康修正」给 7 条候选打分，前二：禹上生态公园（湿地人少段）（8 分）、白鹭公园（社区短线）（6 分）。",
+  "input1": "奥利奥：高社交、中型、无避雷",
+  "result1": "良渚文明探索步道外围绿道（长线）",
+  "rank1": "按「精力匹配 ± 避雷过滤 ± 健康修正」给 7 条候选打分，前二：良渚文明探索步道外围绿道（长线）（11 分）、玉湖公园（周末大草坪线）（11 分）。",
+  "differentInputChangesResult": true,
+  "limits": [
+    "LLM与实时天气未接通",
+    "路线为人工整理候选与规则排序，非真实定位轨迹",
+    "健康与避雷提示不等于已强制执行所有约束",
+    "非完整连贯业务流程：建档、路线与战报为独立演示页面"
+  ]
+}
