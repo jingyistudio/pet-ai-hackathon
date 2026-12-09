@@ -8,17 +8,18 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Icon } from '../components/Icon';
 import { Disclaimer, Labels, Notices, Speech, Spinner } from '../components/bits';
-import { DISTANCE_OPTIONS } from '../lib/format';
+import { DISTANCE_OPTIONS, formatDistance } from '../lib/format';
 import { navigate } from '../lib/router';
 import { IS_PUBLIC, repo } from '../lib/services';
 import { useApp, type Filters } from '../lib/state';
 import { AskSheet } from './today/AskSheet';
 import { FactList } from './today/FactList';
 import { HoldToTalk } from './today/HoldToTalk';
-import { AlternateCard } from './today/RouteCard';
+import { AlternateCard, RoutePreviewMap } from './today/RouteCard';
 import { WhyCard } from './today/WhyCard';
 import { FogMap, fogTaskCount } from '../components/FogMap';
 import { ExploreHudPill } from '../components/ExploreHud';
+import { Sheet } from '../components/Sheet';
 import { GeographicMap } from '../components/GeographicMap';
 import { PublicRecords } from '../components/PublicRecords';
 import { WalkConditionsAndExplanation } from '../components/WalkConditionsAndExplanation';
@@ -83,6 +84,7 @@ function CompactFilterBar({ filters, onChange }: { filters: Filters; onChange: (
 export function TodayPage() {
   const { profile, filters, outbound, outboundStatus, outboundError, askToday } = useApp();
   const { routes, error: routeError, retry: retryRoutes } = useAllRoutes();
+  const [compareId, setCompareId] = useState<string | null>(null);
   const [askOpen, setAskOpen] = useState(false);
   const [askNote, setAskNote] = useState<string | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -96,6 +98,9 @@ export function TodayPage() {
   const route = routes?.find((r) => r.id === main?.id);
   const noRecommendation = outboundStatus === 'ready' && !main;
   const alternates = outbound?.routes.filter((r) => r !== main) ?? [];
+  const choices = main ? [main, ...alternates] : [];
+  const compared = choices.find(r => r.id === compareId) ?? main;
+  const comparedGeometry = routes?.find(r => r.id === compared?.id);
   const go = (routeId: string) => navigate({ name: 'walk', routeId });
   const lit = routes ? litState(repo.listWalks(), routes) : null;
   const style = routeStyle(profile);
@@ -187,11 +192,23 @@ export function TodayPage() {
             <CompactFilterBar filters={filters} onChange={(f) => void askToday(undefined, f)} />
           </div>
 
-          {/* 主行动区：开始遛 + 语音/打字问小号 */}
+          {/* 主行动区：开始遛 + 比较路线 + 语音/打字问小号 */}
           <div className="mt-3 flex items-center gap-2">
             {main && (
               <button type="button" className="btn-primary flex-1" onClick={() => go(main.id)}>
                 开始遛 <span aria-hidden="true">→</span>
+              </button>
+            )}
+            {main && (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={alternates.length ? `比较路线（${choices.length}）` : '查看路线详情'}
+                title={alternates.length ? `比较路线（${choices.length}）` : '查看路线详情'}
+                onClick={() => setCompareId(main.id)}
+                className="h-[54px] shrink-0 rounded-full border border-ink/10 bg-[#F7F8F3] px-4 text-[14px] font-black text-ink shadow-xs transition-transform active:scale-95"
+              >
+                {alternates.length ? '比较' : '详情'}
               </button>
             )}
             <button
@@ -263,6 +280,23 @@ export function TodayPage() {
 
         <Disclaimer />
       </div>
+      <Sheet open={compareId !== null && !!compared} title={alternates.length ? '比较路线' : '路线详情'} onClose={() => setCompareId(null)}>
+        {compared && <>
+          {alternates.length > 0 && <div className="route-choices" role="group" aria-label="选一条路线">
+            {choices.map((r, i) => <button type="button" key={r.id} aria-pressed={r.id === compared.id} className="chip" onClick={() => setCompareId(r.id)}>{i === 0 ? '首选' : '备选 ' + i}</button>)}
+          </div>}
+          <div key={compared.id} className="card overflow-hidden">
+            {comparedGeometry ? <RoutePreviewMap detail={comparedGeometry} /> :
+              routeError ? <button type="button" className="btn-ghost" onClick={retryRoutes}>重新读取路线图</button> :
+              <Spinner text="在铺地图…" />}
+          </div>
+          <div aria-live="polite" className="route-compare-copy"><h3>{compared.name}</h3>
+            <b>{formatDistance(compared.distance_m)} · 约 {compared.duration_min} 分钟</b><p>{compared.why}</p>
+          </div>
+          <Notices notices={compared.notices} />
+          <button type="button" className="btn-primary mt-3 w-full" onClick={() => go(compared.id)}>选这条，开始遛</button>
+        </>}
+      </Sheet>
       <AskSheet open={askOpen} onClose={() => setAskOpen(false)} note={askNote} />
     </>
   );

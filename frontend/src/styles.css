@@ -139,6 +139,7 @@ body {
     transition: background 0.15s;
   }
   .chip[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--color-btn-edge);
     background: var(--color-btn);
     color: var(--color-ink);
   }
@@ -241,7 +242,46 @@ body {
 }
 
 .today-route-ticket {
-  border: 1px solid rgb(75 46 31 / 6%);
+  border: 1px solid var(--color-sand);
+  box-shadow: 0 12px 30px rgb(75 46 31 / 10%), 0 2px 5px rgb(75 46 31 / 6%);
+}
+
+.today-route-ticket h1 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.today-route-ticket h1 + p {
+  max-inline-size: 32ch;
+  margin-inline: auto;
+  line-height: 1.55;
+}
+
+.today-route-ticket .btn-primary > span {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 48%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 2px var(--color-btn-edge);
+  }
+  .chip:hover:not([aria-pressed="true"]):not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--color-ink-3);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .today-route-ticket .btn-primary > span {
+    transition: transform 140ms var(--ease-out-soft);
+  }
+  .today-route-ticket .btn-primary:is(:focus-visible, :active) > span {
+    transform: translateX(2px);
+  }
 }
 
 .today-map-stage.today-street-map {
@@ -272,3 +312,21 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+.walk-event-card { border-radius: 24px; box-shadow: 0 8px 24px rgb(75 46 31 / 13%); }
+.walk-event-card .btn-ghost:last-child { background: var(--color-btn); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .walk-screen { animation: walk-panel-enter 180ms var(--ease-out-soft); }
+  @keyframes walk-panel-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+.route-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.route-choices .chip { border: 1px solid var(--color-sand); }
+.route-compare-copy { padding: 14px 2px 6px; }
+.route-compare-copy h3 { font-size: 20px; font-weight: 850; overflow-wrap: anywhere; }
+.route-compare-copy b { display: block; margin-block: 4px; font-variant-numeric: tabular-nums; }
+.route-compare-copy p { font-size: 14px; line-height: 1.55; color: var(--color-ink-2); }

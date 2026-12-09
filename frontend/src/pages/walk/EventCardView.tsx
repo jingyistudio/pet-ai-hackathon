@@ -23,7 +23,7 @@ interface EventCardViewProps {
 export function EventCardView({ card, paused = false, onToggle, onDismiss }: EventCardViewProps) {
   const k = KIND[card.kind] ?? fallbackKind;
   return (
-    <article className={`rounded-[24px] border-2 p-4 shadow-[var(--shadow-soft)] ${k.tone}`}>
+    <article className={`walk-event-card rounded-[24px] border-2 p-4 shadow-[var(--shadow-soft)] ${k.tone}`}>
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cream">
           <Icon name={k.icon} size={24} />

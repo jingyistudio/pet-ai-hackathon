@@ -6,7 +6,8 @@ import { useId, useMemo } from 'react';
 import { pathUntil, pointAtFraction } from '../../../shared/walk/playback.js';
 import type { LngLat, RouteDetail } from '../lib/types';
 import { mascotUrl } from './bits';
-import { MapBase } from './MapArt';
+import { ExplorationVeil } from './ExplorationVeil';
+import { FlagSticker, MapBase } from './MapArt';
 import { IS_PUBLIC } from '../lib/services';
 import { GeographicMap } from './GeographicMap';
 
@@ -65,6 +66,7 @@ function IllustratedRoute({ route, progress, markers = [], width = 350, height =
         </clipPath>
       </defs>
       <MapBase seed={route.id} width={width} height={height} />
+      {walked && <ExplorationVeil width={width} height={height} corridors={[toD(walked)]} />}
       <path d={toD(full)} fill="none" stroke="#FAF7F2" strokeWidth={compact ? 9 : 14} strokeLinecap="round" strokeLinejoin="round" />
       <path
         d={toD(full)}
@@ -78,8 +80,8 @@ function IllustratedRoute({ route, progress, markers = [], width = 350, height =
       />
       {walked && walked.length > 1 && (
         <>
-          <path d={toD(walked)} fill="none" stroke="#F3D77A" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" opacity="0.75" />
-          <path d={toD(walked)} fill="none" stroke="#4B2E1F" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={toD(walked)} fill="none" stroke="#dcd0f4" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" opacity="0.75" />
+          <path d={toD(walked)} fill="none" stroke="#7554bb" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
       {!compact &&
@@ -100,6 +102,7 @@ function IllustratedRoute({ route, progress, markers = [], width = 350, height =
         );
       })}
       <circle cx={start[0]} cy={start[1]} r={compact ? 5 : 7} fill="#6F7448" stroke="#FAF7F2" strokeWidth="3" />
+      {!compact && <FlagSticker x={start[0]} y={start[1]} />}
       {dog && (
         <g transform={`translate(${dog[0]} ${dog[1]})`}>
           <circle r="21" fill="#FAF7F2" />
